@@ -1,6 +1,6 @@
 # P19 — Kế hoạch triển khai
 
-Ngày: 2026-11-17. Trạng thái: **CHỜ OWNER DUYỆT**, chưa có code. Thiết kế: [`P19-design.md`](P19-design.md). Review: [`P19-review.md`](P19-review.md).
+Ngày: 2026-11-17. Trạng thái: **ĐÃ DUYỆT VÀ TRIỂN KHAI 2026-11-17** (commit `ff9e87858` P19a, `2a831018f` P19b, `73a7219fe` P19c, `2f9b57ce9` P19d, `0ece4fea4` gofmt; chưa push). Kết quả kiểm thử và việc còn lại: [`P19-handoff-20261117-implement.md`](P19-handoff-20261117-implement.md). Thiết kế: [`P19-design.md`](P19-design.md). Review: [`P19-review.md`](P19-review.md).
 
 Nguyên tắc chung cho mọi bước:
 - Không đổi định dạng `Inventory map[string]int`; trường mới `omitempty`.

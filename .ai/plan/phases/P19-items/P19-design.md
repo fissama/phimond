@@ -1,6 +1,6 @@
 # P19 — Thiết kế hệ thống vật phẩm, Tinh Thạch và hòm thư
 
-Ngày: 2026-11-17. Trạng thái: **CHỜ OWNER DUYỆT** (quyết định lớn đã chốt qua hỏi đáp ngày 2026-11-17; các con số trong tài liệu là **đề xuất**, P15/P20 chỉnh). Chưa có code.
+Ngày: 2026-11-17. Trạng thái: **ĐÃ DUYỆT 2026-11-17, ĐÃ TRIỂN KHAI P19a–d** (các con số vẫn là **đề xuất**, P15/P20 chỉnh). Khác biệt giữa thiết kế và bản triển khai: §17.
 
 Nguồn yêu cầu: `PHIMOND_MASTER_SPEC.md` §P19 (R01–R06, R03a, R03b), §2 nguyên tắc 7–8, D22/D23, P10-D19/D32, P11-final-spec §recovery, P13-closure (chi phí học kỹ năng bằng vàng), P14-R02, P16-R04, P20-R02/R05, P08-R02.
 
@@ -537,7 +537,7 @@ Với đường cong hiện tại (cấp L cần `L × 25` EXP) và D33 không g
 
 ---
 
-## 16. Câu hỏi còn mở (không chặn bắt đầu P19a)
+## 16. Câu hỏi còn mở (đã áp mặc định khi triển khai 2026-11-17; owner có thể đổi sau)
 
 | # | Câu hỏi | Mặc định nếu owner không trả lời |
 |---|---|---|
@@ -547,3 +547,20 @@ Với đường cong hiện tại (cấp L cần `L × 25` EXP) và D33 không g
 | O4 | Bản vẽ thần thú **4★**: chỉ shop Tinh Thạch/event/admin (như owner liệt kê), hay vẫn có thể rơi như bản vẽ 1★–4★ thường? | Không rơi |
 | O5 | Các con số đề xuất (48/96 ô, chồng 99/999, trần thư 100, giá 25%, 600 phút) | Dùng tạm, P15 chỉnh |
 | O6 | Tên tiếng Việt cho item cũ (hiện tên tiếng Anh trong catalog) | Mình đề xuất danh sách Hán-Việt ở P19a để owner duyệt |
+
+---
+
+## 17. Ghi chú triển khai 2026-11-17 (khác biệt so với thiết kế)
+
+| Mục | Thiết kế | Bản triển khai | Lý do |
+|---|---|---|---|
+| O1–O6 | Câu hỏi mở | Áp mặc định: shop Tinh Thạch mở từ menu; trainer không nhân EXP; có bán chia EXP 30 phút bằng vàng ở Phòng thú cưng (300 vàng); bản vẽ thần thú 4★ không rơi; các con số đề xuất; tên tiếng Việt: catalog đã có sẵn trong `i18n/vi.json`, không cần đặt lại | Owner duyệt plan, không trả lời O1–O6 |
+| `mail.id` | `CHAR(32)` | `VARCHAR(64)` (id thư = `<id nhân vật>_mail_<n>` hoặc `grant_<grant id>`) | Id sinh trong engine theo bộ đếm nhân vật, không cần UUID |
+| Thưởng quest khi túi đầy | P19a từ chối, P19b chuyển thư | Bản cuối: quest hoàn thành, phần dư vào thư `quest_overflow` (khóa `quest:<id>`) | Hai bước đi cùng một lượt phát hành |
+| Lối vào Hòm thư / Tiệm Tinh Thạch | Menu | Trang Túi đồ (nút Hòm thư, Tiệm Tinh Thạch) + menu gốc (nút B); chấm đỏ trên nút Menu và Túi đồ khi có thư | Quạt Menu trên HUD chỉ có 4 icon đã vẽ; thêm icon cần art |
+| Số dư Tinh Thạch | HUD | Hiện ở Túi đồ và Tiệm Tinh Thạch, không thêm vào HUD | Không đổi bố cục HUD đã chốt |
+| Thông báo thư mới | `mail_unclaimed` trong state | Client đọc `GET /api/mail` khi vào game, khi mở hòm thư và khi có sự kiện `mail_new` | Không thêm truy vấn DB vào mọi gói state |
+| Bảng rơi, mốc, event | Khung + nội dung đầu | Khung chạy được, **dữ liệu để trống** (`drops.json`, `milestones.json`, `events.json`) | Loài/tỉ lệ bản vẽ thuộc P20, hạt/sâu P16, cường hoá trang bị P14, mốc P04/P15 |
+| Lệnh hệ thống | `effects.resume/pause` | `sys.effects_resume/pause`; transport chặn mọi op tiền tố `sys.` từ client | Không cho người chơi tự dừng đồng hồ |
+| Trang bị trong thư | Instance P14 | `claimOne` từ chối thư có `equipment_ids` ("chưa mở") | P14 chưa có |
+| Icon 5 item mới | — | Chưa có (`check_items.py` cảnh báo) | Nợ art |

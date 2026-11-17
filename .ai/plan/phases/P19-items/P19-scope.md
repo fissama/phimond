@@ -1,6 +1,6 @@
 # P19 — Hệ thống vật phẩm và hòm thư: scope
 
-Ngày tạo: 2026-11-05 (bản nháp). Cập nhật: 2026-11-17. Trạng thái: **THIẾT KẾ XONG, CHỜ OWNER DUYỆT BỘ TÀI LIỆU**. Chưa có code. Khi owner duyệt, đổi dòng này thành "ĐÃ DUYỆT <ngày>" rồi bắt đầu P19a.
+Ngày tạo: 2026-11-05 (bản nháp). Cập nhật: 2026-11-17. Trạng thái: **ĐÃ DUYỆT 2026-11-17** (owner duyệt design + implement plan). **P19a–P19d đã triển khai 2026-11-17** trên `main` local (chưa push, chưa phát hành). Xem [`P19-handoff-20261117-implement.md`](P19-handoff-20261117-implement.md).
 
 Nguồn yêu cầu: `PHIMOND_MASTER_SPEC.md` §P19 (R01–R06, R03a, R03b) và quyết định D29–D35 (2026-11-17).
 

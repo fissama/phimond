@@ -32,11 +32,16 @@ Theo master spec §2 "Review gameplay và game design bắt buộc ở mọi pha
 
 Làm sau mỗi bước P19a/P19b/P19c có bản chơi được (local hoặc prod khi owner phát hành). Mẫu:
 
+**Lần 1 — 2026-11-17, sau khi triển khai P19a–d (agent, không phải playtest người thật).** Bằng chứng là test tự động và một lần chạy server thật với MariaDB 10.11 cục bộ (không phải MySQL 8 của Aiven), client điều khiển bằng script WebSocket, không mở trình duyệt. Chưa có số đo cảm nhận người chơi.
+
 | Bước | Kịch bản | Quan sát | Số đo | Tuning | Kết luận |
 |---|---|---|---|---|---|
-| P19a | Tài khoản mới: mua ở 3 NPC, bán, bỏ, đầy túi | | | | |
-| P19b | Hoàn thành quest khi túi đầy, nhận thư, relog; admin gửi quà (DB test) | | | | |
-| P19c | Rơi đồ (bảng test), bật chia EXP và nhân EXP, ngắt mạng giữa chừng | | | | |
+| P19a | Mua ở Bìa Rừng/Phòng thú cưng, mua khi túi đầy, bán, bỏ, nạp save v1.0.0/v1.1.0 | Mỗi NPC đúng quầy; túi đầy từ chối, không trừ tiền, không tốn RNG; bán 25%; save cũ nạp nguyên vẹn, 500 thuốc = 6 ô | Nhân vật mới dùng 4/48 ô | Chưa | Giữ |
+| P19b | Quest khi túi đầy → thư; admin CLI chạy thử/gửi/gửi lại; nhận thư; gửi lại cùng request_id; nhận song song | Thư bắt buộc nhận được tạo; CLI không gửi trùng; retry trả state cũ; hai lệnh song song chỉ một thành công; rollback không để lại thư; xoá tài khoản có thư vẫn chạy | — | Chưa | Giữ |
+| P19c | Mua Bùa Đồng Tâm bằng Tinh Thạch, dùng, ngắt kết nối; bảng rơi 100% (test); nhân 2 + nhân 3 | Đồng hồ dừng khi đóng phiên (đã thấy trong DB); dự bị nhận 100% EXP; nhân 3 không cộng nhân 2; đồ rơi dư vào thư gộp | Còn 7.199.996 ms sau khi ngắt | Chưa | Giữ; **chỉ bán chia/nhân EXP trên prod sau khi owner chơi thử** (F09) |
+| P19d | Pet bố mẹ chờ thư (giả lập P16) | Không vào đội, không ra trận; nhận thư giữ nguyên level; không nhân bản | — | — | Giữ |
+
+Việc còn lại cho review giữa/cuối phase: owner chơi thử trên trình duyệt (túi, quầy, hòm thư, Tiệm Tinh Thạch, chia EXP); đo thời gian kéo pet Lv1 → Lv20 có/không chia EXP ở Rừng Sâu; xem icon trống của 5 item mới có làm khó hiểu không.
 
 ## 3. Review cuối phase
 
