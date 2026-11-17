@@ -1,11 +1,11 @@
 package character
 
 import (
-	"phimond/server/internal/mail"
 	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
+	"phimond/server/internal/mail"
 )
 
 // Apply uses copy-on-success so a rejected intent cannot consume RNG,

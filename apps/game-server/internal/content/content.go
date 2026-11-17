@@ -331,10 +331,10 @@ type Catalog struct {
 	Milestones map[string]Milestone `json:"-"`
 	Events     map[string]Event     `json:"-"`
 	// Drops: bảng rơi theo map/loài (P19c); không gửi cho client.
-	Drops Drops `json:"-"`
-	Recipes    map[string]Recipe    `json:"recipes"`
-	Quests     map[string]Quest     `json:"quests"`
-	Rules      Rules                `json:"rules"`
+	Drops   Drops             `json:"-"`
+	Recipes map[string]Recipe `json:"recipes"`
+	Quests  map[string]Quest  `json:"quests"`
+	Rules   Rules             `json:"rules"`
 	// LegacySpecies ánh xạ id loài trước P11 sang id chuẩn (tùy chọn, chỉ để chuyển save cũ).
 	LegacySpecies map[string]string `json:"-"`
 }

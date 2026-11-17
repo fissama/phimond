@@ -173,7 +173,7 @@ export function eventText(e: BattleEvent, unitName: (id?: string) => string = ()
     case 'battle_draw':
       return 'Hòa — hết lượt';
     case 'currency_gain':
-      return /Earned/.test(e.message) ? `Nhận ${num(e.message)} vàng và ${num(e.message, 1)} EXP` : `Nhận ${num(e.message)} vàng`;
+      return /Earned/.test(e.message) ? `Nhận ${num(e.message)} vàng và ${num(e.message, 1)} EXP${/\(shared\)/.test(e.message) ? ' · chia EXP cả đội' : ''}` : `Nhận ${num(e.message)} vàng`;
     case 'currency_spend':
       return /Spent/.test(e.message) ? `Tiêu ${num(e.message)} vàng` : 'Đã trả phí';
     case 'item_gain':

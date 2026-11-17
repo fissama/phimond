@@ -133,7 +133,9 @@ func (m *Store) Checkpoint(_ context.Context, id string, _ int, next json.RawMes
 }
 
 func (m *Store) Mutate(ctx context.Context, id, requestID string, fn func(json.RawMessage) (json.RawMessage, []persistence.AuditEvent, error)) (json.RawMessage, error) {
-	return m.MutateMail(ctx, id, requestID, func(raw json.RawMessage, _ mail.Tx) (json.RawMessage, []persistence.AuditEvent, error) { return fn(raw) })
+	return m.MutateMail(ctx, id, requestID, func(raw json.RawMessage, _ mail.Tx) (json.RawMessage, []persistence.AuditEvent, error) {
+		return fn(raw)
+	})
 }
 
 // MutateMail: như Mutate, thao tác hòm thư chỉ ghi khi lệnh thành công.

@@ -75,7 +75,7 @@ func (t *sqlMailTx) Unclaimed() ([]mail.Row, error) {
 	return out, nil
 }
 func (t *sqlMailTx) Send(d mail.Draft) error { t.sends = append(t.sends, d); return nil }
-func (t *sqlMailTx) Claim(id string) error  { t.claims = append(t.claims, id); return nil }
+func (t *sqlMailTx) Claim(id string) error   { t.claims = append(t.claims, id); return nil }
 func (t *sqlMailTx) Merge(id string, items map[string]int) error {
 	if t.merges == nil {
 		t.merges = map[string]map[string]int{}
@@ -256,5 +256,3 @@ func (s *Store) GrantMail(ctx context.Context, g Grant) (bool, error) {
 	}
 	return true, tx.Commit()
 }
-
-
