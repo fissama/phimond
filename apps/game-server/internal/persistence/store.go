@@ -14,6 +14,8 @@ import (
 	"strings"
 	"time"
 
+	"phimond/server/internal/mail"
+
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -180,6 +182,12 @@ func validateState(raw json.RawMessage, id string) error {
 	return nil
 }
 func (s *Store) Mutate(ctx context.Context, id, requestID string, fn func(json.RawMessage) (json.RawMessage, []AuditEvent, error)) (json.RawMessage, error) {
+	return s.mutate(ctx, id, requestID, func(raw json.RawMessage, _ mail.Tx) (json.RawMessage, []AuditEvent, error) { return fn(raw) })
+}
+
+// mutate: một lệnh bền = khóa dòng nhân vật, kiểm receipt, áp lệnh, ghi state + phép chiếu pet + audit +
+// thao tác hòm thư (P19) + receipt trong CÙNG transaction.
+func (s *Store) mutate(ctx context.Context, id, requestID string, fn func(json.RawMessage, mail.Tx) (json.RawMessage, []AuditEvent, error)) (json.RawMessage, error) {
 	if len(requestID) == 0 || len(requestID) > 128 {
 		return nil, errors.New("request_id required, maximum 128 bytes")
 	}
@@ -207,7 +215,8 @@ func (s *Store) Mutate(ctx context.Context, id, requestID string, fn func(json.R
 	if count > 0 {
 		return json.RawMessage(raw), nil
 	}
-	updated, events, e := fn(json.RawMessage(raw))
+	box := &sqlMailTx{ctx: ctx, tx: tx, charID: id}
+	updated, events, e := fn(json.RawMessage(raw), box)
 	if e != nil {
 		return nil, e
 	}
@@ -248,6 +257,14 @@ func (s *Store) Mutate(ctx context.Context, id, requestID string, fn func(json.R
 		}
 	}
 
+	if len(box.sends)+len(box.claims)+len(box.merges) > 0 {
+		done = observeStage(ctx, "db_mail_write")
+		e = box.flush(requestID)
+		done(e)
+		if e != nil {
+			return nil, e
+		}
+	}
 	done = observeStage(ctx, "db_receipt_write")
 	_, e = tx.ExecContext(ctx, "INSERT INTO command_receipts(character_id,request_id) VALUES (?,?)", id, requestID)
 	done(e)

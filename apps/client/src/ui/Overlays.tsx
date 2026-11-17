@@ -5,8 +5,9 @@ import { currentMap } from '../game/world.ts';
 import { ELEMENT_VI, ITEM_DESC, RACE_VI, ROLE_LABEL, ROLE_NOT_OPEN, STARTERS, viName } from '../game/content.ts';
 import { asset, hd2dUrl } from '../render/assets.ts';
 import { PRESETS, settings, settingsVolatile, updateSettings, type Quality } from '../state/settings.ts';
-import { closeOverlay, overlay } from '../state/ui.ts';
+import { closeOverlay, mailUnclaimed, overlay } from '../state/ui.ts';
 import { session } from '../state/app.ts';
+import type { MailItem } from '../net/session.ts';
 import { PetPortrait } from './PetArt.tsx';
 import { iconFor } from './skin.ts';
 import { sfx } from './sound.ts';
@@ -41,11 +42,12 @@ export function Overlays({ world, ch }: { world: GameWorld; ch: Character }) {
 }
 
 // ------------------------------------------------------------------ Menu
-function Menu({ page, world, ch }: { page: 'root' | 'pets' | 'bag' | 'quests' | 'settings'; world: GameWorld; ch: Character }) {
+function Menu({ page, world, ch }: { page: 'root' | 'pets' | 'bag' | 'quests' | 'mail' | 'settings'; world: GameWorld; ch: Character }) {
   const go = (p: typeof page) => (overlay.value = { kind: 'menu', page: p });
   if (page === 'pets') return <Pets world={world} ch={ch} />;
   if (page === 'bag') return <Bag world={world} ch={ch} />;
   if (page === 'quests') return <Quests world={world} ch={ch} />;
+  if (page === 'mail') return <Mailbox world={world} ch={ch} />;
   if (page === 'settings') return <Settings />;
   return (
     <>
@@ -54,6 +56,9 @@ function Menu({ page, world, ch }: { page: 'root' | 'pets' | 'bag' | 'quests' | 
         <button class="btn" onClick={() => go('pets')}>Linh thú</button>
         <button class="btn" onClick={() => go('bag')}>Túi đồ</button>
         <button class="btn" onClick={() => go('quests')}>Nhiệm vụ</button>
+        <button class="btn" data-testid="menu-mail" onClick={() => go('mail')}>
+          Hòm thư{mailUnclaimed.value > 0 ? ` (${mailUnclaimed.value})` : ''}
+        </button>
         <button class="btn" data-testid="menu-settings" onClick={() => go('settings')}>Cài đặt</button>
         <button class="btn" data-testid="switch-char" onClick={() => { closeOverlay(); void session.leave(); }}>
           Đổi nhân vật
@@ -280,6 +285,63 @@ function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
       <p class="muted bag-gold">
         <i class="coin" /> {ch.gold} vàng · <span data-testid="bag-crystals">{ch.crystals ?? 0} Tinh Thạch</span>
       </p>
+      <Back />
+    </>
+  );
+}
+
+/** P19: hòm thư hệ thống — đồ chờ do túi đầy, thưởng nhiệm vụ dư, quà event/admin, mốc. Nhận trọn thư hoặc không. */
+function Mailbox({ world, ch }: { world: GameWorld; ch: Character }) {
+  const [list, setList] = useState<MailItem[] | null>(null);
+  const [err, setErr] = useState('');
+  const load = () =>
+    void session
+      .mailbox()
+      .then((r) => {
+        setList(r.mail);
+        mailUnclaimed.value = r.unclaimed;
+        setErr('');
+      })
+      .catch((e: Error) => setErr(e.message));
+  useEffect(load, [ch.revision]);
+  const attach = (m: MailItem) => {
+    const a = m.attachments;
+    const parts = Object.entries(a.items ?? {}).map(([id, n]) => `${world.content.itemName(id)} ×${n}`);
+    if (a.gold) parts.push(`${a.gold} vàng`);
+    if (a.crystals) parts.push(`${a.crystals} Tinh Thạch`);
+    if (a.pet_ids?.length) parts.push(`${a.pet_ids.length} linh thú chờ về kho`);
+    for (const g of a.grant_pets ?? []) parts.push(`${world.content.speciesName(g.species_id)} Lv ${g.level}`);
+    return parts.join(' · ') || 'Không có đính kèm';
+  };
+  const open = (list ?? []).filter((m) => !m.claimed);
+  const done = (list ?? []).filter((m) => m.claimed);
+  return (
+    <>
+      <h2>Hòm thư</h2>
+      <p class="muted">Ô túi {ch.bag?.used ?? 0}/{ch.bag?.max ?? 48}. Thư không hết hạn; nhận được khi túi đủ chỗ.</p>
+      {err && <p class="muted">{err}</p>}
+      <div class="list" data-testid="mail-list">
+        {list === null && !err && <p class="muted">Đang tải…</p>}
+        {list !== null && open.length === 0 && <p class="muted">Không có thư chưa nhận.</p>}
+        {open.map((m) => (
+          <div class="item" key={m.id} data-testid={`mail-${m.id}`}>
+            <div class="grow">
+              <b>{m.title}</b>
+              {m.body && <div class="muted">{m.body}</div>}
+              <div>{attach(m)}</div>
+            </div>
+            <button class="btn small" data-testid={`mail-claim-${m.id}`} onClick={() => void world.intent('mail.claim', { mail_id: m.id }).then(load)}>
+              Nhận
+            </button>
+          </div>
+        ))}
+        {open.length > 1 && (
+          <button class="btn" data-testid="mail-claim-all" onClick={() => void world.intent('mail.claim_all', {}).then(load)}>
+            Nhận tất cả
+          </button>
+        )}
+        {done.length > 0 && <div class="muted">Đã nhận gần đây: {done.map((m) => m.title).join(' · ')}</div>}
+      </div>
       <Back />
     </>
   );

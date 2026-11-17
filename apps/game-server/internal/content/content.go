@@ -302,6 +302,8 @@ type Rules struct {
 	BagSlotsBase int `json:"bag_slots_base"`
 	BagSlotsMax  int `json:"bag_slots_max"`
 	SellRatioPct int `json:"sell_ratio_pct"`
+	// MailboxSoftCap: số thư chưa nhận tối đa cho thư không bắt buộc (đồ rơi); thư trả đồ/pet/quà luôn nhận.
+	MailboxSoftCap int `json:"mailbox_soft_cap"`
 	Evidence
 }
 
@@ -322,10 +324,13 @@ type Catalog struct {
 	NPCs     map[string]NPC     `json:"npcs"`
 	Items    map[string]Item    `json:"items"`
 	// Shops: quầy theo NPC + quầy Tinh Thạch (P19, data/shops/shops.json).
-	Shops   map[string]Shop   `json:"shops"`
-	Recipes map[string]Recipe `json:"recipes"`
-	Quests  map[string]Quest  `json:"quests"`
-	Rules   Rules             `json:"rules"`
+	Shops map[string]Shop `json:"shops"`
+	// Mốc Tinh Thạch và quà event (P19b); không gửi cho client.
+	Milestones map[string]Milestone `json:"-"`
+	Events     map[string]Event     `json:"-"`
+	Recipes    map[string]Recipe    `json:"recipes"`
+	Quests     map[string]Quest     `json:"quests"`
+	Rules      Rules                `json:"rules"`
 	// LegacySpecies ánh xạ id loài trước P11 sang id chuẩn (tùy chọn, chỉ để chuyển save cũ).
 	LegacySpecies map[string]string `json:"-"`
 }
@@ -350,7 +355,7 @@ func LoadFS(root fs.FS) (*Catalog, error) {
 	for _, v := range []struct {
 		p string
 		v any
-	}{{"pets/species.json", &c.Species}, {"skills/skills.json", &c.Skills}, {"skills/statuses.json", &c.Statuses}, {"pets/races.json", &c.Races}, {"npcs/npcs.json", &c.NPCs}, {"items/items.json", &c.Items}, {"recipes/recipes.json", &c.Recipes}, {"quests/quests.json", &c.Quests}, {"balance/rules.json", &c.Rules}, {"shops/shops.json", &c.Shops}} {
+	}{{"pets/species.json", &c.Species}, {"skills/skills.json", &c.Skills}, {"skills/statuses.json", &c.Statuses}, {"pets/races.json", &c.Races}, {"npcs/npcs.json", &c.NPCs}, {"items/items.json", &c.Items}, {"recipes/recipes.json", &c.Recipes}, {"quests/quests.json", &c.Quests}, {"balance/rules.json", &c.Rules}, {"shops/shops.json", &c.Shops}, {"milestones/milestones.json", &c.Milestones}, {"events/events.json", &c.Events}} {
 		if e := read(root, v.p, v.v); e != nil {
 			return nil, e
 		}
@@ -552,6 +557,9 @@ func (c *Catalog) validateEffects() error {
 		}
 	}
 	if err := c.validateItems(); err != nil {
+		return err
+	}
+	if err := c.validateEventsAndMilestones(); err != nil {
 		return err
 	}
 	for id, sp := range c.Species {

@@ -74,6 +74,7 @@ func (c *LocalConn) Handle(ctx context.Context, raw []byte) (out []byte, closed 
 		if err != nil {
 			return nil, true
 		}
+		c.s.deliverEvents(ctx, id, initial)
 		p, err := c.s.stateEnvelope(m, initial, false)
 		if err != nil {
 			return nil, true

@@ -22,6 +22,9 @@ type Pet struct {
 	Refinement int    `json:"refinement"`
 	Appraised  bool   `json:"appraised"`
 	Retired    bool   `json:"retired"`
+	// HeldByMail: id thư đang giữ pet (P19-R03b, pet bố mẹ khôi phục khi kho đầy). Pet đang chờ thư
+	// không ra trận, không vào đội, không dung hợp/thả/giao dịch; nhận thư chỉ gỡ cờ.
+	HeldByMail string `json:"held_by_mail,omitempty"`
 	// Grades: bậc tăng trưởng đã chốt cho 6 chỉ số (D/C/B/A/S/SS/Perfect), tạo một lần khi tạo pet/trứng
 	// và không bao giờ đổi khi lên cấp hay vào trận (P11 §1). Ẩn với người chơi đến khi giám định.
 	Grades map[string]string `json:"grades,omitempty"`
@@ -57,3 +60,6 @@ func (p *Pet) Rank(skill string) int {
 	}
 	return 1
 }
+
+// Usable: pet còn dùng được (chưa retire, không đang chờ trong hòm thư).
+func (p *Pet) Usable() bool { return !p.Retired && p.HeldByMail == "" }

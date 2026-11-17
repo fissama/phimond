@@ -4,7 +4,7 @@ import type { Batch, Session } from '../net/session.ts';
 import { Engine, type Pick } from '../render/engine.ts';
 import { atlasPageUrls, prefetch, hd2dUrl } from '../render/assets.ts';
 import { settings } from '../state/settings.ts';
-import { battleResultOpen, closeOverlay, fatal, loading, overlay, pushLog, toast } from '../state/ui.ts';
+import { battleResultOpen, closeOverlay, fatal, loading, mailUnclaimed, overlay, pushLog, toast } from '../state/ui.ts';
 import { sfx } from '../ui/sound.ts';
 import { chebyshev, type Cell, type Direction } from '../world/coords.ts';
 import { Mover } from '../world/mover.ts';
@@ -47,6 +47,7 @@ export class GameWorld {
     this.engine.setQuality(settings.value.quality);
     this.engine.setFpsCap(settings.value.fps);
     this.unsub.push(this.session.onBatch((b) => void this.onBatch(b)));
+    this.refreshMail();
     this.unsub.push(
       effect(() => {
         const s = settings.value;
@@ -104,12 +105,21 @@ export class GameWorld {
     this.hidden = { ...ch.spawn_hidden };
   }
 
+  /** P19: đếm thư chưa nhận (lỗi mạng bỏ qua, lần sau thử lại). */
+  refreshMail(): void {
+    void this.session
+      .mailbox()
+      .then((r) => (mailUnclaimed.value = r.unclaimed))
+      .catch(() => undefined);
+  }
+
   private async onBatch(b: Batch): Promise<void> {
     const ch = b.character;
     this.absorb(ch);
     for (const e of b.events) {
       if (ch.battle || e.type === 'battle_start' || e.type === 'battle_capture' || ['damage', 'heal', 'miss', 'skill_cast', 'status_applied', 'defend'].includes(e.type)) continue;
       if (e.type === 'npc_dialogue') continue;
+      if (e.type === 'mail_new') this.refreshMail();
       if (e.type === 'quest_complete' || e.type === 'quest_accept') sfx('level');
       else if (e.type === 'item_spend' || e.type === 'pet_heal') sfx('magic');
       else if (e.type === 'currency_gain' && !b.presentation?.completed_battle) sfx('coin');

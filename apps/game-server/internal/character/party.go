@@ -14,7 +14,7 @@ func (c *Character) EffectiveParty() []string {
 	alive := map[string]bool{}
 	var order []string
 	for _, p := range c.Pets {
-		if !p.Retired {
+		if p.Usable() {
 			alive[p.ID] = true
 			order = append(order, p.ID)
 		}

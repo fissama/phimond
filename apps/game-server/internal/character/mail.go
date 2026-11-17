@@ -1,0 +1,244 @@
+package character
+
+import (
+	"errors"
+	"fmt"
+	"phimond/server/internal/inventory"
+	"phimond/server/internal/mail"
+	"strings"
+)
+
+// P19b — hòm thư phía luật chơi (thiết kế §10). Thư lưu ở bảng riêng qua mail.Tx; mọi thao tác thư
+// được ghi cùng commit với state + receipt, nên retry/reconnect không tạo/nhận thư hai lần.
+
+var errMailUnavailable = errors.New("Hòm thư chưa sẵn sàng, hãy thử lại")
+
+const defaultMailboxSoftCap = 100
+
+func (e *Engine) mailSoftCap() int {
+	if n := e.Data.Rules.MailboxSoftCap; n > 0 {
+		return n
+	}
+	return defaultMailboxSoftCap
+}
+
+// sendMail tạo một thư mới cho nhân vật. Thư không bắt buộc (must_deliver=false) bị bỏ khi hòm thư vượt
+// trần mềm; khi đó trả ok=false để người gọi báo ở chat hệ thống.
+func (e *Engine) sendMail(c *Character, d mail.Draft) (ok bool, err error) {
+	if c.box == nil {
+		return false, errMailUnavailable
+	}
+	if !d.MustDeliver {
+		rows, err := c.box.Unclaimed()
+		if err != nil {
+			return false, err
+		}
+		if len(rows) >= e.mailSoftCap() {
+			return false, nil
+		}
+	}
+	d.ID = c.id("mail")
+	d.CharacterID = c.ID
+	if d.SourceKey == "" {
+		d.SourceKey = "auto:" + d.ID
+	}
+	return true, c.box.Send(d)
+}
+
+// deliverItems đưa đồ vào túi; phần không vừa đi vào thư (quest/trả đồ: luôn nhận; đồ rơi: gộp vào thư
+// "Đồ chờ do túi đầy" đang mở). Không có hòm thư thì phần dư làm lệnh bị từ chối (không mất đồ).
+func (e *Engine) deliverItems(c *Character, items map[string]int, kind, key, title string) ([]Event, error) {
+	fits, rest := inventory.Fit(c.Inventory, e.Data.Items, items, e.bagCapacity(c), 0)
+	if len(rest) > 0 && c.box == nil {
+		return nil, errBagFull(inventory.Need(c.Inventory, e.Data.Items, items, e.bagCapacity(c), 0))
+	}
+	inventory.Add(c.Inventory, fits)
+	if len(rest) == 0 {
+		return nil, nil
+	}
+	names := e.itemList(rest)
+	if kind == mail.KindOverflow {
+		rows, err := c.box.Unclaimed()
+		if err != nil {
+			return nil, err
+		}
+		for _, r := range rows {
+			if r.Kind == mail.KindOverflow {
+				if err := c.box.Merge(r.ID, rest); err != nil {
+					return nil, err
+				}
+				return []Event{event("mail_new", "Túi đầy: "+names+" đã vào hòm thư")}, nil
+			}
+		}
+		ok, err := e.sendMail(c, mail.Draft{Kind: mail.KindOverflow, Title: "Đồ chờ do túi đầy", Body: "Đồ nhận được khi túi đầy. Dọn túi rồi nhận lại ở đây.", Attach: mail.Attachments{Items: rest}})
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			return []Event{event("item_lost", "Túi và hòm thư đều đầy: "+names+" bị bỏ")}, nil
+		}
+		return []Event{event("mail_new", "Túi đầy: "+names+" đã vào hòm thư")}, nil
+	}
+	if _, err := e.sendMail(c, mail.Draft{Kind: kind, SourceKey: key, Title: title, Body: "Túi đầy nên phần này được gửi vào hòm thư.", Attach: mail.Attachments{Items: rest}, MustDeliver: true}); err != nil {
+		return nil, err
+	}
+	return []Event{event("mail_new", "Túi đầy: "+names+" đã vào hòm thư")}, nil
+}
+
+func (e *Engine) itemList(items map[string]int) string {
+	parts := []string{}
+	for _, id := range sortedKeys(items) {
+		name := id
+		if it, ok := e.Data.Items[id]; ok {
+			name = it.Name
+		}
+		parts = append(parts, fmt.Sprintf("%s ×%d", name, items[id]))
+	}
+	return strings.Join(parts, ", ")
+}
+
+// claimOne áp một thư vào state: kiểm đủ ô cho TOÀN BỘ đính kèm, nhận trọn thư hoặc không nhận gì.
+func (e *Engine) claimOne(c *Character, r mail.Row) ([]Event, error) {
+	a := r.Attach
+	if need := inventory.Need(c.Inventory, e.Data.Items, a.Items, e.bagCapacity(c), 0); need > 0 {
+		return nil, errBagFull(need)
+	}
+	for id := range a.Items {
+		if _, ok := e.Data.Items[id]; !ok {
+			return nil, fmt.Errorf("Thư chứa vật phẩm không còn trong danh mục")
+		}
+	}
+	for _, g := range a.GrantPets {
+		if _, ok := e.Data.Species[g.SpeciesID]; !ok || g.Level < 1 {
+			return nil, fmt.Errorf("Thư chứa linh thú không hợp lệ")
+		}
+	}
+	if len(a.EquipmentIDs) > 0 {
+		return nil, fmt.Errorf("Trang bị chưa mở ở bản này")
+	}
+	ev := []Event{event("mail_claim", "Đã nhận thư: "+r.Title)}
+	inventory.Add(c.Inventory, a.Items)
+	if len(a.Items) > 0 {
+		ev = append(ev, event("item_gain", e.itemList(a.Items)))
+	}
+	if a.Gold > 0 {
+		c.Gold += a.Gold
+		ev = append(ev, currencyEvent("gold", a.Gold, "mail:"+r.Kind, r.ID, c.Gold, fmt.Sprintf("Received %d gold", a.Gold)))
+	}
+	if a.Crystals > 0 {
+		c.Crystals += a.Crystals
+		ev = append(ev, currencyEvent("crystals", a.Crystals, "mail:"+r.Kind, r.ID, c.Crystals, fmt.Sprintf("Nhận %d Tinh Thạch", a.Crystals)))
+	}
+	for _, id := range a.PetIDs {
+		found := false
+		for _, p := range c.Pets {
+			if p.ID == id && p.HeldByMail == r.ID {
+				p.HeldByMail = ""
+				found = true
+				ev = append(ev, event("pet_return", p.Name+" đã về kho"))
+			}
+		}
+		if !found {
+			return nil, fmt.Errorf("Linh thú trong thư không còn")
+		}
+	}
+	for _, g := range a.GrantPets {
+		p := e.NewPet(c, g.SpeciesID, g.Level)
+		c.Pets = append(c.Pets, p)
+		ev = append(ev, event("pet_gain", p.Name+" đã đến"))
+	}
+	if err := c.box.Claim(r.ID); err != nil {
+		return nil, err
+	}
+	return ev, nil
+}
+
+func (e *Engine) mailClaim(c *Character, id string) ([]Event, error) {
+	if c.box == nil {
+		return nil, errMailUnavailable
+	}
+	rows, err := c.box.Unclaimed()
+	if err != nil {
+		return nil, err
+	}
+	for _, r := range rows {
+		if r.ID == id {
+			return e.claimOne(c, r)
+		}
+	}
+	return nil, fmt.Errorf("Thư không tồn tại hoặc đã nhận")
+}
+
+// mailClaimAll nhận lần lượt thư cũ → mới, dừng ở thư đầu tiên không vừa.
+func (e *Engine) mailClaimAll(c *Character) ([]Event, error) {
+	if c.box == nil {
+		return nil, errMailUnavailable
+	}
+	rows, err := c.box.Unclaimed()
+	if err != nil {
+		return nil, err
+	}
+	var ev []Event
+	for _, r := range rows {
+		got, err := e.claimOne(c, r)
+		if err != nil {
+			if len(ev) == 0 {
+				return nil, err
+			}
+			ev = append(ev, event("mail_stop", "Dừng nhận: "+err.Error()))
+			break
+		}
+		ev = append(ev, got...)
+	}
+	if len(ev) == 0 {
+		return nil, fmt.Errorf("Không có thư nào để nhận")
+	}
+	return ev, nil
+}
+
+// checkMilestones gửi thư thưởng mốc (Tinh Thạch, D29) khi điều kiện vừa thỏa; mỗi mốc một lần/nhân vật.
+func (e *Engine) checkMilestones(c *Character) []Event {
+	var ev []Event
+	for _, id := range e.Data.MilestoneIDs() {
+		if c.Milestones[id] {
+			continue
+		}
+		m := e.Data.Milestones[id]
+		if !e.milestoneMet(c, m.Kind, m.Value) {
+			continue
+		}
+		if c.Milestones == nil {
+			c.Milestones = map[string]bool{}
+		}
+		c.Milestones[id] = true
+		if _, err := e.sendMail(c, mail.Draft{Kind: mail.KindMilestone, SourceKey: "milestone:" + id, Title: m.Title, Body: m.Body, MustDeliver: true,
+			Attach: mail.Attachments{Items: m.Items, Crystals: m.Crystals, Gold: m.Gold}}); err != nil {
+			delete(c.Milestones, id) // thử lại ở lệnh sau
+			continue
+		}
+		ev = append(ev, event("mail_new", "Đạt mốc: "+m.Title))
+	}
+	return ev
+}
+
+func (e *Engine) milestoneMet(c *Character, kind string, value int) bool {
+	switch kind {
+	case "trainer_level":
+		return c.Level >= value
+	case "pet_generation":
+		for _, p := range c.Pets {
+			if p.Generation >= value {
+				return true
+			}
+		}
+	case "pet_star":
+		for _, p := range c.Pets {
+			if p.Star >= value {
+				return true
+			}
+		}
+	case "pets_owned":
+		return len(c.Pets) >= value
+	}
+	return false
+}

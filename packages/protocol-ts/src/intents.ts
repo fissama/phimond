@@ -37,6 +37,9 @@ export interface IntentMap {
   'item.sell': { item_id: string; quantity: number; npc_id?: string };
   /** P19: bỏ đồ khỏi túi (đồ nhiệm vụ không bỏ được). */
   'item.discard': { item_id: string; quantity: number };
+  /** P19: nhận một thư (trọn thư hoặc không); mail.claim_all nhận lần lượt cũ → mới. */
+  'mail.claim': { mail_id: string };
+  'mail.claim_all': Record<string, never>;
   'arena.challenge': Record<string, never>;
   'battle.action': { battle_id: string; turn: number; choice: BattleChoice; skill_id?: string; item_id?: string; target_id?: string };
 }

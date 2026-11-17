@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"phimond/server/internal/battle"
 	"phimond/server/internal/content"
+	"phimond/server/internal/mail"
 	"phimond/server/internal/pet"
 	"sort"
 	"time"
@@ -106,6 +107,10 @@ type Character struct {
 	SpawnHidden map[string]int64 `json:"spawn_hidden,omitempty"`
 	// BagSlots: số ô túi đã mở rộng (P19); 0 = mặc định rules.bag_slots_base. Túi vẫn là Inventory map[string]int.
 	BagSlots int `json:"bag_slots,omitempty"`
+	// Milestones: mốc Tinh Thạch đã nhận (P19, một lần mỗi nhân vật).
+	Milestones map[string]bool `json:"milestones,omitempty"`
+	// box: hòm thư trong giao dịch đang áp (không lưu).
+	box mail.Tx
 }
 
 // Battle is the live battle aggregate. The Commands and Events slices still
@@ -156,6 +161,7 @@ type Intent struct {
 	MapID     string `json:"map_id,omitempty"`
 	Name      string `json:"name,omitempty"`
 	Gender    string `json:"gender,omitempty"`
+	MailID    string `json:"mail_id,omitempty"`
 }
 
 // Engine is the orchestrator over the content catalog. Methods on *Engine
@@ -189,6 +195,9 @@ func (c *Character) id(kind string) string {
 func findPet(c *Character, id string) (*pet.Pet, error) {
 	for _, p := range c.Pets {
 		if p.ID == id && !p.Retired {
+			if p.HeldByMail != "" {
+				return nil, fmt.Errorf("%s đang chờ trong hòm thư", p.Name)
+			}
 			return p, nil
 		}
 	}

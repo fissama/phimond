@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"phimond/server/internal/character"
 	"phimond/server/internal/content"
+	"phimond/server/internal/mail"
 	"phimond/server/internal/persistence"
 	"strings"
 	"sync"
@@ -23,6 +24,22 @@ type memoryStore struct {
 	saveStarted, saveRelease                        chan struct{}
 	uncertainSave                                   bool
 	saves, auths, receiptReads                      int
+	mail                                            *mail.Memory
+}
+
+func (m *memoryStore) ListMail(_ context.Context, id string, recent int) ([]mail.Row, error) {
+	if m.mail == nil {
+		return nil, nil
+	}
+	return m.mail.List(id, recent), nil
+}
+func (m *memoryStore) InsertMail(_ context.Context, d mail.Draft) error {
+	m.Lock()
+	defer m.Unlock()
+	if m.mail == nil {
+		m.mail = mail.NewMemory()
+	}
+	return m.mail.Insert(d)
 }
 
 func (m *memoryStore) Register(context.Context, string, string, func(string) (json.RawMessage, error)) (string, string, error) {
@@ -94,18 +111,25 @@ func (m *memoryStore) Checkpoint(_ context.Context, _ string, base int, raw json
 	}
 	return nil
 }
-func (m *memoryStore) Mutate(_ context.Context, _, id string, fn func(json.RawMessage) (json.RawMessage, []persistence.AuditEvent, error)) (json.RawMessage, error) {
+func (m *memoryStore) MutateMail(_ context.Context, _, id string, fn func(json.RawMessage, mail.Tx) (json.RawMessage, []persistence.AuditEvent, error)) (json.RawMessage, error) {
 	m.Lock()
 	defer m.Unlock()
 	if m.receipts[id] {
 		return m.raw, nil
 	}
-	next, _, err := fn(m.raw)
+	if m.mail == nil {
+		m.mail = mail.NewMemory()
+	}
+	box := m.mail.Begin("hero")
+	next, _, err := fn(m.raw, box)
 	if err != nil {
 		return nil, err
 	}
 	if m.failAction {
 		return nil, errors.New("rollback")
+	}
+	if err := box.Commit(); err != nil {
+		return nil, err
 	}
 	m.raw = next
 	m.receipts[id] = true

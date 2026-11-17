@@ -40,7 +40,7 @@ export function toast(text: string, ms = 2200): void {
 /** Lớp phủ đang mở trên world. Mọi lớp phủ đều dừng di chuyển (P01-R03). */
 export type Overlay =
   | { kind: 'none' }
-  | { kind: 'menu'; page: 'root' | 'pets' | 'bag' | 'quests' | 'settings'; pet?: string }
+  | { kind: 'menu'; page: 'root' | 'pets' | 'bag' | 'quests' | 'mail' | 'settings'; pet?: string }
   | { kind: 'npc'; npcId: string; line: string }
   | { kind: 'pedestal'; index: number }
   | { kind: 'pillar' };
@@ -58,3 +58,6 @@ export const battleResultOpen = signal(false);
 
 /** Lỗi không chơi tiếp được (vd server bản cũ): hiện toàn màn hình với hướng dẫn. */
 export const fatal = signal<string | null>(null);
+
+/** P19: số thư chưa nhận (cập nhật khi mở hòm thư hoặc khi server báo có thư mới). */
+export const mailUnclaimed = signal(0);

@@ -8,6 +8,7 @@ import (
 	"errors"
 	"log"
 	"phimond/server/internal/character"
+	"phimond/server/internal/mail"
 	"phimond/server/internal/persistence"
 	"sync"
 	"time"
@@ -215,8 +216,8 @@ func (s *Server) applyLive(ctx context.Context, id string, m envelope, fresh ...
 	}
 	applied := false
 	mutationStarted := time.Now()
-	updated, err := s.Store.Mutate(ctx, id, m.RequestID, func(raw json.RawMessage) (json.RawMessage, []persistence.AuditEvent, error) {
-		next, events, err := s.applyGame(raw, m)
+	updated, err := s.Store.MutateMail(ctx, id, m.RequestID, func(raw json.RawMessage, box mail.Tx) (json.RawMessage, []persistence.AuditEvent, error) {
+		next, events, err := s.applyGameTx(raw, m, box)
 		applied = err == nil
 		return next, events, err
 	})
@@ -235,12 +236,16 @@ func (s *Server) applyLive(ctx context.Context, id string, m envelope, fresh ...
 	return e.raw, nil
 }
 func (s *Server) applyGame(raw json.RawMessage, m envelope) (json.RawMessage, []persistence.AuditEvent, error) {
+	return s.applyGameTx(raw, m, nil)
+}
+
+func (s *Server) applyGameTx(raw json.RawMessage, m envelope, box mail.Tx) (json.RawMessage, []persistence.AuditEvent, error) {
 	var c character.Character
 	if err := json.Unmarshal(raw, &c); err != nil {
 		return nil, nil, err
 	}
 	applyStarted := time.Now()
-	events, err := s.Game.Apply(&c, m.Op, m.Data)
+	events, err := s.Game.ApplyTx(&c, m.Op, m.Data, box)
 	s.metrics.observe("apply", m.Op, time.Since(applyStarted), err != nil)
 	if err != nil {
 		return nil, nil, &domainError{err}

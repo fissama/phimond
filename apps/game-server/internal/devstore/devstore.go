@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"phimond/server/internal/mail"
 	"phimond/server/internal/persistence"
 	"regexp"
 	"sync"
@@ -25,13 +26,14 @@ type Store struct {
 	chars    map[string]json.RawMessage
 	receipts map[string]map[string]bool
 	resets   map[string]string // mã đặt lại -> username
+	mail     *mail.Memory
 }
 
 type account struct{ id, username, password, email string }
 
 // New tạo kho rỗng.
 func New() *Store {
-	return &Store{accounts: map[string]*account{}, tokens: map[string]string{}, owner: map[string]string{}, slots: map[string][]string{}, chars: map[string]json.RawMessage{}, receipts: map[string]map[string]bool{}, resets: map[string]string{}}
+	return &Store{accounts: map[string]*account{}, tokens: map[string]string{}, owner: map[string]string{}, slots: map[string][]string{}, chars: map[string]json.RawMessage{}, receipts: map[string]map[string]bool{}, resets: map[string]string{}, mail: mail.NewMemory()}
 }
 
 func randHex(n int) string {
@@ -130,14 +132,23 @@ func (m *Store) Checkpoint(_ context.Context, id string, _ int, next json.RawMes
 	return nil
 }
 
-func (m *Store) Mutate(_ context.Context, id, requestID string, fn func(json.RawMessage) (json.RawMessage, []persistence.AuditEvent, error)) (json.RawMessage, error) {
+func (m *Store) Mutate(ctx context.Context, id, requestID string, fn func(json.RawMessage) (json.RawMessage, []persistence.AuditEvent, error)) (json.RawMessage, error) {
+	return m.MutateMail(ctx, id, requestID, func(raw json.RawMessage, _ mail.Tx) (json.RawMessage, []persistence.AuditEvent, error) { return fn(raw) })
+}
+
+// MutateMail: như Mutate, thao tác hòm thư chỉ ghi khi lệnh thành công.
+func (m *Store) MutateMail(_ context.Context, id, requestID string, fn func(json.RawMessage, mail.Tx) (json.RawMessage, []persistence.AuditEvent, error)) (json.RawMessage, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if m.receipts[id][requestID] {
 		return append(json.RawMessage{}, m.chars[id]...), nil
 	}
-	next, _, err := fn(m.chars[id])
+	box := m.mail.Begin(id)
+	next, _, err := fn(m.chars[id], box)
 	if err != nil {
+		return nil, err
+	}
+	if err = box.Commit(); err != nil {
 		return nil, err
 	}
 	m.chars[id] = append(json.RawMessage{}, next...)
@@ -305,3 +316,11 @@ func (m *Store) DeleteAccount(_ context.Context, token, password string) ([]stri
 	delete(m.accounts, a.username)
 	return ids, nil
 }
+
+// ListMail đọc hòm thư trong bộ nhớ.
+func (m *Store) ListMail(_ context.Context, id string, recent int) ([]mail.Row, error) {
+	return m.mail.List(id, recent), nil
+}
+
+// InsertMail gửi thư ngoài lệnh nhân vật (event/admin).
+func (m *Store) InsertMail(_ context.Context, d mail.Draft) error { return m.mail.Insert(d) }

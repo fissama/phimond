@@ -277,7 +277,7 @@ func (s *Store) DeleteAccount(ctx context.Context, token, password string) ([]st
 				return nil, e
 			}
 		}
-		for _, q := range []string{"DELETE FROM pets WHERE character_id=?", "DELETE FROM audit_events WHERE character_id=?", "DELETE FROM command_receipts WHERE character_id=?"} {
+		for _, q := range []string{"DELETE FROM pets WHERE character_id=?", "DELETE FROM audit_events WHERE character_id=?", "DELETE FROM command_receipts WHERE character_id=?", "DELETE FROM mail WHERE character_id=?", "DELETE FROM admin_grants WHERE character_id=?"} {
 			if _, e = tx.ExecContext(ctx, q, id); e != nil {
 				return nil, e
 			}

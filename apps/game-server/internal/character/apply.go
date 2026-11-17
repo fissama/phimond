@@ -1,11 +1,11 @@
 package character
 
 import (
+	"phimond/server/internal/mail"
 	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
-	"phimond/server/internal/inventory"
 )
 
 // Apply uses copy-on-success so a rejected intent cannot consume RNG,
@@ -15,6 +15,12 @@ import (
 // them out would either import cycle the dispatch back into the domain
 // packages or duplicate logic across two files.
 func (e *Engine) Apply(c *Character, op string, raw json.RawMessage) ([]Event, error) {
+	return e.ApplyTx(c, op, raw, nil)
+}
+
+// ApplyTx như Apply nhưng có hòm thư của nhân vật trong cùng giao dịch (P19). box = nil: lệnh cần thư
+// bị từ chối, phần thưởng không vừa túi bị từ chối thay vì vào thư (không bao giờ mất đồ).
+func (e *Engine) ApplyTx(c *Character, op string, raw json.RawMessage, box mail.Tx) ([]Event, error) {
 	d := Intent{}
 	if len(raw) > 0 && string(raw) != "null" {
 		decoder := json.NewDecoder(bytes.NewReader(raw))
@@ -34,7 +40,12 @@ func (e *Engine) Apply(c *Character, op string, raw json.RawMessage) ([]Event, e
 	if err = json.Unmarshal(b, &next); err != nil {
 		return nil, err
 	}
+	next.box = box
 	ev, err := e.apply(&next, op, d)
+	if err == nil && box != nil {
+		ev = append(ev, e.checkMilestones(&next)...)
+	}
+	next.box = nil
 	if err != nil {
 		return nil, err
 	}
@@ -279,19 +290,21 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 		if !ok || state == nil || state.Claimed || state.Progress < q.Count {
 			return nil, fmt.Errorf("quest is not ready for reward")
 		}
-		if need := inventory.Need(c.Inventory, e.Data.Items, q.Items, e.bagCapacity(c), 0); need > 0 {
-			return nil, errBagFull(need)
-		}
 		state.Claimed = true
 		c.Gold += q.Gold
 		e.trainerXP(c, q.XP)
-		for id, n := range q.Items {
-			c.Inventory[id] += n
+		mailEv, err := e.deliverItems(c, q.Items, mail.KindQuestOverflow, "quest:"+q.ID, "Thưởng nhiệm vụ: "+q.Name)
+		if err != nil {
+			return nil, err
 		}
 		if q.Recipe != "" && !has(c.Recipes, q.Recipe) {
 			c.Recipes = append(c.Recipes, q.Recipe)
 		}
-		return []Event{event("quest_complete", q.Name), currencyEvent("gold", q.Gold, "quest.claim", q.ID, c.Gold, fmt.Sprintf("Received %d gold", q.Gold)), event("item_gain", "Quest supplies received")}, nil
+		return append([]Event{event("quest_complete", q.Name), currencyEvent("gold", q.Gold, "quest.claim", q.ID, c.Gold, fmt.Sprintf("Received %d gold", q.Gold)), event("item_gain", "Quest supplies received")}, mailEv...), nil
+	case "mail.claim":
+		return e.mailClaim(c, d.MailID)
+	case "mail.claim_all":
+		return e.mailClaimAll(c)
 	}
 	return nil, fmt.Errorf("unknown operation %q", op)
 }

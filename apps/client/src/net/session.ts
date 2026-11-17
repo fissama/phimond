@@ -25,6 +25,17 @@ export type SendResult =
   | { ok: true; revision: number; character: Character }
   | { ok: false; message: string; reason: 'rejected' | 'offline' | 'timeout' };
 
+/** P19: một thư hệ thống (server: GET /api/mail). */
+export interface MailItem {
+  id: string;
+  kind: string;
+  title: string;
+  body: string;
+  attachments: { items?: Record<string, number>; gold?: number; crystals?: number; pet_ids?: string[]; grant_pets?: { species_id: string; level: number }[] };
+  created_at: string;
+  claimed: boolean;
+}
+
 /** Một ô nhân vật trên màn chọn nhân vật (server: GET /api/slots). */
 export interface SlotSummary {
   slot: number;
@@ -137,6 +148,14 @@ export class Session {
   async resetPassword(resetToken: string, password: string): Promise<void> {
     const res = await this.wire.request('POST', '/api/password/reset', { token: resetToken, password }).catch(() => ({ status: 0, json: null }));
     if (res.status !== 200) throw new Error(errorText(res.json, res.status));
+  }
+
+  /** P19: hòm thư hệ thống của nhân vật đang chơi (chỉ đọc; nhận thư qua intent mail.claim). */
+  async mailbox(): Promise<{ mail: MailItem[]; unclaimed: number }> {
+    const res = await this.wire.request('GET', '/api/mail', undefined, this.token).catch(() => ({ status: 0, json: null }));
+    if (res.status !== 200) throw new Error(errorText(res.json, res.status));
+    const j = res.json as { mail?: MailItem[]; unclaimed?: number };
+    return { mail: j.mail ?? [], unclaimed: j.unclaimed ?? 0 };
   }
 
   async accountInfo(): Promise<{ username: string; has_email: boolean; email: string }> {

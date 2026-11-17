@@ -14,6 +14,7 @@ import (
 	"net/http"
 	"os"
 	"phimond/server/internal/character"
+	"phimond/server/internal/mail"
 	"phimond/server/internal/persistence"
 	"strings"
 	"sync"
@@ -32,7 +33,11 @@ type Storage interface {
 	Read(context.Context, string) (json.RawMessage, error)
 	Slots(context.Context, string) ([]persistence.Slot, error)
 	OpenSlot(context.Context, string, int, func(string) (json.RawMessage, error)) (string, error)
-	Mutate(context.Context, string, string, func(json.RawMessage) (json.RawMessage, []persistence.AuditEvent, error)) (json.RawMessage, error)
+	// MutateMail: lệnh bền kèm cửa sổ hòm thư trong cùng transaction (P19b).
+	MutateMail(context.Context, string, string, func(json.RawMessage, mail.Tx) (json.RawMessage, []persistence.AuditEvent, error)) (json.RawMessage, error)
+	// ListMail/InsertMail: đọc hòm thư, gửi thư event (không đụng blob nhân vật).
+	ListMail(context.Context, string, int) ([]mail.Row, error)
+	InsertMail(context.Context, mail.Draft) error
 }
 type window struct {
 	Start time.Time
@@ -143,6 +148,7 @@ func (s *Server) Handler() http.Handler {
 		jsonResponse(w, 200, map[string]bool{"ok": true})
 	})
 	mux.HandleFunc("GET /api/slots", s.listSlots)
+	mux.HandleFunc("GET /api/mail", s.listMail)
 	mux.HandleFunc("POST /api/slots/select", s.selectSlot)
 	mux.HandleFunc("GET /api/character", func(w http.ResponseWriter, r *http.Request) {
 		c, ok := s.character(w, r)
@@ -370,6 +376,7 @@ func (s *Server) ws(w http.ResponseWriter, r *http.Request) {
 	if err != nil || !state(m, initial, false) {
 		return
 	}
+	s.deliverEvents(ctx, id, initial)
 	// Giữ kết nối: ping định kỳ để proxy/ingress không cắt WebSocket khi người chơi đứng yên.
 	go func() {
 		ticker := time.NewTicker(pingInterval)
