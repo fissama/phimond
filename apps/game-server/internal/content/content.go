@@ -304,6 +304,8 @@ type Rules struct {
 	SellRatioPct int `json:"sell_ratio_pct"`
 	// MailboxSoftCap: số thư chưa nhận tối đa cho thư không bắt buộc (đồ rơi); thư trả đồ/pet/quà luôn nhận.
 	MailboxSoftCap int `json:"mailbox_soft_cap"`
+	// EffectMaxMS: trần tổng thời gian còn lại của một hiệu ứng chia/nhân EXP (P19c).
+	EffectMaxMS int64 `json:"effect_max_ms"`
 	Evidence
 }
 
@@ -328,6 +330,8 @@ type Catalog struct {
 	// Mốc Tinh Thạch và quà event (P19b); không gửi cho client.
 	Milestones map[string]Milestone `json:"-"`
 	Events     map[string]Event     `json:"-"`
+	// Drops: bảng rơi theo map/loài (P19c); không gửi cho client.
+	Drops Drops `json:"-"`
 	Recipes    map[string]Recipe    `json:"recipes"`
 	Quests     map[string]Quest     `json:"quests"`
 	Rules      Rules                `json:"rules"`
@@ -355,7 +359,7 @@ func LoadFS(root fs.FS) (*Catalog, error) {
 	for _, v := range []struct {
 		p string
 		v any
-	}{{"pets/species.json", &c.Species}, {"skills/skills.json", &c.Skills}, {"skills/statuses.json", &c.Statuses}, {"pets/races.json", &c.Races}, {"npcs/npcs.json", &c.NPCs}, {"items/items.json", &c.Items}, {"recipes/recipes.json", &c.Recipes}, {"quests/quests.json", &c.Quests}, {"balance/rules.json", &c.Rules}, {"shops/shops.json", &c.Shops}, {"milestones/milestones.json", &c.Milestones}, {"events/events.json", &c.Events}} {
+	}{{"pets/species.json", &c.Species}, {"skills/skills.json", &c.Skills}, {"skills/statuses.json", &c.Statuses}, {"pets/races.json", &c.Races}, {"npcs/npcs.json", &c.NPCs}, {"items/items.json", &c.Items}, {"recipes/recipes.json", &c.Recipes}, {"quests/quests.json", &c.Quests}, {"balance/rules.json", &c.Rules}, {"shops/shops.json", &c.Shops}, {"milestones/milestones.json", &c.Milestones}, {"events/events.json", &c.Events}, {"drops/drops.json", &c.Drops}} {
 		if e := read(root, v.p, v.v); e != nil {
 			return nil, e
 		}
@@ -560,6 +564,9 @@ func (c *Catalog) validateEffects() error {
 		return err
 	}
 	if err := c.validateEventsAndMilestones(); err != nil {
+		return err
+	}
+	if err := c.validateDrops(); err != nil {
 		return err
 	}
 	for id, sp := range c.Species {

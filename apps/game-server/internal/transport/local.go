@@ -53,7 +53,7 @@ func (c *LocalConn) Handle(ctx context.Context, raw []byte) (out []byte, closed 
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	m, err := parseEnvelope(raw)
-	if err != nil {
+	if err != nil || isSystemOp(m.Op) {
 		return errFrame("", "invalid message envelope"), false
 	}
 	if !c.authed {

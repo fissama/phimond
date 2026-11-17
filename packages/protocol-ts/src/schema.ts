@@ -116,6 +116,8 @@ export const Character = z
     server_time_ms: z.number().optional().default(0),
     // P19: số ô túi (server tính; bản cũ thiếu thì 0/48).
     bag: z.object({ used: z.number(), max: z.number() }).optional().default({ used: 0, max: 48 }),
+    /** P19c: hiệu ứng chia/nhân EXP; remaining_ms tính tới server_time_ms, chỉ trừ khi running. */
+    effects: list(z.object({ kind: z.string(), multiplier: z.number().optional().default(0), remaining_ms: z.number(), running: z.boolean().optional().default(false) }).passthrough()),
   })
   .passthrough();
 export type Character = z.infer<typeof Character>;

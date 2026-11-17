@@ -97,6 +97,8 @@ func (e *Engine) Snapshot(c *Character) map[string]any {
 	out["spawn_hidden"] = hidden
 	out["server_time_ms"] = now
 	out["bag"] = map[string]int{"used": e.bagUsed(c), "max": e.bagCapacity(c)}
+	out["effects"] = e.effectsView(c)
+	delete(out, "last_seen_ms")
 	if out["visited"] == nil {
 		out["visited"] = []string{}
 	}

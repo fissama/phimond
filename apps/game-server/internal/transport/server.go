@@ -339,10 +339,14 @@ func (s *Server) ws(w http.ResponseWriter, r *http.Request) {
 		_ = s.flushLive(flushCtx, id)
 		s.mu.Lock()
 		s.connections[id]--
-		if s.connections[id] == 0 {
+		last := s.connections[id] == 0
+		if last {
 			delete(s.connections, id)
 		}
 		s.mu.Unlock()
+		if last {
+			s.systemOp(flushCtx, id, "sys.effects_pause") // P19c: đồng hồ chia/nhân EXP dừng khi offline
+		}
 	}()
 	requestStarted := time.Now()
 	send := func(payload any) bool {
@@ -377,6 +381,7 @@ func (s *Server) ws(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.deliverEvents(ctx, id, initial)
+	s.systemOp(ctx, id, "sys.effects_resume")
 	// Giữ kết nối: ping định kỳ để proxy/ingress không cắt WebSocket khi người chơi đứng yên.
 	go func() {
 		ticker := time.NewTicker(pingInterval)
@@ -405,8 +410,8 @@ func (s *Server) ws(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		m, err = parseEnvelope(raw)
-		if err != nil {
-			if !send(map[string]any{"op": "error", "data": map[string]string{"message": "invalid message envelope"}}) {
+		if err != nil || isSystemOp(m.Op) {
+			if !send(map[string]any{"op": "error", "request_id": m.RequestID, "data": map[string]string{"message": "invalid message envelope"}}) {
 				return
 			}
 			continue

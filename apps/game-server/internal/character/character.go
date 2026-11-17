@@ -109,6 +109,9 @@ type Character struct {
 	BagSlots int `json:"bag_slots,omitempty"`
 	// Milestones: mốc Tinh Thạch đã nhận (P19, một lần mỗi nhân vật).
 	Milestones map[string]bool `json:"milestones,omitempty"`
+	// Effects: hiệu ứng thời gian chia/nhân EXP (P19c); LastSeenMS: lệnh bền gần nhất (giới hạn trừ giờ khi server sập).
+	Effects    []TimedEffect `json:"effects,omitempty"`
+	LastSeenMS int64         `json:"last_seen_ms,omitempty"`
 	// box: hòm thư trong giao dịch đang áp (không lưu).
 	box mail.Tx
 }
@@ -132,6 +135,8 @@ type Battle struct {
 	Sequence int            `json:"sequence"`
 	// StatusSeq: bộ đếm thứ tự áp trạng thái (hòa khi gỡ theo "cũ hơn").
 	StatusSeq int `json:"status_seq,omitempty"`
+	// StartedMS: lúc bắt đầu trận (P19c: hiệu ứng còn chạy lúc bắt đầu thì vẫn tính khi kết thúc).
+	StartedMS int64 `json:"started_ms,omitempty"`
 }
 
 // Intent is the request payload parsed from a single WebSocket envelope.

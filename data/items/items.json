@@ -58,5 +58,147 @@
     "schema": 2,
     "description": "Nguyên liệu chúc phúc khi dung hợp. Bán ở Phòng thú cưng.",
     "rarity": 2
+  },
+  "exp_share_30": {
+    "id": "exp_share_30",
+    "name": "Bond charm (30 min)",
+    "kind": "exp_share",
+    "price": 0,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19 (D33/D30); thời lượng/giá là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Chia EXP 30 phút chơi: 2 linh thú dự bị trong đội nhận 100% EXP mỗi trận thắng. Chỉ tính giờ khi đang online.",
+    "rarity": 2,
+    "binding": "bound",
+    "sources": [
+      "shop",
+      "event",
+      "admin",
+      "milestone"
+    ],
+    "use": {
+      "contexts": [
+        "field"
+      ],
+      "effect": {
+        "type": "timed_exp_share",
+        "duration_ms": 1800000
+      }
+    }
+  },
+  "exp_share_120": {
+    "id": "exp_share_120",
+    "name": "Bond charm (120 min)",
+    "kind": "exp_share",
+    "price": 0,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19 (D33/D30); thời lượng/giá là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Chia EXP 120 phút chơi: 2 linh thú dự bị trong đội nhận 100% EXP mỗi trận thắng. Chỉ tính giờ khi đang online.",
+    "rarity": 3,
+    "binding": "bound",
+    "sources": [
+      "crystal_shop",
+      "event",
+      "admin",
+      "milestone"
+    ],
+    "use": {
+      "contexts": [
+        "field"
+      ],
+      "effect": {
+        "type": "timed_exp_share",
+        "duration_ms": 7200000
+      }
+    }
+  },
+  "exp_boost_x2_60": {
+    "id": "exp_boost_x2_60",
+    "name": "Twin-star elixir",
+    "kind": "exp_boost",
+    "price": 0,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19 (D33/D30); thời lượng/giá là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Nhân 2 EXP từ quái trong 60 phút chơi (mọi linh thú nhận EXP). Không cộng với nhân 3: dùng mức cao hơn trước.",
+    "rarity": 3,
+    "binding": "bound",
+    "sources": [
+      "crystal_shop",
+      "event",
+      "admin",
+      "milestone"
+    ],
+    "use": {
+      "contexts": [
+        "field"
+      ],
+      "effect": {
+        "type": "timed_exp_boost",
+        "multiplier": 2,
+        "duration_ms": 3600000
+      }
+    }
+  },
+  "exp_boost_x3_60": {
+    "id": "exp_boost_x3_60",
+    "name": "Triple-star elixir",
+    "kind": "exp_boost",
+    "price": 0,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19 (D33/D30); thời lượng/giá là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Nhân 3 EXP từ quái trong 60 phút chơi (mọi linh thú nhận EXP). Không cộng với nhân 2.",
+    "rarity": 4,
+    "binding": "bound",
+    "sources": [
+      "crystal_shop",
+      "event",
+      "admin",
+      "milestone"
+    ],
+    "use": {
+      "contexts": [
+        "field"
+      ],
+      "effect": {
+        "type": "timed_exp_boost",
+        "multiplier": 3,
+        "duration_ms": 3600000
+      }
+    }
+  },
+  "bag_slots_8": {
+    "id": "bag_slots_8",
+    "name": "Satchel extension",
+    "kind": "expansion",
+    "price": 0,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19 (D33/D30); thời lượng/giá là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Mở rộng túi thêm 8 ô (tối đa 96 ô). Dùng ngay khi bấm.",
+    "rarity": 3,
+    "binding": "bound",
+    "sources": [
+      "crystal_shop",
+      "event",
+      "admin",
+      "milestone"
+    ],
+    "use": {
+      "contexts": [
+        "field"
+      ],
+      "effect": {
+        "type": "expand_bag",
+        "slots": 8
+      }
+    }
   }
 }

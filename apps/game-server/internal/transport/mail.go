@@ -4,10 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log"
 	"net/http"
 	"phimond/server/internal/character"
 	"phimond/server/internal/mail"
+	"strings"
 	"time"
 )
 
@@ -67,5 +69,27 @@ func (s *Server) deliverEvents(ctx context.Context, id string, raw json.RawMessa
 		if e := s.Store.InsertMail(ctx, d); e != nil && !errors.Is(e, mail.ErrDuplicate) {
 			log.Printf("event mail %s → %s: %v", evID, id, e)
 		}
+	}
+}
+
+// isSystemOp: lệnh nội bộ (tiền tố "sys.") chỉ server tự gọi; client gửi lên bị từ chối.
+func isSystemOp(op string) bool { return strings.HasPrefix(op, "sys.") }
+
+// systemOp chạy một lệnh hệ thống như một lệnh bền (receipt riêng mỗi lần). Bỏ qua khi nhân vật không có
+// hiệu ứng thời gian để không ghi DB thừa. Lỗi chỉ ghi log.
+func (s *Server) systemOp(ctx context.Context, id, op string) {
+	raw, err := s.readLive(ctx, id)
+	if err != nil {
+		return
+	}
+	var probe struct {
+		Effects []json.RawMessage `json:"effects"`
+	}
+	if json.Unmarshal(raw, &probe) != nil || len(probe.Effects) == 0 {
+		return
+	}
+	req := fmt.Sprintf("sys:%s:%d", op, time.Now().UnixNano())
+	if _, err := s.applyLive(ctx, id, envelope{Op: op, RequestID: req}); err != nil {
+		log.Printf("%s %s: %v", op, id, err)
 	}
 }

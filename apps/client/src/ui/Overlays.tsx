@@ -42,12 +42,13 @@ export function Overlays({ world, ch }: { world: GameWorld; ch: Character }) {
 }
 
 // ------------------------------------------------------------------ Menu
-function Menu({ page, world, ch }: { page: 'root' | 'pets' | 'bag' | 'quests' | 'mail' | 'settings'; world: GameWorld; ch: Character }) {
+function Menu({ page, world, ch }: { page: 'root' | 'pets' | 'bag' | 'quests' | 'mail' | 'crystal' | 'settings'; world: GameWorld; ch: Character }) {
   const go = (p: typeof page) => (overlay.value = { kind: 'menu', page: p });
   if (page === 'pets') return <Pets world={world} ch={ch} />;
   if (page === 'bag') return <Bag world={world} ch={ch} />;
   if (page === 'quests') return <Quests world={world} ch={ch} />;
   if (page === 'mail') return <Mailbox world={world} ch={ch} />;
+  if (page === 'crystal') return <CrystalShop world={world} ch={ch} />;
   if (page === 'settings') return <Settings />;
   return (
     <>
@@ -56,6 +57,9 @@ function Menu({ page, world, ch }: { page: 'root' | 'pets' | 'bag' | 'quests' | 
         <button class="btn" onClick={() => go('pets')}>Linh thú</button>
         <button class="btn" onClick={() => go('bag')}>Túi đồ</button>
         <button class="btn" onClick={() => go('quests')}>Nhiệm vụ</button>
+        <button class="btn" data-testid="menu-crystal" onClick={() => go('crystal')}>
+          Tiệm Tinh Thạch
+        </button>
         <button class="btn" data-testid="menu-mail" onClick={() => go('mail')}>
           Hòm thư{mailUnclaimed.value > 0 ? ` (${mailUnclaimed.value})` : ''}
         </button>
@@ -234,9 +238,11 @@ function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
   const pet = ch.pets.find((p) => p.id === ch.active_pet_id);
   const usable = (id: string) => {
     const it = itemDef(world, id);
-    if (!pet || !it) return null;
-    if (it.kind === 'heal') return pet.hp < pet.max_hp ? '' : 'HP đầy';
-    if (it.kind === 'mp') return pet.mp < pet.max_mp ? '' : 'MP đầy';
+    if (!it) return null;
+    if (it.kind === 'heal') return !pet ? null : pet.hp < pet.max_hp ? '' : 'HP đầy';
+    if (it.kind === 'mp') return !pet ? null : pet.mp < pet.max_mp ? '' : 'MP đầy';
+    // P19: chia/nhân EXP, mở rộng túi… — server quyết định được dùng hay không.
+    if (it.use?.contexts?.includes('field') && ['timed_exp_share', 'timed_exp_boost', 'expand_bag'].includes(String(it.use.effect.type))) return '';
     return null;
   };
   const bag = ch.bag ?? { used: 0, max: 48 };
@@ -247,6 +253,7 @@ function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
         Ô túi: {bag.used}/{bag.max}
         {bag.used >= bag.max ? ' · túi đầy' : ''}
       </p>
+      <EffectsLine ch={ch} />
       <div class="list">
         {items.length === 0 && <p class="muted">Túi trống.</p>}
         {items.map(([id, n]) => {
@@ -285,6 +292,52 @@ function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
       <p class="muted bag-gold">
         <i class="coin" /> {ch.gold} vàng · <span data-testid="bag-crystals">{ch.crystals ?? 0} Tinh Thạch</span>
       </p>
+      <Back />
+    </>
+  );
+}
+
+/** P19c: hiệu ứng chia/nhân EXP đang có (phút còn lại; đứng yên khi offline hoặc khi bị mức nhân cao hơn che). */
+function EffectsLine({ ch }: { ch: Character }) {
+  const fx = ch.effects ?? [];
+  if (fx.length === 0) return null;
+  return (
+    <p class="muted" data-testid="effects">
+      {fx
+        .map((f) => `${f.kind === 'exp_share' ? 'Chia EXP' : `Nhân ${f.multiplier} EXP`}: còn ${Math.ceil(f.remaining_ms / 60000)} phút${f.running ? '' : ' (tạm dừng)'}`)
+        .join(' · ')}
+    </p>
+  );
+}
+
+/** P19c: quầy Tinh Thạch (mở từ menu, không cần NPC). Tinh Thạch chỉ có từ event, admin, mốc. */
+function CrystalShop({ world, ch }: { world: GameWorld; ch: Character }) {
+  const shops = (world.content.cat as unknown as { shops?: Record<string, { stock: { item: string; price: number }[] }> }).shops ?? {};
+  const stock = shops.crystal?.stock ?? [];
+  return (
+    <>
+      <h2>Tiệm Tinh Thạch</h2>
+      <p class="muted" data-testid="crystal-balance">
+        Bạn có {ch.crystals ?? 0} Tinh Thạch. Tinh Thạch nhận từ sự kiện, quà ban quản trị và các mốc; không đổi từ vàng. Đồ mua ở đây bị khóa (không bán, không giao dịch).
+      </p>
+      <div class="list">
+        {stock.length === 0 && <p class="muted">Tiệm chưa mở.</p>}
+        {stock.map(({ item, price }) => (
+          <div class={`item rarity-${itemDef(world, item)?.rarity ?? 1}`} key={item}>
+            {iconFor(item) && <img class="icon" src={iconFor(item)!} alt="" />}
+            <div class="grow">
+              {world.content.itemName(item)}
+              <div class="muted">
+                {price} Tinh Thạch · đang có {ch.inventory[item] ?? 0}
+              </div>
+              <div class="muted">{itemDesc(world, item)}</div>
+            </div>
+            <button class="btn small" disabled={(ch.crystals ?? 0) < price} data-testid={`crystal-buy-${item}`} onClick={() => void world.intent('shop.buy', { item_id: item, quantity: 1, npc_id: 'crystal' })}>
+              Mua
+            </button>
+          </div>
+        ))}
+      </div>
       <Back />
     </>
   );

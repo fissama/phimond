@@ -44,6 +44,8 @@ func (e *Engine) ApplyTx(c *Character, op string, raw json.RawMessage, box mail.
 	ev, err := e.apply(&next, op, d)
 	if err == nil && box != nil {
 		ev = append(ev, e.checkMilestones(&next)...)
+		// Sau khi áp: resumeEffects cần giá trị của lệnh bền TRƯỚC đó để giới hạn trừ giờ khi server sập.
+		next.LastSeenMS = e.nowMS()
 	}
 	next.box = nil
 	if err != nil {
@@ -75,6 +77,13 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 		return nil, fmt.Errorf("Hãy tạo nhân vật trước")
 	}
 	e.normalizeLocation(c)
+	// Lệnh hệ thống (transport gọi khi mở/đóng phiên; client không gửi được, transport chặn tiền tố "sys.").
+	switch op {
+	case "sys.effects_resume":
+		return e.resumeEffects(c), nil
+	case "sys.effects_pause":
+		return e.pauseEffects(c), nil
+	}
 	if op == "battle.action" {
 		return e.battleAction(c, d)
 	}
@@ -230,7 +239,10 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 	case "item.use":
 		// Dùng thuốc ngoài trận cho linh thú (mặc định linh thú đang theo).
 		it, ok := e.Data.Items[d.ItemID]
-		if !ok || (it.Kind != "heal" && it.Kind != "mp") || c.Inventory[it.ID] < 1 {
+		if ok && it.Kind != "heal" && it.Kind != "mp" {
+			return e.useEffectItem(c, it)
+		}
+		if !ok || c.Inventory[it.ID] < 1 {
 			return nil, fmt.Errorf("Không dùng được vật phẩm này")
 		}
 		id := d.PetID

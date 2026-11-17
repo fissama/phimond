@@ -3,8 +3,10 @@ package transport
 import (
 	"context"
 	"encoding/json"
+	"phimond/server/internal/character"
 	"phimond/server/internal/content"
 	"phimond/server/internal/mail"
+	"strings"
 	"testing"
 	"time"
 )
@@ -73,5 +75,38 @@ func TestEventMailDeliveredOnce(t *testing.T) {
 	rows, _ := db.ListMail(ctx, "hero", 5)
 	if len(rows) != 1 || rows[0].SourceKey != "event:open" {
 		t.Fatalf("cần đúng một thư event: %+v", rows)
+	}
+}
+
+// Lệnh hệ thống "sys.*" (dừng/chạy đồng hồ chia EXP) không được nhận từ client.
+func TestClientCannotSendSystemOps(t *testing.T) {
+	s, _ := liveFixture(t)
+	c := s.NewLocalConn()
+	c.id, c.authed = "hero", true
+	out, closed := c.Handle(context.Background(), []byte(`{"op":"sys.effects_pause","request_id":"x","data":{}}`))
+	if closed || !strings.Contains(string(out), "invalid message envelope") {
+		t.Fatalf("sys op phải bị từ chối: %s", out)
+	}
+}
+
+// Đồng hồ hiệu ứng dừng/chạy qua systemOp (lệnh bền riêng), bỏ qua khi không có hiệu ứng.
+func TestSystemOpPausesEffects(t *testing.T) {
+	s, db := liveFixture(t)
+	ctx := context.Background()
+	saves := len(db.receipts)
+	s.systemOp(ctx, "hero", "sys.effects_pause")
+	if len(db.receipts) != saves {
+		t.Fatal("không có hiệu ứng thì không ghi DB")
+	}
+	var c character.Character
+	json.Unmarshal(db.raw, &c)
+	c.Effects = []character.TimedEffect{{Kind: character.EffectExpShare, RemainingMS: 600_000, RunningSinceMS: time.Now().UnixMilli() - 60_000}}
+	db.raw, _ = json.Marshal(&c)
+	s = New(db, s.Game) // phiên mới đọc lại từ DB
+	s.systemOp(ctx, "hero", "sys.effects_pause")
+	c = character.Character{}
+	json.Unmarshal(db.raw, &c)
+	if len(c.Effects) != 1 || c.Effects[0].RunningSinceMS != 0 || c.Effects[0].RemainingMS > 540_000+1000 {
+		t.Fatalf("pause phải dừng đồng hồ: %+v", c.Effects)
 	}
 }

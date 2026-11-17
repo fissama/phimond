@@ -5,6 +5,7 @@ import (
 	"math"
 	"phimond/server/internal/battle"
 	"phimond/server/internal/content"
+	"phimond/server/internal/mail"
 )
 
 // battleAction chạy trọn một vòng: chốt thứ tự theo SPD hiệu lực, người chơi và quái lần lượt hành động, xử lý DoT/hồi/hết
@@ -207,10 +208,36 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 					gold += e.Data.Rules.BattleGold
 				}
 			}
-			e.petXP(p, xp)
+			// P19c: nhân EXP áp cho mọi pet nhận EXP; chia EXP: 2 pet dự bị nhận 100% (D33), trainer và vàng không nhân.
+			share, mult, fx := e.battleExpBonus(c, b.StartedMS)
+			e.petXP(p, xp*mult)
+			if share && xp > 0 {
+				for _, id := range c.EffectiveParty() {
+					if q, err := findPet(c, id); err == nil && q.ID != p.ID {
+						e.petXP(q, xp*mult)
+					}
+				}
+			}
 			e.trainerXP(c, xp)
 			c.Gold += gold
-			emit(currencyEvent("gold", gold, "battle", b.ID, c.Gold, fmt.Sprintf("Earned %d gold and %d experience", gold, xp)))
+			msg := fmt.Sprintf("Earned %d gold and %d experience", gold, xp*mult)
+			if share {
+				msg += " (shared)"
+			}
+			emit(currencyEvent("gold", gold, "battle", b.ID, c.Gold, msg))
+			for _, x := range fx {
+				emit(x)
+			}
+			if drops := e.rollDrops(c, b, foes); len(drops) > 0 {
+				emit(event("item_gain", e.itemList(drops)))
+				got, err := e.deliverItems(c, drops, mail.KindOverflow, "", "")
+				if err != nil {
+					return nil, err
+				}
+				for _, x := range got {
+					emit(x)
+				}
+			}
 			if b.Result == "win" {
 				e.progress(c, "battle_win", enemy.SpeciesID)
 				if b.Arena {
