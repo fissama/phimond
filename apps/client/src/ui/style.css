@@ -679,3 +679,5 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
 .rarity-tag { font-size: 11px; margin-left: 6px; opacity: 0.85; }
 .rarity-tag.r2 { color: #9be09b; } .rarity-tag.r3 { color: #8fb8ff; } .rarity-tag.r4 { color: #d49bff; } .rarity-tag.r5 { color: #ffd277; }
 .btn.small.danger { border-color: #c0504d; color: #ffb3ad; }
+/* P19: chấm báo thư chưa nhận trên nút Menu/Túi đồ. */
+.mail-dot { position: absolute; top: 4px; right: 4px; width: 10px; height: 10px; border-radius: 50%; background: #e0483e; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5); }

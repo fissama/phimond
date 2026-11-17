@@ -292,6 +292,14 @@ function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
       <p class="muted bag-gold">
         <i class="coin" /> {ch.gold} vàng · <span data-testid="bag-crystals">{ch.crystals ?? 0} Tinh Thạch</span>
       </p>
+      <div class="row">
+        <button class="btn" data-testid="bag-mail" onClick={() => (overlay.value = { kind: 'menu', page: 'mail' })}>
+          Hòm thư{mailUnclaimed.value > 0 ? ` (${mailUnclaimed.value})` : ''}
+        </button>
+        <button class="btn" data-testid="bag-crystal" onClick={() => (overlay.value = { kind: 'menu', page: 'crystal' })}>
+          Tiệm Tinh Thạch
+        </button>
+      </div>
       <Back />
     </>
   );

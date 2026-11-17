@@ -5,7 +5,7 @@ import { viName } from '../game/content.ts';
 import { currentGoal } from '../game/goal.ts';
 import { partyOf } from '../game/party.ts';
 import { settings } from '../state/settings.ts';
-import { battleResultOpen, closeOverlay, log, LOG_TABS, overlay, pushLog, toasts, type LogTab } from '../state/ui.ts';
+import { battleResultOpen, closeOverlay, log, LOG_TABS, mailUnclaimed, overlay, pushLog, toasts, type LogTab } from '../state/ui.ts';
 import type { Direction } from '../world/coords.ts';
 import { session } from '../state/app.ts';
 import { PetPortrait } from './PetArt.tsx';
@@ -241,6 +241,7 @@ function MenuFan() {
     <div class={`hud-menu ${open ? 'open' : ''}`}>
       <button class="rbtn main" data-testid="menu-open" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span>Menu</span>
+        {mailUnclaimed.value > 0 && <i class="mail-dot" data-testid="mail-dot" aria-label="Có thư chưa nhận" />}
       </button>
       {open && (
         <div class="fan">
@@ -249,6 +250,7 @@ function MenuFan() {
           </button>
           <button class="rbtn bag" data-testid="menu-bag" aria-label="Túi đồ" onClick={() => go('bag')}>
             <span>Túi đồ</span>
+            {mailUnclaimed.value > 0 && <i class="mail-dot" />}
           </button>
           <button class="rbtn quest" data-testid="menu-quests" aria-label="Nhiệm vụ" onClick={() => go('quests')}>
             <span>Nhiệm vụ</span>

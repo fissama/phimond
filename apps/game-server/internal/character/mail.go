@@ -25,16 +25,22 @@ func (e *Engine) mailSoftCap() int {
 // sendMail tạo một thư mới cho nhân vật. Thư không bắt buộc (must_deliver=false) bị bỏ khi hòm thư vượt
 // trần mềm; khi đó trả ok=false để người gọi báo ở chat hệ thống.
 func (e *Engine) sendMail(c *Character, d mail.Draft) (ok bool, err error) {
+	_, ok, err = e.sendMailID(c, d)
+	return ok, err
+}
+
+// sendMailID như sendMail, trả thêm id thư (dùng khi state cần trỏ tới thư, ví dụ pet chờ thư).
+func (e *Engine) sendMailID(c *Character, d mail.Draft) (id string, ok bool, err error) {
 	if c.box == nil {
-		return false, errMailUnavailable
+		return "", false, errMailUnavailable
 	}
 	if !d.MustDeliver {
 		rows, err := c.box.Unclaimed()
 		if err != nil {
-			return false, err
+			return "", false, err
 		}
 		if len(rows) >= e.mailSoftCap() {
-			return false, nil
+			return "", false, nil
 		}
 	}
 	d.ID = c.id("mail")
@@ -42,7 +48,7 @@ func (e *Engine) sendMail(c *Character, d mail.Draft) (ok bool, err error) {
 	if d.SourceKey == "" {
 		d.SourceKey = "auto:" + d.ID
 	}
-	return true, c.box.Send(d)
+	return d.ID, true, c.box.Send(d)
 }
 
 // deliverItems đưa đồ vào túi; phần không vừa đi vào thư (quest/trả đồ: luôn nhận; đồ rơi: gộp vào thư
