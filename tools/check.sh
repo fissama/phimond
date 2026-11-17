@@ -8,6 +8,8 @@ go vet ./...
 cd "$root"
 # P01: 5 map Đợt A hợp lệ (BFS, cổng, điểm đến, NPC, điểm quái) và client mới
 python3 tools/p01/build_maps.py --check
+# P19: catalog vật phẩm (mô tả/tên tiếng Việt/icon)
+python3 tools/p19/check_items.py
 (cd "$root/apps/client" && npm run check)
 node --test tools/load_gameplay_test.mjs
 # Cổng thiết kế P13 (skill/roster candidate V7.1, review server)

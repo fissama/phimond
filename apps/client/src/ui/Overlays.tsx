@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import type { Character, Pet } from '@phimond/protocol';
+import type { Character, ItemDef, Pet } from '@phimond/protocol';
 import type { GameWorld } from '../game/world.ts';
 import { currentMap } from '../game/world.ts';
 import { ELEMENT_VI, ITEM_DESC, RACE_VI, ROLE_LABEL, ROLE_NOT_OPEN, STARTERS, viName } from '../game/content.ts';
@@ -218,41 +218,67 @@ function PetDetail({ world, ch, p, onBack }: { world: GameWorld; ch: Character; 
   );
 }
 
+/** P19: mô tả item — ưu tiên catalog server, rồi bảng client. */
+const itemDef = (world: GameWorld, id: string) => world.content.cat.items[id] as ItemDef | undefined;
+const itemDesc = (world: GameWorld, id: string) => itemDef(world, id)?.description ?? ITEM_DESC[id] ?? '';
+const RARITY_VI = ['', 'Thường', 'Khá', 'Hiếm', 'Quý', 'Huyền thoại'];
+
 function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
+  const [confirm, setConfirm] = useState<string | null>(null);
   const items = Object.entries(ch.inventory).filter(([, n]) => n > 0);
   const pet = ch.pets.find((p) => p.id === ch.active_pet_id);
   const usable = (id: string) => {
-    const it = world.content.cat.items[id] as unknown as { kind?: string } | undefined;
+    const it = itemDef(world, id);
     if (!pet || !it) return null;
     if (it.kind === 'heal') return pet.hp < pet.max_hp ? '' : 'HP đầy';
     if (it.kind === 'mp') return pet.mp < pet.max_mp ? '' : 'MP đầy';
     return null;
   };
+  const bag = ch.bag ?? { used: 0, max: 48 };
   return (
     <>
       <h2>Túi đồ</h2>
+      <p class="muted" data-testid="bag-slots">
+        Ô túi: {bag.used}/{bag.max}
+        {bag.used >= bag.max ? ' · túi đầy' : ''}
+      </p>
       <div class="list">
         {items.length === 0 && <p class="muted">Túi trống.</p>}
         {items.map(([id, n]) => {
           const u = usable(id);
+          const it = itemDef(world, id);
+          const rarity = it?.rarity ?? 1;
+          const canDrop = it ? it.discardable !== false : true;
           return (
-            <div class="item" key={id}>
+            <div class={`item rarity-${rarity}`} key={id} data-testid={`bag-${id}`}>
               <span class="slot">{iconFor(id) && <img class="icon" src={iconFor(id)!} alt="" />}</span>
               <div class="grow">
-                <b>{world.content.itemName(id)}</b> <span class="muted">×{n}</span>
-                <div class="muted">{ITEM_DESC[id] ?? ''}</div>
+                <b>{it ? world.content.itemName(id) : 'Vật phẩm cũ'}</b> <span class="muted">×{n}</span>
+                <span class={`rarity-tag r${rarity}`}>{RARITY_VI[rarity] ?? ''}</span>
+                <div class="muted">{it ? itemDesc(world, id) : 'Không còn dùng được ở bản này; có thể bỏ.'}</div>
+                {it?.binding === 'bound' && <div class="muted">Khóa: không giao dịch được.</div>}
               </div>
               {u !== null && (
                 <button class="btn small" data-testid={`use-${id}`} disabled={u !== ''} title={u || undefined} onClick={() => void world.intent('item.use', { item_id: id })}>
                   {u || 'Dùng'}
                 </button>
               )}
+              {canDrop &&
+                (confirm === id ? (
+                  <button class="btn small danger" data-testid={`discard-confirm-${id}`} onClick={() => (setConfirm(null), void world.intent('item.discard', { item_id: id, quantity: n }))}>
+                    Bỏ hết?
+                  </button>
+                ) : (
+                  <button class="btn small" data-testid={`discard-${id}`} onClick={() => setConfirm(id)}>
+                    Bỏ
+                  </button>
+                ))}
             </div>
           );
         })}
       </div>
       <p class="muted bag-gold">
-        <i class="coin" /> {ch.gold} vàng
+        <i class="coin" /> {ch.gold} vàng · <span data-testid="bag-crystals">{ch.crystals ?? 0} Tinh Thạch</span>
       </p>
       <Back />
     </>
@@ -489,7 +515,7 @@ function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: str
           </button>
         </div>
       )}
-      {tab === 'shop' && <Shop world={world} ch={ch} />}
+      {tab === 'shop' && <Shop world={world} ch={ch} npcId={npcId} />}
       {tab === 'learn' && <Learn world={world} ch={ch} />}
       {tab === 'quest' && <QuestDesk world={world} ch={ch} npcId={npcId} />}
       <div class="row">
@@ -523,29 +549,67 @@ function Typed({ text }: { text: string }) {
   );
 }
 
-function Shop({ world, ch }: { world: GameWorld; ch: Character }) {
-  const items = Object.values(world.content.cat.items) as { id: string; name: string; price?: number; kind?: string }[];
+function Shop({ world, ch, npcId }: { world: GameWorld; ch: Character; npcId: string }) {
+  const [mode, setMode] = useState<'buy' | 'sell'>('buy');
+  const shops = (world.content.cat as unknown as { shops?: Record<string, { currency: string; stock: { item: string; price: number }[] }> }).shops ?? {};
+  const legacy = Object.values(world.content.cat.items)
+    .filter((i) => (i.price ?? 0) > 0)
+    .map((i) => ({ item: i.id, price: i.price ?? 0 }));
+  const stock = shops[npcId]?.stock ?? legacy;
+  const sellable = Object.entries(ch.inventory).filter(([id, n]) => {
+    const it = itemDef(world, id);
+    return n > 0 && it && it.binding !== 'bound' && (it.sell_price ?? 0) > 0;
+  });
   return (
-    <div class="list">
-      {items
-        .filter((i) => (i.price ?? 0) > 0)
-        .map((i) => (
-          <div class="item" key={i.id}>
-            {iconFor(i.id) && <img class="icon" src={iconFor(i.id)!} alt="" />}
+    <div class="list" data-testid="shop-panel">
+      <div class="seg">
+        <button class={`tab ${mode === 'buy' ? 'on' : ''}`} data-testid="shop-mode-buy" onClick={() => setMode('buy')}>
+          Mua
+        </button>
+        <button class={`tab ${mode === 'sell' ? 'on' : ''}`} data-testid="shop-mode-sell" onClick={() => setMode('sell')}>
+          Bán
+        </button>
+        <span class="muted">Ô túi {ch.bag?.used ?? 0}/{ch.bag?.max ?? 48}</span>
+      </div>
+      {mode === 'buy' &&
+        stock.map(({ item, price }) => (
+          <div class="item" key={item}>
+            {iconFor(item) && <img class="icon" src={iconFor(item)!} alt="" />}
             <div class="grow">
-              {i.name}
+              {world.content.itemName(item)}
               <div class="muted">
-                {i.price} vàng · đang có {ch.inventory[i.id] ?? 0}
+                {price} vàng · đang có {ch.inventory[item] ?? 0}
               </div>
+              <div class="muted">{itemDesc(world, item)}</div>
             </div>
-            <button class="btn small" disabled={ch.gold < (i.price ?? 0)} data-testid={`buy-${i.id}`} onClick={() => void world.intent('shop.buy', { item_id: i.id, quantity: 1 })}>
+            <button class="btn small" disabled={ch.gold < price} data-testid={`buy-${item}`} onClick={() => void world.intent('shop.buy', { item_id: item, quantity: 1, npc_id: npcId })}>
               Mua 1
             </button>
-            <button class="btn small" disabled={ch.gold < (i.price ?? 0) * 5} onClick={() => void world.intent('shop.buy', { item_id: i.id, quantity: 5 })}>
+            <button class="btn small" disabled={ch.gold < price * 5} onClick={() => void world.intent('shop.buy', { item_id: item, quantity: 5, npc_id: npcId })}>
               Mua 5
             </button>
           </div>
         ))}
+      {mode === 'sell' && sellable.length === 0 && <p class="muted">Không có món nào bán được.</p>}
+      {mode === 'sell' &&
+        sellable.map(([id, n]) => {
+          const sp = itemDef(world, id)?.sell_price ?? 0;
+          return (
+            <div class="item" key={id}>
+              {iconFor(id) && <img class="icon" src={iconFor(id)!} alt="" />}
+              <div class="grow">
+                {world.content.itemName(id)} <span class="muted">×{n}</span>
+                <div class="muted">Bán lại {sp} vàng/món</div>
+              </div>
+              <button class="btn small" data-testid={`sell-${id}`} onClick={() => void world.intent('item.sell', { item_id: id, quantity: 1, npc_id: npcId })}>
+                Bán 1
+              </button>
+              <button class="btn small" onClick={() => void world.intent('item.sell', { item_id: id, quantity: n, npc_id: npcId })}>
+                Bán hết
+              </button>
+            </div>
+          );
+        })}
     </div>
   );
 }

@@ -78,7 +78,7 @@ func (e *Engine) learnSkill(c *Character, d Intent) ([]Event, error) {
 	if relearn {
 		msg += " (relearned)"
 	}
-	return []Event{event("pet_learn", msg), event("currency_spend", fmt.Sprintf("Skill tuition paid: %d gold", price))}, nil
+	return []Event{event("pet_learn", msg), currencyEvent("gold", -price, "pet.learn", s.ID, c.Gold, fmt.Sprintf("Skill tuition paid: %d gold", price))}, nil
 }
 
 func (e *Engine) upgradeSkill(c *Character, d Intent) ([]Event, error) {
@@ -116,7 +116,7 @@ func (e *Engine) upgradeSkill(c *Character, d Intent) ([]Event, error) {
 		p.SkillRanks = map[string]int{}
 	}
 	p.SkillRanks[s.ID] = rank + 1
-	return []Event{event("pet_upgrade", fmt.Sprintf("%s: %s rank %d", p.Name, s.Name, rank+1)), event("currency_spend", fmt.Sprintf("Skill upgrade paid: %d gold", price))}, nil
+	return []Event{event("pet_upgrade", fmt.Sprintf("%s: %s rank %d", p.Name, s.Name, rank+1)), currencyEvent("gold", -price, "pet.skill_upgrade", s.ID, c.Gold, fmt.Sprintf("Skill upgrade paid: %d gold", price))}, nil
 }
 
 // giftStarterAttack tặng pet đang theo một đòn tấn công cấp 1 (đầu tiên trong pool gốc loại vật lý/phép, không thì Cường kích)

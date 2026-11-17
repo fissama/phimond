@@ -31,7 +31,12 @@ export interface IntentMap {
   'recipe.learn': { recipe_id: string };
   'quest.accept': { quest_id: string };
   'quest.claim': { quest_id: string };
-  'shop.buy': { item_id: string; quantity: number };
+  /** P19: npc_id chọn quầy (thiếu = NPC shop gần nhất); "crystal" = quầy Tinh Thạch (mở từ menu). */
+  'shop.buy': { item_id: string; quantity: number; npc_id?: string };
+  /** P19: bán cho NPC shop lấy vàng (đồ khóa không bán được). */
+  'item.sell': { item_id: string; quantity: number; npc_id?: string };
+  /** P19: bỏ đồ khỏi túi (đồ nhiệm vụ không bỏ được). */
+  'item.discard': { item_id: string; quantity: number };
   'arena.challenge': Record<string, never>;
   'battle.action': { battle_id: string; turn: number; choice: BattleChoice; skill_id?: string; item_id?: string; target_id?: string };
 }

@@ -210,7 +210,7 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 			e.petXP(p, xp)
 			e.trainerXP(c, xp)
 			c.Gold += gold
-			emit(event("currency_gain", fmt.Sprintf("Earned %d gold and %d experience", gold, xp)))
+			emit(currencyEvent("gold", gold, "battle", b.ID, c.Gold, fmt.Sprintf("Earned %d gold and %d experience", gold, xp)))
 			if b.Result == "win" {
 				e.progress(c, "battle_win", enemy.SpeciesID)
 				if b.Arena {

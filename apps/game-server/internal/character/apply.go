@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"phimond/server/internal/inventory"
 )
 
 // Apply uses copy-on-success so a rejected intent cannot consume RNG,
@@ -131,7 +132,7 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 		}
 		c.Gold -= e.Data.Rules.AppraisalCost
 		p.Appraised = true
-		return []Event{event("pet_appraise", p.Name+" potential revealed"), event("currency_spend", "Appraisal fee paid")}, nil
+		return []Event{event("pet_appraise", p.Name+" potential revealed"), currencyEvent("gold", -e.Data.Rules.AppraisalCost, "pet.appraise", p.ID, c.Gold, "Appraisal fee paid")}, nil
 	case "pet.activate":
 		p, err := findPet(c, d.PetID)
 		if err != nil {
@@ -193,7 +194,7 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 		}
 		c.Gold -= 30
 		c.Recipes = append(c.Recipes, d.RecipeID)
-		return []Event{event("recipe_learn", "Recipe permanently learned"), event("currency_spend", "Recipe study fee paid")}, nil
+		return []Event{event("recipe_learn", "Recipe permanently learned"), currencyEvent("gold", -30, "recipe.learn", d.RecipeID, c.Gold, "Recipe study fee paid")}, nil
 	case "pet.heal":
 		if err := e.near(c, "heal"); err != nil {
 			return nil, err
@@ -210,20 +211,11 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 		}
 		return []Event{event("pet_heal", "Your beasts are rested")}, nil
 	case "shop.buy":
-		if err := e.near(c, "shop"); err != nil {
-			return nil, err
-		}
-		it, ok := e.Data.Items[d.ItemID]
-		if !ok || d.Quantity < 1 || d.Quantity > 99 {
-			return nil, fmt.Errorf("invalid item or quantity")
-		}
-		cost := it.Price * d.Quantity
-		if c.Gold < cost {
-			return nil, fmt.Errorf("insufficient gold")
-		}
-		c.Gold -= cost
-		c.Inventory[it.ID] += d.Quantity
-		return []Event{event("item_gain", fmt.Sprintf("%s ×%d", it.Name, d.Quantity)), event("currency_spend", fmt.Sprintf("Spent %d gold", cost))}, nil
+		return e.shopBuy(c, d)
+	case "item.sell":
+		return e.itemSell(c, d)
+	case "item.discard":
+		return e.itemDiscard(c, d)
 	case "item.use":
 		// Dùng thuốc ngoài trận cho linh thú (mặc định linh thú đang theo).
 		it, ok := e.Data.Items[d.ItemID]
@@ -287,6 +279,9 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 		if !ok || state == nil || state.Claimed || state.Progress < q.Count {
 			return nil, fmt.Errorf("quest is not ready for reward")
 		}
+		if need := inventory.Need(c.Inventory, e.Data.Items, q.Items, e.bagCapacity(c), 0); need > 0 {
+			return nil, errBagFull(need)
+		}
 		state.Claimed = true
 		c.Gold += q.Gold
 		e.trainerXP(c, q.XP)
@@ -296,7 +291,7 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 		if q.Recipe != "" && !has(c.Recipes, q.Recipe) {
 			c.Recipes = append(c.Recipes, q.Recipe)
 		}
-		return []Event{event("quest_complete", q.Name), event("currency_gain", fmt.Sprintf("Received %d gold", q.Gold)), event("item_gain", "Quest supplies received")}, nil
+		return []Event{event("quest_complete", q.Name), currencyEvent("gold", q.Gold, "quest.claim", q.ID, c.Gold, fmt.Sprintf("Received %d gold", q.Gold)), event("item_gain", "Quest supplies received")}, nil
 	}
 	return nil, fmt.Errorf("unknown operation %q", op)
 }

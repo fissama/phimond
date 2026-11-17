@@ -96,6 +96,7 @@ func (e *Engine) Snapshot(c *Character) map[string]any {
 	out["party"] = c.EffectiveParty()
 	out["spawn_hidden"] = hidden
 	out["server_time_ms"] = now
+	out["bag"] = map[string]int{"used": e.bagUsed(c), "max": e.bagCapacity(c)}
 	if out["visited"] == nil {
 		out["visited"] = []string{}
 	}

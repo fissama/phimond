@@ -90,3 +90,56 @@ func TestRelativeLayoutFollowsApkSketch(t *testing.T) {
 		t.Fatal("Sảnh: bệ giữa phải lùi sau hai bệ bên (cung 3 bệ)")
 	}
 }
+
+// P19: validator catalog v2 và quầy shop.
+func TestRejectBadItemsAndShops(t *testing.T) {
+	cases := map[string]func(*Catalog){
+		"quầy bán món không có nguồn shop": func(c *Catalog) {
+			it := c.Items["potion"]
+			it.Sources = []string{"quest"}
+			c.Items["potion"] = it
+		},
+		"giá bán lại không thấp hơn giá mua": func(c *Catalog) {
+			it := c.Items["potion"]
+			v := 5
+			it.SellPrice = &v
+			c.Items["potion"] = it
+		},
+		"NPC shop thiếu quầy": func(c *Catalog) { delete(c.Shops, "bia_shop") },
+		"đồ khóa có giá bán": func(c *Catalog) {
+			it := c.Items["potion"]
+			it.Binding = BindingBound
+			c.Items["potion"] = it
+		},
+		"bản vẽ 5★ có nguồn rơi": func(c *Catalog) {
+			v := 0
+			c.Items["bp_test"] = Item{ID: "bp_test", Name: "bp", Kind: "blueprint", Rarity: 5, StackLimit: 99, Binding: BindingBound, SellPrice: &v,
+				Sources: []string{"drop", "event"}, Ref: &ItemRef{SpeciesID: "species_0071", Star: 5}, Evidence: Evidence{Confidence: "test"}}
+		},
+		"kind lạ": func(c *Catalog) { it := c.Items["potion"]; it.Kind = "weapon"; c.Items["potion"] = it },
+	}
+	for name, change := range cases {
+		c, e := Load("../../../../data")
+		if e != nil {
+			t.Fatal(e)
+		}
+		change(c)
+		if c.Validate() == nil {
+			t.Fatalf("%s: phải bị từ chối", name)
+		}
+	}
+}
+
+func TestItemDefaultsV2(t *testing.T) {
+	c, e := Load("../../../../data")
+	if e != nil {
+		t.Fatal(e)
+	}
+	p := c.Items["potion"]
+	if p.StackLimit != 99 || p.Binding != BindingTradable || p.SellPrice == nil || *p.SellPrice != 1 || !p.CanDiscard() || p.Use == nil || p.Use.Effect.Type != "heal_hp" {
+		t.Fatalf("mặc định v2 của potion sai: %+v", p)
+	}
+	if s := c.Items["synthesis_soul"]; s.StackLimit != 999 || *s.SellPrice != 7 {
+		t.Fatalf("mặc định nguyên liệu sai: %+v", s)
+	}
+}

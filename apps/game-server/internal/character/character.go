@@ -52,6 +52,17 @@ type Event struct {
 	Message  string `json:"message"`
 	// Detail: nhãn phụ cho client (crit, super, weak, poison, burn, grace, resisted, absorbed…); không ảnh hưởng luật.
 	Detail string `json:"detail,omitempty"`
+	// Ledger: sổ nguồn/tiêu tiền (P19 §9.2), đi vào audit_events để đo kinh tế; client bỏ qua.
+	Ledger *Ledger `json:"ledger,omitempty"`
+}
+
+// Ledger ghi một lần thay đổi vàng/Tinh Thạch.
+type Ledger struct {
+	Currency string `json:"currency"`
+	Delta    int    `json:"delta"`
+	Reason   string `json:"reason"`
+	Ref      string `json:"ref,omitempty"`
+	Balance  int    `json:"balance"`
 }
 
 // Character is the top-level aggregate that the transport persists and the
@@ -93,6 +104,8 @@ type Character struct {
 	Visited []string `json:"visited,omitempty"`
 	// SpawnHidden: điểm quái đang ẩn sau trận → thời điểm hiện lại (Unix ms). Quái riêng từng người (P01-R05).
 	SpawnHidden map[string]int64 `json:"spawn_hidden,omitempty"`
+	// BagSlots: số ô túi đã mở rộng (P19); 0 = mặc định rules.bag_slots_base. Túi vẫn là Inventory map[string]int.
+	BagSlots int `json:"bag_slots,omitempty"`
 }
 
 // Battle is the live battle aggregate. The Commands and Events slices still
@@ -214,3 +227,12 @@ func sortedKeys[V any](m map[string]V) []string {
 // event constructs a wire-format event with the given kind/message.
 // Moved verbatim from internal/game/model.go.
 func event(kind, message string) Event { return Event{Type: kind, Message: message} }
+
+// currencyEvent: sự kiện đổi tiền kèm sổ ghi (currency: gold | crystals).
+func currencyEvent(currency string, delta int, reason, ref string, balance int, message string) Event {
+	kind := "currency_gain"
+	if delta < 0 {
+		kind = "currency_spend"
+	}
+	return Event{Type: kind, Message: message, Ledger: &Ledger{Currency: currency, Delta: delta, Reason: reason, Ref: ref, Balance: balance}}
+}

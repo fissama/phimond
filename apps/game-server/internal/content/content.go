@@ -226,6 +226,18 @@ type Item struct {
 	Price int    `json:"price"`
 	Power int    `json:"power"`
 	Evidence
+	// P19 catalog v2 (tùy chọn trong file; normalizeItems điền mặc định theo kind).
+	Schema      int      `json:"schema,omitempty"`
+	Description string   `json:"description,omitempty"`
+	Icon        string   `json:"icon,omitempty"`
+	Rarity      int      `json:"rarity,omitempty"`
+	StackLimit  int      `json:"stack_limit,omitempty"`
+	Binding     string   `json:"binding,omitempty"`
+	SellPrice   *int     `json:"sell_price,omitempty"`
+	Discardable *bool    `json:"discardable,omitempty"`
+	Use         *ItemUse `json:"use,omitempty"`
+	Sources     []string `json:"sources,omitempty"`
+	Ref         *ItemRef `json:"ref,omitempty"`
 }
 type Recipe struct {
 	ID             string `json:"id"`
@@ -286,6 +298,10 @@ type Rules struct {
 	WildScale           float64  `json:"wild_scale"`
 	Elements            []string `json:"elements"`
 	MovementAllowedKeys []string `json:"movement_allowed_keys"`
+	// P19: túi theo ô (mặc định/tối đa), tỉ lệ bán lại NPC (% giá tham chiếu).
+	BagSlotsBase int `json:"bag_slots_base"`
+	BagSlotsMax  int `json:"bag_slots_max"`
+	SellRatioPct int `json:"sell_ratio_pct"`
 	Evidence
 }
 
@@ -305,9 +321,11 @@ type Catalog struct {
 	Maps     map[string]Map     `json:"maps"`
 	NPCs     map[string]NPC     `json:"npcs"`
 	Items    map[string]Item    `json:"items"`
-	Recipes  map[string]Recipe  `json:"recipes"`
-	Quests   map[string]Quest   `json:"quests"`
-	Rules    Rules              `json:"rules"`
+	// Shops: quầy theo NPC + quầy Tinh Thạch (P19, data/shops/shops.json).
+	Shops   map[string]Shop   `json:"shops"`
+	Recipes map[string]Recipe `json:"recipes"`
+	Quests  map[string]Quest  `json:"quests"`
+	Rules   Rules             `json:"rules"`
 	// LegacySpecies ánh xạ id loài trước P11 sang id chuẩn (tùy chọn, chỉ để chuyển save cũ).
 	LegacySpecies map[string]string `json:"-"`
 }
@@ -332,7 +350,7 @@ func LoadFS(root fs.FS) (*Catalog, error) {
 	for _, v := range []struct {
 		p string
 		v any
-	}{{"pets/species.json", &c.Species}, {"skills/skills.json", &c.Skills}, {"skills/statuses.json", &c.Statuses}, {"pets/races.json", &c.Races}, {"npcs/npcs.json", &c.NPCs}, {"items/items.json", &c.Items}, {"recipes/recipes.json", &c.Recipes}, {"quests/quests.json", &c.Quests}, {"balance/rules.json", &c.Rules}} {
+	}{{"pets/species.json", &c.Species}, {"skills/skills.json", &c.Skills}, {"skills/statuses.json", &c.Statuses}, {"pets/races.json", &c.Races}, {"npcs/npcs.json", &c.NPCs}, {"items/items.json", &c.Items}, {"recipes/recipes.json", &c.Recipes}, {"quests/quests.json", &c.Quests}, {"balance/rules.json", &c.Rules}, {"shops/shops.json", &c.Shops}} {
 		if e := read(root, v.p, v.v); e != nil {
 			return nil, e
 		}
@@ -345,6 +363,7 @@ func LoadFS(root fs.FS) (*Catalog, error) {
 	if err := c.loadMaps(root); err != nil {
 		return nil, err
 	}
+	c.normalizeItems()
 	return c, c.Validate()
 }
 
@@ -532,10 +551,8 @@ func (c *Catalog) validateEffects() error {
 			}
 		}
 	}
-	for id, it := range c.Items {
-		if id != it.ID || it.Price < 0 || it.Power < 0 || !contains([]string{"heal", "mp", "capture", "breeding", "blessing"}, it.Kind) {
-			return fmt.Errorf("invalid item %s", id)
-		}
+	if err := c.validateItems(); err != nil {
+		return err
 	}
 	for id, sp := range c.Species {
 		for _, k := range []string{"hp", "atk", "mag", "def", "spd", "status_resistance"} {

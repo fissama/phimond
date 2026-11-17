@@ -1,0 +1,117 @@
+{
+ "id": "fixture_played",
+ "name": "Lao",
+ "level": 1,
+ "xp": 0,
+ "gold": 345,
+ "crystals": 0,
+ "map_id": "emerald_forest_main_woods",
+ "x": 3,
+ "y": 6,
+ "active_pet_id": "fixture_played_pet_1",
+ "party": [
+  "fixture_played_pet_1",
+  "fixture_played_pet_2"
+ ],
+ "revision": 0,
+ "pets": [
+  {
+   "id": "fixture_played_pet_1",
+   "species_id": "species_0071",
+   "name": "Xích Ưng",
+   "level": 12,
+   "xp": 0,
+   "gender": "female",
+   "star": 1,
+   "generation": 1,
+   "refinement": 0,
+   "appraised": true,
+   "retired": false,
+   "grades": {
+    "atk": "S",
+    "def": "B",
+    "hp": "A",
+    "mag": "Perfect",
+    "spd": "B",
+    "status_resistance": "B"
+   },
+   "skills": [],
+   "parents": [],
+   "strengthening": 0,
+   "blessing": 0,
+   "hp": 325,
+   "mp": 55,
+   "max_hp": 325,
+   "max_mp": 55,
+   "attack": 56,
+   "magic": 11,
+   "defense": 22,
+   "speed": 51,
+   "status_resistance": 25
+  },
+  {
+   "id": "fixture_played_pet_2",
+   "species_id": "species_0022",
+   "name": "Hoa Tinh",
+   "level": 8,
+   "xp": 0,
+   "gender": "male",
+   "star": 1,
+   "generation": 1,
+   "refinement": 0,
+   "appraised": false,
+   "retired": false,
+   "grades": {
+    "atk": "B",
+    "def": "B",
+    "hp": "A",
+    "mag": "A",
+    "spd": "B",
+    "status_resistance": "Perfect"
+   },
+   "skills": [],
+   "parents": [],
+   "strengthening": 0,
+   "blessing": 0,
+   "hp": 297,
+   "mp": 69,
+   "max_hp": 297,
+   "max_mp": 69,
+   "attack": 22,
+   "magic": 36,
+   "defense": 25,
+   "speed": 49,
+   "status_resistance": 25
+  }
+ ],
+ "inventory": {
+  "capture_seal": 0,
+  "ether": 3,
+  "legacy_unknown_item": 2,
+  "potion": 500,
+  "synthesis_soul": 2
+ },
+ "recipes": [
+  "snail_refinement"
+ ],
+ "quests": {
+  "first_battle": {
+   "progress": 1,
+   "claimed": true
+  },
+  "first_capture": {
+   "progress": 0,
+   "claimed": false
+  }
+ },
+ "arena_tier": 0,
+ "battle": null,
+ "rng": {
+  "state": 10856277728790653713
+ },
+ "counter": 2,
+ "visited": [
+  "summoning_hall_main_hall",
+  "emerald_forest_deep_woods"
+ ]
+}

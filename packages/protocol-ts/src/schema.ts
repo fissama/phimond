@@ -114,6 +114,8 @@ export const Character = z
     visited: list(z.string()),
     spawn_hidden: rec(z.number()),
     server_time_ms: z.number().optional().default(0),
+    // P19: số ô túi (server tính; bản cũ thiếu thì 0/48).
+    bag: z.object({ used: z.number(), max: z.number() }).optional().default({ used: 0, max: 48 }),
   })
   .passthrough();
 export type Character = z.infer<typeof Character>;
@@ -214,6 +216,24 @@ export const Npc = z
   })
   .passthrough();
 export type Npc = z.infer<typeof Npc>;
+/** P19 catalog v2: mọi trường mới tùy chọn (server điền mặc định theo kind). */
+export const ItemDef = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    kind: z.string().optional().default(''),
+    price: z.number().optional().default(0),
+    description: z.string().optional(),
+    rarity: z.number().optional().default(1),
+    stack_limit: z.number().optional().default(99),
+    binding: z.string().optional().default('tradable_p08'),
+    sell_price: z.number().optional().default(0),
+    discardable: z.boolean().optional().default(true),
+    use: z.object({ contexts: list(z.string()), effect: z.object({ type: z.string() }).passthrough() }).passthrough().nullable().optional().default(null),
+  })
+  .passthrough();
+export type ItemDef = z.infer<typeof ItemDef>;
+
 export const Catalog = z
   .object({
     species: rec(z.object({ id: z.string(), name: z.string() }).passthrough()),
@@ -221,7 +241,9 @@ export const Catalog = z
     statuses: rec(z.object({ id: z.string(), name: z.string() }).passthrough()),
     maps: rec(MapDef),
     npcs: rec(Npc),
-    items: rec(z.object({ id: z.string(), name: z.string() }).passthrough()),
+    items: rec(ItemDef),
+    /** P19: quầy theo NPC (khóa = id NPC) và quầy Tinh Thạch ("crystal"). */
+    shops: rec(z.object({ currency: z.string(), where: z.string().optional(), stock: list(z.object({ item: z.string(), price: z.number() })) }).passthrough()),
     recipes: rec(z.object({ id: z.string(), name: z.string() }).passthrough()),
     quests: rec(z.object({ id: z.string(), name: z.string() }).passthrough()),
   })
