@@ -1,6 +1,6 @@
 # Phimond — Tiến độ dự án
 
-**Cập nhật:** 2026-11-13 (P01 đóng có nợ).
+**Cập nhật:** 2026-11-17 (P19 thiết kế + kế hoạch, chờ owner duyệt).
 **Nguồn phạm vi/phụ thuộc:** [Master spec §5](PHIMOND_MASTER_SPEC.md#5-roadmap-và-phụ-thuộc).
 **Điểm vào công việc:** [ACTIVE.md](../ACTIVE.md).
 
@@ -21,10 +21,10 @@ số file hoặc số atlas. ID phase giữ nguyên, thứ tự theo master plan
 
 | Phase | Trạng thái / đầu ra tiếp theo |
 |---|---|
-| P11 stats | Scaffold NOT STARTED theo README; công thức, stat/role/Element assignment và O03/O04/O05/O08 |
+| P11 stats | Design **ĐÓNG 2026-10-12** theo master §5 ([closure](phases/P11-stats/P11-closure.md)); runtime áp vào v1.0.0. Dòng cũ "Scaffold NOT STARTED" đã lỗi thời (sửa 2026-11-17) |
 | P12 world | **ĐÓNG 2026-10-17** (owner exit review). Stage 2 đóng 2026-10-14; Stage 3 đóng 2026-10-16 (Three.js, ADR-0001; iPhone high ~60 FPS); Stage 4 và 5 đóng 2026-10-17 (validate.py 17/17, 12 mục hoãn có chủ, R05 tạm duyệt, R06 chỉ đo iPhone high). Chi tiết: `phases/P12-world/P12-closure-checklist.md` |
 | P01 world slice | **ĐÓNG CÓ NỢ 2026-11-13** (owner chốt). v1.0.0 golive 2026-11-05, v1.1.0 (Đợt B1, 11 map) tag 2026-11-10; đo hiệu năng và test thiết bị thật chuyển thành nợ N07–N13; Bãi biển là cập nhật nội dung sau. Chi tiết: `phases/P01-world/P01-closure.md` |
-| P19 items | Chưa có closure; item foundation, mailbox, EXP share |
+| P19 items | **Thiết kế + kế hoạch xong 2026-11-17, chờ owner duyệt**; chưa có code. Quyết định D29–D35 (Tinh Thạch, shop Tinh Thạch, nguồn rơi, túi/thư, EXP share theo giờ online, CLI admin, quầy NPC). Tài liệu: [design](phases/P19-items/P19-design.md), [plan](phases/P19-items/P19-implement-plan.md), [review](phases/P19-items/P19-review.md). Bước tiếp: P19a |
 | P02 PvE | Chưa có closure; battle 1v3 và render animation/effect thật |
 | P14 equipment | Chưa có closure; trang bị và ngân sách sức mạnh |
 | P15 training | Chưa có closure; EXP, level vùng, pacing |
