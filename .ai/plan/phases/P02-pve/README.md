@@ -10,10 +10,11 @@
 | File | Nội dung |
 |---|---|
 | [P02-scope.md](P02-scope.md) | Khảo sát code hiện tại so với R01–R08, khoảng trống, câu hỏi cần owner chốt, đề xuất sprint |
+| [P02-S01-spec.md](P02-S01-spec.md) | Sprint 1: lệnh trận, Phòng thủ, Hòa 50 lượt, thưởng theo cấp, đổi mục tiêu, reconnect |
 | [P02-review.md](P02-review.md) | Báo cáo review gameplay bắt buộc (đầu/giữa/cuối phase) |
 
 ## Bước tiếp theo
 
-1. Q01–Q04, Q06, Q08 đã chốt (P02-D01…D06); còn Q05, Q07 trong `P02-scope.md` §4.
+1. Q01–Q08 đã chốt (P02-D01…D08, `P02-scope.md` §4.1).
 2. Owner chơi lại trận ở Bìa Rừng / Rừng Sâu (review đầu phase, `P02-review.md` §1).
-3. Viết `P02-S01-spec.md` sau khi chốt.
+3. Owner duyệt số Phòng thủ trong [P02-S01-spec.md](P02-S01-spec.md) §11; code sau khi P19 push.
