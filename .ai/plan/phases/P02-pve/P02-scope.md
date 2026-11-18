@@ -66,6 +66,7 @@ v1.0.0 đã làm phần lớn khung combat 1 pet vs 1–3 quái. P02 không vi�
 | P02-D05 | Q06 | `battle_turn_cap` **300 → 50**. Hết 50 lượt = Hòa: quái bỏ đi, không phạt, không thưởng | Sửa `rules.json`; S01 kiểm flow Hòa trên UI |
 | P02-D06 | Q08 | Owner giao Claude quyết (2026-11-18). Thưởng mỗi quái theo **cấp quái**; cả trận nhân **hệ số đàn** thay cho "nhân số quái" (chi tiết §4.2). Số cụ thể là tạm, P15 chỉnh | Thêm `battle_gold_base`, `battle_gold_per_level`, `pack_reward` vào `rules.json`; sửa `battleAction`; contract EXP-share P19 §12 dùng tổng EXP sau hệ số đàn |
 | P02-D07 | Q05 | Mục tiêu đã gục trước lượt (vd chết vì phản đòn) → **tự chuyển sang quái sống kế tiếp** theo thứ tự A→B→C, có event báo đổi mục tiêu. Áp cho đánh thường, skill đơn mục tiêu và Bắt | P07 dùng lại luật này |
+| P02-D09 | S01 | Phòng thủ: −50% đòn trực tiếp cả vòng, hồi 10% MP tối đa, hiệu lực đầu vòng (owner giao Claude chọn; nghiên cứu ở S01 spec §11.1) | S01 |
 | P02-D08 | Q07 | Kiểm hướng/pivot **đủ 160 loài** × mọi động tác (khác đề xuất) trước khi đóng P02 | S03 cần trang kiểm (fixture) dựng trận với loài bất kỳ, vì quái thật mới có 14 loài cũ (N02). Owner duyệt bảng ảnh |
 
 ### 4.2. Q08 — thưởng theo cấp quái (P02-D06)

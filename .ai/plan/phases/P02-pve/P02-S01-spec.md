@@ -3,7 +3,7 @@
 ## 1. Identity / status
 
 - **Sprint:** P02-S01. **Phase:** P02. **Ngày:** 2026-11-18. **Thực hiện:** Claude. **Review:** owner.
-- **Trạng thái:** draft — chờ owner duyệt §11 (số của Phòng thủ). Code chỉ bắt đầu sau khi P19 được push.
+- **Trạng thái:** ready — mọi quyết định đã chốt (D01–D09). Code chỉ bắt đầu sau khi P19 được push.
 
 ## 2. Player outcome
 
@@ -78,7 +78,7 @@ Sau: thanh lệnh có thêm Phòng thủ; trận tối đa 50 lượt rồi Hòa
 
 | # | Given / When / Then | Chứng minh bằng |
 |---|---|---|
-| A1 | Pet bị 3 quái đánh; When chọn Phòng thủ; Then sát thương nhận vòng đó giảm đúng `defend_damage_bp`, MP tăng đúng, hết hiệu lực vòng sau | Unit Go |
+| A1 | Pet bị 3 quái đánh, quái nhanh hơn pet; When chọn Phòng thủ; Then mọi đòn trực tiếp vòng đó giảm 50% (kể cả đòn đi trước), DoT cuối vòng không giảm, MP +10% tối đa, hết hiệu lực vòng sau; có guard thì nhân thêm | Unit Go |
 | A2 | Trận tới lượt 50 chưa xong; Then kết quả `draw`, không thưởng, quái ẩn | Unit Go + e2e (ép cap nhỏ bằng env) |
 | A3 | Đàn 3 quái Lv8 bị hạ; Then vàng = round((8+16)×1.6)=38, EXP = round(160×1.6)=256 cho pet ra trận | Unit Go |
 | A4 | Pet có phản đòn, quái B chết vì phản đòn trước lượt pet, pet đã chọn B; Then đòn vào quái sống kế tiếp, có `target_changed` | Unit Go |
@@ -96,7 +96,36 @@ Nhân thưởng khi lặp lệnh kết liễu; trừ Phù/thuốc hai lần; aut
 ## 11. Dependencies / decisions
 
 - Gate: P19 push trước (cùng sửa `battle_action.go`).
-- **Cần owner duyệt — số Phòng thủ (đề xuất):** giảm **50%** sát thương nhận đến hết vòng, hồi **5% MP tối đa**, thực hiện **đầu vòng** (trước mọi đòn, như Chạy) để có tác dụng ngay. Cộng với skill `guard`: lấy mức mạnh hơn, không cộng dồn (cùng nhóm buff `armor`).
+- **Phòng thủ — P02-D09 (owner giao Claude chọn, 2026-11-18):**
+  - Hiệu lực **ngay đầu vòng** (trước mọi đòn, như Chạy), che cả đòn của quái nhanh hơn.
+  - Giảm **50%** sát thương của mọi **đòn trực tiếp** (vật lý và phép) nhận trong vòng đó. Không giảm nhịp độc/cháy cuối vòng.
+  - Hồi **10% MP tối đa** (làm tròn lên, tối thiểu 1).
+  - Nhân với skill `guard` (guard tăng DEF, Phòng thủ giảm sát thương cuối) vì guard tốn 10 MP và có hồi chiêu; không cộng với chính nó.
+  - Bị ngủ/hóa đá thì không Phòng thủ được (mất lượt); trói/câm lặng không chặn.
+  - Auto **không** tự chọn Phòng thủ (giữ chính sách auto hiện tại).
+  - Lý do và nghiên cứu: §11.1.
+
+### 11.1. Nghiên cứu cho Phòng thủ
+
+| Nguồn | Phòng thủ làm gì | Rút ra cho Phimond |
+|---|---|---|
+| Game gốc (video PokeZoo) | Thanh lệnh có icon khiên/phòng thủ; chưa map được sprite APK, không có số (`docs/research/HUD_REFERENCE.md`) | Có lệnh này trong game gốc → nên có |
+| Baseline P00 của chính repo (commit `2e0a1a9`) | `Defending`: ×0,5 sát thương cả vòng, kể cả quái nhanh hơn; mất khi chuyển code sang v1.0.0 | Giữ đúng hành vi cũ, đây là khôi phục chứ không phải tính năng mới |
+| Dragon Quest | Giảm 50% sát thương, có hiệu lực ngay đầu pha chiến đấu | Chuẩn thể loại: 50%, hiệu lực trước mọi đòn |
+| Final Fantasy | Thường chỉ giảm nửa sát thương vật lý | Không chọn: Phimond nhiều skill phép, giảm cả hai cho dễ hiểu |
+| Octopath Traveler | Giảm sát thương và đưa nhân vật lên đầu lượt sau | Không chọn: thứ tự theo SPD là luật P11/P13, thêm ngoại lệ ưu tiên làm khó đọc lượt |
+| Phân tích thiết kế (Game Developer, "Adding depth to Defend") | Phòng thủ chỉ giảm nửa sát thương thường là lựa chọn vô dụng; cách phổ biến để có ý nghĩa là hồi tài nguyên | Thêm hồi MP: trận 1 pet đấu 3 quái hay cạn MP, có lựa chọn "thủ 1 lượt để có MP tung skill đánh cả đàn" thay cho mua Ether |
+
+Phương án đã cân nhắc:
+
+| Phương án | Ưu | Nhược |
+|---|---|---|
+| A. Chỉ −50% | Đơn giản, giống bản cũ | Gần như không ai dùng khi auto mạnh |
+| **B. −50% + hồi 10% MP (chọn)** | Có lý do dùng (hồi MP), dễ hiểu, không đổi thứ tự lượt | Có thể thành "nguồn MP miễn phí": giới hạn bằng việc mất cả lượt tấn công và quái vẫn đánh |
+| C. −50% + đi trước lượt sau | Có chiều sâu chiến thuật (Phòng thủ → Bắt trước khi quái đánh) | Phá thứ tự SPD, khó hiển thị, tranh chấp với luật P13 |
+| D. −50% + hồi HP | Hồi phục miễn phí | Kéo dài trận vô hạn khi quái yếu; chồng với healer miễn phí |
+
+Kiểm sau S01 (review giữa phase): tần suất người chơi dùng Phòng thủ; nếu gần 0 thì xem lại C; nếu thành vòng lặp "thủ–skill" quá mạnh thì giảm MP xuống 5%.
 - D01–D08 đã chốt (P02-scope §4.1).
 
 ## 12. Delivery / evidence

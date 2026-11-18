@@ -17,4 +17,4 @@
 
 1. Q01–Q08 đã chốt (P02-D01…D08, `P02-scope.md` §4.1).
 2. Owner chơi lại trận ở Bìa Rừng / Rừng Sâu (review đầu phase, `P02-review.md` §1).
-3. Owner duyệt số Phòng thủ trong [P02-S01-spec.md](P02-S01-spec.md) §11; code sau khi P19 push.
+3. S01 sẵn sàng code (D01–D09 chốt); code sau khi P19 push.
