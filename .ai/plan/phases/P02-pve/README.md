@@ -14,6 +14,6 @@
 
 ## Bước tiếp theo
 
-1. Q01–Q04 đã chốt (P02-D01…D04); còn Q05–Q08 trong `P02-scope.md` §4.
+1. Q01–Q04, Q06, Q08 đã chốt (P02-D01…D06); còn Q05, Q07 trong `P02-scope.md` §4.
 2. Owner chơi lại trận ở Bìa Rừng / Rừng Sâu (review đầu phase, `P02-review.md` §1).
 3. Viết `P02-S01-spec.md` sau khi chốt.

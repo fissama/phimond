@@ -1,6 +1,6 @@
 # P02 — Phạm vi, khảo sát hiện trạng và câu hỏi cần chốt
 
-- **Ngày:** 2026-11-18. **Trạng thái:** draft. Owner đã chốt Q01–Q04 (2026-11-18, §4.1); Q05–Q08 còn mở.
+- **Ngày:** 2026-11-18. **Trạng thái:** draft. Owner đã chốt Q01–Q04, Q06, Q08 (2026-11-18, §4.1); Q05, Q07 chờ owner xác nhận sau khi giải thích.
 - **Nguồn đối chiếu:** code `main` local (v1.1.0 + 10 commit P19 chưa push), `apps/game-server/internal/character/{battle_methods,battle_action,combat_round,combat_cast}.go`, `apps/client/src/ui/Battle.tsx`, `data/balance/rules.json`, `.ai/design/v1.0.1/{COMBAT-HUD-SPEC,DEBT}.md`, `P01-closure.md`, `P13-closure.md`, `P19-design.md` §12.
 - **Mức bằng chứng:** đọc code, **chưa chơi lại và chưa chạy test** trong lượt này. Mọi dòng "Đã có" dưới đây là theo code, cần xác nhận bằng playtest/e2e ở review đầu phase.
 
@@ -47,11 +47,11 @@ v1.0.0 đã làm phần lớn khung combat 1 pet vs 1–3 quái. P02 không vi�
 
 **Q04 — Auto.** (a) Như hiện tại: bật trong từng trận, đóng trận là tắt. (b) Nhớ trạng thái auto sang trận sau (vẫn phải tự chạm quái, không phải auto farm). *Đề xuất (b)*, kèm tự dừng khi pet đầu dưới ~25% HP hoặc trận có quái bắt được hiếm (ngưỡng chốt ở S03).
 
-**Q05 — Mục tiêu đã gục trước lượt.** (a) Tự chuyển sang quái sống kế tiếp (cùng hàng A→B→C). (b) Giữ như hiện tại nhưng phát event "đòn hụt vì mục tiêu đã gục". *Đề xuất (a)*.
+**Q05 — Mục tiêu đã gục trước lượt (PvE, mục tiêu là quái).** Trong 1 pet vs 3 quái, chỉ pet mình gây sát thương cho quái, nên quái đã chọn chỉ gục trước lượt pet khi pet có hiệu ứng **phản đòn** và quái đó đánh trước rồi chết vì phản đòn. Khi đó đòn của pet hiện mất im lặng. (a) Tự chuyển sang quái sống kế tiếp. (b) Phát thông báo "mục tiêu đã gục" và mất đòn. *Đề xuất (a)*; P07 (party, người khác có thể hạ mục tiêu trước) dùng lại cùng luật.
 
 **Q06 — Nhịp trận.** Đặt mục tiêu đo ở review đầu phase: thời gian một trận auto ở Bìa Rừng/Rừng Sâu, ví dụ ≤ 30 giây ở x1. Hạ `battle_turn_cap` từ 300 xuống khoảng 50 (Hòa = quái bỏ đi, không phạt)? *Đề xuất*: đo trước, chốt số sau vòng review đầu.
 
-**Q07 — Bộ "pet alpha" để kiểm hướng/pivot (R03).** (a) 3 pet khởi đầu + 14 loài quái hiện có + pet bắt được ở Đợt A/B1. (b) Toàn bộ 160 loài. *Đề xuất (a)*; 160 loài kiểm ở P05 khi thay quái (N02).
+**Q07 — Bộ "pet alpha" để kiểm hướng/pivot (R03).** R03 bắt kiểm từng loài ở từng động tác (đứng, đánh, dùng phép, trúng đòn, gục): quay đúng mặt vào đối thủ, chân đứng đúng bóng, thanh HP/tên/dấu mục tiêu không lệch, đòn đánh không trượt khỏi người. Câu hỏi là phải kiểm bao nhiêu loài trước khi đóng P02. (a) 3 pet khởi đầu + 14 loài quái hiện có + pet bắt được ở Đợt A/B1. (b) Toàn bộ 160 loài. *Đề xuất (a)*; 160 loài kiểm ở P05 khi thay quái (N02).
 
 **Q08 — Vàng theo số quái.** Giữ 12 × số quái (rủi ro cao hơn, thưởng cao hơn) hay một phần cố định? *Đề xuất giữ*, P15 chỉnh số.
 
@@ -63,6 +63,31 @@ v1.0.0 đã làm phần lớn khung combat 1 pet vs 1–3 quái. P02 không vi�
 | P02-D02 | Q02 | **Thêm lệnh Phòng thủ** (khác đề xuất) | S01 thêm choice `defend` server + nút client; số giảm sát thương/hồi MP đề xuất trong S01 spec, owner duyệt |
 | P02-D03 | Q03 | **Giữ thua ngay** khi pet đầu gục (khác đề xuất). Không tự ra pet kế, không đổi pet giữa trận | Đóng nợ D20 phần PvE là "không làm"; contract EXP-share P19 §12 giữ nguyên. Đường chơi tiếp sau thua: về điểm hồi sinh + hồi phục như hiện tại |
 | P02-D04 | Q04 | Auto **nhớ sang trận sau** (vẫn phải tự chạm quái); tự dừng khi pet đầu HP thấp, ngưỡng chốt ở S03 | Lưu trạng thái auto phía client; không auto farm |
+| P02-D05 | Q06 | `battle_turn_cap` **300 → 50**. Hết 50 lượt = Hòa: quái bỏ đi, không phạt, không thưởng | Sửa `rules.json`; S01 kiểm flow Hòa trên UI |
+| P02-D06 | Q08 | Owner giao Claude quyết (2026-11-18). Thưởng mỗi quái theo **cấp quái**; cả trận nhân **hệ số đàn** thay cho "nhân số quái" (chi tiết §4.2). Số cụ thể là tạm, P15 chỉnh | Thêm `battle_gold_base`, `battle_gold_per_level`, `pack_reward` vào `rules.json`; sửa `battleAction`; contract EXP-share P19 §12 dùng tổng EXP sau hệ số đàn |
+
+### 4.2. Q08 — thưởng theo cấp quái (P02-D06)
+
+**Hiện tại:** EXP = 20 × cấp quái mỗi con (đã theo cấp); vàng = 12 mỗi con, **không theo cấp**; cả hai nhân đủ số quái. Quái đàn bị giảm sức (`pack_scale` 1 / 0,55 / 0,4), nên công sức thực của trận 2 quái ≈ 1,1 và 3 quái ≈ 1,2 lần trận 1 quái (tổng HP và tổng sát thương nhận), nhưng thưởng gấp 2 và gấp 3.
+
+**Vấn đề:** (1) Ở Lv100 vẫn nhận 12 vàng/con như Lv1, trong khi học skill cấp L tốn 20 + 10L vàng. (2) Gặp đàn 3 con cho thưởng gấp 3 với công sức chỉ gấp 1,2, làm EXP tăng vọt (F09 của P19).
+
+**Quyết định:**
+- Vàng mỗi quái = **8 + 2 × cấp quái**. EXP mỗi quái giữ **20 × cấp quái**.
+- Tổng thưởng trận = thưởng 1 quái × **hệ số đàn: 1 quái 1,0 / 2 quái 1,3 / 3 quái 1,6** (thay cho ×2/×3). Đàn vẫn lời hơn công sức (1,6 so với 1,2) để gặp đàn là tin vui và skill đánh cả đàn có giá trị.
+- Bắt được 1 con: con đó vẫn tính vào thưởng như quái bị hạ (giữ luật hiện tại).
+- Không nhân vật phẩm rơi theo hệ số đàn: bảng rơi P19c vẫn tung riêng từng con.
+
+| Trận | Vàng hiện tại | Vàng mới | EXP hiện tại | EXP mới |
+|---|---|---|---|---|
+| Bìa Rừng, 3 quái Lv3 | 36 | 22 | 180 | 96 |
+| Rừng Sâu, 3 quái Lv8 | 36 | 38 | 480 | 256 |
+| Vùng Lv40, 3 quái | 36 | 141 | 2.400 | 1.280 |
+| Vùng Lv100, 3 quái | 36 | 333 | 6.000 | 3.200 |
+
+Đối chiếu tiêu vàng: học skill cấp 40 (420 vàng) ≈ 3 trận đàn ở vùng Lv40; Thuốc 5, Phù 8 vàng trở nên rẻ ở cấp cao (để P15/P19 xem có cần giá theo cấp). Đầu game vàng giảm (Bìa Rừng 36 → 22/trận) nhưng skill đầu chỉ 30 vàng và người mới có sẵn 100 vàng.
+
+**Rủi ro còn lại, chuyển P15:** đường cong cấp (`xp_per_level` = 25, cần 25L EXP để lên L+1) vẫn cho khoảng 1,3 cấp mỗi trận đàn 3 con cùng cấp. Hệ số đàn chỉ giảm một nửa tốc độ; chỉnh đường cong là việc của P15.
 
 ## 5. Sprint đề xuất (theo master, điều chỉnh theo hiện trạng)
 
