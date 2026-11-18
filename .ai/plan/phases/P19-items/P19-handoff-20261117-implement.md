@@ -41,6 +41,6 @@ Phase: P19 — Vật phẩm, Tinh Thạch, hòm thư, EXP share (P19a–d).
 5. Sau phát hành: thử `phimond-admin grant` (chạy thử) trong pod server với tài khoản `p00_*`.
 
 ## Bước tiếp theo đề xuất
-- Owner chơi thử 20 phút: túi, quầy từng NPC, bán/bỏ, hòm thư, Tiệm Tinh Thạch, chia EXP (dùng CLI tặng Tinh Thạch cho tài khoản test).
-- Đặt vẽ 5 icon; chốt danh sách mốc Tinh Thạch (P04/P15) và quà event đầu tiên.
+- Owner chơi thử theo `P19-playtest-checklist.md` (MySQL 8 cục bộ, không dùng DB đang chạy).
+- Đặt vẽ 5 icon theo `P19-icon-prompts.md`; chốt danh sách mốc Tinh Thạch (P04/P15) và quà event đầu tiên.
 - Review cuối phase + `P19-closure.md` sau playtest.
