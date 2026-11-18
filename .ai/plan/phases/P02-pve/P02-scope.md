@@ -1,6 +1,6 @@
 # P02 — Phạm vi, khảo sát hiện trạng và câu hỏi cần chốt
 
-- **Ngày:** 2026-11-18. **Trạng thái:** draft, chờ owner chốt §4.
+- **Ngày:** 2026-11-18. **Trạng thái:** draft. Owner đã chốt Q01–Q04 (2026-11-18, §4.1); Q05–Q08 còn mở.
 - **Nguồn đối chiếu:** code `main` local (v1.1.0 + 10 commit P19 chưa push), `apps/game-server/internal/character/{battle_methods,battle_action,combat_round,combat_cast}.go`, `apps/client/src/ui/Battle.tsx`, `data/balance/rules.json`, `.ai/design/v1.0.1/{COMBAT-HUD-SPEC,DEBT}.md`, `P01-closure.md`, `P13-closure.md`, `P19-design.md` §12.
 - **Mức bằng chứng:** đọc code, **chưa chơi lại và chưa chạy test** trong lượt này. Mọi dòng "Đã có" dưới đây là theo code, cần xác nhận bằng playtest/e2e ở review đầu phase.
 
@@ -55,6 +55,15 @@ v1.0.0 đã làm phần lớn khung combat 1 pet vs 1–3 quái. P02 không vi�
 
 **Q08 — Vàng theo số quái.** Giữ 12 × số quái (rủi ro cao hơn, thưởng cao hơn) hay một phần cố định? *Đề xuất giữ*, P15 chỉnh số.
 
+### 4.1. Owner đã chốt (2026-11-18)
+
+| ID | Câu | Quyết định | Hệ quả |
+|---|---|---|---|
+| P02-D01 | Q01 | Giữ 2–3 quái **cùng loài, cùng cấp**; "identity riêng" nghĩa là mỗi quái là một đơn vị A/B/C riêng. Quái khác loài chỉ cho boss/sự kiện | Sửa câu R07 trong master spec khi đóng S01 |
+| P02-D02 | Q02 | **Thêm lệnh Phòng thủ** (khác đề xuất) | S01 thêm choice `defend` server + nút client; số giảm sát thương/hồi MP đề xuất trong S01 spec, owner duyệt |
+| P02-D03 | Q03 | **Giữ thua ngay** khi pet đầu gục (khác đề xuất). Không tự ra pet kế, không đổi pet giữa trận | Đóng nợ D20 phần PvE là "không làm"; contract EXP-share P19 §12 giữ nguyên. Đường chơi tiếp sau thua: về điểm hồi sinh + hồi phục như hiện tại |
+| P02-D04 | Q04 | Auto **nhớ sang trận sau** (vẫn phải tự chạm quái); tự dừng khi pet đầu HP thấp, ngưỡng chốt ở S03 | Lưu trạng thái auto phía client; không auto farm |
+
 ## 5. Sprint đề xuất (theo master, điều chỉnh theo hiện trạng)
 
 | Sprint | Nội dung | Exit của sprint |
@@ -67,5 +76,5 @@ Chỉ viết `P02-S01-spec.md` sau khi chốt §4. Code bắt đầu sau khi P19
 
 ## 6. Nợ nhận vào / không nhận
 
-- **Nhận:** D20 (đổi pet giữa trận, phần PvE), D27 phần PvE (skill nhắm đồng đội khi chỉ có 1 pet: báo rõ trên nút), N11 phần reconnect giữa trận, F09 đo cân bằng P13.
+- **Nhận:** D20 phần PvE (owner chốt không đổi pet, P02-D03), D27 phần PvE (skill nhắm đồng đội khi chỉ có 1 pet: báo rõ trên nút), N11 phần reconnect giữa trận, F09 đo cân bằng P13.
 - **Không nhận:** N02 (đổi danh tính quái theo map, P15), D26 (đường cong quái, P15), 3v3 và party (P07), auto farm không giám sát (không chọn), R08 phần đo toàn client (AD/N07/N08 — P02 chỉ đo màn trận).
