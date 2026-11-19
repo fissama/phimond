@@ -1,0 +1,538 @@
+{
+  "batch": "garden-d",
+  "status": "approved_claude_20261119",
+  "approved": true,
+  "assets": [
+    {
+      "id": "bugs",
+      "category": "creature-atlas",
+      "file": "bugs/bugs.png",
+      "px": [
+        256,
+        1152
+      ],
+      "pivot": [
+        32,
+        56
+      ],
+      "status": "approved_claude_20261119",
+      "approved": true,
+      "qa": "bugs/qa.json",
+      "anim": "bugs.anim.json",
+      "notes": "6 species × idle/crawl/caught × 4 frames; loop IoU min 0.8622.",
+      "sha256": "664f5f59ae28f25b3addf055b27be25f2efc57c0bc7e5b2eb49469e8f2b3e728",
+      "raw_sha256": {
+        "raw-bug-bo-rua-01.png": "87a11b08eb5f3a7b77679b936ac345a0f136d2f432120f583827a4b5a8b4413d",
+        "raw-bug-bo-rua-02.png": "8623e4c610dc0de87cc9ae35b69f0a716b7d67d2333a6a3465083a0d4f1a8275",
+        "raw-bug-buom-dem-01.png": "d6c8ec8cfce420a68c86a8d117bf3a4707e4c285f8da1e5411615aaf6b824aad",
+        "raw-bug-dom-dom-01.png": "c4d8e9021787e0b1bef32be50655bdd9dc9124dd2f171cf2974e92087179111f",
+        "raw-bug-oc-sen-01.png": "20bf6e36674d42e233ece27ff3fef4d573b6535ec1f752cb60ad76b723fa9b67",
+        "raw-bug-oc-sen-02.png": "704da827138a88c15adcec8c42e95ff876c52ae189109df12bb058dec9d3c557",
+        "raw-bug-oc-sen-03.png": "4991a81a06cc9c00d2fe604b6e7ef14c8b30fd0b38d1b443ee2403a7d509d513",
+        "raw-bug-sau-xanh-01.png": "aaba660dd2865a865101b772075cdab2ae545830467a477bcfed388fc9e8983d",
+        "raw-bug-sau-xanh-02.png": "223a3d80f9ae61360f8c9ce0f5e8ca0e5ef49e114721b554176bbcd0fed47701",
+        "raw-bug-sau-xanh-03.png": "05460f307c4cc6ae7e6bf64aa0e3f2cab9c75919946c709052f4064eaa879802",
+        "raw-bug-ve-linh-01.png": "484345dd7f6677c1c3c48a1f546d4f04b5a8bc9df7ce1e596e9648dad00bebaa",
+        "raw-bug-ve-linh-02.png": "3110f0b2a6a4cd5cf1a86cbf662c2e97a77c8ed2022a869a7451e2fa2a599ed9",
+        "raw-bug-ve-linh-03.png": "59e0c12d83c0624a685f223f79b798de7f215aec2d587e1711e5bbe44ab00609",
+        "raw-bug-ve-linh-04.png": "2008840cdb6f532105486000ee053613bca4ab73bae30a21df36630e6dc7c2ed"
+      }
+    },
+    {
+      "id": "bug-bite-overlay",
+      "category": "status-overlay",
+      "file": "bug-bite-overlay/final.png",
+      "px": [
+        192,
+        96
+      ],
+      "pivot": [
+        48,
+        84
+      ],
+      "status": "approved_claude_20261119",
+      "approved": true,
+      "qa": "bug-bite-overlay/qa.json",
+      "anim": "bug-bite-overlay/anim.json",
+      "notes": "Two 96×96 leaf damage variants.",
+      "sha256": "9b728bfc90bf9af02e8fd75f2bc2e50df3b8728a08c6c4655657a3928d8d0613",
+      "raw_sha256": {
+        "raw-01.png": "6c92e17a069da3149943cc049de61dc90b62dae2f1335386e69af70e97dcae54"
+      }
+    },
+    {
+      "id": "bug-drop-icon",
+      "category": "item-icons",
+      "file": "bug-drop-icon/final.png",
+      "px": [
+        192,
+        32
+      ],
+      "pivot": "per-cell-center",
+      "status": "approved_claude_20261119",
+      "approved": true,
+      "qa": "bug-drop-icon/qa.json",
+      "anim": "bug-drop-icon/anim.json",
+      "notes": "Six distinct 32×32 drop icons.",
+      "sha256": "350f173cdcfd46a39bd183ff072bb0140bc093eb616b9c5091995b68534d3a1b",
+      "raw_sha256": {
+        "raw-01.png": "1b1b020b79db356708075a818277c36685790bb109679b4969f60c2c00139d2f"
+      }
+    },
+    {
+      "id": "mutation-aura",
+      "category": "creature-fx",
+      "file": "mutation-aura/mutation-aura.png",
+      "px": [
+        768,
+        1152
+      ],
+      "pivot": [
+        96,
+        168
+      ],
+      "status": "approved_claude_20261119",
+      "approved": true,
+      "qa": "mutation-aura/qa.json",
+      "anim": "mutation-aura/anim.json",
+      "notes": "Three levels, back/front layers; front overlap max 1.2664%.",
+      "sha256": "3f1271f14803ff9cf2cdadc579d859056746e7710cf4e42fc01fb5c21c779479",
+      "raw_sha256": {
+        "raw-01.png": "31dce739d2c82d5ad3fc3ac0d405e6318f5b9bc5c9e47f3045ff9c83469109d2"
+      },
+      "claude_note": "Claude 2026-11-19: approved; L1/L2 are faint at 1x, engine must add additive halo behind crop; L3 reads well."
+    },
+    {
+      "id": "gd-wall-deep-01",
+      "category": "background-tile",
+      "file": "gd-wall-deep-01/final.png",
+      "px": [
+        512,
+        512
+      ],
+      "tileable": "xy",
+      "status": "approved_claude_20261119",
+      "approved": true,
+      "qa": "gd-wall-deep-01/qa.json",
+      "sha256": "af3e674b4c3c444756be6025428a864a5988386e29908eb3f9bf80f5ba7f905a",
+      "notes": "Deep zone wall soil with ancient roots and muted teal mineral veins; seam X/Y 3.029/4.539.",
+      "claude_note": "Claude: deep walls read as brown soil (not cool) - acceptable, differentiated by darker grade; abyss navy stone ok."
+    },
+    {
+      "id": "gd-wall-deep-02",
+      "category": "background-tile",
+      "file": "gd-wall-deep-02/final.png",
+      "px": [
+        512,
+        512
+      ],
+      "tileable": "xy",
+      "status": "approved_claude_20261119",
+      "approved": true,
+      "qa": "gd-wall-deep-02/qa.json",
+      "sha256": "23ce645e9c4394e17ff8f742da719b5ad16f036285d8c638d75f87ce53e77323",
+      "notes": "Deep zone wall with ancient roots and subdued mineral fissures; seam X/Y 2.682/1.613."
+    },
+    {
+      "id": "gd-wall-deep-03",
+      "category": "background-tile",
+      "file": "gd-wall-deep-03/final.png",
+      "px": [
+        512,
+        512
+      ],
+      "tileable": "xy",
+      "status": "approved_claude_20261119",
+      "approved": true,
+      "qa": "gd-wall-deep-03/qa.json",
+      "sha256": "a725054ffaa3c9a6e54957e224fe4880d91e29bfaa12760781e69b72e580782e",
+      "notes": "Deep zone wall soil with fine root filaments and rare mineral flecks; seam X/Y 1.576/2.196."
+    },
+    {
+      "id": "gd-wall-abyss-01",
+      "category": "background-tile",
+      "file": "gd-wall-abyss-01/final.png",
+      "px": [
+        512,
+        512
+      ],
+      "tileable": "xy",
+      "status": "approved_claude_20261119",
+      "approved": true,
+      "qa": "gd-wall-abyss-01/qa.json",
+      "sha256": "bf6f781289ab30afb94d2cd42a90a1d0007f9c9b3d2a41428e60c780a33a828f",
+      "notes": "Abyssal veinstone with sparse cyan crystal; seam X/Y 2.353/4.026."
+    },
+    {
+      "id": "gd-wall-abyss-02",
+      "category": "background-tile",
+      "file": "gd-wall-abyss-02/final.png",
+      "px": [
+        512,
+        512
+      ],
+      "tileable": "xy",
+      "status": "approved_claude_20261119",
+      "approved": true,
+      "qa": "gd-wall-abyss-02/qa.json",
+      "sha256": "3e35311ad4e413cea2df4cb65256be0fd642f48645c533f714b032273fcb31bc",
+      "notes": "Abyssal veinstone with sparse crystal clusters; seam X/Y 3.826/3.983."
+    },
+    {
+      "id": "gd-wall-abyss-03",
+      "category": "background-tile",
+      "file": "gd-wall-abyss-03/final.png",
+      "px": [
+        512,
+        512
+      ],
+      "tileable": "xy",
+      "status": "approved_claude_20261119",
+      "approved": true,
+      "qa": "gd-wall-abyss-03/qa.json",
+      "sha256": "1b62e9c0da4110a69f606ba051a7a67ac281d54512007b494bbda71b3095fa60",
+      "notes": "Deepest zone veinstone with controlled dark dithering; seam X/Y 4.567/4.595, mean luma 15.20 for later C8 scene validation."
+    },
+    {
+      "id": "gd-ledge-deep-01",
+      "category": "ledge-tile",
+      "file": "gd-ledge-deep-01/final.png",
+      "px": [
+        512,
+        168
+      ],
+      "tileable": "x",
+      "status": "approved_claude_20261119",
+      "approved": true,
+      "qa": "gd-ledge-deep-01/qa.json",
+      "sha256": "0cc080d600578a697bbc7213fbabcd292a8945e3d7f06226b1ead18c678520f3",
+      "notes": "Seam X 3.230/8; run 1.4370; 48 colors."
+    },
+    {
+      "id": "gd-ledge-deep-02",
+      "category": "ledge-tile",
+      "file": "gd-ledge-deep-02/final.png",
+      "px": [
+        512,
+        168
+      ],
+      "tileable": "x",
+      "status": "approved_claude_20261119",
+      "approved": true,
+      "qa": "gd-ledge-deep-02/qa.json",
+      "sha256": "5c766f6c1873fe0726172548c8eb65dcde67a8dc8e6945f7243fd92d39177d58",
+      "notes": "Seam X 1.548/8; run 1.4568; 48 colors."
+    },
+    {
+      "id": "gd-ledge-abyss-01",
+      "category": "ledge-tile",
+      "file": "gd-ledge-abyss-01/final.png",
+      "px": [
+        512,
+        168
+      ],
+      "tileable": "x",
+      "status": "approved_claude_20261119",
+      "approved": true,
+      "qa": "gd-ledge-abyss-01/qa.json",
+      "sha256": "91a1e85ca5b5f3675a13523a3bb9e89ecf44ee19b7a313d885e864cd95237909",
+      "notes": "Redrawn to restore dark outline; seam X 0.560/8, C2 dark outline 0.9957/0.85, C1 run 1.3181, 48 colors."
+    },
+    {
+      "id": "gd-ledge-abyss-02",
+      "category": "ledge-tile",
+      "file": "gd-ledge-abyss-02/final.png",
+      "px": [
+        512,
+        168
+      ],
+      "tileable": "x",
+      "status": "approved_claude_20261119",
+      "approved": true,
+      "qa": "gd-ledge-abyss-02/qa.json",
+      "sha256": "5c961f2b9017e5c7ed876d5c9f0a4b12e21ef62a7b941ab7f982b741869df5a6",
+      "notes": "Redrawn to restore dark outline; seam X 0.117/8, C2 dark outline 0.9355/0.85, C1 run 1.2381, 48 colors."
+    },
+    {
+      "id": "gd-backdrop-far-deep",
+      "category": "parallax-background",
+      "file": "gd-backdrop-far-deep/final.png",
+      "px": [
+        1280,
+        384
+      ],
+      "tileable": "x",
+      "status": "approved_claude_20261119",
+      "approved": true,
+      "qa": "gd-backdrop-far-deep/qa.json",
+      "sha256": "550618e3c3b39853fbaa4c331e6a3d0b5874b8be49fe526af5c83887c8d3084f",
+      "notes": "Seam X 5.845/6; run mean 2.0076; palette 48/48."
+    },
+    {
+      "id": "gd-backdrop-far-abyss",
+      "category": "parallax-background",
+      "file": "gd-backdrop-far-abyss/final.png",
+      "px": [
+        1280,
+        384
+      ],
+      "tileable": "x",
+      "status": "approved_claude_20261119",
+      "approved": true,
+      "qa": "gd-backdrop-far-abyss/qa.json",
+      "sha256": "f1e6ac03fcd9e2cbac5e8edab7571fad2db0dad4968c33ae449fce55f7a8578e",
+      "notes": "Seam X 5.914/6; run mean 1.8478; palette 48/48."
+    },
+    {
+      "id": "gd-tier-plaque-blank-shallow",
+      "category": "tier-plaque",
+      "file": "gd-tier-plaque-blank-shallow/final.png",
+      "px": [
+        128,
+        48
+      ],
+      "status": "approved_claude_20261119",
+      "approved": true,
+      "qa": "gd-tier-plaque-blank-shallow/qa.json",
+      "sha256": "a50e85c9a35670b749af7738737f08668808bc5e7a77bf1da523d6c98f7dc8cd",
+      "notes": "blank center 128×48; run 1.4590, 48/48 colors; 4× preview reviewed."
+    },
+    {
+      "id": "gd-tier-plaque-blank-deep",
+      "category": "tier-plaque",
+      "file": "gd-tier-plaque-blank-deep/final.png",
+      "px": [
+        128,
+        48
+      ],
+      "status": "approved_claude_20261119",
+      "approved": true,
+      "qa": "gd-tier-plaque-blank-deep/qa.json",
+      "sha256": "4fae9953cb396c1f4f03dbc97d641a744ee38072c7f45ff10824d4ba83def27f",
+      "notes": "blank center 128×48; run 1.3388, 45/48 colors; 4× preview reviewed."
+    },
+    {
+      "id": "gd-tier-plaque-blank-abyss",
+      "category": "tier-plaque",
+      "file": "gd-tier-plaque-blank-abyss/final.png",
+      "px": [
+        128,
+        48
+      ],
+      "status": "approved_claude_20261119",
+      "approved": true,
+      "qa": "gd-tier-plaque-blank-abyss/qa.json",
+      "sha256": "5469e73df64fe044dde6be221b778135cf3f6a5c76f2ba667b1be21e0d5995d1",
+      "notes": "blank center 128×48; run 1.4387, 48/48 colors; 4× preview reviewed."
+    },
+    {
+      "id": "gd-slot-locked-shallow",
+      "category": "garden-slot-state",
+      "file": "gd-slot-locked-shallow/final.png",
+      "px": [
+        160,
+        200
+      ],
+      "status": "approved_claude_20261119",
+      "approved": true,
+      "qa": "gd-slot-locked-shallow/qa.json",
+      "sha256": "ad85a8cd01be6ef19cb3aa9bcbf08453393378256d248369a3320506ee67055b",
+      "notes": "Run 1.4840; colors 48/48; source raw-02 after C1 fix."
+    },
+    {
+      "id": "gd-slot-locked-deep",
+      "category": "garden-slot-state",
+      "file": "gd-slot-locked-deep/final.png",
+      "px": [
+        160,
+        200
+      ],
+      "status": "approved_claude_20261119",
+      "approved": true,
+      "qa": "gd-slot-locked-deep/qa.json",
+      "sha256": "0d5034230b20bdfae9aa3c0b8cc1399263ccd89c5cbb135b50f09069f627a36e",
+      "notes": "Run 1.4575; colors 48/48; source raw-02 after C1 fix."
+    },
+    {
+      "id": "gd-slot-locked-abyss",
+      "category": "garden-slot-state",
+      "file": "gd-slot-locked-abyss/final.png",
+      "px": [
+        160,
+        200
+      ],
+      "status": "approved_claude_20261119",
+      "approved": true,
+      "qa": "gd-slot-locked-abyss/qa.json",
+      "sha256": "092ce135308f42549f270f5b2e99845f1d6590242a10dc79e4658a5525980aed",
+      "notes": "Run 1.5009; colors 48/48; source raw-02 after C1 fix."
+    },
+    {
+      "id": "gd-slot-dig-spot",
+      "category": "garden-slot-state",
+      "file": "gd-slot-dig-spot/final.png",
+      "px": [
+        160,
+        200
+      ],
+      "status": "approved_claude_20261119",
+      "approved": true,
+      "qa": "gd-slot-dig-spot/qa.json",
+      "sha256": "2712176ef54227b0d6d91b1713955fc638e063ae69949a1efe91dd2683ab3df9",
+      "notes": "Run 1.4616; colors 48/48; source raw-02 after C1 fix."
+    },
+    {
+      "id": "gd-tier-lock-cover",
+      "category": "locked-tier-cover",
+      "file": "gd-tier-lock-cover/final.png",
+      "px": [
+        192,
+        512
+      ],
+      "tileable": "x",
+      "status": "approved_claude_20261119",
+      "approved": true,
+      "qa": "gd-tier-lock-cover/qa.json",
+      "sha256": "b003d5ead2ef5f5894220fc6dc061d73ab88a086b660eea6764f356c2725bea0",
+      "notes": "3×1 preview reviewed; seam X 0.000/6, run 1.5281, 48/48 colors."
+    },
+    {
+      "id": "gd-seal-gate",
+      "category": "animated-seal-gate",
+      "file": "gd-seal-gate/final.png",
+      "px": [
+        1024,
+        1024
+      ],
+      "cell_px": [
+        256,
+        256
+      ],
+      "frames_required": 16,
+      "frames_capacity": 16,
+      "status": "approved_claude_20261119",
+      "approved": true,
+      "qa": "gd-seal-gate/qa.json",
+      "notes": "1024×1024 4×4 atlas; sealed 4 / breaking 8 across two rows / open 4; 48 colors, binary alpha, hidden RGB=0; loop IoU min 0.9327, pivot max deviation 1px.",
+      "claude_note": "Claude 2026-11-19 v2: approved after fix (seal 4x4 16/16, icons D/R + T crystal).",
+      "attempts_used": 1,
+      "anim": "gd-seal-gate/anim.json",
+      "sha256": "84fbdb2080e748288696b8045efb3251bb5b0b424eb7d532bcce268a020b048b",
+      "blocker": null
+    },
+    {
+      "id": "gd-entrance-well",
+      "category": "animated-entry-portal",
+      "file": "gd-entrance-well/final.png",
+      "px": [
+        512,
+        512
+      ],
+      "frame_px": [
+        256,
+        256
+      ],
+      "pivot": [
+        128,
+        240
+      ],
+      "frames": 4,
+      "status": "approved_claude_20261119",
+      "approved": true,
+      "qa": "gd-entrance-well/qa.json",
+      "anim": "gd-entrance-well/anim.json",
+      "sha256": "a3e338b9ec85d5e6fee668ec5edb5c357828e23065661a0db6194b98f00c2204",
+      "notes": "min loop IoU 0.9871; palette 48/48; run 1.4649."
+    },
+    {
+      "id": "gd-entrance-backdrop",
+      "category": "entrance-background",
+      "file": "gd-entrance-backdrop/final.png",
+      "px": [
+        960,
+        540
+      ],
+      "status": "approved_claude_20261119",
+      "approved": true,
+      "qa": "gd-entrance-backdrop/qa.json",
+      "sha256": "4cac9ed9ffff71292a629aab0c61c97d3f565127bf4e7a5348ac50853efce9f4",
+      "notes": "48 colors; run 1.6720; displayed at 2× and reviewed."
+    },
+    {
+      "id": "gd-transition-roots",
+      "category": "one-shot-transition",
+      "file": "gd-transition-roots/final.png",
+      "px": [
+        7680,
+        540
+      ],
+      "frame_px": [
+        960,
+        540
+      ],
+      "frames": 8,
+      "status": "approved_claude_20261119",
+      "approved": true,
+      "qa": "gd-transition-roots/qa.json",
+      "anim": "gd-transition-roots/anim.json",
+      "sha256": "476bcd290738f9e5e604f2c7ad769ec46724de1627456146b45a59e24b76317c",
+      "notes": "C1 run 1.9530; frames unique 8/8, loop false."
+    },
+    {
+      "id": "icons",
+      "category": "ui-icon-atlas",
+      "file": "icons.png",
+      "px": [
+        192,
+        240
+      ],
+      "cell_px": [
+        48,
+        48
+      ],
+      "pivot": "per-icon centered in 48x48 cell",
+      "fps": 0,
+      "loop": false,
+      "approved": true,
+      "status": "approved_claude_20261119",
+      "qa": "icons-qa.json",
+      "anim": "anim.json",
+      "sha256": "62da86c84ab6d5ac6bcad352240c77005919b6b73703c51028ac676fd22de12e",
+      "all_checks_pass": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "attempts_used": 3,
+      "notes": "D/R mapping corrected to D=berries and R=roots; only seed-bag-T and produce-T redrawn. Other 14 cells pixel-identical; 40-color atlas, alpha binary, hidden RGB=0.",
+      "claude_note": "Claude 2026-11-19 v2: approved after fix (seal 4x4 16/16, icons D/R + T crystal).",
+      "resolution_note_20261119": "D/R corrected in icons.anim.json and manifest-target anim.json. T icons redrawn once; remaining 14 cells preserved pixel-identically."
+    },
+    {
+      "id": "mutation-aura-polish-L1-L2",
+      "category": "creature-fx-variant-candidate",
+      "file": "mutation-aura/candidate-final.png",
+      "px": [
+        768,
+        1152
+      ],
+      "cell_px": [
+        192,
+        192
+      ],
+      "pivot": [
+        96,
+        168
+      ],
+      "status": "blocked",
+      "approved": false,
+      "qa_file": "mutation-aura/qa-polish.json",
+      "visual_review": "mutation-aura/review-polish.md",
+      "prompt_file": "mutation-aura/prompt-polish.md",
+      "sha256": "8438c980bb240929c280c667953a2f64d32fdb3b7eaab7441f3b094def60970a",
+      "attempts_used": 8,
+      "all_checks_pass": false,
+      "notes": "Candidate only; approved L3 and original approved atlas remain unchanged. Gates fail after 8/8 attempts.",
+      "blocker": "After 8/8 ImageGen attempts: bright-pixel progression L1/L2/L3=1856/5273/2605 (L2/L3=0.494, must be >=1.5); changed-row loop IoU min=0.2932 (<0.85)."
+    }
+  ],
+  "last_updated": "2026-11-19"
+}
