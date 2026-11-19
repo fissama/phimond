@@ -48,6 +48,9 @@ export class GameWorld {
     this.engine.setFpsCap(settings.value.fps);
     this.unsub.push(this.session.onBatch((b) => void this.onBatch(b)));
     this.refreshMail();
+    // Thư do admin gửi chỉ INSERT vào bảng, không có sự kiện đẩy: hỏi lại mỗi 60 giây để chấm đỏ hiện khi đang chơi.
+    const mailTimer = window.setInterval(() => { if (!document.hidden) this.refreshMail(); }, 60_000);
+    this.unsub.push(() => window.clearInterval(mailTimer));
     this.unsub.push(
       effect(() => {
         const s = settings.value;
