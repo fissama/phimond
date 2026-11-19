@@ -1,0 +1,68 @@
+{
+  "asset_id": "gd-entrance-well",
+  "source": "sources/entrance-well-raw-01.png",
+  "source_rects": [
+    [
+      65,
+      7,
+      822,
+      432
+    ],
+    [
+      952,
+      7,
+      1709,
+      432
+    ],
+    [
+      65,
+      451,
+      822,
+      875
+    ],
+    [
+      952,
+      450,
+      1709,
+      875
+    ]
+  ],
+  "dimensions_px": [
+    512,
+    512
+  ],
+  "frame_px": [
+    256,
+    256
+  ],
+  "pivot": [
+    128,
+    240
+  ],
+  "frame_count": 4,
+  "colors": 48,
+  "run_mean": 1.464895213741731,
+  "alpha_values": [
+    0,
+    255
+  ],
+  "hidden_rgb_nonzero": 0,
+  "adjacent_loop_iou": [
+    0.9960657722182992,
+    0.9871136615322662,
+    0.9893182848793268,
+    0.9934525308486527
+  ],
+  "min_loop_iou": 0.9871136615322662,
+  "checks": {
+    "dimensions": true,
+    "frames_4": true,
+    "pivot_fixed": true,
+    "colors_le_48": true,
+    "alpha_binary": true,
+    "hidden_rgb_zero": true,
+    "c1_band": true,
+    "loop_iou_ge_085": true
+  },
+  "all_pass": true
+}
