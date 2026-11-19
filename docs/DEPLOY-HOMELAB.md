@@ -60,9 +60,19 @@ ArgoCD đọc repo public → **không cần repo credential** trong ArgoCD.
 5. **Secret `phimond-env`**: tạo bằng `kubeseal` (cert công khai lấy từ `kube-system/sealed-secrets-key*`), commit SealedSecret
    vào `phimond-infra/deploy/phimond/sealed-env.yaml`. Không commit giá trị thật. Dùng **database MỚI**
    (`phimond_reconstruction`) và user chỉ có quyền trên database đó.
-   - `MYSQL_HOST=192.168.1.11` — IP LAN của homelab (MySQL container `philand.mysql` publish `0.0.0.0:3306`).
-     ⚠️ IP này do DHCP cấp, có thể đổi. Nếu DB lại hỏng, kiểm tra `ip -4 addr show wlp1s0` trên homelab rồi cập nhật secret.
+   - `MYSQL_HOST=192.168.1.9` — IP LAN của homelab (MySQL container `philand.mysql` publish `0.0.0.0:3306`).
+     IP này do DHCP cấp và **đã đổi 1 lần (2026-11-19): `.11` → `.9`**. Xem Rủi ro #3.
    - `MYSQL_TLS=false` — MySQL 8.4.7 có `require_secure_transport=OFF`.
+
+   **Seal lại khi đổi giá trị.** Chỉ đổi **đúng khóa cần đổi**, không giải mã các khóa còn lại
+   (`MYSQL_PASSWORD`, `MYSQL_USER`…) và không cần private key:
+   ```sh
+   echo -n '192.168.1.9' | kubeseal --raw --cert ~/phimond-sealed-cert.pem \
+     --namespace phimond --name phimond-env --from-file=/dev/stdin
+   ```
+   Nếu kubeseal không nhận `/dev/stdin`: ghi giá trị (không xuống dòng) ra file tạm rồi `--from-file=<file>`,
+   xoá file sau đó. Thay **duy nhất** dòng `MYSQL_HOST:` trong `phimond-infra/deploy/phimond/sealed-env.yaml`
+   bằng giá trị mới (giữ nguyên thụt lề), rồi commit + push `phimond-infra` để ArgoCD sync.
 6. **GAME_TRUSTED_PROXIES**: mặc định `10.42.0.0/16` (dải pod k3s). Traefik pod IP `10.42.0.4` → nằm trong dải này, giữ nguyên.
    Xác minh bằng `kubectl -n kube-system get pods -o wide | grep traefik`.
 7. **Cloudflare Tunnel** (dùng chung tunnel `philand-01`): thêm vào `/etc/cloudflared/config.yml` trên homelab
@@ -92,8 +102,10 @@ Version: có `!` hoặc `BREAKING CHANGE` → major, có `feat` → minor, còn 
 Có migration mới: dump, xóa job cũ (`kubectl -n phimond delete job phimond-migrate`), chạy lại job, rồi để server rollout.
 
 ## Kiểm tra sau deploy
-- `curl -s https://play.philand.io.vn/healthz` (web nginx) → `ok`.
-- `curl -s https://play.philand.io.vn/api/content | head -c 200` → JSON (server).
+- `curl -s https://play.philand.io.vn/healthz` → `ok`. **Đây là nginx tĩnh** (`deploy/web/nginx.conf` có
+  `location = /healthz { return 200 "ok\n"; }`), **không phản ánh trạng thái game server** — web sống thì `/healthz` vẫn 200.
+- `curl -s https://play.philand.io.vn/api/content | head -c 200` → JSON (server). **Đây mới là kiểm tra game server.**
+  - `503` + body `no available server` → server **không Ready** (xem Rủi ro #3).
 - Mở game, đăng ký tài khoản thử, tạo nhân vật, vào game, rồi xóa tài khoản thử bằng chức năng xóa tài khoản của game.
 - Mở `/hd2d/assets.json`, một vài PNG (`/hd2d/walker-boy.run.png`) không 404.
 - **Để yên trong game 2–3 phút** xem WebSocket có bị rớt không (xem Rủi ro).
@@ -105,16 +117,35 @@ Có migration mới: dump, xóa job cũ (`kubectl -n phimond delete job phimond-
 ## Rủi ro đã biết
 1. **WebSocket và Cloudflare**: Cloudflare ngắt kết nối WebSocket im lặng sau khoảng 100 giây. Server và client hiện **không có ping/heartbeat**
    (chưa xác minh game có gửi dữ liệu định kỳ khi đứng yên). Nếu bị rớt, cần thêm ping 30 giây ở server hoặc client (thay đổi mã, cần phát hành riêng).
-2. **Kích thước repo**: `.git` ~5,8 GB, tree HEAD ~7,1 GB blob (49.079 file; `apps/game-web/art-src` 3,5 GB và `apps/game-client` 2,95 GB).
+2. **Kích thước repo**: `.git` ~11 GB, tree HEAD ~37 GB (22.673 file theo dõi; `art/` chiếm phần lớn, 17.042 file).
    Workflow dùng `sparse-checkout` + `filter: blob:none` (chỉ lấy `apps/game-server`, `apps/client`, `packages`, `data`, `migrations`, `deploy`) để CI không tải art nguồn.
    ArgoCD **không** có sparse-checkout → manifest phải nằm ở repo riêng `fissama/phimond-infra` (đã tách), nếu không ArgoCD sẽ clone ~7 GB.
    Nếu thêm thư mục mới mà Dockerfile cần, phải thêm vào `sparse-checkout`.
-3. **IP homelab do DHCP**: `MYSQL_HOST` đang trỏ `192.168.1.11` (IP LAN của node k3s). Mất điện hoặc hết hạn DHCP là IP đổi →
-   server không kết nối được MySQL. Khi đó: `ip -4 addr show wlp1s0` trên homelab, rồi `kubectl -n phimond rollout restart deploy/phimond-server`
-   sau khi cập nhật `MYSQL_HOST` trong SealedSecret `phimond-env`.
-4. **Image chưa được build thử cục bộ** (không có Docker trong môi trường phát triển). Lần chạy CI đầu là lần build thật đầu tiên.
-5. **Dockerfile.dockerignore** riêng cho web và server; `.dockerignore` gốc của Godot cũ không bị thay đổi.
-6. Server Go chưa từng build/test đầy đủ ngoài máy chủ có mạng (module `golang.org/x/crypto`, `filippo.io/edwards25519`); `go test ./...` trong CI là cổng kiểm tra đầu tiên.
+3. **IP homelab do DHCP**: `MYSQL_HOST` trỏ IP LAN của node k3s (`192.168.1.9` từ 2026-11-19, trước đó là `.11`).
+   Mất điện hoặc hết hạn DHCP là IP đổi → server không kết nối được MySQL.
+
+   **Triệu chứng thật (đã gặp 2026-11-19):**
+   - Pod `phimond-server` ở `CrashLoopBackOff` (server `log.Fatal` ngay khi `persistence.Open` lỗi → `main.go` thoát).
+   - Log server: `database is not a marked Phimond schema; refusing access` — **không phải** DB sai schema, mà là
+     `verifyMarker` quyền truy cập **nhầm MySQL ở IP cũ** (IP cũ trỏ sang MySQL của host khác).
+   - Site: `/api/*` và `/ws` trả `503` với body `no available server` (Traefik không có endpoint Ready).
+     `/healthz` vẫn trả `200` vì đó là nginx tĩnh — **không dùng `/healthz` để kết luận server sống**.
+
+   **Xử lý:**
+   ```sh
+   ssh philand-01 'ip -4 addr show wlp1s0'                       # 1. IP LAN hiện tại
+   ssh philand-01 'sudo k3s kubectl -n phimond patch secret phimond-env \
+     -p "{\"data\":{\"MYSQL_HOST\":\"$(echo -n 192.168.1.9 | base64)\"}}" --type=merge'   # 2. sửa tạm
+   ssh philand-01 'sudo k3s kubectl -n phimond rollout restart deploy/phimond-server'     # 3. restart
+   ```
+   Bản sửa tạm ở bước 2 **có thể bị controller/ArgoCD ghi đè về giá trị trong SealedSecret** → phải seal lại
+   trong `phimond-infra` (xem mục "Secret `phimond-env`") để giá trị mới được đồng bộ bền vững.
+
+   **Khuyến nghị:** đặt DHCP reservation trên router cho homelab để IP LAN cố định, hết phụ thuộc thủ công.
+4. **Image do CI build, không build thử cục bộ** (môi trường phát triển không có Docker). Đã build/push qua CI nhiều lần
+   (v1.0.0 → v1.1.1), nên rủi ro build cơ bản đã được kiểm chứng. Phần còn lại là **giới hạn kích thước layer qua Cloudflare** (xem Rủi ro #13).
+5. **Dockerfile.dockerignore** riêng cho web và server; `.dockerignore` gốc cũ không bị thay đổi.
+6. **Server Go**: `go test ./...` chạy trong CI mỗi lần phát hành (job `test`) — đây là cổng kiểm tra chính, đã xanh ở mọi bản phát hành.
 7. **Đây là hệ thống độc lập**: mọi thay đổi trong `phimond-infra` chỉ ảnh hưởng namespace `phimond`. Không được đụng service của philandz
    (`philandz`, `philand`, `philand-sandbox` namespace) hay repo `philandz/infra`.
 8. **Cloudflare Tunnel `philand-01` là remote-managed**: Cloudflare đẩy config từ dashboard (`version=N`) và **ghi đè** file local
@@ -141,3 +172,15 @@ Có migration mới: dump, xóa job cũ (`kubectl -n phimond delete job phimond-
     trạng thái health của ArgoCD.
 12. **Thêm hostname mới phải làm cả 4 nơi**: (1) Ingress có `ingressClassName`, (2) remote config của tunnel (dashboard/API),
     (3) DNS (`cloudflared tunnel route dns`), (4) bản mirror `philandz/scripts/cloudflared_config.yml` trong repo `philandz`.
+13. **Harbor nằm sau Cloudflare → mỗi layer image phải < 100 MB**: khi `docker push`, mỗi layer là 1 request PUT nguyên khối;
+    quá giới hạn của Cloudflare sẽ bị từ chối bằng **`413 Payload Too Large`** và CI fail ở step *Build and push images*
+    (đã xảy ra lần phát hành v1.1.1 đầu tiên, 2026-11-18).
+    `deploy/web/Dockerfile` đã tách bản build thành **một layer cho mỗi thư mục** (`hd2d`, `ui`, `battle`, `pets`, `audio`)
+    và **tự chặn** ngay trong build nếu một thư mục vượt 90 MB. Khi art lớn lên và gate này báo lỗi → **phải tách thêm layer**
+    (thêm `COPY` cho thư mục con) hoặc giảm kích thước ảnh, chứ không nới ngưỡng.
+14. **Commit bump của CI đổi cả `jobs/migrate-job.yaml`**: cùng một lần bump tag image trong `phimond-infra`, image của
+    Job migrate cũng đổi theo. Job **không sửa được template** → nếu ArgoCD báo lỗi ở Job thì xoá để tạo lại:
+    ```sh
+    kubectl -n phimond delete job phimond-migrate
+    ```
+    Chỉ làm khi bản phát hành **có** migration mới (bản không có migration thì Job không cần chạy lại).
