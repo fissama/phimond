@@ -1,0 +1,64 @@
+{
+  "version": "g2-stage2",
+  "contact_y": 175,
+  "pot_shadow": { "asset": "gd-shadow-pot", "pivot": "center_bottom", "width": 150, "height": 28 },
+  "crop_shadow": { "asset": "gd-shadow-crop-small", "pivot": "center_bottom", "width": 96, "height": 24 },
+  "soil_collar": { "asset": "fx-seat-candidate", "row": 4, "pivot": [64, 96], "sizes_px": { "S": 56, "M": 92, "L": 128 }, "root_width_cutoffs_px": { "S_max": 40, "M_max": 70 } },
+  "fx_seat": { "asset": "fx-seat-candidate", "frames": 4, "fps": 8, "loop": false, "status": "ready_for_claude_review" },
+  "fx_big": { "asset": "fx-big", "status": "ready_for_claude_review", "test_overlay": true },
+  "lighting": { "color": "255,190,100", "radius": 230, "strength": 0.18, "flicker": 0.035, "period": 2.8 },
+  "vignette": { "strength": 0.17 },
+  "color_grade": { "warm": "168,92,44", "strength": 0.10, "background_dark": 0.12, "wall_dark_bottom": 0.18, "wall_to_ledge_max_ratio": 0.65, "wall_luma_min": 22 },
+  "tier_tints": [
+    { "color": "197,137,73", "strength": 0.035 },
+    { "color": "147,119,77", "strength": 0.045 },
+    { "color": "112,126,107", "strength": 0.055 }
+  ],
+  "layout": {
+    "scene_width": 1920,
+    "scene_height": 1190,
+    "tier_count": 3,
+    "base_y": 360,
+    "tier_pitch": 330,
+    "pot_count": 10,
+    "slot_x0": 142,
+    "slot_pitch": 165,
+    "ledge_variant_order": ["gd-ledge-mid-01", "gd-ledge-mid-02"],
+    "ledge_x": -40,
+    "ledge_overlap_px": 2,
+    "cover_end_with_pillar": ["gd-pillar-01", "gd-pillar-02"],
+    "lantern_positions": [
+      {"x": 42, "y": 12, "tier": 0, "state": "lit", "phase": 0.0},
+      {"x": 1780, "y": 12, "tier": 0, "state": "lit", "phase": 1.7},
+      {"x": 42, "y": 342, "tier": 1, "state": "unlit", "phase": 0.8},
+      {"x": 1780, "y": 342, "tier": 1, "state": "lit", "phase": 2.4},
+      {"x": 42, "y": 672, "tier": 2, "state": "lit", "phase": 1.1},
+      {"x": 1780, "y": 672, "tier": 2, "state": "unlit", "phase": 2.9}
+    ],
+    "decor_placements": [
+      {"asset": "gd-decor-07", "x": 0, "y": 214, "tier": 0, "surface": "ledge-edge-by-pillar"},
+      {"asset": "gd-decor-08", "x": 0, "y": 544, "tier": 1, "surface": "ledge-edge-by-pillar"},
+      {"asset": "gd-decor-07", "x": 0, "y": 874, "tier": 2, "surface": "ledge-edge-by-pillar"}
+    ],
+    "root_positions": []
+  },
+  "depth_preview": {
+    "scene_width": 1920,
+    "row_pitch": 330,
+    "top_margin": 30,
+    "bottom_margin": 40,
+    "wall_darkening": { "shallow": 0.00, "deep": 0.12, "abyss": 0.24 },
+    "wall_saturation": { "shallow": 1.0, "deep": 0.55, "abyss": 0.72 },
+    "wall_brightness": { "shallow": 1.0, "deep": 1.15, "abyss": 1.30 },
+    "pillar_filter": { "shallow": "none", "deep": "hue-rotate(80deg) saturate(.66) brightness(.92)", "abyss": "hue-rotate(135deg) saturate(.55) brightness(.84)" },
+    "cover_filter": { "shallow": "brightness(.76) saturate(.78)", "deep": "brightness(.62) saturate(.68)", "abyss": "brightness(.52) saturate(.56)" },
+    "zones": {
+      "shallow": { "floors": [1,2,3], "walls": ["gd-wall-soil-01","gd-wall-soil-02","gd-wall-soil-03"], "ledges": ["gd-ledge-mid-01","gd-ledge-mid-02"], "backdrop": null, "plaque": "gd-tier-plaque-blank-shallow", "locked": "gd-slot-locked-shallow", "tint": "197,137,73", "crop": "cr-bac-ha", "pot": "pot-g1-tho-dao" },
+      "deep": { "floors": [4,5,6], "walls": ["gd-wall-deep-01","gd-wall-deep-02","gd-wall-deep-03"], "ledges": ["gd-ledge-deep-01","gd-ledge-deep-02"], "backdrop": "gd-backdrop-far-deep", "plaque": "gd-tier-plaque-blank-deep", "locked": "gd-slot-locked-deep", "tint": "107,137,129", "crop": "cr-nghe", "pot": "pot-g3a-can-moc" },
+      "abyss": { "floors": [7,8,9,10], "walls": ["gd-wall-abyss-01","gd-wall-abyss-02","gd-wall-abyss-03"], "ledges": ["gd-ledge-abyss-01","gd-ledge-abyss-02"], "backdrop": "gd-backdrop-far-abyss", "plaque": "gd-tier-plaque-blank-abyss", "locked": "gd-slot-locked-abyss", "tint": "91,105,137", "crop": "cr-linh-mach-mam", "pot": "pot-g5b-tinh-mach" }
+    },
+    "seal_gate": { "asset": "gd-seal-gate", "status": "ready_for_claude_review", "required_frames": 16, "capacity": 16, "grid": [4,4], "fps": { "sealed": 4, "breaking": 8, "open": 4 } },
+    "entrance": { "well": "gd-entrance-well", "backdrop": "gd-entrance-backdrop", "transition": "gd-transition-roots" }
+  },
+  "notes": "Preview-only composition settings. Garden-b and approved garden-a G2 source pixels are read-only. FX seat v2 is ready for Claude review; its manifest remains approved:false."
+}

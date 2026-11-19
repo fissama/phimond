@@ -1,0 +1,783 @@
+<title>Căn Mạch Linh Viên</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one scene canvas (3 tiers x 10 pots) on top, controls + lifecycle tiles below; tabs for crop and pot libraries. Dark-first: the garden is underground. */
+:root{
+  --bg:#14100c; --panel:#1e1812; --panel2:#272017; --line:#3b2e21;
+  --fg:#efe4d0; --muted:#a99882; --accent:#e0a640; --accent-fg:#1a1208;
+  --water:#6db6d8; --good:#93c46b; --bad:#d9705a;
+  --font-display:'Fraunces','Georgia',serif; --font-body:'Inter',system-ui,sans-serif; --font-mono:'JetBrains Mono',ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{color:var(--fg);font:14px/1.5 var(--font-body);padding-block:18px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:flex-end;justify-content:space-between}
+h1{font:600 28px/1.1 var(--font-display);margin:0;letter-spacing:.01em}
+.sub{color:var(--muted);margin:4px 0 0;max-width:62ch}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tab{background:none;border:0;color:var(--muted);font:500 14px var(--font-body);padding:10px 16px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab[aria-selected=true]{color:var(--fg);border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.bar label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em;display:flex;gap:8px;align-items:center}
+select,.btn{background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font:500 13px var(--font-body);cursor:pointer}
+select{max-width:100%}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.water{border-color:var(--water);color:var(--water)}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{background:var(--panel2);color:var(--muted);border:0;padding:7px 12px;font:500 13px var(--font-body);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-fg)}
+.sec{display:flex;flex-direction:column;gap:12px;width:100%;min-width:0}
+.scene-box{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:#0c0906}
+#scene{display:block;cursor:pointer;image-rendering:pixelated}
+.below{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.below{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel h2{font:600 18px var(--font-display);margin:0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px;margin:0}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-variant-numeric:tabular-nums}
+.persona{color:var(--muted);font-size:13px;margin:0}
+.progress{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden;position:relative}
+.progress i{position:absolute;inset:0 auto 0 0;background:var(--good);width:0}
+.ticks{position:absolute;inset:0}
+.ticks b{position:absolute;top:0;bottom:0;width:1px;background:var(--bg)}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.tile canvas{width:100%;max-width:192px;aspect-ratio:192/230;image-rendering:pixelated;background:repeating-conic-gradient(#1a1510 0 25%,#211a13 0 50%) 0 0/16px 16px;border-radius:4px}
+.tile b{font-size:13px}.tile small{color:var(--muted);font-family:var(--font-mono);font-size:11px}
+.lead{color:var(--muted);margin:0;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card canvas{width:100%;max-width:192px;margin:0 auto;aspect-ratio:192/260;image-rendering:pixelated;background:radial-gradient(ellipse at 50% 85%,#3a2a1b,#17110c 70%);border-radius:4px}
+.card.pot canvas{aspect-ratio:1/1}
+.card h3{font:600 15px var(--font-display);margin:0;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card h3 span{font:500 11px var(--font-mono);color:var(--muted)}
+.card p{margin:0;color:var(--muted);font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fam{display:inline-block;font:600 10px var(--font-mono);padding:1px 6px;border-radius:3px;background:var(--panel2);color:var(--accent);border:1px solid var(--line)}
+.note{color:var(--muted);font-size:12px;max-width:90ch}
+.depth-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.depth-box{overflow:auto;border:1px solid var(--line);border-radius:8px;background:#0c0906}
+#depthScene{display:block;image-rendering:pixelated;max-width:none}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+[hidden]{display:none!important}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Căn Mạch Linh Viên</h1>
+      <p class="sub">Bản xem thử hoạt ảnh vườn ngầm bằng đúng asset đã duyệt: 60 Linh Thảo, 10 chậu, hạt theo họ, bong bóng thiếu nước. Số liệu thời gian và giá chỉ là demo.</p>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-garden" aria-selected="true" data-tab="garden">Khu vườn</button>
+    <button class="tab" role="tab" id="tab-crops" aria-selected="false" data-tab="crops">Thư viện cây (60)</button>
+    <button class="tab" role="tab" id="tab-pots" aria-selected="false" data-tab="pots">Thư viện chậu (10)</button>
+    <button class="tab" role="tab" id="tab-depth" aria-selected="false" data-tab="depth">Chiều sâu (10 tầng)</button>
+  </div>
+
+  <section id="v-garden" class="sec">
+    <div class="bar">
+      <label>Tốc độ <span class="seg" id="speed"><button data-s="1" aria-pressed="true">1×</button><button data-s="5" aria-pressed="false">5×</button><button data-s="20" aria-pressed="false">20×</button></span></label>
+      <label>Cỡ <select id="zoom"><option value="fit">Vừa khung</option><option value="1">100%</option><option value="1.5">150%</option></select></label>
+      <button class="btn" id="rand">Ngẫu nhiên lại</button>
+      <button class="btn" id="ripeAll">Chín hết</button>
+      <button class="btn water" id="waterAll">Tưới cả khu (chỉ demo)</button>
+    </div>
+    <div class="scene-box" id="sceneBox"><canvas id="scene" aria-label="Khu vườn ngầm 3 tầng, mỗi tầng 10 chậu"></canvas></div>
+    <p class="note">Bấm một chậu để chọn. Trong game thật mỗi lần chỉ thao tác một chậu, không có nút tưới hay thu hoạch hàng loạt; các nút trên chỉ để xem nhanh.</p>
+
+    <div class="below">
+      <div class="panel" id="panel">
+        <h2 id="pTitle">Chọn một chậu</h2>
+        <div class="chips"><span class="fam" id="pFam" hidden></span><span class="fam" id="pStage" hidden></span></div>
+        <p class="persona" id="pPersona"></p>
+        <div class="progress" aria-hidden="true"><i id="pBar"></i><span class="ticks"><b style="left:15%"></b><b style="left:45%"></b><b style="left:85%"></b></span></div>
+        <dl class="kv">
+          <dt>Tiến độ</dt><dd id="pProg">–</dd>
+          <dt>Còn lại</dt><dd id="pLeft">–</dd>
+          <dt>Nước</dt><dd id="pWater">–</dd>
+          <dt>Chậu</dt><dd id="pPot">–</dd>
+        </dl>
+        <label class="bar" style="gap:8px">Cây <select id="selCrop"></select></label>
+        <label class="bar" style="gap:8px">Chậu <select id="selPot"></select></label>
+        <div class="actions">
+          <button class="btn primary" id="aPlant">Gieo hạt</button>
+          <button class="btn water" id="aWater">Tưới</button>
+          <button class="btn primary" id="aHarvest">Thu hoạch</button>
+          <button class="btn" id="aUpgrade">Nâng cấp chậu</button>
+          <button class="btn" id="aClear">Dọn chậu</button>
+        </div>
+        <div class="actions" id="fxPreviewButtons" aria-label="Xem thử FX">
+          <button class="btn" data-fx="pot-seat">FX · Đổi chậu</button>
+          <button class="btn" data-fx="plant-dirt">FX · Gieo</button>
+          <button class="btn" data-fx="harvest-dirt">FX · Thu hoạch</button>
+          <button class="btn water" data-fx="water-splash">FX · Tưới</button>
+          <button class="btn" data-fx="soil-collar">FX · Mô đất</button>
+        </div>
+        <div class="actions" id="gardenDPreview" aria-label="Xem thử sâu bệnh và biến dị">
+          <label>Sâu <select id="gardenDBug"><option value="0">Sâu Xanh</option><option value="1">Bọ Rùa</option><option value="2">Ốc Sên</option><option value="3">Bướm Đêm</option><option value="4">Đom Đóm</option><option value="5">Ve Linh</option></select></label>
+          <button class="btn" data-gd-preview="bug">Thử sâu bò</button>
+          <button class="btn" data-gd-preview="bite">Dấu cắn</button>
+          <button class="btn" data-gd-preview="aura1">Aura 1</button>
+          <button class="btn" data-gd-preview="aura2">Aura 2</button>
+          <button class="btn" data-gd-preview="aura3">Aura 3</button>
+          <button class="btn" data-gd-preview="clear">Tắt FX</button>
+        </div>
+        <div class="actions" id="bigFxPreviewButtons" aria-label="Xem thử FX lớn">
+          <button class="btn water" data-bigfx="water-rain">FX lớn · Mưa</button>
+          <button class="btn" data-bigfx="harvest-glow">FX lớn · Thu hoạch</button>
+          <button class="btn" data-bigfx="pot-upgrade-flare">FX lớn · Nâng chậu</button>
+          <button class="btn" data-bigfx="level-up-ring">FX lớn · Lên cấp</button>
+          <button class="btn" data-bigfx="spirit-motes">FX lớn · Linh khí</button>
+          <button class="btn" data-bigfx="clear">Tắt FX lớn</button>
+        </div>
+      </div>
+      <div style="min-width:0;display:flex;flex-direction:column;gap:8px">
+        <p class="lead" id="tilesLead">Vòng đời của cây đang chọn</p>
+        <div class="tiles" id="tiles"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-crops" hidden class="sec">
+    <div class="bar">
+      <label>Hàng <span class="seg" id="cropRow"></span></label>
+      <label>Họ <select id="famSel"><option value="">Tất cả</option><option>H</option><option>F</option><option>D</option><option>R</option><option>N</option><option>T</option></select></label>
+      <label>Chậu <select id="libPot"></select></label>
+    </div>
+    <p class="note">H thảo/rau · F hoa · D quả · R củ · N nấm · T tinh thể. Hàng Hạt dùng sprite hạt chung theo họ.</p>
+    <div class="grid" id="cropGrid"></div>
+  </section>
+
+  <section id="v-pots" hidden class="sec">
+    <div class="bar"><label>Hàng <span class="seg" id="potRow"></span></label></div>
+    <div class="grid" id="potGrid"></div>
+  </section>
+
+  <section id="v-depth" hidden class="sec">
+    <div class="depth-controls">
+      <label>Vùng <select id="depthZone"><option value="shallow">Nông · tầng 1–3</option><option value="deep">Sâu · tầng 4–6</option><option value="abyss">Rất sâu · tầng 7–10</option></select></label>
+      <label>Cổng tầng 10 <select id="sealState"><option>sealed</option><option>breaking</option><option>open</option></select></label>
+      <button class="btn" id="showEntrance">Xem lối vào</button>
+      <button class="btn" id="showDepthGarden">Xem khu vườn</button>
+      <button class="btn" id="playRoots">Chuyển cảnh rễ</button>
+      <span class="fam" id="sealBlocker">gd-seal-gate · 16 khung · 256×256</span>
+    </div>
+    <div class="depth-box"><canvas id="depthScene" aria-label="Bản xem thử ba vùng chiều sâu của vườn ngầm"></canvas></div>
+    <p class="note" id="depthCaption">Mốc tầng: nông 1–3, sâu 4–6, rất sâu 7–10. Các asset mới đang chờ Claude nghiệm thu.</p>
+  </section>
+</div>
+
+<script src="/garden-config.js"></script>
+<script>
+(function(){
+'use strict';
+var CROPS=[[1,"cr-bac-ha","Bạc Hà","H","mèo bạc hà: tai là hai lá nhọn, mắt xanh to, ngửi gió phấn khích"],[2,"cr-rau-ma","Rau Má","H","ếch con mát lạnh: hai lá tròn to làm tai hai bên, điềm tĩnh, hay buồn ngủ"],[3,"cr-moc-nhi","Mộc Nhĩ","N","thỏ tai nấm: hai tai gợn sóng, rụt rè, hay giật mình"],[4,"cr-khoai-lang","Khoai Lang","R","heo con củ khoai tím: mũi hồng, tham ăn, hay đỏ mặt"],[5,"cr-cuc-hoa","Cúc Hoa","F","cô bé cúc: cánh làm tóc xoăn, má hồng, hay cười"],[6,"cr-tia-to","Tía Tô","H","dơi con: hai lá tía tô to làm cánh/tai, tinh ranh, hay ngáp ban ngày"],[7,"cr-ca-chua","Cà Chua","D","bé cà chua: má phúng phính, đài lá làm mũ, vui tính, hay lăn"],[8,"cr-son-duoc","Củ Mài (Sơn Dược)","R","rắn con hiền: thân dây cuộn, củ kem là bụng tròn, lười biếng"],[9,"cr-nam-rom","Nấm Rơm","N","bác nông dân nhỏ: mũ nấm như nón, cần cù, hay lau mồ hôi"],[10,"cr-huong-duong","Hướng Dương","F","sư tử con hướng dương: cánh vàng quanh mặt như bờm, tự tin, mắt luôn nhìn lên trời"],[11,"cr-ot","Ớt","D","rồng lửa nhỏ: thân ớt cong như đuôi rồng, nóng tính nhưng dễ thương"],[12,"cr-sa","Sả","H","kiếm sĩ nhỏ: lá sả làm kiếm, nghiêm túc, thơm"],[13,"cr-cu-dau","Củ Đậu","R","con quay cười: thân củ dẹt tròn, ham chơi, hay xoay"],[14,"cr-chuoi","Chuối","D","khỉ con chuối: nải chuối làm tay, lá chuối làm ô, tinh nghịch"],[15,"cr-hoa-giay","Hoa Giấy","F","vũ công hoa giấy: cánh giấy hồng làm váy, tinh nghịch, mỏng manh"],[16,"cr-gung","Gừng","R","người gừng: ngón củ làm tay chân, mặt cau có nhưng tốt bụng"],[17,"cr-huong-co","Nấm Hương (Hương Cô)","N","người nấm hương: mũ như mũ đầu bếp, hiền, hay nấu nướng giả"],[18,"cr-bi-do","Bí Đỏ","D","bé bí đỏ tròn như đèn lồng: bụng múi, hiền lành, hay ngủ gật"],[19,"cr-la-lot","Lá Lốt","H","bé quấn lá: cuộn lá lốt làm áo choàng, nhút nhát, hay trốn"],[20,"cr-khoai-mon","Khoai Môn","R","voi con khoai môn: lá to làm tai, củ làm thân xù, hiền, thích hứng nước"],[22,"cr-hoa-hong","Hoa Hồng","F","công chúa gai: cánh làm váy, gai nhỏ làm vương miện, kiêu kỳ nhưng dễ thương"],[24,"cr-dua-hau","Dưa Hấu","D","bé dưa hấu: vỏ sọc xanh, miệng cười toe lộ ruột đỏ"],[26,"cr-ngai-cuu","Ngải Cứu","H","cừu con lông xám bạc: lá lông như len, hiền, tỏa khói thơm nhẹ"],[28,"cr-nghe","Nghệ","R","hổ con vằn nghệ: cam rực, vằn củ, dũng cảm, hay làm dữ"],[30,"cr-du-du","Đu Đủ","D","hươu cao cổ con: thân dài, quả làm bờm, lá làm tán, tò mò"],[32,"cr-hoa-sung","Hoa Súng","F","tiên cá nhỏ ngồi trên lá súng: mơ màng, hay hát"],[34,"cr-oi","Ổi","D","chuột lang ổi: tròn xanh nhạt, hay ăn, nhút nhát"],[36,"cr-rieng","Riềng","R","cua đồng riềng: củ đốt làm càng, nóng tính, hay kẹp"],[38,"cr-muop-dang","Mướp Đắng","D","cá sấu con mướp đắng: sần sùi cau có nhưng hiền (đắng đầu ngọt hậu)"],[40,"cr-ky-tu","Kỷ Tử","D","đàn sẻ quả đỏ đậu cành, líu lo, mỗi quả một mặt"],[42,"cr-hoa-mai","Hoa Mai","F","chim én hoa mai: cánh vàng như cánh hoa, báo xuân, vui"],[44,"cr-xoai","Xoài","D","vẹt xoài: quả làm thân, lá làm đuôi, nói nhiều"],[46,"cr-san","Sắn","R","chó con sắn: củ dài làm đuôi, hiền, trung thành"],[48,"cr-hau-dau-co","Nấm Đầu Khỉ","N","khỉ sư tử trắng: tua xù như bờm, nghiêm nghị"],[50,"cr-hoa-sen","Hoa Sen","F","bé sen bình thản ngồi giữa lá, ngón tay chạm nước"],[52,"cr-buoi","Bưởi","D","ông bưởi tròn hiền: râu bằng xơ trắng, hay mỉm cười, ngồi vững"],[54,"cr-tam-that","Tam Thất","R","gà con mào quả đỏ: nhanh nhẹn, ba lá làm đuôi"],[56,"cr-dua","Dừa","D","bé dừa: quả dừa làm đầu tròn, tàu lá làm tóc, nghịch ngợm"],[58,"cr-hoa-dao","Hoa Đào","F","nai con đào: sừng là cành đào nở hoa, dịu dàng"],[60,"cr-mit","Mít","D","tê tê mít: vảy gai như mít, cuộn tròn nhút nhát"],[62,"cr-linh-chi","Linh Chi","N","rùa linh chi: tầng nấm như mai rùa, cụ ông trường thọ"],[64,"cr-chom-chom","Chôm Chôm","D","sinh vật lông xù đỏ: mắt nhỏ, hay lăn, hơi ngố"],[66,"cr-hoa-lan","Hoa Lan","F","nàng bướm lan: cánh hoa làm cánh bướm, thanh nhã"],[68,"cr-nhan-sam","Nhân Sâm (sâm Ngọc Linh)","R","bé nhân sâm: đứa trẻ rễ trắng, mũ quả đỏ, tinh nghịch hay chạy trốn"],[70,"cr-thanh-long","Thanh Long","D","rồng con thanh long: vảy xanh như vảy rồng, kiêu"],[72,"cr-ngan-nhi","Ngân Nhĩ","N","nàng nấm tuyết: váy xếp bồng, e thẹn"],[74,"cr-mang-cut","Măng Cụt","D","nữ hoàng măng cụt: đài như vương miện, kiêu kỳ"],[76,"cr-hoa-quynh","Hoa Quỳnh","F","bé quỳnh ngái ngủ: ban ngày khép cánh, ban đêm bừng nở"],[78,"cr-dong-trung-ha-thao","Đông Trùng Hạ Thảo","N","chú sâu ngái ngủ cầm cần nấm cam, huyền bí"],[80,"cr-vai","Vải Thiều","D","bé vải: vỏ đỏ như áo, lộ mặt trắng tròn, ngọt ngào, má hồng"],[82,"cr-ho-phach-mam","Hổ Phách Mầm","T","ve hổ phách: hình sâu bọ trong hổ phách, cổ xưa, lõi ấm nhịp sáng"],[84,"cr-sau-rieng","Sầu Riêng","D","dũng sĩ sầu riêng: vỏ gai là giáp, lạnh lùng nhưng ngọt bên trong, đỏ mặt khi được khen"],[86,"cr-nguyet-huynh-tinh","Nguyệt Huỳnh Tinh","T","đom đóm trăng: mắt sáng như trăng, nhút nhát"],[88,"cr-tuyet-lien","Tuyết Liên","F","cáo tuyết sen: tai sen trắng, lạnh lùng nhưng tinh nghịch"],[90,"cr-tinh-hoa-lien","Tinh Hoa Liên","T","công chúa pha lê: lăng kính nhiều màu, tự tin"],[92,"cr-thach-anh-qua","Thạch Anh Quả","T","cú thạch anh: mắt tròn to, quả như trứng, thông thái"],[94,"cr-ca-phe","Cà Phê","D","bé hạt cà phê: mắt to tỉnh táo, run nhẹ, đội mũ quả đỏ"],[96,"cr-ho-tieu","Hồ Tiêu","H","ong tiêu hay hắt xì: nhanh nhẹn, chùm hạt làm thân"],[98,"cr-dia-mach-ket-tinh","Địa Mạch Kết Tinh","T","golem Linh Mạch nhỏ: mắt vàng như mạch, trầm tĩnh, canh giữ"],[100,"cr-linh-mach-mam","Linh Mạch Mầm","T","linh hồn của Linh Mạch: mầm trong thân đá, mắt vàng trầm xưa cũ, hiền và uy nghi"]]
+.map(function(r){return{lv:r[0],id:r[1],name:r[2],fam:r[3],persona:r[4]}});
+var CROP={};CROPS.forEach(function(c){CROP[c.id]=c});
+var POTS=[
+ {id:'pot-g1-tho-dao',name:'Thổ Đào Bồn',g:1,cut:0},{id:'pot-g1b-thung-tre',name:'Thúng Tre Bồn',g:1,cut:0},
+ {id:'pot-g2a-gao-dua',name:'Gáo Dừa Bồn',g:2,cut:8},{id:'pot-g2b-truc-dong',name:'Trúc Đồng Bồn',g:2,cut:8},
+ {id:'pot-g3a-can-moc',name:'Căn Mộc Bồn',g:3,cut:15},{id:'pot-g3b-sanh-nau',name:'Sành Nâu Bồn',g:3,cut:15},
+ {id:'pot-g4a-lam-su',name:'Lam Sứ Bồn',g:4,cut:22},{id:'pot-g4b-linh-thach',name:'Linh Thạch Bồn',g:4,cut:22},
+ {id:'pot-g5a-dong-co',name:'Đồng Cổ Bồn',g:5,cut:30},{id:'pot-g5b-tinh-mach',name:'Tinh Mạch Bồn',g:5,cut:30}];
+var POT={};POTS.forEach(function(p){POT[p.id]=p});
+var FAMROW={H:0,F:1,D:2,R:3,N:4,T:5};
+var CROWS={sprout:{r:0,fps:3,loop:1,l:'Mầm'},grow:{r:1,fps:3,loop:1,l:'Lớn'},ripe:{r:2,fps:4,loop:1,l:'Chín'},harvest:{r:3,fps:10,loop:0,l:'Thu hoạch'},plant:{r:4,fps:8,loop:0,l:'Gieo'}};
+var PROWS={idle:{r:0,fps:3,loop:1,l:'Nghỉ'},wet:{r:1,fps:4,loop:1,l:'Ẩm'},water:{r:2,fps:8,loop:0,l:'Tưới'},upgrade:{r:3,fps:8,loop:0,l:'Nâng cấp'},clear:{r:4,fps:10,loop:0,l:'Dọn'}};
+var FXROWS={'pot-seat':{r:0,pivot:[64,96]},'plant-dirt':{r:1,pivot:[64,64]},'harvest-dirt':{r:2,pivot:[64,68]},'water-splash':{r:3,pivot:[64,64]}};
+var CELL=192, SEED_SCALE=1, SEED_CELL=window.GARDEN_G2.seeds.cell_px[0], SEED_PIVOT=window.GARDEN_G2.seeds.anchor;
+
+/* ---------- images ---------- */
+var IMG={};
+function img(name){ if(!IMG[name]){var i=new Image();i.src='a/'+name+'.png';IMG[name]=i;} return IMG[name]; }
+function ready(i){return i&&i.complete&&i.naturalWidth>0;}
+['bugs','bug-bite-overlay','bug-drop-icon','mutation-aura','seeds','bubble-thirsty','gd-wall-soil-01','gd-wall-soil-02','gd-wall-soil-03','gd-ledge-mid-01','gd-ledge-mid-02','gd-pillar-01','gd-pillar-02','gd-lantern-lit','gd-lantern-unlit','gd-roots-hang-01','gd-roots-hang-02','gd-roots-hang-03','gd-roots-hang-04','gd-shadow-pot','gd-shadow-crop-small','gd-decor-07','gd-decor-08','fx-seat-candidate','gd-tier-plaque-blank-shallow','gd-tier-plaque-blank-deep','gd-tier-plaque-blank-abyss','gd-slot-locked-shallow','gd-slot-locked-deep','gd-slot-locked-abyss','gd-slot-dig-spot','gd-tier-lock-cover','gd-entrance-well','gd-entrance-backdrop','gd-transition-roots','gd-seal-gate'].forEach(img);
+POTS.forEach(function(p){img(p.id)});
+
+function cellDraw(ctx,im,cols,row,col,size,dx,dy){
+  if(!ready(im))return;
+  ctx.drawImage(im,col*size,row*size,size,size,Math.round(dx),Math.round(dy),size,size);
+}
+function frameOf(def,t){ // t seconds since start
+  var f=Math.floor(t*def.fps);
+  return def.loop? f%4 : Math.min(3,f);
+}
+function oneShotDone(def,t){return t*def.fps>=4;}
+
+/* ---------- sim ---------- */
+var SCENE_LAYOUT=window.GARDEN_G2.layout;
+var BASE_W=SCENE_LAYOUT.scene_width, TIERS=SCENE_LAYOUT.tier_count, PER=SCENE_LAYOUT.pot_count;
+var SLOT_X0=SCENE_LAYOUT.slot_x0, SLOT_W=SCENE_LAYOUT.slot_pitch;
+var TIER_BASE0=SCENE_LAYOUT.base_y, TIER_PITCH=SCENE_LAYOUT.tier_pitch;
+var SCENE_H=SCENE_LAYOUT.scene_height;
+function growTime(c,pot){ return (20+c.lv*1.6)*(1-pot.cut/100); }
+function sellPrice(c){return Math.round(6+c.lv*3.2);}
+var simT=0, speed=1, slots=[], sel=0, floaters=[];
+var gardenDPreview={mode:'',bug:0};
+var gardenBigFxPreview={mode:'',slot:-1,t0:0};
+function newSlot(i){
+  var tier=Math.floor(i/PER);
+  var potIdx=[0,1,2,3,4,5,6,7,8,9]; 
+  return {i:i,tier:tier,idx:i%PER,pot:POTS[0].id,crop:null,prog:0,total:1,lastWater:0,
+    potAnim:null,cropAnim:null,wetUntil:0,jig:-9,stage:'empty',harv:false};
+}
+function plant(s,cropId,t){
+  var c=CROP[cropId];s.crop=cropId;s.total=growTime(c,POT[s.pot]);s.prog=0;s.lastWater=simT;s.stage='seed';s.harv=false;s.cropAnim=null;
+}
+function stageOf(s){
+  if(!s.crop)return 'empty';
+  var p=s.prog/s.total;
+  return p<.15?'seed':p<.45?'sprout':p<.85?'grow':p<1?'spark':'ripe';
+}
+function isThirsty(s){ return s.crop&&s.prog<s.total&&!s.harv&&(simT-s.lastWater)>s.total*.35; }
+function randomize(){
+  simT=0;
+  slots=[];
+  for(var i=0;i<TIERS*PER;i++){
+    var s=newSlot(i);
+    var tier=s.tier;
+    var pool=CROPS.filter(function(c){return tier===0?c.lv<=20:tier===1?(c.lv>20&&c.lv<=60):c.lv>60;});
+    var potPool=tier===0?POTS.slice(0,4):tier===1?POTS.slice(2,8):POTS.slice(4,10);
+    s.pot=potPool[(Math.random()*potPool.length)|0].id;
+    if(Math.random()<.9){
+      var c=pool[(Math.random()*pool.length)|0];
+      plant(s,c.id);
+      var p=Math.random()<.25?1.05:Math.random()*1.0;
+      s.prog=Math.min(s.total,p*s.total);
+      s.lastWater=simT-Math.random()*s.total*.28;
+      if(s.prog>=s.total)s.lastWater=simT;
+      s.stage=stageOf(s);
+    }
+    slots.push(s);
+  }
+  selectSlot(0);
+}
+window.gardenSetScenario=function(mode){
+  simT=0; slots=[];
+  var pool=mode==='lv1-12'?CROPS.filter(function(c){return c.lv<=12;}):mode==='lv100'?CROPS.filter(function(c){return c.lv>=80;}):CROPS;
+  var seed=123456789; function random(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296;}
+  for(var i=0;i<TIERS*PER;i++){
+    var slot=newSlot(i); slot.pot=POTS[mode==='lv1-12'?i%2:mode==='lv100'?8+Math.floor(random()*2):Math.floor(random()*POTS.length)].id;
+    if(mode!=='lv1-12'||i<12){var crop=pool[Math.floor(random()*pool.length)];plant(slot,crop.id);slot.prog=slot.total;slot.lastWater=simT;slot.stage='ripe';}
+    slots.push(slot);
+  }
+  sel=-1; render();
+};
+window.gardenSceneStats=function(){
+  var counts=Array.from({length:TIERS},function(_,tier){return slots.filter(function(s){return s.tier===tier;}).length;});
+  return {slot_counts:counts,last_cell_right:SLOT_X0+(PER-1)*SLOT_W+SLOT_W/2+96,right_pillar_x:BASE_W-160};
+};
+function tick(dt){
+  var now=performance.now()/1000;
+  simT+=dt*speed;
+  slots.forEach(function(s){
+    if(!s.crop)return;
+    if(!s.harv&&s.prog<s.total&&!isThirsty(s)){
+      s.prog=Math.min(s.total,s.prog+dt*speed);
+    }
+    var st=stageOf(s);
+    if(st!==s.stage){
+      if(s.stage==='seed'&&st!=='seed'&&!s.harv){s.cropAnim={row:'plant',t0:now};}
+      s.stage=st;
+    }
+    if(s.cropAnim&&oneShotDone(CROWS[s.cropAnim.row],now-s.cropAnim.t0)&&now-s.cropAnim.t0>4/CROWS[s.cropAnim.row].fps+.05){
+      if(s.cropAnim.row==='harvest'){s.crop=null;s.harv=false;s.stage='empty';}
+      s.cropAnim=null;
+    }
+  });
+  slots.forEach(function(s){
+    if(s.potAnim&&now-s.potAnim.t0>4/PROWS[s.potAnim.row].fps+.1)s.potAnim=null;
+    if(s.fxAnim&&now-s.fxAnim.t0>4/8+.08)s.fxAnim=null;
+  });
+  floaters=floaters.filter(function(f){return now-f.t0<1.4});
+}
+
+/* ---------- actions ---------- */
+function doWater(s){
+  if(!s.crop||s.harv||s.prog>=s.total&&false)return;
+  var now=performance.now()/1000;
+  s.lastWater=simT;s.wetUntil=now+7;s.potAnim={row:'water',t0:now};s.fxAnim={row:'water-splash',t0:now};s.jig=now;
+}
+function doHarvest(s){
+  if(!s.crop||s.prog<s.total||s.harv)return;
+  var now=performance.now()/1000;
+  s.harv=true;s.cropAnim={row:'harvest',t0:now};s.fxAnim={row:'harvest-dirt',t0:now};
+  var c=CROP[s.crop];
+  var x=SLOT_X0+s.idx*SLOT_W+SLOT_W/2, y=TIER_BASE0+s.tier*TIER_PITCH-210;
+  floaters.push({x:x,y:y,t0:now,text:'+'+sellPrice(c)+' vàng'});
+}
+function doUpgrade(s){
+  var k=POTS.findIndex(function(p){return p.id===s.pot});
+  var np=POTS[(k+1)%POTS.length];
+  var now=performance.now()/1000;
+  s.pot=np.id;s.potAnim={row:'upgrade',t0:now};s.fxAnim={row:'pot-seat',t0:now};
+  if(s.crop&&!s.harv){var frac=s.prog/s.total;s.total=growTime(CROP[s.crop],np);s.prog=frac*s.total;}
+}
+function doClear(s){
+  var now=performance.now()/1000;
+  s.potAnim={row:'clear',t0:now};s.fxAnim={row:'pot-seat',t0:now};s.crop=null;s.harv=false;s.cropAnim=null;s.stage='empty';
+}
+function triggerFx(s,row){var now=performance.now()/1000;s.fxAnim={row:row,t0:now};if(row==='plant-dirt')s.cropAnim={row:'plant',t0:now};if(row==='harvest-dirt')s.cropAnim={row:'harvest',t0:now};if(row==='water-splash')s.potAnim={row:'water',t0:now};if(row==='pot-seat')s.potAnim={row:'upgrade',t0:now};}
+
+/* ---------- scene ---------- */
+var cv=document.getElementById('scene'), ctx=cv.getContext('2d');
+var box=document.getElementById('sceneBox'), zoomSel=document.getElementById('zoom');
+var cssScale=1;
+function resizeScene(){
+  var z=zoomSel.value, w;
+  if(z==='fit')w=Math.min(box.clientWidth,BASE_W); else w=BASE_W*parseFloat(z);
+  cssScale=w/BASE_W;
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.style.width=w+'px';cv.style.height=(SCENE_H*cssScale)+'px';
+  cv.width=Math.round(w*dpr);cv.height=Math.round(SCENE_H*cssScale*dpr);
+  cv._k=cv.width/BASE_W;
+}
+window.addEventListener('resize',resizeScene);zoomSel.addEventListener('change',resizeScene);
+
+function tileX(ctx,im,x0,x1,y,tw,overlap){ if(!ready(im))return; var step=tw-(overlap||0); for(var x=x0;x<x1;x+=step){ctx.drawImage(im,Math.round(x),y);} }
+function drawBackground(now){
+  ctx.fillStyle='#0d0907';ctx.fillRect(0,0,BASE_W,SCENE_H);
+  // Each space behind a ledge receives a seamless soil wall. Change variants
+  // only at the ledge plane, where the foreground shelf hides the transition.
+  var wallBands=[
+    {id:'gd-wall-soil-01',y0:0,y1:TIER_BASE0-50},
+    {id:'gd-wall-soil-02',y0:TIER_BASE0-50,y1:TIER_BASE0+TIER_PITCH-50},
+    {id:'gd-wall-soil-03',y0:TIER_BASE0+TIER_PITCH-50,y1:TIER_BASE0+2*TIER_PITCH-50},
+    {id:'gd-wall-soil-01',y0:TIER_BASE0+2*TIER_PITCH-50,y1:SCENE_H}
+  ];
+  wallBands.forEach(function(b){var w=img(b.id);if(!ready(w))return;ctx.save();ctx.beginPath();ctx.rect(0,b.y0,BASE_W,b.y1-b.y0);ctx.clip();for(var y=Math.floor(b.y0/512)*512;y<b.y1;y+=512)for(var x=0;x<BASE_W;x+=512)ctx.drawImage(w,x,y);ctx.restore();});
+  // G2 warm grade counters the gray wall without changing source texels.
+  ctx.save();ctx.globalCompositeOperation='multiply';ctx.globalAlpha=window.GARDEN_G2.color_grade.strength;ctx.fillStyle='rgb('+window.GARDEN_G2.color_grade.warm+')';ctx.fillRect(0,0,BASE_W,SCENE_H);ctx.restore();
+  var g=ctx.createLinearGradient(0,0,0,SCENE_H);g.addColorStop(0,'rgba(8,5,3,'+window.GARDEN_G2.color_grade.background_dark+')');g.addColorStop(1,'rgba(8,5,3,'+window.GARDEN_G2.color_grade.wall_dark_bottom+')');
+  ctx.fillStyle=g;ctx.fillRect(0,0,BASE_W,SCENE_H);
+  var positions=window.GARDEN_G2.layout;
+  (positions.root_positions||[]).forEach(function(p,i){var id='gd-roots-hang-0'+(i%4+1),im=img(id);if(ready(im))ctx.drawImage(im,p[0],p[1]);});
+  for(var t=0;t<TIERS;t++){
+    var base=TIER_BASE0+t*TIER_PITCH, ly=base-50;
+    var tint=window.GARDEN_G2.tier_tints[t];
+    ctx.save();ctx.globalCompositeOperation='multiply';ctx.globalAlpha=tint.strength;ctx.fillStyle='rgb('+tint.color+')';ctx.fillRect(0,Math.max(0,base-TIER_PITCH),BASE_W,Math.min(TIER_PITCH,base));ctx.restore();
+    var gb=ctx.createLinearGradient(0,base-250,0,base);gb.addColorStop(0,'rgba(0,0,0,0)');gb.addColorStop(1,'rgba(224,166,64,.06)');
+    ctx.fillStyle=gb;ctx.fillRect(0,base-250,BASE_W,250);
+    // Each ledge source has a 1px transparent column on both ends. Overlap
+    // adjacent draws by 2px so the two transparent borders cannot form a gap.
+    tileX(ctx,img(positions.ledge_variant_order[t%positions.ledge_variant_order.length]),positions.ledge_x,BASE_W,ly,512,2);
+    // Cap textures are legacy. Pillars cover each ledge end and stand on its top plane.
+    var left=img(positions.cover_end_with_pillar[t%2]),right=img(positions.cover_end_with_pillar[(t+1)%2]);
+    if(ready(left))ctx.drawImage(left,0,base-340);
+    if(ready(right))ctx.drawImage(right,BASE_W-160,base-340);
+  }
+  // Small decor sits on the exposed ledge strips beside the end pillars.
+  (positions.decor_placements||[]).forEach(function(p){var im=img(p.asset);if(ready(im))ctx.drawImage(im,p.x,p.y);});
+  (positions.lantern_positions||[]).forEach(function(p){var ln=img(p.state==='lit'?'gd-lantern-lit':'gd-lantern-unlit');if(ready(ln))ctx.drawImage(ln,p.x,p.y);});
+}
+function potCellXY(s){
+  var l=window.GARDEN_G2.layout,cx=l.slot_x0+s.idx*l.slot_pitch+l.slot_pitch/2;
+  return {x:cx-96,y:l.base_y+s.tier*l.tier_pitch-window.GARDEN_G2.contact_y};
+}
+var ROOT_SPAN={};
+function cropRootSpan(id){
+  if(ROOT_SPAN[id]!=null)return ROOT_SPAN[id];
+  var im=img(id);if(!ready(im))return 100;
+  var c=document.createElement('canvas');c.width=192;c.height=192;var q=c.getContext('2d',{willReadFrequently:true});
+  q.drawImage(im,0,0,192,192,0,0,192,192);var d=q.getImageData(0,162,192,7).data,xs=[];
+  for(var y=0;y<7;y++)for(var x=0;x<192;x++)if(d[(y*192+x)*4+3]>0)xs.push(x);
+  var width=xs.length?Math.max.apply(null,xs)-Math.min.apply(null,xs)+1:100;ROOT_SPAN[id]=width;return width;
+}
+function soilCollarFrame(id){var w=cropRootSpan(id),cut=window.GARDEN_G2.soil_collar.root_width_cutoffs_px;return w<=cut.S_max?0:w<=cut.M_max?1:2;}
+function drawPotRow(c,im,rowName,t,x,y){cellDraw(c,im,4,PROWS[rowName].r,frameOf(PROWS[rowName],t),CELL,x,y);}
+function drawCropAt(c,s,now,px,py,withPotFront){
+  // px,py = pot cell origin. mouth anchor = (px+96, py+112)
+  if(!s.crop)return;
+  var ax=px+96, ay=py+112;
+  var stage=s.stage;
+  var jig=now-s.jig, j=jig>=0&&jig<.7;
+  if(withPotFront){var sh=img(window.GARDEN_G2.crop_shadow.asset);if(ready(sh))c.drawImage(sh,ax-48,ay-window.GARDEN_G2.crop_shadow.height,window.GARDEN_G2.crop_shadow.width,window.GARDEN_G2.crop_shadow.height);}
+  c.save();
+  if(j){var d=1-jig/.7;c.translate(Math.round(Math.sin(jig*38)*3*d),0);}
+  if(s.cropAnim){
+    var d2=CROWS[s.cropAnim.row];
+    cellDraw(c,img(s.crop),4,d2.r,frameOf(d2,now-s.cropAnim.t0),CELL,ax-96,ay-168);
+  }else if(stage==='seed'){
+    var fam=FAMROW[CROP[s.crop].fam];
+    cellDraw(c,img('seeds'),4,fam,Math.floor(now*4)%4,SEED_CELL,ax-SEED_PIVOT[0]*SEED_SCALE,ay-SEED_PIVOT[1]*SEED_SCALE);
+  }else{
+    var rn=stage==='sprout'?'sprout':stage==='ripe'?'ripe':'grow';
+    var d3=CROWS[rn];
+    cellDraw(c,img(s.crop),4,d3.r,frameOf(d3,now),CELL,ax-96,ay-168);
+  }
+  c.restore();
+  if(withPotFront){
+    var fxAtlas=img(window.GARDEN_G2.soil_collar.asset),collarSize=soilCollarFrame(s.crop);
+    if(ready(fxAtlas))cellDraw(c,fxAtlas,4,4,collarSize,128,ax-64,ay-window.GARDEN_G2.soil_collar.pivot[1]);
+  }
+  if(withPotFront){ // redraw the front half of the pot over the crop's base so it reads as planted
+    var potImg=img(s.potid||s.pot);
+    var rowName=potRowName(s,now),t=potT(s,now),def=PROWS[rowName];
+    if(ready(potImg)){var f=frameOf(def,t);c.drawImage(potImg,f*CELL,def.r*CELL+112,CELL,CELL-112,Math.round(px),Math.round(py+112),CELL,CELL-112);}
+  }
+  if(stage==='spark'&&!s.cropAnim){
+    for(var k=0;k<6;k++){
+      var ph=now*1.6+k*1.9+s.i, a=Math.sin(ph*3)>0.2;
+      if(!a)continue;
+      var sx=ax+Math.round(Math.sin(k*2.3+s.i)*44), sy=ay-40-Math.round(((ph*20)%70));
+      c.fillStyle=k%2?'#fff3b0':'#e0a640';c.fillRect(sx,sy,3,3);
+      c.fillStyle='#fff';c.fillRect(sx+1,sy-3,1,3);c.fillRect(sx+1,sy+3,1,3);c.fillRect(sx-3,sy+1,3,1);c.fillRect(sx+3,sy+1,3,1);
+    }
+  }
+}
+function potRowName(s,now){
+  if(s.potAnim)return s.potAnim.row;
+  return now<s.wetUntil?'wet':'idle';
+}
+function potT(s,now){ return s.potAnim?now-s.potAnim.t0:now; }
+function drawSlotPot(c,s,now,px,py){
+  var im=img(s.pot),rn=potRowName(s,now);
+  drawPotRow(c,im,rn,potT(s,now),px,py);
+}
+function drawPotShadow(c,s,px,py){
+  var sh=img(window.GARDEN_G2.pot_shadow.asset);if(!ready(sh))return;
+  var baseY=py+window.GARDEN_G2.contact_y;c.drawImage(sh,px+96-window.GARDEN_G2.pot_shadow.width/2,baseY-window.GARDEN_G2.pot_shadow.height,window.GARDEN_G2.pot_shadow.width,window.GARDEN_G2.pot_shadow.height);
+}
+function drawFxAt(c,s,now,px,py){
+  if(gardenBigFxPreview.mode&&gardenBigFxPreview.slot===s.i){
+    var bigRows=window.GARDEN_G2.fxBigAnim.rows,bd=bigRows.find(function(x){return x.name===gardenBigFxPreview.mode});
+    var bigAtlas=img(window.GARDEN_G2.fx_big.asset);
+    if(bd&&ready(bigAtlas)){
+      var elapsed=Math.max(0,now-gardenBigFxPreview.t0),bf=Math.floor(elapsed*bd.fps);
+      if(bd.loop)bf=bf%bd.frames;
+      if(bd.loop||bf<bd.frames){
+        var anchorY=py+112;
+        cellDraw(c,bigAtlas,8,bd.row,bf,192,px+96-bd.pivot[0],anchorY-bd.pivot[1]);
+      } else gardenBigFxPreview.mode='';
+    }
+  }
+  var atlas=img(window.GARDEN_G2.fx_seat.asset);if(!ready(atlas))return;
+  if(!s.fxAnim)return;
+  if(s.fxAnim.row==='soil-collar'){cellDraw(c,atlas,4,4,soilCollarFrame(s.crop||selCrop.value),128,px+96-window.GARDEN_G2.soil_collar.pivot[0],py+112-window.GARDEN_G2.soil_collar.pivot[1]);return;}
+  var def=FXROWS[s.fxAnim.row];if(!def)return;
+  var f=Math.min(3,Math.floor((now-s.fxAnim.t0)*window.GARDEN_G2.fx_seat.fps));
+  var anchorX=px+96,anchorY=py+112;
+  if(s.fxAnim.row==='pot-seat')anchorY=py+window.GARDEN_G2.contact_y;
+  cellDraw(c,atlas,4,def.r,f,128,anchorX-def.pivot[0],anchorY-def.pivot[1]);
+}
+function bubbleAt(c,s,now,ax,ay){
+  var h=({seed:40,sprout:64,grow:110,spark:130,ripe:150})[s.stage]||100;
+  cellDraw(c,img('bubble-thirsty'),4,0,Math.floor(now*4)%4,64,ax-32,ay-h-62);
+}
+function drawGardenDAuraBack(c,now,px,py){
+  var m=gardenDPreview.mode;if(!m||m.indexOf('aura')!==0)return;
+  var level=Number(m.slice(4)),row=(level-1)*2,im=img('mutation-aura');
+  if(level<=2){var cx=px+96,cy=py+92,rad=60,colors=level===1?['rgba(255,198,85,.24)','rgba(255,198,85,0)']:['rgba(132,221,210,.28)','rgba(132,221,210,0)'];c.save();c.globalCompositeOperation='screen';var glow=c.createRadialGradient(cx,cy,5,cx,cy,rad);glow.addColorStop(0,colors[0]);glow.addColorStop(1,colors[1]);c.fillStyle=glow;c.fillRect(cx-rad,cy-rad,rad*2,rad*2);c.restore();}
+  cellDraw(c,im,4,row,Math.floor(now*6)%4,192,px,py);
+}
+function drawGardenDFront(c,s,now,px,py){
+  var m=gardenDPreview.mode;if(!m)return;
+  if(m.indexOf('aura')===0){var level=Number(m.slice(4)),row=(level-1)*2+1;cellDraw(c,img('mutation-aura'),4,row,Math.floor(now*6)%4,192,px,py);return;}
+  if(m==='bite'&&s.crop){var im=img('bug-bite-overlay'),v=(gardenDPreview.bug%2);if(ready(im))ctx.drawImage(im,v*96,0,96,96,px+52,py+34,96,96);return;}
+  if(m==='bug'){var species=Number(gardenDPreview.bug)||0,row=species*3+1,frame=Math.floor(now*6)%4;var x=px+96+Math.round(Math.sin(now*2.3)*34)-32,y=py+window.GARDEN_G2.contact_y-54;cellDraw(c,img('bugs'),4,row,frame,64,x,y);}
+}
+/* ---------- Phase C depth-zone preview ---------- */
+var depthById=function(id){return document.getElementById(id)};
+var depthCanvas=depthById('depthScene'),depthCtx=depthCanvas.getContext('2d'),depthView={kind:'garden',transitionAt:0};
+var depthCfg=window.GARDEN_G2.depth_preview,depthZoneSel=depthById('depthZone'),sealStateSel=depthById('sealState');
+depthView.sealAt=performance.now()/1000;
+var depthBrownAccessoryDraws=[];
+window.gardenDepthStatus=function(){return Object.keys(IMG).filter(function(k){return k.indexOf('gd-wall-')===0||k.indexOf('gd-ledge-')===0||k.indexOf('gd-backdrop-far-')===0||k.indexOf('gd-entrance-')===0||k==='gd-transition-roots'||k==='gd-seal-gate';}).map(function(k){var q=IMG[k];return{id:k,complete:q.complete,width:q.naturalWidth};});};
+window.gardenDepthOwnedBrownCheck=function(){
+  var outside=0,details=[];
+  depthBrownAccessoryDraws.forEach(function(p){
+    var im=img(p.asset);if(!ready(im)){details.push({asset:p.asset,pass:false,reason:'asset_not_loaded'});outside++;return;}
+    var w=Math.max(1,Math.ceil(p.rect[2])),h=Math.max(1,Math.ceil(p.rect[3])),c=document.createElement('canvas');c.width=w;c.height=h;
+    var q=c.getContext('2d',{willReadFrequently:true});q.drawImage(im,0,0,im.naturalWidth,im.naturalHeight,0,0,w,h);
+    var d=q.getImageData(0,0,w,h).data,n=0;
+    for(var y=0;y<h;y++)for(var x=0;x<w;x++)if(d[(y*w+x)*4+3]){
+      var gx=p.rect[0]+x,gy=p.rect[1]+y,b=p.owner;
+      if(gx<b[0]-6||gx>=b[2]+6||gy<b[1]-6||gy>=b[3]+6)n++;
+    }
+    outside+=n;details.push({asset:p.asset,owner:p.owner,outside_pixels:n,pass:n===0});
+  });
+  return {accessory_draws:depthBrownAccessoryDraws.length,brown_pixels_outside_pot_bbox_6px:outside,details:details,pass:outside===0};
+};
+function drawDepthScene(now){
+  if(cur!=='depth')return;
+  depthBrownAccessoryDraws=[];
+  var zoneName=depthZoneSel.value,z=depthCfg.zones[zoneName],floors=z.floors;
+  if(depthView.kind==='entrance'){
+    depthCanvas.width=960;depthCanvas.height=540;depthCanvas.style.width='960px';depthCanvas.style.height='540px';depthCtx.imageSmoothingEnabled=false;
+    var back=img(depthCfg.entrance.backdrop);if(ready(back))depthCtx.drawImage(back,0,0,960,540);else{depthCtx.fillStyle='#17130f';depthCtx.fillRect(0,0,960,540);}
+    var well=img(depthCfg.entrance.well),wf=Math.floor(now*4)%4;if(ready(well))depthCtx.drawImage(well,wf*256,0,256,256,352,258,256,256);
+    if(now-depthView.transitionAt<1.05){var trans=img(depthCfg.entrance.transition),tf=Math.min(7,Math.floor((now-depthView.transitionAt)*8));if(ready(trans))depthCtx.drawImage(trans,tf*960,0,960,540,0,0,960,540);}
+    depthCtx.fillStyle='#efe4d0';depthCtx.font='600 22px Georgia';depthCtx.fillText('Lối xuống vườn · Linh Mạch',28,42);return;
+  }
+  var rows=floors.length+1, H=depthCfg.top_margin+rows*depthCfg.row_pitch+depthCfg.bottom_margin;
+  if(depthCanvas.width!==1920||depthCanvas.height!==H){depthCanvas.width=1920;depthCanvas.height=H;depthCanvas.style.width='1920px';depthCanvas.style.height=H+'px';}
+  var c=depthCtx;c.imageSmoothingEnabled=false;c.fillStyle='#100e11';c.fillRect(0,0,1920,H);
+  if(z.backdrop){var far=img(z.backdrop);if(ready(far)){c.save();c.filter='saturate('+depthCfg.wall_saturation[zoneName]+') brightness('+depthCfg.wall_brightness[zoneName]+')';for(var fy=0;fy<H;fy+=384)for(var fx=0;fx<1920;fx+=1280)c.drawImage(far,fx,fy);c.restore();}}
+  var layout=window.GARDEN_G2.layout, grade=depthCfg.wall_darkening[zoneName]||0;
+  for(var ri=0;ri<floors.length;ri++){
+    var floor=floors[ri],rowTop=depthCfg.top_margin+ri*depthCfg.row_pitch,base=rowTop+280,ly=base-50;
+    var wall=img(z.walls[ri%z.walls.length]);if(ready(wall)){var wallY=Math.max(0,rowTop-depthCfg.top_margin),wallBottom=rowTop+depthCfg.row_pitch;c.save();c.filter='saturate('+depthCfg.wall_saturation[zoneName]+') brightness('+depthCfg.wall_brightness[zoneName]+')';c.beginPath();c.rect(0,wallY,1920,wallBottom-wallY);c.clip();for(var wy=Math.floor(wallY/512)*512;wy<wallBottom;wy+=512)for(var wx=0;wx<1920;wx+=512)c.drawImage(wall,wx,wy);c.restore();}
+    if(grade){c.fillStyle='rgba(5,10,20,'+grade+')';c.fillRect(0,rowTop,1920,depthCfg.row_pitch);}
+    var tint=z.tint.split(',').map(Number);c.save();c.globalCompositeOperation='multiply';c.globalAlpha=0.04+ri*0.006;c.fillStyle='rgb('+tint.join(',')+')';c.fillRect(0,rowTop,1920,depthCfg.row_pitch);c.restore();
+    tileX(c,img(z.ledges[ri%z.ledges.length]),layout.ledge_x,1920,ly,512,2);
+    var pL=img('gd-pillar-01'),pR=img('gd-pillar-02');c.save();c.filter=depthCfg.pillar_filter[zoneName]||'none';if(ready(pL))c.drawImage(pL,0,base-340);if(ready(pR))c.drawImage(pR,1760,base-340);c.restore();
+    var plaque=img(z.plaque);if(ready(plaque))c.drawImage(plaque,176,base-292,128,48);
+    c.fillStyle='#efe2c5';c.font='bold 13px monospace';c.fillText('Tầng '+floor,205,base-261);
+    var pot=img(z.pot),crop=img(z.crop);var first=ri===0;
+    for(var si=0;si<10;si++){
+      var cx=layout.slot_x0+si*layout.slot_pitch+layout.slot_pitch/2,px=cx-96,py=base-175;
+      if(ready(pot))c.drawImage(pot,0,0,192,192,px,py,192,192);
+      if(ready(crop))cellDraw(c,crop,4,2,(si+ri)%4,192,cx-96,base-231);
+      // The old every-third-pot diagnostic shadow produced brown ellipses under slots 2/5/8.
+    }
+  }
+  // A full-width root curtain closes the final locked preview row; this is source art, not a fake seal-gate state.
+  var cover=img('gd-tier-lock-cover'),coverY=depthCfg.top_margin+floors.length*depthCfg.row_pitch+15;
+  if(ready(cover)){c.save();c.filter=depthCfg.cover_filter[zoneName]||'none';for(var cx=0;cx<1920;cx+=192)c.drawImage(cover,0,0,192,512,cx,coverY,192,330);c.restore();}
+  var stateLabels={sealed:'niêm phong',breaking:'đang phá',open:'đã mở'};c.fillStyle='#e7d4b8';c.font='bold 16px monospace';c.fillText('Tầng kế tiếp · khóa · '+stateLabels[sealStateSel.value],32,coverY+222);
+  var gate=img('gd-seal-gate'),state=sealStateSel.value,elapsed=Math.max(0,now-depthView.sealAt),frame,row,col;
+  if(state==='breaking'){frame=Math.min(7,Math.floor(elapsed*8));row=1+Math.floor(frame/4);col=frame%4;}
+  else{frame=Math.floor(elapsed*4)%4;row=state==='open'?3:0;col=frame;}
+  if(ready(gate))c.drawImage(gate,col*256,row*256,256,256,1300,coverY+35,256,256);
+  c.fillStyle='#e7d4b8';c.font='bold 11px monospace';c.fillText('Cổng phong ấn · '+state,1300,coverY+310);
+  var locked=img(z.locked),dig=img('gd-slot-dig-spot');if(ready(locked))c.drawImage(locked,1580,coverY+22,96,120);if(ready(dig))c.drawImage(dig,1690,coverY+22,96,120);
+}
+depthZoneSel.addEventListener('change',function(){depthView.kind='garden';depthById('depthCaption').textContent='Vùng '+depthZoneSel.options[depthZoneSel.selectedIndex].text+' · mốc tầng theo roster.';});
+sealStateSel.addEventListener('change',function(){depthView.kind='garden';depthView.sealAt=performance.now()/1000;});
+depthById('showEntrance').onclick=function(){depthView.kind='entrance';};depthById('showDepthGarden').onclick=function(){depthView.kind='garden';};depthById('playRoots').onclick=function(){depthView.kind='entrance';depthView.transitionAt=performance.now()/1000;};
+function render(){
+  var now=performance.now()/1000;
+  ctx.setTransform(cv._k,0,0,cv._k,0,0);ctx.imageSmoothingEnabled=false;
+  drawBackground(now);
+  for(var t=0;t<TIERS;t++){
+    for(var i=0;i<PER;i++){
+      var s=slots[t*PER+i]; if(!s)continue;
+      var xy=potCellXY(s);
+      drawPotShadow(ctx,s,xy.x,xy.y);
+      drawSlotPot(ctx,s,now,xy.x,xy.y);
+      drawGardenDAuraBack(ctx,now,xy.x,xy.y);
+      drawCropAt(ctx,s,now,xy.x,xy.y,true);
+      if(isThirsty(s)&&!s.cropAnim)bubbleAt(ctx,s,now,xy.x+96,xy.y+112);
+      drawFxAt(ctx,s,now,xy.x,xy.y);
+      drawGardenDFront(ctx,s,now,xy.x,xy.y);
+      if(s.i===sel){
+        ctx.strokeStyle='#e0a640';ctx.lineWidth=3;ctx.setLineDash([8,6]);
+        ctx.strokeRect(xy.x+22,xy.y+54,148,130);ctx.setLineDash([]);
+      }
+    }
+  }
+  var light=window.GARDEN_G2.lighting;
+  ctx.save(); ctx.globalCompositeOperation='screen';
+  (window.GARDEN_G2.layout.lantern_positions||[]).forEach(function(p){
+    if(p.state!=='lit')return;
+    var pulse=1+Math.sin(now*(2*Math.PI/light.period)+p.phase)*light.flicker;
+    var x=p.x+48,y=p.y+92;
+    var g=ctx.createRadialGradient(x,y,0,x,y,light.radius);
+    g.addColorStop(0,'rgba('+light.color+','+(light.strength*pulse)+')');
+    g.addColorStop(1,'rgba('+light.color+',0)');
+    ctx.fillStyle=g; ctx.fillRect(x-light.radius,y-light.radius,2*light.radius,2*light.radius);
+  });
+  ctx.restore();
+  var vg=ctx.createRadialGradient(BASE_W/2,SCENE_H/2,SCENE_H*.24,BASE_W/2,SCENE_H/2,BASE_W*.65);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,'+window.GARDEN_G2.vignette.strength+')');
+  ctx.fillStyle=vg;ctx.fillRect(0,0,BASE_W,SCENE_H);
+  floaters.forEach(function(f){
+    var a=(now-f.t0)/1.4;ctx.globalAlpha=1-a*a;ctx.font='700 26px Inter,sans-serif';ctx.textAlign='center';
+    ctx.lineWidth=5;ctx.strokeStyle='#14100c';ctx.strokeText(f.text,f.x,f.y-a*70);ctx.fillStyle='#ffd774';ctx.fillText(f.text,f.x,f.y-a*70);ctx.globalAlpha=1;
+  });
+  drawDepthScene(now);
+}
+cv.addEventListener('click',function(e){
+  var r=cv.getBoundingClientRect();
+  var x=(e.clientX-r.left)/r.width*BASE_W, y=(e.clientY-r.top)/r.height*SCENE_H;
+  for(var t=0;t<TIERS;t++){
+    var base=TIER_BASE0+t*TIER_PITCH;
+    if(y>base-260&&y<base+40){
+      var i=Math.floor((x-SLOT_X0)/SLOT_W);
+      if(i>=0&&i<PER){selectSlot(t*PER+i);return;}
+    }
+  }
+});
+
+/* ---------- panel ---------- */
+var $=function(id){return document.getElementById(id)};
+var selCrop=$('selCrop'),selPot=$('selPot');
+CROPS.forEach(function(c){var o=document.createElement('option');o.value=c.id;o.textContent='Lv'+c.lv+' · '+c.name;selCrop.appendChild(o);});
+POTS.forEach(function(p){var o=document.createElement('option');o.value=p.id;o.textContent='G'+p.g+' · '+p.name;selPot.appendChild(o);});
+var STAGE_L={empty:'Trống',seed:'Hạt (0–15%)',sprout:'Mầm (15–45%)',grow:'Lớn (45–85%)',spark:'Lớn, lấp lánh (85–99%)',ripe:'Chín (100%)'};
+var famName={H:'Thảo/rau',F:'Hoa',D:'Quả',R:'Củ',N:'Nấm',T:'Tinh thể'};
+function selectSlot(i){sel=i;var s=slots[i];if(s){selPot.value=s.pot;if(s.crop)selCrop.value=s.crop;}tilesFor(s&&s.crop?s.crop:selCrop.value,s?s.pot:selPot.value);refreshPanel();}
+function fmt(sec){sec=Math.max(0,Math.ceil(sec));var m=Math.floor(sec/60),r=sec%60;return m?m+'p '+r+'s':r+'s';}
+function refreshPanel(){
+  var s=slots[sel]; if(!s)return;
+  var c=s.crop?CROP[s.crop]:null,pot=POT[s.pot];
+  $('pTitle').textContent=c?c.name+' · Lv'+c.lv:'Chậu trống';
+  var fam=$('pFam'),st=$('pStage');
+  fam.hidden=!c; if(c)fam.textContent='Họ '+c.fam+' · '+famName[c.fam];
+  st.hidden=false;st.textContent=STAGE_L[s.harv?'ripe':s.stage]||'';
+  $('pPersona').textContent=c?c.persona:'Chọn cây rồi bấm Gieo hạt.';
+  var p=c?s.prog/s.total:0;
+  $('pBar').style.width=(p*100)+'%';
+  $('pProg').textContent=c?Math.round(p*100)+'%':'–';
+  $('pLeft').textContent=c?(p>=1?'Chín rồi':fmt((s.total-s.prog))+' (demo)'):'–';
+  var th=c&&isThirsty(s);
+  $('pWater').textContent=c?(p>=1?'–':th?'Đang khát, cây ngừng lớn':'Ổn'):'–';
+  $('pWater').style.color=th?'var(--bad)':'';
+  $('pPot').textContent='Hạng G'+pot.g+(pot.cut?' · rút ngắn '+pot.cut+'% (demo)':' · không rút ngắn');
+  var growing=c&&!s.harv;
+  $('aPlant').disabled=!!c;
+  $('aWater').disabled=!growing||p>=1;
+  $('aHarvest').disabled=!growing||p<1;
+  $('aClear').disabled=false;
+}
+$('aPlant').onclick=function(){var s=slots[sel];if(s.crop)return;plant(s,selCrop.value);s.potAnim=null;s.fxAnim={row:'plant-dirt',t0:performance.now()/1000};refreshPanel();tilesFor(s.crop,s.pot);};
+$('aWater').onclick=function(){doWater(slots[sel]);refreshPanel();};
+$('aHarvest').onclick=function(){doHarvest(slots[sel]);refreshPanel();};
+$('aUpgrade').onclick=function(){doUpgrade(slots[sel]);selPot.value=slots[sel].pot;refreshPanel();tilesFor(slots[sel].crop||selCrop.value,slots[sel].pot);};
+$('aClear').onclick=function(){doClear(slots[sel]);refreshPanel();};
+document.querySelectorAll('#fxPreviewButtons [data-fx]').forEach(function(b){b.onclick=function(){var s=slots[sel];if(s)triggerFx(s,b.dataset.fx);};});
+$('gardenDBug').onchange=function(){gardenDPreview.bug=+this.value;};
+document.querySelectorAll('#gardenDPreview [data-gd-preview]').forEach(function(b){b.onclick=function(){gardenDPreview.mode=b.dataset.gdPreview;};});
+document.querySelectorAll('#bigFxPreviewButtons [data-bigfx]').forEach(function(b){b.onclick=function(){gardenBigFxPreview=b.dataset.bigfx==='clear'?{mode:'',slot:-1,t0:0}:{mode:b.dataset.bigfx,slot:sel,t0:performance.now()/1000};};});
+selCrop.onchange=function(){var s=slots[sel];tilesFor(selCrop.value,s.pot);};
+selPot.onchange=function(){var s=slots[sel];s.pot=selPot.value;if(s.crop&&!s.harv){var f=s.prog/s.total;s.total=growTime(CROP[s.crop],POT[s.pot]);s.prog=f*s.total;}refreshPanel();tilesFor(s.crop||selCrop.value,s.pot);};
+$('rand').onclick=randomize;
+$('ripeAll').onclick=function(){slots.forEach(function(s){if(s.crop&&!s.harv){s.prog=s.total;s.lastWater=simT;}});};
+$('waterAll').onclick=function(){slots.forEach(doWater);};
+document.querySelectorAll('#speed button').forEach(function(b){b.onclick=function(){speed=+b.dataset.s;document.querySelectorAll('#speed button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});};});
+
+/* ---------- lifecycle tiles ---------- */
+var tiles=[];
+function tilesFor(cropId,potId){
+  var host=$('tiles');host.innerHTML='';tiles=[];
+  var c=CROP[cropId];if(!c)return;
+  $('tilesLead').textContent='Vòng đời: '+c.name+' trong '+POT[potId].name;
+  var defs=[
+    {k:'seed',l:'1 · Hạt',fps:4,loop:1,d:'Sprite hạt chung họ '+c.fam},
+    {k:'plant',l:'2 · Nảy mầm',fps:8,loop:0,d:'plant · 1 lần'},
+    {k:'sprout',l:'3 · Mầm',fps:3,loop:1,d:'sprout · lặp'},
+    {k:'grow',l:'4 · Lớn',fps:3,loop:1,d:'grow · lặp'},
+    {k:'ripe',l:'5 · Chín',fps:4,loop:1,d:'ripe · lặp'},
+    {k:'harvest',l:'6 · Thu hoạch',fps:10,loop:0,d:'harvest · 1 lần'},
+    {k:'thirst',l:'Khát nước',fps:4,loop:1,d:'bong bóng gắn trên cây'},
+    {k:'water',l:'Tưới',fps:8,loop:0,d:'chậu water + cây rung'}
+  ];
+  defs.forEach(function(d){
+    var t=document.createElement('div');t.className='tile';
+    var cvs=document.createElement('canvas');cvs.width=192;cvs.height=230;
+    t.innerHTML='<b>'+d.l+'</b>';t.appendChild(cvs);
+    var sm=document.createElement('small');sm.textContent=d.d;t.appendChild(sm);
+    host.appendChild(t);
+    tiles.push({d:d,cv:cvs,c:cvs.getContext('2d'),crop:cropId,pot:potId});
+  });
+}
+function cyc(def,now){ // looping preview for one-shot rows: play, hold, repeat
+  if(def.loop)return {t:now};
+  var len=4/def.fps, per=len+.8; return {t:now%per};
+}
+function drawTile(T,now){
+  var c=T.c,d=T.d;c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;c.clearRect(0,0,192,230);
+  var py=230-175-4, ax=96, ay=py+112;
+  var potIm=img(T.pot), idle={r:0,fps:3,loop:1};
+  var k=d.k, cr=img(T.crop);
+  var q=cyc({fps:d.fps,loop:d.loop},now), t=q.t;
+  if(k==='water'){
+    cellDraw(c,potIm,4,PROWS.water.r,frameOf(PROWS.water,t),CELL,0,py);
+    var jt=t,jj=jt<.7?1-jt/.7:0;
+    c.save();c.translate(Math.round(Math.sin(jt*38)*3*jj),0);cellDraw(c,cr,4,1,frameOf(CROWS.grow,now),CELL,0,ay-168);c.restore();
+    c.drawImage(potIm,frameOf(PROWS.water,t)*CELL,PROWS.water.r*CELL+112,CELL,CELL-112,0,py+112,CELL,CELL-112);
+    return;
+  }
+  cellDraw(c,potIm,4,0,frameOf(idle,now),CELL,0,py);
+  if(k==='seed'){cellDraw(c,img('seeds'),4,FAMROW[CROP[T.crop].fam],Math.floor(now*4)%4,SEED_CELL,ax-SEED_PIVOT[0]*SEED_SCALE,ay-SEED_PIVOT[1]*SEED_SCALE);}
+  else if(k==='thirst'){cellDraw(c,cr,4,0,frameOf(CROWS.sprout,now),CELL,0,ay-168);cellDraw(c,img('bubble-thirsty'),4,0,Math.floor(now*4)%4,64,ax-32,ay-64-64);}
+  else{var def=CROWS[k];cellDraw(c,cr,4,def.r,frameOf(def,t),CELL,0,ay-168);}
+  c.drawImage(potIm,frameOf(idle,now)*CELL,112,CELL,CELL-112,0,py+112,CELL,CELL-112);
+}
+
+/* ---------- libraries ---------- */
+var cropCards=[],potCards=[],cropRowKey='ripe',potRowKey='idle',libPotId=POTS[0].id,famFilter='';
+function seg(host,keys,labels,cur,cb){
+  host.innerHTML='';keys.forEach(function(k){var b=document.createElement('button');b.textContent=labels[k];b.setAttribute('aria-pressed',k===cur);b.onclick=function(){host.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});cb(k);};host.appendChild(b);});
+}
+var cropLabels={seed:'Hạt',sprout:'Mầm',grow:'Lớn',ripe:'Chín',harvest:'Thu hoạch',plant:'Gieo'};
+seg($('cropRow'),['seed','sprout','grow','ripe','harvest','plant'],cropLabels,'ripe',function(k){cropRowKey=k;});
+var potLabels={idle:'Nghỉ',wet:'Ẩm',water:'Tưới',upgrade:'Nâng cấp',clear:'Dọn'};
+seg($('potRow'),['idle','wet','water','upgrade','clear'],potLabels,'idle',function(k){potRowKey=k;});
+POTS.forEach(function(p){var o=document.createElement('option');o.value=p.id;o.textContent='G'+p.g+' · '+p.name;$('libPot').appendChild(o);});
+$('libPot').onchange=function(){libPotId=this.value;};
+$('famSel').onchange=function(){famFilter=this.value;buildCropGrid();};
+function buildCropGrid(){
+  var g=$('cropGrid');g.innerHTML='';cropCards=[];
+  CROPS.filter(function(c){return !famFilter||c.fam===famFilter}).forEach(function(c){
+    var el=document.createElement('div');el.className='card';
+    el.innerHTML='<h3>'+c.name.replace(/ \(.*\)/,'')+'<span>Lv'+c.lv+'</span></h3>';
+    var cvs=document.createElement('canvas');cvs.width=192;cvs.height=260;el.appendChild(cvs);
+    var f=document.createElement('div');f.innerHTML='<span class="fam">'+c.fam+' · '+famName[c.fam]+'</span>';el.appendChild(f);
+    var p=document.createElement('p');p.textContent=c.persona;p.title=c.persona;el.appendChild(p);
+    g.appendChild(el);cropCards.push({c:c,cv:cvs,x:cvs.getContext('2d'),el:el});
+  });
+}
+function buildPotGrid(){
+  var g=$('potGrid');g.innerHTML='';potCards=[];
+  POTS.forEach(function(p){
+    var el=document.createElement('div');el.className='card pot';
+    el.innerHTML='<h3>'+p.name+'<span>G'+p.g+'</span></h3>';
+    var cvs=document.createElement('canvas');cvs.width=192;cvs.height=192;el.appendChild(cvs);
+    var d=document.createElement('p');d.textContent='Rút ngắn thời gian chín: '+(p.cut?p.cut+'%':'không')+' (số demo)';el.appendChild(d);
+    g.appendChild(el);potCards.push({p:p,cv:cvs,x:cvs.getContext('2d')});
+  });
+}
+function visible(el){var r=el.getBoundingClientRect();return r.bottom>-50&&r.top<innerHeight+50;}
+function drawCropCard(C,now){
+  var c=C.x;c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;c.clearRect(0,0,192,260);
+  var py=260-175-6, ax=96, ay=py+112, k=cropRowKey;
+  var pot=img(libPotId), idle=PROWS.idle;
+  cellDraw(c,pot,4,0,frameOf(idle,now),CELL,0,py);
+  var cr=img(C.c.id);
+  if(k==='seed')cellDraw(c,img('seeds'),4,FAMROW[C.c.fam],Math.floor(now*4)%4,SEED_CELL,ax-SEED_PIVOT[0]*SEED_SCALE,ay-SEED_PIVOT[1]*SEED_SCALE);
+  else{var def=CROWS[k],q=cyc(def,now);cellDraw(c,cr,4,def.r,frameOf(def,q.t),CELL,0,ay-168);}
+  c.drawImage(pot,frameOf(idle,now)*CELL,112,CELL,CELL-112,0,py+112,CELL,CELL-112);
+}
+function drawPotCard(C,now){
+  var c=C.x;c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;c.clearRect(0,0,192,192);
+  var def=PROWS[potRowKey],q=cyc(def,now);
+  cellDraw(c,img(C.p.id),4,def.r,frameOf(def,q.t),CELL,0,16);
+}
+
+/* ---------- tabs ---------- */
+var cur='garden';
+document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){
+  cur=b.dataset.tab;
+  document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected',x===b)});
+  ['garden','crops','pots','depth'].forEach(function(k){$('v-'+k).hidden=(k!==cur)});
+  if(cur==='garden')resizeScene();
+  if(cur==='depth')drawDepthScene(performance.now()/1000);
+  if(cur==='crops'&&!cropCards.length)buildCropGrid();
+  if(cur==='pots'&&!potCards.length)buildPotGrid();
+};});
+
+/* ---------- loop ---------- */
+var last=performance.now()/1000,uiT=0;
+function frame(){
+  var now=performance.now()/1000,dt=Math.min(.25,now-last);last=now;
+  if(cur==='garden'){tick(dt);render();uiT+=dt;if(uiT>.12){uiT=0;refreshPanel();}tiles.forEach(function(T){drawTile(T,now)});}
+  else if(cur==='depth'){drawDepthScene(now);}
+  else if(cur==='crops'){cropCards.forEach(function(C){if(visible(C.el))drawCropCard(C,now)});}
+  else {potCards.forEach(function(C){drawPotCard(C,now)});}
+  requestAnimationFrame(frame);
+}
+resizeScene();randomize();requestAnimationFrame(frame);
+})();
+</script>
