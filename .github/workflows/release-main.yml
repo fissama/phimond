@@ -135,16 +135,59 @@ jobs:
           HARBOR_PASS: ${{ secrets.HARBOR_PASS }}
         run: echo "$HARBOR_PASS" | docker login "$HARBOR_HOST" -u "$HARBOR_USER" --password-stdin
 
-      - name: Build and push images
+      - name: Build images
         env:
           DOCKER_BUILDKIT: '1'
           VERSION: ${{ steps.ver.outputs.version }}
           HARBOR_HOST: ${{ secrets.HARBOR_HOST }}
+          # AD6: URL CDN chứa asset đã băm (biến repo, không phải secret), ví dụ https://salt.philand.io.vn/.
+          # Để trống = client chỉ dùng cùng origin như trước và bước upload bên dưới bị bỏ qua.
+          ASSET_BASE: ${{ vars.ASSET_BASE }}
         run: |
           SERVER="$HARBOR_HOST/$REGISTRY_PROJECT/phimond-server:$VERSION"
           WEB="$HARBOR_HOST/$REGISTRY_PROJECT/phimond-web:$VERSION"
           docker build -f apps/game-server/Dockerfile -t "$SERVER" .
-          docker build -f deploy/web/Dockerfile -t "$WEB" .
+          docker build -f deploy/web/Dockerfile --build-arg ASSET_BASE="$ASSET_BASE" -t "$WEB" .
+          echo "SERVER=$SERVER" >> "$GITHUB_ENV"
+          echo "WEB=$WEB" >> "$GITHUB_ENV"
+
+      # AD6: đẩy file đã băm trong image web lên bucket Garage (S3) TRƯỚC khi rollout, để index.html mới trỏ tới file đã có.
+      # File băm không bao giờ bị ghi đè hay xóa (tên đổi khi nội dung đổi) → client bản cũ vẫn tải được file của nó.
+      - name: Upload assets to CDN
+        if: ${{ vars.ASSET_BASE != '' }}
+        env:
+          ASSET_BASE: ${{ vars.ASSET_BASE }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.ASSET_S3_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.ASSET_S3_SECRET }}
+          AWS_DEFAULT_REGION: ${{ vars.ASSET_S3_REGION || 'garage' }}
+          S3_ENDPOINT: ${{ vars.ASSET_S3_ENDPOINT }}
+          S3_BUCKET: ${{ vars.ASSET_S3_BUCKET }}
+        run: |
+          set -euo pipefail
+          id=$(docker create "$WEB")
+          docker cp "$id:/usr/share/nginx/html" web-dist
+          docker rm "$id" >/dev/null
+          aws configure set default.s3.addressing_style path
+          H='*.[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'
+          CC='public, max-age=31536000, immutable'
+          # Mỗi đuôi một lượt để đặt đúng Content-Type. --size-only: file băm đã có trên bucket thì bỏ qua.
+          for ext in webp:image/webp png:image/png json:application/json ogg:audio/ogg mp3:audio/mpeg wav:audio/wav; do
+            e="${ext%%:*}"; t="${ext#*:}"
+            aws s3 sync web-dist "s3://$S3_BUCKET/" --endpoint-url "$S3_ENDPOINT" --size-only --no-progress \
+              --exclude '*' --include "$H.$e" --exclude 'assets/*' \
+              --content-type "$t" --cache-control "$CC"
+          done
+          # Kiểm tra: một trang atlas đã băm phải tải được từ CDN và có CORS cho play.philand.io.vn (Three.js cần để dùng làm texture).
+          f=$(cd web-dist && ls hd2d/atlas/ | grep -E '\.[0-9a-f]{10}\.webp$' | head -1)
+          url="${ASSET_BASE%/}/hd2d/atlas/$f"
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H 'Origin: https://play.philand.io.vn' "$url")
+          cors=$(curl -s -D - -o /dev/null -H 'Origin: https://play.philand.io.vn' "$url" | tr -d '\r' | grep -i '^access-control-allow-origin:' || true)
+          echo "$url -> $code / ${cors:-không có CORS}"
+          [ "$code" = 200 ] || { echo "::error::CDN không trả $f (HTTP $code)"; exit 1; }
+          [ -n "$cors" ] || { echo "::error::CDN thiếu header Access-Control-Allow-Origin"; exit 1; }
+
+      - name: Push images
+        run: |
           docker push "$SERVER"
           docker push "$WEB"
 
