@@ -1,23 +1,544 @@
 {
   "size_px": [
-    256,
-    384
+    384,
+    576
   ],
   "alpha_values": [
     0,
     255
   ],
   "hidden_rgb_zero": true,
-  "total_colors": 57,
+  "total_colors": 58,
   "checks": {
     "a": true,
     "b": true,
     "c": true,
     "d": true,
     "e": true,
+    "width": true,
     "f": true,
     "g": true
   },
   "all_pass": true,
-  "asset_id": "seeds"
+  "asset_id": "seeds",
+  "packing": {
+    "pipeline": "garden-c-generalized-packer-v1",
+    "source": "raw-g2-02.png",
+    "source_size_px": [
+      1122,
+      1402
+    ],
+    "cols": 4,
+    "rows": 6,
+    "cell_px": 96,
+    "canvas_px": [
+      384,
+      576
+    ],
+    "pivot": [
+      48,
+      84
+    ],
+    "safe": [
+      8,
+      87
+    ],
+    "common_scale": 0.3073737,
+    "resampling": "nearest-neighbor",
+    "clipped_pixels": 0,
+    "frames": [
+      {
+        "row": 1,
+        "frame": 1,
+        "source_components": [
+          1
+        ],
+        "pivot_source": [
+          138.38,
+          226.0
+        ],
+        "pivot_target": [
+          48,
+          84
+        ],
+        "raster_shift": [
+          -1,
+          0
+        ],
+        "scale_s": 0.3073737
+      },
+      {
+        "row": 1,
+        "frame": 2,
+        "source_components": [
+          2
+        ],
+        "pivot_source": [
+          416.56,
+          226.0
+        ],
+        "pivot_target": [
+          48,
+          84
+        ],
+        "raster_shift": [
+          -1,
+          0
+        ],
+        "scale_s": 0.3073737
+      },
+      {
+        "row": 1,
+        "frame": 3,
+        "source_components": [
+          3
+        ],
+        "pivot_source": [
+          695.38,
+          226.0
+        ],
+        "pivot_target": [
+          48,
+          84
+        ],
+        "raster_shift": [
+          -1,
+          0
+        ],
+        "scale_s": 0.3073737
+      },
+      {
+        "row": 1,
+        "frame": 4,
+        "source_components": [
+          4
+        ],
+        "pivot_source": [
+          973.56,
+          226.0
+        ],
+        "pivot_target": [
+          48,
+          84
+        ],
+        "raster_shift": [
+          -1,
+          0
+        ],
+        "scale_s": 0.3073737
+      },
+      {
+        "row": 2,
+        "frame": 1,
+        "source_components": [
+          5
+        ],
+        "pivot_source": [
+          138.72,
+          441.0
+        ],
+        "pivot_target": [
+          48,
+          84
+        ],
+        "raster_shift": [
+          -1,
+          0
+        ],
+        "scale_s": 0.3073737
+      },
+      {
+        "row": 2,
+        "frame": 2,
+        "source_components": [
+          6
+        ],
+        "pivot_source": [
+          417.14,
+          441.0
+        ],
+        "pivot_target": [
+          48,
+          84
+        ],
+        "raster_shift": [
+          -1,
+          0
+        ],
+        "scale_s": 0.3073737
+      },
+      {
+        "row": 2,
+        "frame": 3,
+        "source_components": [
+          7
+        ],
+        "pivot_source": [
+          695.52,
+          441.0
+        ],
+        "pivot_target": [
+          48,
+          84
+        ],
+        "raster_shift": [
+          -1,
+          0
+        ],
+        "scale_s": 0.3073737
+      },
+      {
+        "row": 2,
+        "frame": 4,
+        "source_components": [
+          8
+        ],
+        "pivot_source": [
+          974.35,
+          441.0
+        ],
+        "pivot_target": [
+          48,
+          84
+        ],
+        "raster_shift": [
+          -1,
+          0
+        ],
+        "scale_s": 0.3073737
+      },
+      {
+        "row": 3,
+        "frame": 1,
+        "source_components": [
+          10
+        ],
+        "pivot_source": [
+          138.36,
+          658.0
+        ],
+        "pivot_target": [
+          48,
+          84
+        ],
+        "raster_shift": [
+          -1,
+          0
+        ],
+        "scale_s": 0.3073737
+      },
+      {
+        "row": 3,
+        "frame": 2,
+        "source_components": [
+          11
+        ],
+        "pivot_source": [
+          416.56,
+          658.0
+        ],
+        "pivot_target": [
+          48,
+          84
+        ],
+        "raster_shift": [
+          -1,
+          0
+        ],
+        "scale_s": 0.3073737
+      },
+      {
+        "row": 3,
+        "frame": 3,
+        "source_components": [
+          9
+        ],
+        "pivot_source": [
+          695.52,
+          658.0
+        ],
+        "pivot_target": [
+          48,
+          84
+        ],
+        "raster_shift": [
+          -1,
+          0
+        ],
+        "scale_s": 0.3073737
+      },
+      {
+        "row": 3,
+        "frame": 4,
+        "source_components": [
+          12
+        ],
+        "pivot_source": [
+          973.49,
+          658.0
+        ],
+        "pivot_target": [
+          48,
+          84
+        ],
+        "raster_shift": [
+          -1,
+          0
+        ],
+        "scale_s": 0.3073737
+      },
+      {
+        "row": 4,
+        "frame": 1,
+        "source_components": [
+          13
+        ],
+        "pivot_source": [
+          138.72,
+          874.0
+        ],
+        "pivot_target": [
+          48,
+          84
+        ],
+        "raster_shift": [
+          -1,
+          0
+        ],
+        "scale_s": 0.3073737
+      },
+      {
+        "row": 4,
+        "frame": 2,
+        "source_components": [
+          14
+        ],
+        "pivot_source": [
+          417.13,
+          874.0
+        ],
+        "pivot_target": [
+          48,
+          84
+        ],
+        "raster_shift": [
+          -1,
+          0
+        ],
+        "scale_s": 0.3073737
+      },
+      {
+        "row": 4,
+        "frame": 3,
+        "source_components": [
+          15
+        ],
+        "pivot_source": [
+          695.52,
+          874.0
+        ],
+        "pivot_target": [
+          48,
+          84
+        ],
+        "raster_shift": [
+          -1,
+          0
+        ],
+        "scale_s": 0.3073737
+      },
+      {
+        "row": 4,
+        "frame": 4,
+        "source_components": [
+          16
+        ],
+        "pivot_source": [
+          974.35,
+          874.0
+        ],
+        "pivot_target": [
+          48,
+          84
+        ],
+        "raster_shift": [
+          -1,
+          0
+        ],
+        "scale_s": 0.3073737
+      },
+      {
+        "row": 5,
+        "frame": 1,
+        "source_components": [
+          19
+        ],
+        "pivot_source": [
+          138.72,
+          1092.0
+        ],
+        "pivot_target": [
+          48,
+          84
+        ],
+        "raster_shift": [
+          -1,
+          0
+        ],
+        "scale_s": 0.3073737
+      },
+      {
+        "row": 5,
+        "frame": 2,
+        "source_components": [
+          17
+        ],
+        "pivot_source": [
+          416.7,
+          1092.0
+        ],
+        "pivot_target": [
+          48,
+          84
+        ],
+        "raster_shift": [
+          -1,
+          0
+        ],
+        "scale_s": 0.3073737
+      },
+      {
+        "row": 5,
+        "frame": 3,
+        "source_components": [
+          18
+        ],
+        "pivot_source": [
+          697.12,
+          1093.0
+        ],
+        "pivot_target": [
+          48,
+          84
+        ],
+        "raster_shift": [
+          0,
+          0
+        ],
+        "scale_s": 0.3073737
+      },
+      {
+        "row": 5,
+        "frame": 4,
+        "source_components": [
+          20
+        ],
+        "pivot_source": [
+          973.64,
+          1092.0
+        ],
+        "pivot_target": [
+          48,
+          84
+        ],
+        "raster_shift": [
+          -1,
+          0
+        ],
+        "scale_s": 0.3073737
+      },
+      {
+        "row": 6,
+        "frame": 1,
+        "source_components": [
+          21,
+          27
+        ],
+        "pivot_source": [
+          138.72,
+          1310.0
+        ],
+        "pivot_target": [
+          48,
+          84
+        ],
+        "raster_shift": [
+          -1,
+          0
+        ],
+        "scale_s": 0.3073737
+      },
+      {
+        "row": 6,
+        "frame": 2,
+        "source_components": [
+          22
+        ],
+        "pivot_source": [
+          417.06,
+          1310.0
+        ],
+        "pivot_target": [
+          48,
+          84
+        ],
+        "raster_shift": [
+          -1,
+          0
+        ],
+        "scale_s": 0.3073737
+      },
+      {
+        "row": 6,
+        "frame": 3,
+        "source_components": [
+          23,
+          25,
+          26,
+          28
+        ],
+        "pivot_source": [
+          695.52,
+          1310.0
+        ],
+        "pivot_target": [
+          48,
+          84
+        ],
+        "raster_shift": [
+          -1,
+          0
+        ],
+        "scale_s": 0.3073737
+      },
+      {
+        "row": 6,
+        "frame": 4,
+        "source_components": [
+          24
+        ],
+        "pivot_source": [
+          974.35,
+          1310.0
+        ],
+        "pivot_target": [
+          48,
+          84
+        ],
+        "raster_shift": [
+          -1,
+          0
+        ],
+        "scale_s": 0.3073737
+      }
+    ]
+  },
+  "defringe": {
+    "purple_edge_before": 358,
+    "purple_edge_after": 22,
+    "replaced_pixels": 347,
+    "opaque_color_count_before": 58,
+    "opaque_color_count_after": 58
+  },
+  "status": "ready_for_claude_review"
 }

@@ -1,0 +1,504 @@
+{
+  "asset_id": "fx-seat",
+  "version": "v2-candidate-2026-11-18-03",
+  "source_raw_sha256": {
+    "raw-g2v2-pot-seat-05.png": "a44bffd31187b13643a032545bb9792ae09add4b78c0f137c70c431f3a47ea89",
+    "raw-g2v2-harvest-dirt-05.png": "901d88ee44fac0ddb00b3f690aa34979a51ac44d3ac4f4240c9e1e15343365c3",
+    "raw-g2v2-soil-collar-07.png": "f23c317224395a254b625dd63dd601138580f5cf92352cda0480d057ba260431"
+  },
+  "size_px": [
+    512,
+    640
+  ],
+  "cell_px": [
+    128,
+    128
+  ],
+  "alpha_values": [
+    0,
+    255
+  ],
+  "alpha_binary": true,
+  "hidden_rgb_zero": true,
+  "rows": [
+    {
+      "name": "pot-seat",
+      "row": 0,
+      "frames": 4,
+      "loop": false,
+      "colors": 24,
+      "frame_bboxes_local": [
+        [
+          30,
+          71,
+          97,
+          95
+        ],
+        [
+          13,
+          55,
+          114,
+          95
+        ],
+        [
+          8,
+          35,
+          119,
+          95
+        ],
+        [
+          20,
+          80,
+          107,
+          95
+        ]
+      ],
+      "pass_colors": true,
+      "pass_nonempty": true
+    },
+    {
+      "name": "plant-dirt",
+      "row": 1,
+      "frames": 4,
+      "loop": false,
+      "colors": 4,
+      "frame_bboxes_local": [
+        [
+          23,
+          54,
+          103,
+          74
+        ],
+        [
+          21,
+          46,
+          106,
+          82
+        ],
+        [
+          16,
+          38,
+          111,
+          90
+        ],
+        [
+          21,
+          53,
+          106,
+          74
+        ]
+      ],
+      "pass_colors": true,
+      "pass_nonempty": true
+    },
+    {
+      "name": "harvest-dirt",
+      "row": 2,
+      "frames": 4,
+      "loop": false,
+      "colors": 23,
+      "frame_bboxes_local": [
+        [
+          31,
+          53,
+          97,
+          83
+        ],
+        [
+          25,
+          41,
+          103,
+          95
+        ],
+        [
+          14,
+          30,
+          113,
+          105
+        ],
+        [
+          26,
+          50,
+          102,
+          86
+        ]
+      ],
+      "pass_colors": true,
+      "pass_nonempty": true
+    },
+    {
+      "name": "water-splash",
+      "row": 3,
+      "frames": 4,
+      "loop": false,
+      "colors": 3,
+      "frame_bboxes_local": [
+        [
+          27,
+          46,
+          101,
+          81
+        ],
+        [
+          21,
+          35,
+          107,
+          93
+        ],
+        [
+          16,
+          24,
+          110,
+          104
+        ],
+        [
+          18,
+          42,
+          109,
+          86
+        ]
+      ],
+      "pass_colors": true,
+      "pass_nonempty": true
+    }
+  ],
+  "repacked_art_meta": [
+    {
+      "name": "pot-seat",
+      "source": "raw-g2v2-pot-seat-05.png",
+      "scale": 0.23931623931623933,
+      "pivot": [
+        64,
+        96
+      ],
+      "frames": [
+        {
+          "frame": 1,
+          "source_panel_bbox": [
+            129,
+            413,
+            414,
+            516
+          ],
+          "packed_bbox": [
+            30,
+            71,
+            97,
+            95
+          ],
+          "pivot": [
+            64,
+            96
+          ]
+        },
+        {
+          "frame": 2,
+          "source_panel_bbox": [
+            46,
+            345,
+            473,
+            517
+          ],
+          "packed_bbox": [
+            141,
+            55,
+            242,
+            95
+          ],
+          "pivot": [
+            192,
+            96
+          ]
+        },
+        {
+          "frame": 3,
+          "source_panel_bbox": [
+            26,
+            262,
+            494,
+            517
+          ],
+          "packed_bbox": [
+            264,
+            35,
+            375,
+            95
+          ],
+          "pivot": [
+            320,
+            96
+          ]
+        },
+        {
+          "frame": 4,
+          "source_panel_bbox": [
+            84,
+            450,
+            450,
+            517
+          ],
+          "packed_bbox": [
+            404,
+            80,
+            491,
+            95
+          ],
+          "pivot": [
+            448,
+            96
+          ]
+        }
+      ],
+      "colors": 24,
+      "defringe": {
+        "purple_edge_before": 0,
+        "purple_edge_after": 0,
+        "replaced_pixels": 0,
+        "opaque_color_count_before": 24,
+        "opaque_color_count_after": 24
+      }
+    },
+    {
+      "name": "harvest-dirt",
+      "source": "raw-g2v2-harvest-dirt-05.png",
+      "scale": 0.23824451410658307,
+      "pivot": [
+        64,
+        68
+      ],
+      "frames": [
+        {
+          "frame": 1,
+          "source_panel_bbox": [
+            132,
+            362,
+            415,
+            493
+          ],
+          "packed_bbox": [
+            31,
+            53,
+            97,
+            83
+          ],
+          "pivot": [
+            64,
+            68
+          ]
+        },
+        {
+          "frame": 2,
+          "source_panel_bbox": [
+            98,
+            264,
+            430,
+            495
+          ],
+          "packed_bbox": [
+            153,
+            41,
+            231,
+            95
+          ],
+          "pivot": [
+            192,
+            68
+          ]
+        },
+        {
+          "frame": 3,
+          "source_panel_bbox": [
+            63,
+            177,
+            482,
+            496
+          ],
+          "packed_bbox": [
+            270,
+            30,
+            369,
+            105
+          ],
+          "pivot": [
+            320,
+            68
+          ]
+        },
+        {
+          "frame": 4,
+          "source_panel_bbox": [
+            108,
+            340,
+            432,
+            496
+          ],
+          "packed_bbox": [
+            410,
+            50,
+            486,
+            86
+          ],
+          "pivot": [
+            448,
+            68
+          ]
+        }
+      ],
+      "colors": 23,
+      "defringe": {
+        "purple_edge_before": 0,
+        "purple_edge_after": 0,
+        "replaced_pixels": 0,
+        "opaque_color_count_before": 23,
+        "opaque_color_count_after": 23
+      }
+    }
+  ],
+  "soil_collar": [
+    {
+      "size": "S",
+      "source": "raw-g2v2-soil-collar-07.png",
+      "source_panel_bbox": [
+        115,
+        351,
+        724,
+        430
+      ],
+      "packed_bbox": [
+        36,
+        80,
+        91,
+        95
+      ],
+      "target_width": 56,
+      "target_height": 16,
+      "pivot": [
+        64,
+        96
+      ],
+      "colors": 23,
+      "defringe": {
+        "purple_edge_before": 0,
+        "purple_edge_after": 0,
+        "replaced_pixels": 0,
+        "opaque_color_count_before": 23,
+        "opaque_color_count_after": 23
+      },
+      "measured_bbox": [
+        36,
+        82,
+        91,
+        95
+      ],
+      "measured_width": 56,
+      "measured_height": 14,
+      "alpha_binary": true,
+      "pass_dimensions": true
+    },
+    {
+      "size": "M",
+      "source": "raw-g2v2-soil-collar-07.png",
+      "source_panel_bbox": [
+        0,
+        338,
+        724,
+        430
+      ],
+      "packed_bbox": [
+        18,
+        78,
+        109,
+        95
+      ],
+      "target_width": 92,
+      "target_height": 18,
+      "pivot": [
+        64,
+        96
+      ],
+      "colors": 23,
+      "defringe": {
+        "purple_edge_before": 0,
+        "purple_edge_after": 0,
+        "replaced_pixels": 0,
+        "opaque_color_count_before": 23,
+        "opaque_color_count_after": 23
+      },
+      "measured_bbox": [
+        18,
+        78,
+        109,
+        95
+      ],
+      "measured_width": 92,
+      "measured_height": 18,
+      "alpha_binary": true,
+      "pass_dimensions": true
+    },
+    {
+      "size": "L",
+      "source": "raw-g2v2-soil-collar-07.png",
+      "source_panel_bbox": [
+        0,
+        311,
+        608,
+        430
+      ],
+      "packed_bbox": [
+        0,
+        76,
+        127,
+        95
+      ],
+      "target_width": 128,
+      "target_height": 20,
+      "pivot": [
+        64,
+        96
+      ],
+      "colors": 24,
+      "defringe": {
+        "purple_edge_before": 0,
+        "purple_edge_after": 0,
+        "replaced_pixels": 0,
+        "opaque_color_count_before": 24,
+        "opaque_color_count_after": 24
+      },
+      "measured_bbox": [
+        0,
+        76,
+        127,
+        95
+      ],
+      "measured_width": 128,
+      "measured_height": 20,
+      "alpha_binary": true,
+      "pass_dimensions": true
+    }
+  ],
+  "preserved_rows_pixel_identical": {
+    "plant-dirt": true,
+    "water-splash": true
+  },
+  "total_opaque_colors": 121,
+  "defringe_final_purple_edge": 0,
+  "safe_bounds_v2": {
+    "effects": [
+      8,
+      8,
+      119,
+      119
+    ],
+    "collars": "canvas-contained per explicit 56/92/128px width; L intentionally spans full cell width"
+  },
+  "status": "candidate",
+  "C7b": {
+    "four_effects_4_frames": true,
+    "colors_le24_each": true,
+    "collar_dimensions": true,
+    "alpha_binary": true,
+    "hidden_rgb_zero": true,
+    "preserved_rows_pixel_identical": true,
+    "pass": true
+  }
+}

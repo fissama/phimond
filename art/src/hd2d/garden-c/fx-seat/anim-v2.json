@@ -1,0 +1,77 @@
+{
+  "cell_px": [
+    128,
+    128
+  ],
+  "grid": [
+    4,
+    5
+  ],
+  "rows": [
+    {
+      "name": "pot-seat",
+      "frames": 4,
+      "loop": false,
+      "pivot": [
+        64,
+        96
+      ],
+      "anchor": "bottom-center of pot"
+    },
+    {
+      "name": "plant-dirt",
+      "frames": 4,
+      "loop": false,
+      "pivot": [
+        64,
+        64
+      ],
+      "anchor": "center of pot mouth"
+    },
+    {
+      "name": "harvest-dirt",
+      "frames": 4,
+      "loop": false,
+      "pivot": [
+        64,
+        68
+      ],
+      "anchor": "center of plant root"
+    },
+    {
+      "name": "water-splash",
+      "frames": 4,
+      "loop": false,
+      "pivot": [
+        64,
+        64
+      ],
+      "anchor": "soil surface"
+    },
+    {
+      "name": "soil-collar",
+      "frames": 3,
+      "loop": false,
+      "variants": [
+        "S",
+        "M",
+        "L"
+      ],
+      "pivot": [
+        64,
+        96
+      ]
+    }
+  ],
+  "z_order": [
+    "ledge",
+    "pot_shadow",
+    "pot",
+    "crop",
+    "soil-collar",
+    "pot-front",
+    "fx"
+  ],
+  "file_sha256": "17abd85d471072c423a1666841543cfa780fa374916b017b155119b8e5f794f9",
+  "status": "ready_for_claude_review"
+}

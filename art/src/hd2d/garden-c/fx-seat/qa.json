@@ -1,0 +1,112 @@
+{
+  "asset": "fx-seat final with Claude-approved soil-collar S/L v3 applied",
+  "preserved_approved_final": true,
+  "source": "candidate-collar-SL-v3.png; approved final preserved at final-before-collar-v3.png",
+  "source_size": [
+    1774,
+    887
+  ],
+  "attempts": 4,
+  "changed_variants": [
+    {
+      "variant": "S",
+      "source_raw": "raw-collar-SL-v3.png",
+      "source_rect": [
+        0,
+        0,
+        887,
+        887
+      ],
+      "component_bbox": [
+        174,
+        379,
+        567,
+        513
+      ],
+      "source_component_px": [
+        393,
+        134
+      ],
+      "packed_px": [
+        56,
+        19
+      ],
+      "target_width": 56,
+      "pivot": [
+        64,
+        96
+      ],
+      "defringe": {
+        "purple_edge_before": 9,
+        "purple_edge_after": 0,
+        "replaced_pixels": 9,
+        "opaque_color_count_before": 654,
+        "opaque_color_count_after": 645
+      },
+      "colors": 18
+    },
+    {
+      "variant": "L",
+      "source_raw": "raw-collar-SL-v6.png",
+      "source_rect": [
+        887,
+        0,
+        1774,
+        887
+      ],
+      "component_bbox": [
+        0,
+        417,
+        762,
+        507
+      ],
+      "source_component_px": [
+        762,
+        90
+      ],
+      "packed_px": [
+        128,
+        15
+      ],
+      "target_width": 128,
+      "pivot": [
+        64,
+        96
+      ],
+      "defringe": {
+        "purple_edge_before": 12,
+        "purple_edge_after": 0,
+        "replaced_pixels": 12,
+        "opaque_color_count_before": 1111,
+        "opaque_color_count_after": 1099
+      },
+      "colors": 15
+    }
+  ],
+  "preserved_M_pixel_identical": true,
+  "atlas_size": [
+    512,
+    640
+  ],
+  "alpha_values": [
+    0,
+    255
+  ],
+  "alpha_binary": true,
+  "hidden_rgb_nonzero": 0,
+  "opaque_colors": 111,
+  "checks": {
+    "S_width": true,
+    "L_width": true,
+    "S_continuous": true,
+    "S_height_14_22": true,
+    "L_continuous": true,
+    "L_height_14_22": true,
+    "M_unchanged": true,
+    "alpha_binary": true,
+    "hidden_rgb_zero": true,
+    "collar_row_palette_le24": true
+  },
+  "pass": true,
+  "approved_asset_change_authorized_by": "Claude note 2026-11-19: apply collar S/L v3"
+}

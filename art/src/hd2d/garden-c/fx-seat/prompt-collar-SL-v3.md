@@ -1,0 +1,3 @@
+# Soil-collar S/L v3 prompt log
+
+Built-in ImageGen, generated only the two soil-collar variants for the previously noted 4× fragmentation debt. The current approved `fx-seat/final.png` was not changed. Source 1 (`raw-collar-SL-v3.png`) supplied the small collar S (56×19); source 4 (`raw-collar-SL-v6.png`) supplied the flatter large collar L (128×15). Attempts 2 and 3 were retained as raw references and were not packed because they were outside the existing 14–22 px row-height gate. Packing uses component crop, uniform nearest-neighbor scale, magenta key, edge-only defringe, and the existing collar palette. Cell M remains byte-identical.

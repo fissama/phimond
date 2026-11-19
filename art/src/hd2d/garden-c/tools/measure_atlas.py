@@ -10,8 +10,10 @@ def iou(a,b):
  u=np.count_nonzero(a|b); return 1 if not u else np.count_nonzero(a&b)/u
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--id',choices=['seeds','bubble-thirsty'],required=True);a=ap.parse_args();p=ROOT/a.id
- q={}; im=Image.open(p/'final.png').convert('RGBA');arr=np.asarray(im); masks=[];colors=set(); alpha=sorted(np.unique(arr[:,:,3]).tolist())
- if a.id=='seeds': cols,rows,cell,pivot,safe,total=4,6,64,(32,56),4,60
+ try:q=json.loads((p/'qa.json').read_text())
+ except Exception:q={}
+ im=Image.open(p/'final.png').convert('RGBA');arr=np.asarray(im); masks=[];colors=set(); alpha=sorted(np.unique(arr[:,:,3]).tolist())
+ if a.id=='seeds': cols,rows,cell,pivot,safe,total=4,6,96,(48,84),8,60
  else: cols,rows,cell,pivot,safe,total=4,1,64,(32,60),4,24
  checks={};checks['a']=bool(im.size==(cols*cell,rows*cell) and alpha==[0,255] and np.all(arr[arr[:,:,3]==0,:3]==0))
  print(('PASS' if checks['a'] else 'FAIL')+' a: size/alpha/hiddenRGB',im.size,alpha,int(np.count_nonzero(arr[arr[:,:,3]==0,:3])))
@@ -39,6 +41,8 @@ def main():
     rowcolors.update(map(tuple,arr[r*cell:(r+1)*cell,c*cell:(c+1)*cell,:3][m].tolist()))
    per.append(len(rowcolors))
   checks['e']=bool(all(abs(x-pivot[0])<=1 and y==pivot[1] for _,_,x,y in mins));print(('PASS' if checks['e'] else 'FAIL')+f' e: pivot={mins}')
+  widths=[(int(np.where(m)[1].max()-np.where(m)[1].min()+1) if m.any() else 0) for m in masks]
+  checks['width']=bool(all(w>=70 for w in widths));print(('PASS' if checks['width'] else 'FAIL')+f' width: min={min(widths,default=0)} px, widths={widths} (≥70)')
   checks['f']=bool(max(per,default=0)<=24);print(('PASS' if checks['f'] else 'FAIL')+f' f: colors_per_family_row={per} (≤24)')
   vals=[iou(masks[r*cols+c],masks[r*cols+(c+1)%cols]) for r in range(rows) for c in range(cols)];checks['g']=bool(min(vals,default=0)>=.90);print(('PASS' if checks['g'] else 'FAIL')+f' g: minimum_adjacent_IoU={min(vals,default=0):.4f} (≥0.90)')
  else:
@@ -52,6 +56,6 @@ def main():
   bob_steps=[abs(tops[i+1]-tops[i]) for i in range(len(tops)-1)]
   checks['f']=bool(len(bob_steps)==3 and all(2<=d<=3 for d in bob_steps))
   print(('PASS' if checks['f'] else 'FAIL')+f' f: adjacent bubble bob steps={bob_steps} px (each 2–3 px), top_y={tops}')
- q={'size_px':list(im.size),'alpha_values':alpha,'hidden_rgb_zero':bool(np.all(arr[arr[:,:,3]==0,:3]==0)),'total_colors':len(colors),'checks':checks,'all_pass':all(checks.values()),'asset_id':a.id}
+ q.update({'size_px':list(im.size),'alpha_values':alpha,'hidden_rgb_zero':bool(np.all(arr[arr[:,:,3]==0,:3]==0)),'total_colors':len(colors),'checks':checks,'all_pass':all(checks.values()),'asset_id':a.id})
  (p/'qa.json').write_text(json.dumps(q,ensure_ascii=False,indent=2)+'\n');print('RESULT',a.id, sum(checks.values()),'/',len(checks))
 if __name__=='__main__':main()

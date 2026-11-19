@@ -1,38 +1,39 @@
 {
   "batch": "garden-c-K1",
-  "approved": true,
-  "status": "approved_claude_20261110",
+  "approved": false,
+  "status": "ready_for_claude_review",
   "assets": [
     {
       "id": "seeds",
       "category": "seed-family",
       "file": "seeds/final.png",
       "px": [
-        256,
-        384
+        384,
+        576
       ],
       "cell_px": [
-        64,
-        64
+        96,
+        96
       ],
       "anchor": [
-        32,
-        56
+        48,
+        84
       ],
       "pivot": "cell-local-anchor",
       "tileable": "none",
-      "sha256": "f662dbb311c37f3e1fb01e5581e8b79bd6dac40af2387a54630a09f110cfbb3c",
+      "sha256": "182478dfa97a6f3c60acf80b9509b76288f1f6f13feabc1976b6a2f19e907410",
       "approved": true,
-      "status": "approved_claude_20261110",
+      "status": "approved_claude_20261118",
       "qa_file": "seeds/qa.json",
       "visual_review": "seeds/review.md",
       "prompt_file": "seeds/prompt.md",
       "all_checks_pass": true,
-      "checks_passed": 7,
-      "checks_total": 7,
-      "attempts_used": 1,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "attempts_used": 2,
       "blocker": null,
-      "notes": "Claude 20261110: APPROVED. Đo độc lập: định dạng, màu, vùng an toàn, khung khác nhau đạt; xem ảnh đạt."
+      "notes": "Claude 20261118: APPROVED G2. Ô 96x96, pivot (48,84), mô đất rộng 76 px, 58 màu, defringe sạch (0 magenta). BREAKING vs v1 64px.",
+      "review_note": "Defringe: purple edge 358→22; 58 colors unchanged. QA 8/8 PASS; dark 4× reviewed."
     },
     {
       "id": "bubble-thirsty",
@@ -64,8 +65,123 @@
       "attempts_used": 4,
       "blocker": null,
       "notes": "Claude 20261110: APPROVED. Đo độc lập: định dạng, màu, vùng an toàn, khung khác nhau đạt; xem ảnh đạt."
+    },
+    {
+      "id": "fx-seat",
+      "category": "fx-atlas",
+      "file": "fx-seat/final.png",
+      "px": [
+        512,
+        640
+      ],
+      "cell_px": [
+        128,
+        128
+      ],
+      "pivot": "row-specific anchors in fx-seat/anim.json",
+      "tileable": "none",
+      "sha256": "030b8b3f5e918ba1b1a44feb5c2674f6c810c5f89eb567a9f80cd1ac4d643778",
+      "approved": true,
+      "status": "approved_claude_20261118",
+      "qa_file": "fx-seat/qa.json",
+      "visual_review": "fx-seat/review.md",
+      "prompt_file": "fx-seat/prompt.md",
+      "attempts_used": 6,
+      "notes": "Claude 20261118: APPROVED v2 sau redraw. pot-seat, harvest-dirt, soil-collar S/M/L đồng tông đất nâu; plant-dirt, water-splash giữ. Lưu ý: collar S/L hơi rời thành cụm, engine đặt đè gốc cây. Claude 2026-11-19 approved collar S/L v3 applied; previous final retained as final-before-collar-v3.png.",
+      "all_checks_pass": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "attempts_by_component": {
+        "pot-seat": 5,
+        "harvest-dirt": 5,
+        "soil-collar": 6
+      },
+      "blocker": null,
+      "claude_note_20261119": "soil-collar S/L v3 candidate (candidate-collar-SL-v3.png) approved to apply into final; keep final-before-collar-v3.png. M collar still fragmentary at 4x: nit, redraw optional.",
+      "claude_note_collar_M": "2026-11-19: soil-collar M polish approved and applied; before = final-before-collar-M.png"
+    },
+    {
+      "id": "fx-big",
+      "category": "animated-fx-atlas",
+      "file": "fx-big/final.png",
+      "px": [
+        1536,
+        960
+      ],
+      "cell_px": [
+        192,
+        192
+      ],
+      "pivot": "row-specific anchors in fx-big/anim.json",
+      "tileable": "spirit-motes row horizontally",
+      "sha256": "06cc9099968eb869c33e2fecaa93b70b0301c9e21db2dbc5a339fda43a94b91f",
+      "approved": true,
+      "status": "approved_claude_20261119",
+      "qa_file": "fx-big/qa.json",
+      "visual_review": "fx-big/review.md",
+      "prompt_file": "fx-big/prompt.md",
+      "all_checks_pass": true,
+      "checks_passed": 5,
+      "checks_total": 5,
+      "attempts_used": 1,
+      "blocker": null,
+      "notes": "32 colors; binary alpha; hidden RGB=0; spirit-motes edge seam RGBA diff 0; 4x composited preview reviewed on Tho Dao with Bac Ha/Ca Chua/Thanh Long."
+    },
+    {
+      "id": "fx-seat-collar-SL-v3",
+      "category": "fx-atlas-variant-candidate",
+      "file": "fx-seat/candidate-collar-SL-v3.png",
+      "px": [
+        512,
+        640
+      ],
+      "cell_px": [
+        128,
+        128
+      ],
+      "pivot": "soil-collar row pivot (64,96); S cell 0, M existing cell 1, L cell 2",
+      "tileable": "none",
+      "sha256": "ac9dd0bb794d275f135b9c77583cff4f20664716618d3eba3c3d0be193457836",
+      "approved": true,
+      "status": "approved_claude_20261119",
+      "qa_file": "fx-seat/qa-collar-SL-v3.json",
+      "visual_review": "fx-seat/review-collar-SL-v3.md",
+      "prompt_file": "fx-seat/prompt-collar-SL-v3.md",
+      "all_checks_pass": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "attempts_used": 4,
+      "blocker": null,
+      "notes": "Separate v3 candidate redraws only S/L; M unchanged and approved fx-seat final is untouched."
+    },
+    {
+      "id": "fx-seat-collar-M-polish",
+      "category": "fx-atlas-variant-candidate",
+      "file": "fx-seat/candidate-final.png",
+      "px": [
+        512,
+        640
+      ],
+      "cell_px": [
+        128,
+        128
+      ],
+      "pivot": "soil-collar row pivot (64,96); M cell 1",
+      "tileable": "none",
+      "sha256": "030b8b3f5e918ba1b1a44feb5c2674f6c810c5f89eb567a9f80cd1ac4d643778",
+      "approved": false,
+      "status": "ready_for_claude_review",
+      "qa_file": "fx-seat/qa-collar-M-polish.json",
+      "visual_review": "fx-seat/review-collar-M-polish.md",
+      "prompt_file": "fx-seat/prompt-polish-M.md",
+      "all_checks_pass": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "attempts_used": 1,
+      "blocker": null,
+      "notes": "Optional candidate only; approved fx-seat final remains unchanged; S/L and other rows pixel-identical."
     }
   ],
-  "last_updated": "2026-11-10",
-  "delivery_note": "K1 seeds and bubble-thirsty packed and visually inspected; mechanical checks pass. Awaiting Claude review."
+  "last_updated": "2026-11-19",
+  "delivery_note": "Seeds G2 remains Claude-approved and unchanged. fx-seat v2 is ready_for_claude_review, approved:false; retained rows plant-dirt and water-splash are pixel-identical. fx-big generated and packed; composite preview pending. fx-big ready for Claude review; collar S/L v3 is a separate candidate, approved fx-seat final preserved. Soil-collar M polish is a separate candidate; the approved final remains unchanged."
 }
