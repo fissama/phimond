@@ -1,7 +1,7 @@
 import { effect } from '@preact/signals';
 import { settings } from '../state/settings.ts';
 import { session } from '../state/app.ts';
-import { assetUrl, fetchAsset, hasAsset } from '../assetUrl.ts';
+import { assetCandidates, assetUrl, fetchAsset, hasAsset } from '../assetUrl.ts';
 
 /**
  * Nhạc nền theo ngữ cảnh (map / trận) bằng thẻ <audio> lặp, chuyển bài mờ dần. File nhạc nằm ở
@@ -51,7 +51,13 @@ function open(files: string[], loop: boolean): HTMLAudioElement | null {
   // Bản build biết file nào có thật: bỏ qua file khai báo mà chưa có (tránh request 404 rồi mới chuyển bài).
   const ok = files.filter((f) => hasAsset(DIR + f)).find((f) => el.canPlayType(f.endsWith('.ogg') ? 'audio/ogg; codecs="vorbis"' : f.endsWith('.mp3') ? 'audio/mpeg' : 'audio/wav') !== '');
   if (!ok) return null;
-  el.src = assetUrl(DIR + ok);
+  // CDN trước, lỗi thì lùi về cùng origin.
+  const srcs = assetCandidates(assetUrl(DIR + ok));
+  let si = 0;
+  el.addEventListener('error', () => {
+    if (++si < srcs.length) el.src = srcs[si]!;
+  });
+  el.src = srcs[0]!;
   el.volume = 0;
   return el;
 }

@@ -91,6 +91,10 @@ PHIMOND_ATLAS_USAGE=1 npx playwright test atlas-usage --project=chromium
 - Mọi PNG được thêm bản WebP lossless (pixel y hệt, nhẹ hơn ~60%); bảng tên trỏ `.png` sang bản WebP. Cần `sharp` (devDependency, có bản dựng sẵn cho Linux glibc/musl và macOS). Build lâu thêm ~40 s.
 - Bản dev (`npm run dev`) không atlas, không WebP: chỉ bản build mới có, nên kiểm tra hiển thị bằng `npm run build` rồi e2e/bench với `PHIMOND_E2E_DIST=1`. Chụp 11 map để so trước/sau: `PHIMOND_E2E_DIST=1 PHIMOND_SCREENS=/tmp/screens npx playwright test screens --project=chromium`.
 
+### CDN (AD6)
+
+- Build với `VITE_ASSET_BASE=https://salt.philand.io.vn/` (CI lấy từ biến repo `ASSET_BASE`; trống = tắt): texture, json, nhạc đã băm tải từ CDN trước, lỗi thì lùi về cùng origin (`assetCandidates` trong `src/assetUrl.ts`). Ảnh UI trong CSS vẫn cùng origin. Thiết lập Garage/Cloudflare/GitHub: [`docs/ASSET-CDN.md`](../../docs/ASSET-CDN.md).
+
 ### Đo hiệu năng (AD0, `?bench=`)
 
 - Mở game với `?bench=1` (bản build: `?bench=1&debug`) để hiện bảng số đo: FPS, số texture GPU, bộ nhớ cache texture, thời gian tải map, số request ảnh và dung lượng tải.

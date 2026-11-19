@@ -23,3 +23,18 @@ describe('băm tên asset', () => {
     expect(unhashedUrl('./hd2d/bush-01.png')).toBe('./hd2d/bush-01.png');
   });
 });
+
+// AD6: file đã băm đi CDN trước, lỗi thì lùi về cùng origin rồi tên gốc; file chưa băm không lên CDN.
+import { assetCandidates, cdnUrl } from '../../src/assetUrl.ts';
+describe('CDN', () => {
+  const cdn = 'https://salt.example/';
+  it('chỉ đổi file đã băm sang CDN', () => {
+    expect(cdnUrl('/hd2d/atlas/g00-0.0bdf58c74b.webp', cdn)).toBe('https://salt.example/hd2d/atlas/g00-0.0bdf58c74b.webp');
+    expect(cdnUrl('/hd2d/bush-01.png', cdn)).toBe('/hd2d/bush-01.png');
+    expect(cdnUrl('/hd2d/atlas/g00-0.0bdf58c74b.webp', '')).toBe('/hd2d/atlas/g00-0.0bdf58c74b.webp');
+  });
+  it('thứ tự lùi: CDN → cùng origin → tên gốc', () => {
+    expect(assetCandidates('/ui/x.0123456789.webp', cdn)).toEqual(['https://salt.example/ui/x.0123456789.webp', '/ui/x.0123456789.webp', '/ui/x.webp']);
+    expect(assetCandidates('/ui/x.0123456789.webp', '')).toEqual(['/ui/x.0123456789.webp', '/ui/x.webp']);
+  });
+});

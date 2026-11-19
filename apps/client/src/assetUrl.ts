@@ -23,14 +23,38 @@ export function unhashedUrl(url: string): string {
 }
 
 /**
- * fetch asset json theo đường dẫn logic. Nếu bản băm không còn (vừa rollout bản mới trong lúc đang chơi bản cũ)
- * thì thử lại tên gốc.
+ * AD6 — CDN cho asset đã băm (`VITE_ASSET_BASE`, ví dụ `https://salt.philand.io.vn/`, đặt lúc build). Trống = chỉ dùng
+ * cùng origin như trước. Chỉ file đã băm mới lên CDN (tên đổi khi nội dung đổi, nên cache vĩnh viễn được).
+ * Bản build vẫn chứa đủ asset, nên CDN lỗi thì lùi về cùng origin.
  */
+const CDN = ((import.meta.env.VITE_ASSET_BASE as string | undefined) ?? '').replace(/\/?$/, (m) => (m ? m : '/'));
+const CDN_ON = CDN !== '/';
+const HASHED = /\.[0-9a-f]{10}\.[a-z0-9]+$/i;
+
+/** URL cùng origin (`assetUrl`) của file đã băm → URL trên CDN. URL khác giữ nguyên. */
+export function cdnUrl(url: string, cdn = CDN_ON ? CDN : ''): string {
+  if (!cdn || !HASHED.test(url) || !url.startsWith(BASE)) return url;
+  return cdn + url.slice(BASE.length);
+}
+
+/**
+ * Thứ tự thử tải một asset: CDN (nếu có) → cùng origin bản băm → cùng origin tên gốc (client đang chạy bản cũ khi vừa
+ * rollout). Bỏ trùng.
+ */
+export function assetCandidates(url: string, cdn = CDN_ON ? CDN : ''): string[] {
+  return [...new Set([cdnUrl(url, cdn), url, unhashedUrl(url)])];
+}
+
+/** fetch asset json theo đường dẫn logic, thử lần lượt các nguồn ở `assetCandidates`. */
 export async function fetchAsset(path: string): Promise<Response> {
-  const url = assetUrl(path);
-  const r = await fetch(url).catch(() => null);
-  if (r?.ok || url === unhashedUrl(url)) return r ?? fetch(url);
-  return fetch(unhashedUrl(url));
+  const list = assetCandidates(assetUrl(path));
+  let last: Response | null = null;
+  for (const u of list) {
+    const r = await fetch(u, u.startsWith(BASE) ? undefined : { mode: 'cors', credentials: 'omit' }).catch(() => null);
+    if (r?.ok) return r;
+    last = r ?? last;
+  }
+  return last ?? fetch(list[list.length - 1]!);
 }
 
 /** Đang chạy bản build (có bảng tên đã băm). Bản dev: false. */

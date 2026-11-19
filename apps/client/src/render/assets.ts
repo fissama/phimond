@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { assetUrl, fetchAsset, hasAsset, isBuild, unhashedUrl } from '../assetUrl.ts';
+import { assetCandidates, assetUrl, cdnUrl, fetchAsset, hasAsset, isBuild } from '../assetUrl.ts';
 
 export interface AssetInfo {
   category: string;
@@ -122,7 +122,8 @@ type Entry = {
  * trên GPU. Trang chỉ bị đẩy khi không còn view nào của nó đang được giữ.
  */
 class TextureCache {
-  private readonly loader = new THREE.TextureLoader();
+  // Ảnh từ CDN (khác origin) phải tải kiểu CORS thì WebGL mới dùng làm texture được.
+  private readonly loader = new THREE.TextureLoader().setCrossOrigin('anonymous');
   private readonly entries = new Map<string, Entry>();
   budget = 160 * 1024 * 1024;
   private tick = 0;
@@ -142,8 +143,11 @@ class TextureCache {
       return hit.tex;
     }
     const e: Entry = { tex: Promise.resolve(null as unknown as THREE.Texture), bytes: 0, used: ++this.tick, pinned: true };
-    // Bản băm không còn (bản mới vừa rollout) → lùi về tên gốc thay vì để trống texture.
-    const load = this.loader.loadAsync(url).catch((err: unknown) => (unhashedUrl(url) !== url ? this.loader.loadAsync(unhashedUrl(url)) : Promise.reject(err)));
+    // CDN → cùng origin → tên gốc (bản mới vừa rollout), thay vì để trống texture.
+    const load = assetCandidates(url).reduce<Promise<THREE.Texture>>(
+      (p, u, i) => (i === 0 ? this.loader.loadAsync(u) : p.catch(() => this.loader.loadAsync(u))),
+      Promise.reject(new Error('no source')),
+    );
     e.tex = load.then((t) => {
       t.colorSpace = THREE.SRGBColorSpace;
       t.magFilter = THREE.NearestFilter;
@@ -278,8 +282,10 @@ export function prefetch(urls: string[]): void {
     if (!u) return;
     const img = new Image();
     img.decoding = 'async';
+    // Cùng URL và cùng chế độ CORS với TextureLoader để lần tải thật dùng lại đúng bản trong cache.
+    img.crossOrigin = 'anonymous';
     img.onload = img.onerror = () => idle(next);
-    img.src = u;
+    img.src = cdnUrl(u);
   };
   idle(() => {
     for (let i = 0; i < 3; i++) next();

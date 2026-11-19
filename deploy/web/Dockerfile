@@ -7,6 +7,10 @@ COPY apps/client apps/client
 WORKDIR /repo/apps/client
 RUN npm ci --no-audit --no-fund
 # VITE_GAME_API_URL để trống: client gọi cùng origin (/api, /ws) qua Ingress.
+# ASSET_BASE (AD6): URL CDN chứa asset đã băm, ví dụ https://salt.philand.io.vn/. Trống = chỉ phục vụ cùng origin.
+# Bản build vẫn chứa đủ asset để client lùi về khi CDN lỗi.
+ARG ASSET_BASE=""
+ENV VITE_ASSET_BASE=$ASSET_BASE
 RUN npm run build \
  && find dist -name '*.map' -delete
 # Harbor nằm sau Cloudflare: mỗi request (mỗi layer khi push) phải < 100 MB, quá là bị 413 Payload Too Large
