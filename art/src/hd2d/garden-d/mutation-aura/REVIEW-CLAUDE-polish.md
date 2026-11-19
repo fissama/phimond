@@ -1,0 +1,1 @@
+2026-11-19 Claude: candidate-final.png REJECTED. L1/L2 là vòng tròn hình học tĩnh (4 khung giống nhau), không đọc như hào quang. Giữ atlas đã duyệt; L1/L2 được engine bù quầng sáng cộng màu. Tiêu chí 'L2->L3 >=1.5x pixel' của Claude là sai (L3 dùng nét cong ít pixel); bỏ. Không cần vẽ thêm.

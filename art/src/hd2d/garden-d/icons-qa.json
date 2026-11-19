@@ -1,0 +1,60 @@
+{
+  "asset": "garden-d/icons partial redraw T + D/R mapping correction",
+  "raw": "raw-icons-T-01.png",
+  "attempts_used_for_T": 1,
+  "preserved_other_14_cells_pixel_identical": true,
+  "source_bboxes_xyxy": [
+    [
+      101,
+      368,
+      526,
+      875
+    ],
+    [
+      741,
+      438,
+      1111,
+      837
+    ]
+  ],
+  "atlas_size": [
+    192,
+    240
+  ],
+  "cell_px": [
+    48,
+    48
+  ],
+  "redrawn_cells": {
+    "seed-bag-T": [
+      1,
+      1
+    ],
+    "produce-T": [
+      3,
+      2
+    ]
+  },
+  "alpha_values": [
+    0,
+    255
+  ],
+  "alpha_binary": true,
+  "hidden_rgb_nonzero": 0,
+  "opaque_colors": 40,
+  "nonempty_cells": 20,
+  "distinct_cells": 20,
+  "purple_edge_new_cells_before_defringe": 16,
+  "sha256": "62da86c84ab6d5ac6bcad352240c77005919b6b73703c51028ac676fd22de12e",
+  "checks": {
+    "dimensions": true,
+    "nonempty_20": true,
+    "distinct_20": true,
+    "palette_le_40": true,
+    "alpha_binary": true,
+    "hidden_rgb_zero": true,
+    "other_14_preserved": true,
+    "D_berries_R_roots_mapping": true
+  },
+  "pass": true
+}

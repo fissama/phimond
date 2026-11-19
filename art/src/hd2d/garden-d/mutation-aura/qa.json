@@ -1,0 +1,633 @@
+{
+  "asset_id": "mutation-aura",
+  "dimensions_px": [
+    768,
+    1152
+  ],
+  "cell_px": [
+    192,
+    192
+  ],
+  "grid": [
+    4,
+    6
+  ],
+  "rows": [
+    "mutation-1-back",
+    "mutation-1-front",
+    "mutation-2-back",
+    "mutation-2-front",
+    "mutation-3-back",
+    "mutation-3-front"
+  ],
+  "frames_per_row": 4,
+  "fps": 6,
+  "loop": true,
+  "pivot": [
+    96,
+    168
+  ],
+  "source_rects": [
+    [
+      0,
+      0,
+      256,
+      256
+    ],
+    [
+      256,
+      0,
+      512,
+      256
+    ],
+    [
+      512,
+      0,
+      768,
+      256
+    ],
+    [
+      768,
+      0,
+      1024,
+      256
+    ],
+    [
+      0,
+      256,
+      256,
+      512
+    ],
+    [
+      256,
+      256,
+      512,
+      512
+    ],
+    [
+      512,
+      256,
+      768,
+      512
+    ],
+    [
+      768,
+      256,
+      1024,
+      512
+    ],
+    [
+      0,
+      512,
+      256,
+      768
+    ],
+    [
+      256,
+      512,
+      512,
+      768
+    ],
+    [
+      512,
+      512,
+      768,
+      768
+    ],
+    [
+      768,
+      512,
+      1024,
+      768
+    ],
+    [
+      0,
+      768,
+      256,
+      1024
+    ],
+    [
+      256,
+      768,
+      512,
+      1024
+    ],
+    [
+      512,
+      768,
+      768,
+      1024
+    ],
+    [
+      768,
+      768,
+      1024,
+      1024
+    ],
+    [
+      0,
+      1024,
+      256,
+      1280
+    ],
+    [
+      256,
+      1024,
+      512,
+      1280
+    ],
+    [
+      512,
+      1024,
+      768,
+      1280
+    ],
+    [
+      768,
+      1024,
+      1024,
+      1280
+    ],
+    [
+      0,
+      1280,
+      256,
+      1536
+    ],
+    [
+      256,
+      1280,
+      512,
+      1536
+    ],
+    [
+      512,
+      1280,
+      768,
+      1536
+    ],
+    [
+      768,
+      1280,
+      1024,
+      1536
+    ]
+  ],
+  "scale": 0.75,
+  "clipped_source_pixels": 0,
+  "colors_before_palette": 8371,
+  "colors_after_palette": 16,
+  "palette_limit": 16,
+  "alpha_values": [
+    0,
+    255
+  ],
+  "hidden_rgb_nonzero": 0,
+  "nonempty_frames": 24,
+  "checks": {
+    "dimensions": true,
+    "nonempty_24": true,
+    "alpha_binary": true,
+    "hidden_rgb_zero": true,
+    "colors_le_16": true,
+    "no_clipping": true,
+    "front_overlap_le_12pct": true
+  },
+  "front_overlap_samples": [
+    {
+      "plant": "cr-bac-ha",
+      "level": 1,
+      "frame": 1,
+      "front_overlap_ratio": 0.011518324607329843
+    },
+    {
+      "plant": "cr-bac-ha",
+      "level": 1,
+      "frame": 2,
+      "front_overlap_ratio": 0.009307737056428156
+    },
+    {
+      "plant": "cr-bac-ha",
+      "level": 1,
+      "frame": 3,
+      "front_overlap_ratio": 0.009191390343222803
+    },
+    {
+      "plant": "cr-bac-ha",
+      "level": 1,
+      "frame": 4,
+      "front_overlap_ratio": 0.00477021524141943
+    },
+    {
+      "plant": "cr-bac-ha",
+      "level": 2,
+      "frame": 1,
+      "front_overlap_ratio": 0.009773123909249564
+    },
+    {
+      "plant": "cr-bac-ha",
+      "level": 2,
+      "frame": 2,
+      "front_overlap_ratio": 0.009889470622454915
+    },
+    {
+      "plant": "cr-bac-ha",
+      "level": 2,
+      "frame": 3,
+      "front_overlap_ratio": 0.008609656777196044
+    },
+    {
+      "plant": "cr-bac-ha",
+      "level": 2,
+      "frame": 4,
+      "front_overlap_ratio": 0.0089586969168121
+    },
+    {
+      "plant": "cr-bac-ha",
+      "level": 3,
+      "frame": 1,
+      "front_overlap_ratio": 0.004421175101803374
+    },
+    {
+      "plant": "cr-bac-ha",
+      "level": 3,
+      "frame": 2,
+      "front_overlap_ratio": 0.004072134962187318
+    },
+    {
+      "plant": "cr-bac-ha",
+      "level": 3,
+      "frame": 3,
+      "front_overlap_ratio": 0.0033740546829552063
+    },
+    {
+      "plant": "cr-bac-ha",
+      "level": 3,
+      "frame": 4,
+      "front_overlap_ratio": 0.0033740546829552063
+    },
+    {
+      "plant": "cr-cuc-hoa",
+      "level": 1,
+      "frame": 1,
+      "front_overlap_ratio": 0.007980777482193427
+    },
+    {
+      "plant": "cr-cuc-hoa",
+      "level": 1,
+      "frame": 2,
+      "front_overlap_ratio": 0.005406333133098773
+    },
+    {
+      "plant": "cr-cuc-hoa",
+      "level": 1,
+      "frame": 3,
+      "front_overlap_ratio": 0.006092851626190681
+    },
+    {
+      "plant": "cr-cuc-hoa",
+      "level": 1,
+      "frame": 4,
+      "front_overlap_ratio": 0.003518407277096027
+    },
+    {
+      "plant": "cr-cuc-hoa",
+      "level": 2,
+      "frame": 1,
+      "front_overlap_ratio": 0.00720844417746503
+    },
+    {
+      "plant": "cr-cuc-hoa",
+      "level": 2,
+      "frame": 2,
+      "front_overlap_ratio": 0.007294258989101519
+    },
+    {
+      "plant": "cr-cuc-hoa",
+      "level": 2,
+      "frame": 3,
+      "front_overlap_ratio": 0.006350296061100146
+    },
+    {
+      "plant": "cr-cuc-hoa",
+      "level": 2,
+      "frame": 4,
+      "front_overlap_ratio": 0.006607740496009611
+    },
+    {
+      "plant": "cr-cuc-hoa",
+      "level": 3,
+      "frame": 1,
+      "front_overlap_ratio": 0.009611258903286707
+    },
+    {
+      "plant": "cr-cuc-hoa",
+      "level": 3,
+      "frame": 2,
+      "front_overlap_ratio": 0.0044623702050974
+    },
+    {
+      "plant": "cr-cuc-hoa",
+      "level": 3,
+      "frame": 3,
+      "front_overlap_ratio": 0.009868703338196172
+    },
+    {
+      "plant": "cr-cuc-hoa",
+      "level": 3,
+      "frame": 4,
+      "front_overlap_ratio": 0.007551703424010984
+    },
+    {
+      "plant": "cr-dua-hau",
+      "level": 1,
+      "frame": 1,
+      "front_overlap_ratio": 0.00818314661471018
+    },
+    {
+      "plant": "cr-dua-hau",
+      "level": 1,
+      "frame": 2,
+      "front_overlap_ratio": 0.002240623477837311
+    },
+    {
+      "plant": "cr-dua-hau",
+      "level": 1,
+      "frame": 3,
+      "front_overlap_ratio": 0.006234778373112518
+    },
+    {
+      "plant": "cr-dua-hau",
+      "level": 1,
+      "frame": 4,
+      "front_overlap_ratio": 0.0035070628348757914
+    },
+    {
+      "plant": "cr-dua-hau",
+      "level": 2,
+      "frame": 1,
+      "front_overlap_ratio": 0.00818314661471018
+    },
+    {
+      "plant": "cr-dua-hau",
+      "level": 2,
+      "frame": 2,
+      "front_overlap_ratio": 0.008280565026790063
+    },
+    {
+      "plant": "cr-dua-hau",
+      "level": 2,
+      "frame": 3,
+      "front_overlap_ratio": 0.0072089624939113495
+    },
+    {
+      "plant": "cr-dua-hau",
+      "level": 2,
+      "frame": 4,
+      "front_overlap_ratio": 0.007501217730150999
+    },
+    {
+      "plant": "cr-dua-hau",
+      "level": 3,
+      "frame": 1,
+      "front_overlap_ratio": 0.012664393570384803
+    },
+    {
+      "plant": "cr-dua-hau",
+      "level": 3,
+      "frame": 2,
+      "front_overlap_ratio": 0.010228933268387726
+    },
+    {
+      "plant": "cr-dua-hau",
+      "level": 3,
+      "frame": 3,
+      "front_overlap_ratio": 0.012177301509985387
+    },
+    {
+      "plant": "cr-dua-hau",
+      "level": 3,
+      "frame": 4,
+      "front_overlap_ratio": 0.009644422795908427
+    },
+    {
+      "plant": "cr-khoai-lang",
+      "level": 1,
+      "frame": 1,
+      "front_overlap_ratio": 0.00933609958506224
+    },
+    {
+      "plant": "cr-khoai-lang",
+      "level": 1,
+      "frame": 2,
+      "front_overlap_ratio": 0.008110147114296492
+    },
+    {
+      "plant": "cr-khoai-lang",
+      "level": 1,
+      "frame": 3,
+      "front_overlap_ratio": 0.0067898906073179935
+    },
+    {
+      "plant": "cr-khoai-lang",
+      "level": 1,
+      "frame": 4,
+      "front_overlap_ratio": 0.0038664654847227462
+    },
+    {
+      "plant": "cr-khoai-lang",
+      "level": 2,
+      "frame": 1,
+      "front_overlap_ratio": 0.007544322897019992
+    },
+    {
+      "plant": "cr-khoai-lang",
+      "level": 2,
+      "frame": 2,
+      "front_overlap_ratio": 0.006506978498679743
+    },
+    {
+      "plant": "cr-khoai-lang",
+      "level": 2,
+      "frame": 3,
+      "front_overlap_ratio": 0.005941154281403244
+    },
+    {
+      "plant": "cr-khoai-lang",
+      "level": 2,
+      "frame": 4,
+      "front_overlap_ratio": 0.006224066390041493
+    },
+    {
+      "plant": "cr-khoai-lang",
+      "level": 3,
+      "frame": 1,
+      "front_overlap_ratio": 0.004337985665786495
+    },
+    {
+      "plant": "cr-khoai-lang",
+      "level": 3,
+      "frame": 2,
+      "front_overlap_ratio": 0.0058468502451904944
+    },
+    {
+      "plant": "cr-khoai-lang",
+      "level": 3,
+      "frame": 3,
+      "front_overlap_ratio": 0.0033949453036589967
+    },
+    {
+      "plant": "cr-khoai-lang",
+      "level": 3,
+      "frame": 4,
+      "front_overlap_ratio": 0.003017729158807997
+    },
+    {
+      "plant": "cr-nam-rom",
+      "level": 1,
+      "frame": 1,
+      "front_overlap_ratio": 0.00778118368309361
+    },
+    {
+      "plant": "cr-nam-rom",
+      "level": 1,
+      "frame": 2,
+      "front_overlap_ratio": 0.004951662343786843
+    },
+    {
+      "plant": "cr-nam-rom",
+      "level": 1,
+      "frame": 3,
+      "front_overlap_ratio": 0.0055018470486520475
+    },
+    {
+      "plant": "cr-nam-rom",
+      "level": 1,
+      "frame": 4,
+      "front_overlap_ratio": 0.003222510414210485
+    },
+    {
+      "plant": "cr-nam-rom",
+      "level": 2,
+      "frame": 1,
+      "front_overlap_ratio": 0.006602216458382457
+    },
+    {
+      "plant": "cr-nam-rom",
+      "level": 2,
+      "frame": 2,
+      "front_overlap_ratio": 0.0066808142733632
+    },
+    {
+      "plant": "cr-nam-rom",
+      "level": 2,
+      "frame": 3,
+      "front_overlap_ratio": 0.005816238308575022
+    },
+    {
+      "plant": "cr-nam-rom",
+      "level": 2,
+      "frame": 4,
+      "front_overlap_ratio": 0.006052031753517252
+    },
+    {
+      "plant": "cr-nam-rom",
+      "level": 3,
+      "frame": 1,
+      "front_overlap_ratio": 0.010846498467342609
+    },
+    {
+      "plant": "cr-nam-rom",
+      "level": 3,
+      "frame": 2,
+      "front_overlap_ratio": 0.00825277057297807
+    },
+    {
+      "plant": "cr-nam-rom",
+      "level": 3,
+      "frame": 3,
+      "front_overlap_ratio": 0.009824726872592941
+    },
+    {
+      "plant": "cr-nam-rom",
+      "level": 3,
+      "frame": 4,
+      "front_overlap_ratio": 0.00778118368309361
+    },
+    {
+      "plant": "cr-tinh-hoa-lien",
+      "level": 1,
+      "frame": 1,
+      "front_overlap_ratio": 0.008672039243167484
+    },
+    {
+      "plant": "cr-tinh-hoa-lien",
+      "level": 1,
+      "frame": 2,
+      "front_overlap_ratio": 0.007095304835318851
+    },
+    {
+      "plant": "cr-tinh-hoa-lien",
+      "level": 1,
+      "frame": 3,
+      "front_overlap_ratio": 0.006920112123335669
+    },
+    {
+      "plant": "cr-tinh-hoa-lien",
+      "level": 1,
+      "frame": 4,
+      "front_overlap_ratio": 0.003591450595655221
+    },
+    {
+      "plant": "cr-tinh-hoa-lien",
+      "level": 2,
+      "frame": 1,
+      "front_overlap_ratio": 0.007358093903293623
+    },
+    {
+      "plant": "cr-tinh-hoa-lien",
+      "level": 2,
+      "frame": 2,
+      "front_overlap_ratio": 0.0074456902592852136
+    },
+    {
+      "plant": "cr-tinh-hoa-lien",
+      "level": 2,
+      "frame": 3,
+      "front_overlap_ratio": 0.006482130343377715
+    },
+    {
+      "plant": "cr-tinh-hoa-lien",
+      "level": 2,
+      "frame": 4,
+      "front_overlap_ratio": 0.006744919411352488
+    },
+    {
+      "plant": "cr-tinh-hoa-lien",
+      "level": 3,
+      "frame": 1,
+      "front_overlap_ratio": 0.008584442887175893
+    },
+    {
+      "plant": "cr-tinh-hoa-lien",
+      "level": 3,
+      "frame": 2,
+      "front_overlap_ratio": 0.008321653819201122
+    },
+    {
+      "plant": "cr-tinh-hoa-lien",
+      "level": 3,
+      "frame": 3,
+      "front_overlap_ratio": 0.010073580939032937
+    },
+    {
+      "plant": "cr-tinh-hoa-lien",
+      "level": 3,
+      "frame": 4,
+      "front_overlap_ratio": 0.007883672039243167
+    }
+  ],
+  "front_overlap_max": 0.012664393570384803,
+  "front_overlap_limit": 0.12,
+  "all_pass": true
+}

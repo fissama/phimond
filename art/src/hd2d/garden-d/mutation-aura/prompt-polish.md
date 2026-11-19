@@ -1,0 +1,3 @@
+# Mutation aura optional polish candidate
+
+Built-in ImageGen. Eight attempts total; selected `raw-polish-08.png` for the last pack. Attempts 1–7 were retained. Prompt: 4×4 equal-cell sprite sheet on flat #FF00FF; pixel-perfect identical copies across each row for loop IoU; row 1 thin pale-gold hollow ring; row 2 three top-edge gold motes only; row 3 same hollow ring slightly thicker/brighter with gold/white/lavender pixels; row 4 five top-edge gold/lavender motes only. No fill, glow cloud, blur, shadow or text. Changed rows L1/L2 only; L3 copied from the approved atlas and remains pixel-identical.
