@@ -1,0 +1,2695 @@
+{
+  "status": "PASS",
+  "published_thresholds": {
+    "C1_foreground_run_median": 1.46489151668036,
+    "C1_band": [
+      0.878934910008216,
+      2.050848123352504
+    ],
+    "wall_seam_rgb_mean_max": 6,
+    "ledge_mid_seam_x_rgb_mean_max": 8
+  },
+  "reference_foreground_count": 70,
+  "standard_outline_edge_samples": 41362,
+  "standard_outline_luma_max": 88.7506,
+  "C1": {
+    "gd-wall-soil-01": {
+      "pass": true,
+      "run_mean": 1.395117641736872,
+      "median_foreground": 1.46489151668036,
+      "allowed": [
+        0.878934910008216,
+        2.050848123352504
+      ]
+    },
+    "gd-wall-soil-02": {
+      "pass": true,
+      "run_mean": 1.4391260190497104,
+      "median_foreground": 1.46489151668036,
+      "allowed": [
+        0.878934910008216,
+        2.050848123352504
+      ]
+    },
+    "gd-wall-soil-03": {
+      "pass": true,
+      "run_mean": 1.2939184686841365,
+      "median_foreground": 1.46489151668036,
+      "allowed": [
+        0.878934910008216,
+        2.050848123352504
+      ]
+    },
+    "gd-ledge-mid-01": {
+      "pass": true,
+      "run_mean": 2.039055668901195,
+      "median_foreground": 1.46489151668036,
+      "allowed": [
+        0.878934910008216,
+        2.050848123352504
+      ]
+    },
+    "gd-ledge-mid-02": {
+      "pass": true,
+      "run_mean": 1.4289316289433565,
+      "median_foreground": 1.46489151668036,
+      "allowed": [
+        0.878934910008216,
+        2.050848123352504
+      ]
+    },
+    "gd-pillar-01": {
+      "pass": true,
+      "run_mean": 1.3087192931352558,
+      "median_foreground": 1.46489151668036,
+      "allowed": [
+        0.878934910008216,
+        2.050848123352504
+      ]
+    },
+    "gd-pillar-02": {
+      "pass": true,
+      "run_mean": 1.2073187018652896,
+      "median_foreground": 1.46489151668036,
+      "allowed": [
+        0.878934910008216,
+        2.050848123352504
+      ]
+    },
+    "gd-lantern-unlit": {
+      "pass": true,
+      "run_mean": 1.2977777777777777,
+      "median_foreground": 1.46489151668036,
+      "allowed": [
+        0.878934910008216,
+        2.050848123352504
+      ]
+    },
+    "gd-lantern-lit": {
+      "pass": true,
+      "run_mean": 1.374875124875125,
+      "median_foreground": 1.46489151668036,
+      "allowed": [
+        0.878934910008216,
+        2.050848123352504
+      ]
+    },
+    "gd-roots-hang-01": {
+      "pass": true,
+      "run_mean": 1.0764938386421763,
+      "median_foreground": 1.46489151668036,
+      "allowed": [
+        0.878934910008216,
+        2.050848123352504
+      ]
+    },
+    "gd-roots-hang-02": {
+      "pass": true,
+      "run_mean": 1.21724333522405,
+      "median_foreground": 1.46489151668036,
+      "allowed": [
+        0.878934910008216,
+        2.050848123352504
+      ]
+    },
+    "gd-roots-hang-03": {
+      "pass": true,
+      "run_mean": 1.0521550875811847,
+      "median_foreground": 1.46489151668036,
+      "allowed": [
+        0.878934910008216,
+        2.050848123352504
+      ]
+    },
+    "gd-roots-hang-04": {
+      "pass": true,
+      "run_mean": 1.036822001527884,
+      "median_foreground": 1.46489151668036,
+      "allowed": [
+        0.878934910008216,
+        2.050848123352504
+      ]
+    }
+  },
+  "C2": {
+    "gd-ledge-mid-01": {
+      "pass": true,
+      "edge_fraction_in_standard_dark_outline": 0.9593333333333334,
+      "edge_pixels": 1500,
+      "standard_outline_luma_max": 88.7506
+    },
+    "gd-ledge-mid-02": {
+      "pass": true,
+      "edge_fraction_in_standard_dark_outline": 0.9645345155161494,
+      "edge_pixels": 1579,
+      "standard_outline_luma_max": 88.7506
+    },
+    "gd-pillar-01": {
+      "pass": true,
+      "edge_fraction_in_standard_dark_outline": 1.0,
+      "edge_pixels": 1109,
+      "standard_outline_luma_max": 88.7506
+    },
+    "gd-pillar-02": {
+      "pass": true,
+      "edge_fraction_in_standard_dark_outline": 0.9991356957649092,
+      "edge_pixels": 1157,
+      "standard_outline_luma_max": 88.7506
+    },
+    "gd-lantern-unlit": {
+      "pass": true,
+      "edge_fraction_in_standard_dark_outline": 0.8983308042488619,
+      "edge_pixels": 659,
+      "standard_outline_luma_max": 88.7506
+    },
+    "gd-lantern-lit": {
+      "pass": true,
+      "edge_fraction_in_standard_dark_outline": 0.9191489361702128,
+      "edge_pixels": 705,
+      "standard_outline_luma_max": 88.7506
+    },
+    "gd-roots-hang-01": {
+      "pass": true,
+      "edge_fraction_in_standard_dark_outline": 0.9803921568627451,
+      "edge_pixels": 765,
+      "standard_outline_luma_max": 88.7506
+    },
+    "gd-roots-hang-02": {
+      "pass": true,
+      "edge_fraction_in_standard_dark_outline": 0.9943382873319179,
+      "edge_pixels": 1413,
+      "standard_outline_luma_max": 88.7506
+    },
+    "gd-roots-hang-03": {
+      "pass": true,
+      "edge_fraction_in_standard_dark_outline": 1.0,
+      "edge_pixels": 550,
+      "standard_outline_luma_max": 88.7506
+    },
+    "gd-roots-hang-04": {
+      "pass": true,
+      "edge_fraction_in_standard_dark_outline": 0.964527027027027,
+      "edge_pixels": 1184,
+      "standard_outline_luma_max": 88.7506
+    },
+    "gd-decor-01": {
+      "pass": true,
+      "edge_fraction_in_standard_dark_outline": 0.9969879518072289,
+      "edge_pixels": 332,
+      "standard_outline_luma_max": 88.7506
+    },
+    "gd-decor-02": {
+      "pass": true,
+      "edge_fraction_in_standard_dark_outline": 1.0,
+      "edge_pixels": 356,
+      "standard_outline_luma_max": 88.7506
+    },
+    "gd-decor-03": {
+      "pass": true,
+      "edge_fraction_in_standard_dark_outline": 0.9959839357429718,
+      "edge_pixels": 747,
+      "standard_outline_luma_max": 88.7506
+    },
+    "gd-decor-04": {
+      "pass": true,
+      "edge_fraction_in_standard_dark_outline": 0.9872122762148338,
+      "edge_pixels": 391,
+      "standard_outline_luma_max": 88.7506
+    },
+    "gd-decor-05": {
+      "pass": true,
+      "edge_fraction_in_standard_dark_outline": 0.9965714285714286,
+      "edge_pixels": 875,
+      "standard_outline_luma_max": 88.7506
+    },
+    "gd-decor-06": {
+      "pass": true,
+      "edge_fraction_in_standard_dark_outline": 0.9861932938856016,
+      "edge_pixels": 507,
+      "standard_outline_luma_max": 88.7506
+    },
+    "gd-decor-07": {
+      "pass": true,
+      "edge_fraction_in_standard_dark_outline": 1.0,
+      "edge_pixels": 509,
+      "standard_outline_luma_max": 88.7506
+    },
+    "gd-decor-08": {
+      "pass": true,
+      "edge_fraction_in_standard_dark_outline": 1.0,
+      "edge_pixels": 396,
+      "standard_outline_luma_max": 88.7506
+    }
+  },
+  "C3": {
+    "gd-wall-soil-01": {
+      "pass": true,
+      "mean_luma": 67.18906595153808,
+      "mean_saturation": 0.2691813123268817,
+      "crop_center_luma_median": 141.9083104849844,
+      "crop_saturation_median": 0.6639558936827294,
+      "luma_limit": 92.24040181523988,
+      "saturation_limit": 0.46476912557791056
+    },
+    "gd-wall-soil-02": {
+      "pass": true,
+      "mean_luma": 36.606401379394526,
+      "mean_saturation": 0.36738657482771886,
+      "crop_center_luma_median": 141.9083104849844,
+      "crop_saturation_median": 0.6639558936827294,
+      "luma_limit": 92.24040181523988,
+      "saturation_limit": 0.46476912557791056
+    },
+    "gd-wall-soil-03": {
+      "pass": true,
+      "mean_luma": 44.740045116424554,
+      "mean_saturation": 0.30956902567036065,
+      "crop_center_luma_median": 141.9083104849844,
+      "crop_saturation_median": 0.6639558936827294,
+      "luma_limit": 92.24040181523988,
+      "saturation_limit": 0.46476912557791056
+    },
+    "gd-ledge-mid-01": {
+      "pass": true,
+      "mean_luma": 75.12847877154292,
+      "brightest_crop_center_luma": 141.9083104849844
+    },
+    "gd-ledge-mid-02": {
+      "pass": true,
+      "mean_luma": 83.80481122327546,
+      "brightest_crop_center_luma": 141.9083104849844
+    }
+  },
+  "C4": {
+    "gd-wall-soil-01": {
+      "pass": true,
+      "seam_x": 1.841796875,
+      "seam_y": 1.7825520833333333,
+      "limit": 6
+    },
+    "gd-wall-soil-02": {
+      "pass": true,
+      "seam_x": 2.9967447916666665,
+      "seam_y": 3.32421875,
+      "limit": 6
+    },
+    "gd-wall-soil-03": {
+      "pass": true,
+      "seam_x": 1.7845052083333333,
+      "seam_y": 3.8893229166666665,
+      "limit": 6
+    },
+    "gd-ledge-mid-01": {
+      "pass": true,
+      "seam_x": 0.0,
+      "seam_y": 0.0,
+      "limit_x": 8,
+      "visual_repeat_checked": true,
+      "visual_note": "3x3 and half-offset 3x3 opened; no visible join"
+    },
+    "gd-ledge-mid-02": {
+      "pass": true,
+      "seam_x": 7.841269841269841,
+      "seam_y": 0.0,
+      "limit_x": 8,
+      "visual_repeat_checked": true,
+      "visual_note": "3x3 and half-offset 3x3 opened; no visible join"
+    },
+    "cap_join_contract": {
+      "pass": true,
+      "status": "deprecated_by_claude_2026-11-18",
+      "caps_used": false
+    }
+  },
+  "C5": {
+    "pots": [
+      {
+        "id": "pot-g1-tho-dao",
+        "bottom_y": 175,
+        "contact_y": 175,
+        "delta": 0,
+        "pass": true
+      },
+      {
+        "id": "pot-g1b-thung-tre",
+        "bottom_y": 175,
+        "contact_y": 175,
+        "delta": 0,
+        "pass": true
+      },
+      {
+        "id": "pot-g2a-gao-dua",
+        "bottom_y": 175,
+        "contact_y": 175,
+        "delta": 0,
+        "pass": true
+      },
+      {
+        "id": "pot-g2b-truc-dong",
+        "bottom_y": 175,
+        "contact_y": 175,
+        "delta": 0,
+        "pass": true
+      },
+      {
+        "id": "pot-g3a-can-moc",
+        "bottom_y": 175,
+        "contact_y": 175,
+        "delta": 0,
+        "pass": true
+      },
+      {
+        "id": "pot-g3b-sanh-nau",
+        "bottom_y": 175,
+        "contact_y": 175,
+        "delta": 0,
+        "pass": true
+      },
+      {
+        "id": "pot-g4a-lam-su",
+        "bottom_y": 175,
+        "contact_y": 175,
+        "delta": 0,
+        "pass": true
+      },
+      {
+        "id": "pot-g4b-linh-thach",
+        "bottom_y": 175,
+        "contact_y": 175,
+        "delta": 0,
+        "pass": true
+      },
+      {
+        "id": "pot-g5a-dong-co",
+        "bottom_y": 175,
+        "contact_y": 175,
+        "delta": 0,
+        "pass": true
+      },
+      {
+        "id": "pot-g5b-tinh-mach",
+        "bottom_y": 175,
+        "contact_y": 175,
+        "delta": 0,
+        "pass": true
+      }
+    ],
+    "contact_y": 175,
+    "shadow_pivot_center": [
+      74.5,
+      27
+    ],
+    "shadow_center_delta_x": -0.5,
+    "shadow_center_pass": true,
+    "pass": true
+  },
+  "C6": {
+    "gd-wall-soil-01": {
+      "pass": true,
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "margin8": true,
+      "category": "tile"
+    },
+    "gd-wall-soil-02": {
+      "pass": true,
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "margin8": true,
+      "category": "tile"
+    },
+    "gd-wall-soil-03": {
+      "pass": true,
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "margin8": true,
+      "category": "tile"
+    },
+    "gd-ledge-mid-01": {
+      "pass": true,
+      "colors": 38,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "margin8": true,
+      "category": "prop"
+    },
+    "gd-ledge-mid-02": {
+      "pass": true,
+      "colors": 36,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "margin8": true,
+      "category": "prop"
+    },
+    "gd-trunk-seg-01": {
+      "pass": true,
+      "colors": 46,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "margin8": true,
+      "category": "prop"
+    },
+    "gd-trunk-join-01": {
+      "pass": true,
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "margin8": true,
+      "category": "prop"
+    },
+    "gd-trunk-join-02": {
+      "pass": true,
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "margin8": true,
+      "category": "prop"
+    },
+    "gd-trunk-join-03": {
+      "pass": true,
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "margin8": true,
+      "category": "prop"
+    },
+    "gd-pillar-01": {
+      "pass": true,
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "margin8": true,
+      "category": "prop"
+    },
+    "gd-pillar-02": {
+      "pass": true,
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "margin8": true,
+      "category": "prop"
+    },
+    "gd-pillar-vein-01": {
+      "pass": true,
+      "colors": 33,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "margin8": true,
+      "category": "prop"
+    },
+    "gd-pillar-vein-02": {
+      "pass": true,
+      "colors": 47,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "margin8": true,
+      "category": "prop"
+    },
+    "gd-lantern-unlit": {
+      "pass": true,
+      "colors": 47,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "margin8": true,
+      "category": "prop"
+    },
+    "gd-lantern-lit": {
+      "pass": true,
+      "colors": 47,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "margin8": true,
+      "category": "prop"
+    },
+    "gd-roots-hang-01": {
+      "pass": true,
+      "colors": 47,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "margin8": true,
+      "category": "prop"
+    },
+    "gd-roots-hang-02": {
+      "pass": true,
+      "colors": 45,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "margin8": true,
+      "category": "prop"
+    },
+    "gd-roots-hang-03": {
+      "pass": true,
+      "colors": 47,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "margin8": true,
+      "category": "prop"
+    },
+    "gd-roots-hang-04": {
+      "pass": true,
+      "colors": 47,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "margin8": true,
+      "category": "prop"
+    },
+    "gd-seal-strip": {
+      "pass": true,
+      "colors": 44,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "margin8": true,
+      "category": "tile"
+    },
+    "gd-seal-rune-glow": {
+      "pass": true,
+      "colors": 13,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "margin8": true,
+      "category": "tile"
+    },
+    "gd-decor-01": {
+      "pass": true,
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "margin8": true,
+      "category": "prop"
+    },
+    "gd-decor-02": {
+      "pass": true,
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "margin8": true,
+      "category": "prop"
+    },
+    "gd-decor-03": {
+      "pass": true,
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "margin8": true,
+      "category": "prop"
+    },
+    "gd-decor-04": {
+      "pass": true,
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "margin8": true,
+      "category": "prop"
+    },
+    "gd-decor-05": {
+      "pass": true,
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "margin8": true,
+      "category": "prop"
+    },
+    "gd-decor-06": {
+      "pass": true,
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "margin8": true,
+      "category": "prop"
+    },
+    "gd-decor-07": {
+      "pass": true,
+      "colors": 47,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "margin8": true,
+      "category": "prop"
+    },
+    "gd-decor-08": {
+      "pass": true,
+      "colors": 46,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "margin8": true,
+      "category": "prop"
+    }
+  },
+  "C7": {
+    "cell_px": [
+      96,
+      96
+    ],
+    "pivot": [
+      48,
+      84
+    ],
+    "rows": [
+      {
+        "row": 0,
+        "colors_per_frame": [
+          10,
+          10,
+          10,
+          10
+        ],
+        "widths": [
+          77,
+          76,
+          76,
+          76
+        ],
+        "safe_frames": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "adjacent_iou": [
+          0.9882289994649546,
+          0.9881847475832438,
+          0.984970477724101
+        ],
+        "pass": true
+      },
+      {
+        "row": 1,
+        "colors_per_frame": [
+          10,
+          10,
+          10,
+          10
+        ],
+        "widths": [
+          77,
+          77,
+          76,
+          77
+        ],
+        "safe_frames": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "adjacent_iou": [
+          0.9905312993161494,
+          0.9894347596407819,
+          0.9862869198312236
+        ],
+        "pass": true
+      },
+      {
+        "row": 2,
+        "colors_per_frame": [
+          10,
+          10,
+          10,
+          10
+        ],
+        "widths": [
+          77,
+          76,
+          76,
+          76
+        ],
+        "safe_frames": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "adjacent_iou": [
+          0.9883843717001056,
+          0.9820200951877314,
+          0.9840933191940615
+        ],
+        "pass": true
+      },
+      {
+        "row": 3,
+        "colors_per_frame": [
+          10,
+          10,
+          10,
+          10
+        ],
+        "widths": [
+          77,
+          77,
+          76,
+          77
+        ],
+        "safe_frames": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "adjacent_iou": [
+          0.987726787620064,
+          0.986073915372255,
+          0.9871244635193133
+        ],
+        "pass": true
+      },
+      {
+        "row": 4,
+        "colors_per_frame": [
+          10,
+          10,
+          10,
+          10
+        ],
+        "widths": [
+          77,
+          76,
+          77,
+          76
+        ],
+        "safe_frames": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "adjacent_iou": [
+          0.9794594594594594,
+          0.9728144989339019,
+          0.9600851516764236
+        ],
+        "pass": true
+      },
+      {
+        "row": 5,
+        "colors_per_frame": [
+          10,
+          10,
+          10,
+          10
+        ],
+        "widths": [
+          77,
+          77,
+          76,
+          77
+        ],
+        "safe_frames": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "adjacent_iou": [
+          0.9730290456431535,
+          0.9734513274336283,
+          0.9775691184141888
+        ],
+        "pass": true
+      }
+    ],
+    "pass": true
+  },
+  "C7b": {
+    "source": "art/src/hd2d/garden-c/fx-seat/final.png",
+    "candidate_unapproved": false,
+    "rows": [
+      {
+        "row": 0,
+        "colors_per_frame": [
+          23,
+          23,
+          24,
+          23
+        ],
+        "safe_frames": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "pass": true
+      },
+      {
+        "row": 1,
+        "colors_per_frame": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "safe_frames": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "pass": true
+      },
+      {
+        "row": 2,
+        "colors_per_frame": [
+          21,
+          23,
+          23,
+          23
+        ],
+        "safe_frames": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "pass": true
+      },
+      {
+        "row": 3,
+        "colors_per_frame": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "safe_frames": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "pass": true
+      }
+    ],
+    "collars": [
+      {
+        "size": "S",
+        "width": 56,
+        "height": 14,
+        "colors": 23,
+        "expected_width": 56,
+        "safe_y": true,
+        "pass": true
+      },
+      {
+        "size": "M",
+        "width": 92,
+        "height": 18,
+        "colors": 23,
+        "expected_width": 92,
+        "safe_y": true,
+        "pass": true
+      },
+      {
+        "size": "L",
+        "width": 128,
+        "height": 20,
+        "colors": 24,
+        "expected_width": 128,
+        "safe_y": true,
+        "pass": true
+      }
+    ],
+    "alpha_binary": true,
+    "hidden_rgb_nonzero": 0,
+    "one_shot_loops_false": true,
+    "pivot_checks": {
+      "pot-seat": {
+        "pivot": [
+          64,
+          96
+        ],
+        "anchor_offsets_px": [
+          [
+            -0.5,
+            -1.0
+          ],
+          [
+            -0.5,
+            -1.0
+          ],
+          [
+            -0.5,
+            -1.0
+          ],
+          [
+            -0.5,
+            -1.0
+          ]
+        ],
+        "max_abs_offset_px": 1.0,
+        "pivot_pass": true,
+        "distinct_frames": true
+      },
+      "plant-dirt": {
+        "pivot": [
+          64,
+          64
+        ],
+        "anchor_offsets_px": [
+          [
+            -1.0,
+            0.0
+          ],
+          [
+            -0.5,
+            0.0
+          ],
+          [
+            -0.5,
+            0.0
+          ],
+          [
+            -0.5,
+            -0.5
+          ]
+        ],
+        "max_abs_offset_px": 1.0,
+        "pivot_pass": true,
+        "distinct_frames": true
+      },
+      "harvest-dirt": {
+        "pivot": [
+          64,
+          68
+        ],
+        "anchor_offsets_px": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.5,
+            -0.5
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "max_abs_offset_px": 0.5,
+        "pivot_pass": true,
+        "distinct_frames": true
+      },
+      "water-splash": {
+        "pivot": [
+          64,
+          64
+        ],
+        "anchor_offsets_px": [
+          [
+            0.0,
+            -0.5
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -1.0,
+            0.0
+          ],
+          [
+            -0.5,
+            0.0
+          ]
+        ],
+        "max_abs_offset_px": 1.0,
+        "pivot_pass": true,
+        "distinct_frames": true
+      }
+    },
+    "crop_shadow_center_delta_px": 0.0,
+    "crop_shadow_center_pass": true,
+    "purple_edge_pixels": 0,
+    "collar_coverage": {
+      "coverage": [
+        {
+          "id": "cr-ca-chua",
+          "name": "Cà Chua · gốc S",
+          "root_width_px": 6,
+          "collar_size": "S",
+          "root_pixels_in_12px_below_pivot": 6,
+          "grounded_or_collar_pixels": 6,
+          "coverage": 1.0,
+          "pass_95pct": true
+        },
+        {
+          "id": "cr-bac-ha",
+          "name": "Bạc Hà · gốc M",
+          "root_width_px": 42,
+          "collar_size": "M",
+          "root_pixels_in_12px_below_pivot": 42,
+          "grounded_or_collar_pixels": 42,
+          "coverage": 1.0,
+          "pass_95pct": true
+        },
+        {
+          "id": "cr-thanh-long",
+          "name": "Thanh Long · gốc L",
+          "root_width_px": 74,
+          "collar_size": "L",
+          "root_pixels_in_12px_below_pivot": 65,
+          "grounded_or_collar_pixels": 65,
+          "coverage": 1.0,
+          "pass_95pct": true
+        }
+      ],
+      "pass": true
+    },
+    "visual_dark_4x_no_magenta": true,
+    "visual_note": "4x dark and plant-in-pot previews opened; no detached magenta visible",
+    "pass": true
+  },
+  "C8": {
+    "background_sample_luma": [
+      44.9054,
+      55.8292,
+      50.0458,
+      29.474999999999998,
+      21.8412,
+      31.828,
+      35.6154,
+      34.0498,
+      30.406799999999997,
+      54.8292
+    ],
+    "background_mean": 38.882580000000004,
+    "crop_center_luma_median": 141.9083104849844,
+    "contrast_ratio": 3.6496629206442677,
+    "black_area_fraction": 0.012129289215686274,
+    "contrast_pass": true,
+    "black_area_pass": true,
+    "pass": true
+  },
+  "scene_checks": {
+    "expected_dimensions": [
+      1920,
+      1190
+    ],
+    "scene_frames": {
+      "g2-random.png": {
+        "pass": true,
+        "dimensions": [
+          1920,
+          1190
+        ],
+        "expected_dimensions": [
+          1920,
+          1190
+        ],
+        "flat_edge_band_left": 0,
+        "flat_edge_band_right": 0,
+        "flat_edge_limit": 16
+      },
+      "g2-lv1-12.png": {
+        "pass": true,
+        "dimensions": [
+          1920,
+          1190
+        ],
+        "expected_dimensions": [
+          1920,
+          1190
+        ],
+        "flat_edge_band_left": 0,
+        "flat_edge_band_right": 0,
+        "flat_edge_limit": 16
+      },
+      "g2-lv100.png": {
+        "pass": true,
+        "dimensions": [
+          1920,
+          1190
+        ],
+        "expected_dimensions": [
+          1920,
+          1190
+        ],
+        "flat_edge_band_left": 0,
+        "flat_edge_band_right": 0,
+        "flat_edge_limit": 16
+      }
+    },
+    "scene_frames_pass": true,
+    "plant_species_checked": 60,
+    "plant_bbox_instances_checked": 1800,
+    "decor_count": 3,
+    "decor_placements": [
+      {
+        "id": "gd-decor-07",
+        "index": 0,
+        "world_bbox": [
+          12,
+          222,
+          116,
+          334
+        ],
+        "bottom_center": [
+          63,
+          333
+        ],
+        "surface": "ledge-edge-by-pillar",
+        "surface_y": 334,
+        "bottom_surface_delta": 0,
+        "outside_crop_row": true,
+        "at_pillar_foot": true,
+        "crop_bbox_overlap_count": 0,
+        "overlaps": [],
+        "supported": true,
+        "pass": true
+      },
+      {
+        "id": "gd-decor-08",
+        "index": 1,
+        "world_bbox": [
+          16,
+          555,
+          112,
+          664
+        ],
+        "bottom_center": [
+          63,
+          663
+        ],
+        "surface": "ledge-edge-by-pillar",
+        "surface_y": 664,
+        "bottom_surface_delta": 0,
+        "outside_crop_row": true,
+        "at_pillar_foot": true,
+        "crop_bbox_overlap_count": 0,
+        "overlaps": [],
+        "supported": true,
+        "pass": true
+      },
+      {
+        "id": "gd-decor-07",
+        "index": 2,
+        "world_bbox": [
+          12,
+          882,
+          116,
+          994
+        ],
+        "bottom_center": [
+          63,
+          993
+        ],
+        "surface": "ledge-edge-by-pillar",
+        "surface_y": 994,
+        "bottom_surface_delta": 0,
+        "outside_crop_row": true,
+        "at_pillar_foot": true,
+        "crop_bbox_overlap_count": 0,
+        "overlaps": [],
+        "supported": true,
+        "pass": true
+      }
+    ],
+    "decor_pass": true,
+    "pass": true
+  },
+  "phase_c0": {
+    "wall_after_grade": {
+      "mean_luma": 58.522004645161296,
+      "mean_saturation": 0.5354680842112504,
+      "minimum_luma": 0.0,
+      "ledge_mean_luma": 97.16920984953703,
+      "wall_to_ledge_ratio": 0.6022690185067933,
+      "sample_count": 4650,
+      "by_wall_band": {
+        "gd-wall-soil-01#1": {
+          "mean_luma": 52.4216968224299,
+          "mean_saturation": 0.3249761878436891,
+          "minimum_luma": 42.1902,
+          "sample_count": 1070
+        },
+        "gd-wall-soil-02#2": {
+          "mean_luma": 60.231713398058254,
+          "mean_saturation": 0.6659251772787741,
+          "minimum_luma": 0.0,
+          "sample_count": 1030
+        },
+        "gd-wall-soil-03#3": {
+          "mean_luma": 62.18619805825243,
+          "mean_saturation": 0.6057884409014436,
+          "minimum_luma": 0.0,
+          "sample_count": 1030
+        },
+        "gd-wall-soil-01#4": {
+          "mean_luma": 59.17477447368421,
+          "mean_saturation": 0.5475901604368044,
+          "minimum_luma": 0.0,
+          "sample_count": 1520
+        }
+      },
+      "mean_luma_at_least_22_pass": true,
+      "darker_than_ledge_by_35pct_pass": true,
+      "pass": true
+    },
+    "lanterns_per_tier": {
+      "tiers": {
+        "0": {
+          "count": 2,
+          "states": [
+            "lit",
+            "lit"
+          ],
+          "phases": [
+            0.0,
+            1.7
+          ]
+        },
+        "1": {
+          "count": 2,
+          "states": [
+            "unlit",
+            "lit"
+          ],
+          "phases": [
+            0.8,
+            2.4
+          ]
+        },
+        "2": {
+          "count": 2,
+          "states": [
+            "lit",
+            "unlit"
+          ],
+          "phases": [
+            1.1,
+            2.9
+          ]
+        }
+      },
+      "pass": true
+    },
+    "pot_neighbor_gap": {
+      "minimum_gap_px": 6,
+      "required_px": 6,
+      "pair_count": 100,
+      "worst_pairs": [
+        {
+          "left": "pot-g5b-tinh-mach",
+          "right": "pot-g2a-gao-dua",
+          "gap_px": 6
+        },
+        {
+          "left": "pot-g5b-tinh-mach",
+          "right": "pot-g2b-truc-dong",
+          "gap_px": 6
+        },
+        {
+          "left": "pot-g5b-tinh-mach",
+          "right": "pot-g3a-can-moc",
+          "gap_px": 6
+        },
+        {
+          "left": "pot-g5b-tinh-mach",
+          "right": "pot-g3b-sanh-nau",
+          "gap_px": 6
+        },
+        {
+          "left": "pot-g5b-tinh-mach",
+          "right": "pot-g5a-dong-co",
+          "gap_px": 6
+        }
+      ],
+      "pass": true
+    },
+    "stray_environment_near_pots": {
+      "root_draw_count": 0,
+      "minimum_decor_pot_clearance_px": 28,
+      "required_clearance_px": 8,
+      "pass": true
+    },
+    "empty_pot_mouth_visual_review": {
+      "status": "inspected_1x_clear",
+      "note": "Căn Mộc rim and soil opening remain clearly readable in empty slots at 1x."
+    },
+    "wall01_after_grade_measurement": {
+      "bands": {
+        "gd-wall-soil-01#1": {
+          "mean_luma": 52.4216968224299,
+          "mean_saturation": 0.3249761878436891,
+          "minimum_luma": 42.1902,
+          "sample_count": 1070
+        },
+        "gd-wall-soil-01#4": {
+          "mean_luma": 59.17477447368421,
+          "mean_saturation": 0.5475901604368044,
+          "minimum_luma": 0.0,
+          "sample_count": 1520
+        }
+      },
+      "mean_luma": 56.38489297297298,
+      "mean_saturation": 0.4556222258133938
+    },
+    "wall_darker_than_crop": {
+      "wall_mean_luma": 58.522004645161296,
+      "crop_center_median_luma": 141.9083104849844,
+      "pass": true
+    },
+    "pass": true
+  },
+  "depth_zones": {
+    "status": "PASS",
+    "zones": {
+      "shallow": {
+        "asset_checks": [
+          {
+            "id": "gd-wall-soil-01",
+            "dimensions": [
+              512,
+              512
+            ],
+            "colors": 48,
+            "run_mean": 1.395117641736872,
+            "run_C1_pass": true,
+            "seam_x": 1.841796875,
+            "seam_y": 1.7825520833333333,
+            "seam_C4_pass": true,
+            "luma_mean": 67.18906595153808,
+            "saturation_mean": 0.2691813123268817,
+            "saturation_after_zone_grade": 0.2691813123268817,
+            "edge_dark_outline_fraction": null,
+            "C2_pass": true,
+            "C3_pass": true,
+            "C6_pass": true,
+            "safe_margin8_or_tileable": true,
+            "pass": true
+          },
+          {
+            "id": "gd-wall-soil-02",
+            "dimensions": [
+              512,
+              512
+            ],
+            "colors": 48,
+            "run_mean": 1.4391260190497104,
+            "run_C1_pass": true,
+            "seam_x": 2.9967447916666665,
+            "seam_y": 3.32421875,
+            "seam_C4_pass": true,
+            "luma_mean": 36.606401379394526,
+            "saturation_mean": 0.36738657482771886,
+            "saturation_after_zone_grade": 0.36738657482771886,
+            "edge_dark_outline_fraction": null,
+            "C2_pass": true,
+            "C3_pass": true,
+            "C6_pass": true,
+            "safe_margin8_or_tileable": true,
+            "pass": true
+          },
+          {
+            "id": "gd-wall-soil-03",
+            "dimensions": [
+              512,
+              512
+            ],
+            "colors": 48,
+            "run_mean": 1.2939184686841365,
+            "run_C1_pass": true,
+            "seam_x": 1.7845052083333333,
+            "seam_y": 3.8893229166666665,
+            "seam_C4_pass": true,
+            "luma_mean": 44.740045116424554,
+            "saturation_mean": 0.30956902567036065,
+            "saturation_after_zone_grade": 0.30956902567036065,
+            "edge_dark_outline_fraction": null,
+            "C2_pass": true,
+            "C3_pass": true,
+            "C6_pass": true,
+            "safe_margin8_or_tileable": true,
+            "pass": true
+          },
+          {
+            "id": "gd-ledge-mid-01",
+            "dimensions": [
+              512,
+              168
+            ],
+            "colors": 38,
+            "run_mean": 2.039055668901195,
+            "run_C1_pass": true,
+            "seam_x": 0.0,
+            "seam_y": 0.0,
+            "seam_C4_pass": true,
+            "luma_mean": 75.12847877154292,
+            "saturation_mean": 0.830894422045987,
+            "saturation_after_zone_grade": 0.830894422045987,
+            "edge_dark_outline_fraction": 0.9593333333333334,
+            "C2_pass": true,
+            "C3_pass": true,
+            "C6_pass": true,
+            "safe_margin8_or_tileable": true,
+            "pass": true
+          },
+          {
+            "id": "gd-ledge-mid-02",
+            "dimensions": [
+              512,
+              168
+            ],
+            "colors": 36,
+            "run_mean": 1.4289316289433565,
+            "run_C1_pass": true,
+            "seam_x": 7.841269841269841,
+            "seam_y": 0.0,
+            "seam_C4_pass": true,
+            "luma_mean": 83.80481122327546,
+            "saturation_mean": 0.7223183516135736,
+            "saturation_after_zone_grade": 0.7223183516135736,
+            "edge_dark_outline_fraction": 0.9645345155161494,
+            "C2_pass": true,
+            "C3_pass": true,
+            "C6_pass": true,
+            "safe_margin8_or_tileable": true,
+            "pass": true
+          }
+        ],
+        "C8_scene": {
+          "wall_samples_luma": [
+            67.8292,
+            31.3346,
+            43.26239999999999
+          ],
+          "wall_mean_luma": 47.4754,
+          "wall_band_mean_luma": 48.492931651041665,
+          "wall_band_minimum_luma": 25.053800000000003,
+          "wall_min_luma_required": 22,
+          "wall_min_luma_pass": true,
+          "crop_center_luma": 146.12132579406634,
+          "contrast_ratio": 3.0778324309867076,
+          "black_area_fraction": 0.018071792565947244,
+          "contrast_pass": true,
+          "black_area_pass": true,
+          "pass": true,
+          "dimensions": [
+            1920,
+            1390
+          ]
+        },
+        "gates": {
+          "C1": true,
+          "C2": true,
+          "C3": true,
+          "C4": true,
+          "C5": true,
+          "C6": true,
+          "C7": true,
+          "C7b": true,
+          "C8": true
+        },
+        "pass": true
+      },
+      "deep": {
+        "asset_checks": [
+          {
+            "id": "gd-wall-deep-01",
+            "dimensions": [
+              512,
+              512
+            ],
+            "colors": 48,
+            "run_mean": 1.6460748238662766,
+            "run_C1_pass": true,
+            "seam_x": 3.0286458333333335,
+            "seam_y": 4.5390625,
+            "seam_C4_pass": true,
+            "luma_mean": 23.82887743911743,
+            "saturation_mean": 0.6591814266628451,
+            "saturation_after_zone_grade": 0.36254978466456483,
+            "edge_dark_outline_fraction": null,
+            "C2_pass": true,
+            "C3_pass": true,
+            "C6_pass": true,
+            "safe_margin8_or_tileable": true,
+            "pass": true
+          },
+          {
+            "id": "gd-wall-deep-02",
+            "dimensions": [
+              512,
+              512
+            ],
+            "colors": 48,
+            "run_mean": 1.5466908966469404,
+            "run_C1_pass": true,
+            "seam_x": 2.6822916666666665,
+            "seam_y": 1.6126302083333333,
+            "seam_C4_pass": true,
+            "luma_mean": 21.29836188049316,
+            "saturation_mean": 0.6422924623708041,
+            "saturation_after_zone_grade": 0.3532608543039423,
+            "edge_dark_outline_fraction": null,
+            "C2_pass": true,
+            "C3_pass": true,
+            "C6_pass": true,
+            "safe_margin8_or_tileable": true,
+            "pass": true
+          },
+          {
+            "id": "gd-wall-deep-03",
+            "dimensions": [
+              512,
+              512
+            ],
+            "colors": 48,
+            "run_mean": 1.587404626377619,
+            "run_C1_pass": true,
+            "seam_x": 1.576171875,
+            "seam_y": 2.1959635416666665,
+            "seam_C4_pass": true,
+            "luma_mean": 23.628165486145015,
+            "saturation_mean": 0.6826513366180984,
+            "saturation_after_zone_grade": 0.37545823513995413,
+            "edge_dark_outline_fraction": null,
+            "C2_pass": true,
+            "C3_pass": true,
+            "C6_pass": true,
+            "safe_margin8_or_tileable": true,
+            "pass": true
+          },
+          {
+            "id": "gd-ledge-deep-01",
+            "dimensions": [
+              512,
+              168
+            ],
+            "colors": 48,
+            "run_mean": 1.4369643213075542,
+            "run_C1_pass": true,
+            "seam_x": 3.2301587301587302,
+            "seam_y": 0.12044270833333333,
+            "seam_C4_pass": true,
+            "luma_mean": 62.62736639040122,
+            "saturation_mean": 0.5366349829897439,
+            "saturation_after_zone_grade": 0.29514924064435916,
+            "edge_dark_outline_fraction": 0.9092373791621912,
+            "C2_pass": true,
+            "C3_pass": true,
+            "C6_pass": true,
+            "safe_margin8_or_tileable": true,
+            "pass": true
+          },
+          {
+            "id": "gd-ledge-deep-02",
+            "dimensions": [
+              512,
+              168
+            ],
+            "colors": 48,
+            "run_mean": 1.4567625013983667,
+            "run_C1_pass": true,
+            "seam_x": 1.5476190476190477,
+            "seam_y": 0.12174479166666667,
+            "seam_C4_pass": true,
+            "luma_mean": 62.97492339886346,
+            "saturation_mean": 0.5318485295057461,
+            "saturation_after_zone_grade": 0.2925166912281604,
+            "edge_dark_outline_fraction": 0.9406688241639698,
+            "C2_pass": true,
+            "C3_pass": true,
+            "C6_pass": true,
+            "safe_margin8_or_tileable": true,
+            "pass": true
+          },
+          {
+            "id": "gd-backdrop-far-deep",
+            "dimensions": [
+              1280,
+              384
+            ],
+            "colors": 48,
+            "run_mean": 2.0076410469324677,
+            "run_C1_pass": true,
+            "seam_x": 5.844618055555555,
+            "seam_y": 0.0,
+            "seam_C4_pass": true,
+            "luma_mean": 42.32525463277073,
+            "saturation_mean": 0.7139433536434326,
+            "saturation_after_zone_grade": 0.392668844503888,
+            "edge_dark_outline_fraction": null,
+            "C2_pass": true,
+            "C3_pass": true,
+            "C6_pass": true,
+            "safe_margin8_or_tileable": true,
+            "pass": true
+          }
+        ],
+        "C8_scene": {
+          "wall_samples_luma": [
+            16.2034,
+            17.4882,
+            28.972399999999997
+          ],
+          "wall_mean_luma": 20.887999999999995,
+          "wall_band_mean_luma": 24.352110752604165,
+          "wall_band_minimum_luma": 12.8504,
+          "wall_min_luma_required": 22,
+          "wall_min_luma_pass": true,
+          "crop_center_luma": 183.13188387415582,
+          "contrast_ratio": 8.767324965250664,
+          "black_area_fraction": 0.004835131894484412,
+          "contrast_pass": true,
+          "black_area_pass": true,
+          "pass": true,
+          "dimensions": [
+            1920,
+            1390
+          ]
+        },
+        "gates": {
+          "C1": true,
+          "C2": true,
+          "C3": true,
+          "C4": true,
+          "C5": true,
+          "C6": true,
+          "C7": true,
+          "C7b": true,
+          "C8": true
+        },
+        "pass": true
+      },
+      "abyss": {
+        "asset_checks": [
+          {
+            "id": "gd-wall-abyss-01",
+            "dimensions": [
+              512,
+              512
+            ],
+            "colors": 48,
+            "run_mean": 1.459160386075456,
+            "run_C1_pass": true,
+            "seam_x": 2.353515625,
+            "seam_y": 4.026041666666667,
+            "seam_C4_pass": true,
+            "luma_mean": 23.610287599945067,
+            "saturation_mean": 0.4252759280046406,
+            "saturation_after_zone_grade": 0.30619866816334124,
+            "edge_dark_outline_fraction": null,
+            "C2_pass": true,
+            "C3_pass": true,
+            "C6_pass": true,
+            "safe_margin8_or_tileable": true,
+            "pass": true
+          },
+          {
+            "id": "gd-wall-abyss-02",
+            "dimensions": [
+              512,
+              512
+            ],
+            "colors": 48,
+            "run_mean": 1.4964948736099377,
+            "run_C1_pass": true,
+            "seam_x": 3.826171875,
+            "seam_y": 3.9830729166666665,
+            "seam_C4_pass": true,
+            "luma_mean": 26.035188277435303,
+            "saturation_mean": 0.6340362196700745,
+            "saturation_after_zone_grade": 0.45650607816245364,
+            "edge_dark_outline_fraction": null,
+            "C2_pass": true,
+            "C3_pass": true,
+            "C6_pass": true,
+            "safe_margin8_or_tileable": true,
+            "pass": true
+          },
+          {
+            "id": "gd-wall-abyss-03",
+            "dimensions": [
+              512,
+              512
+            ],
+            "colors": 48,
+            "run_mean": 1.430144190639338,
+            "run_C1_pass": true,
+            "seam_x": 4.567057291666667,
+            "seam_y": 4.595052083333333,
+            "seam_C4_pass": true,
+            "luma_mean": 15.203988229370117,
+            "saturation_mean": 0.5870548933650575,
+            "saturation_after_zone_grade": 0.42267952322284136,
+            "edge_dark_outline_fraction": null,
+            "C2_pass": true,
+            "C3_pass": true,
+            "C6_pass": true,
+            "safe_margin8_or_tileable": true,
+            "pass": true
+          },
+          {
+            "id": "gd-ledge-abyss-01",
+            "dimensions": [
+              512,
+              168
+            ],
+            "colors": 48,
+            "run_mean": 1.3180935949967651,
+            "run_C1_pass": true,
+            "seam_x": 0.5595238095238095,
+            "seam_y": 0.07356770833333333,
+            "seam_C4_pass": true,
+            "luma_mean": 57.92004067408377,
+            "saturation_mean": 0.6375435611322805,
+            "saturation_after_zone_grade": 0.4590313640152419,
+            "edge_dark_outline_fraction": 0.9956869993838571,
+            "C2_pass": true,
+            "C3_pass": true,
+            "C6_pass": true,
+            "safe_margin8_or_tileable": true,
+            "pass": true
+          },
+          {
+            "id": "gd-ledge-abyss-02",
+            "dimensions": [
+              512,
+              168
+            ],
+            "colors": 48,
+            "run_mean": 1.238137976425537,
+            "run_C1_pass": true,
+            "seam_x": 0.11706349206349206,
+            "seam_y": 0.052083333333333336,
+            "seam_C4_pass": true,
+            "luma_mean": 63.45410101000338,
+            "saturation_mean": 0.5999991926252026,
+            "saturation_after_zone_grade": 0.43199941869014585,
+            "edge_dark_outline_fraction": 0.935548172757475,
+            "C2_pass": true,
+            "C3_pass": true,
+            "C6_pass": true,
+            "safe_margin8_or_tileable": true,
+            "pass": true
+          },
+          {
+            "id": "gd-backdrop-far-abyss",
+            "dimensions": [
+              1280,
+              384
+            ],
+            "colors": 48,
+            "run_mean": 1.8477787772393581,
+            "run_C1_pass": true,
+            "seam_x": 5.9140625,
+            "seam_y": 0.0,
+            "seam_C4_pass": true,
+            "luma_mean": 23.91117091315955,
+            "saturation_mean": 0.5809128940293085,
+            "saturation_after_zone_grade": 0.4182572837011021,
+            "edge_dark_outline_fraction": null,
+            "C2_pass": true,
+            "C3_pass": true,
+            "C6_pass": true,
+            "safe_margin8_or_tileable": true,
+            "pass": true
+          }
+        ],
+        "C8_scene": {
+          "wall_samples_luma": [
+            18.8676,
+            17.7312,
+            28.8784,
+            18.7272
+          ],
+          "wall_mean_luma": 21.051099999999998,
+          "wall_band_mean_luma": 23.356430943359378,
+          "wall_band_minimum_luma": 5.7219999999999995,
+          "wall_min_luma_required": 22,
+          "wall_min_luma_pass": true,
+          "crop_center_luma": 104.07099373729156,
+          "contrast_ratio": 4.943731859014092,
+          "black_area_fraction": 0.007657461240310077,
+          "contrast_pass": true,
+          "black_area_pass": true,
+          "pass": true,
+          "dimensions": [
+            1920,
+            1720
+          ]
+        },
+        "gates": {
+          "C1": true,
+          "C2": true,
+          "C3": true,
+          "C4": true,
+          "C5": true,
+          "C6": true,
+          "C7": true,
+          "C7b": true,
+          "C8": true
+        },
+        "pass": true
+      }
+    },
+    "C1_allowed_run_mean": [
+      0.878934910008216,
+      2.050848123352504
+    ],
+    "notes": "C5/C7/C7b reuse the measured shared pot/contact, seed and fx-seat gates from the G2 run."
+  },
+  "visual_checks": {
+    "ledge_repeat_3x3": true,
+    "ledge_half_offset_3x3": true,
+    "wall_repeat_3x3": true,
+    "wall_half_offset_3x3": true,
+    "fx_4x_dark": true
+  },
+  "notes": "Visual repeat and FX dark previews are explicitly recorded when --visual-checks-reviewed is supplied.",
+  "asset_count_measured": 136,
+  "source_packs": [
+    "garden-a",
+    "garden-b",
+    "garden-c",
+    "garden-d"
+  ],
+  "garden_d_asset_coverage": {
+    "bugs": {
+      "file": "bugs/bugs.png",
+      "exists": true,
+      "status": "ready_for_claude_review",
+      "approved": false,
+      "size": [
+        256,
+        1152
+      ],
+      "colors": 60,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.4200909961685824,
+      "seam_x_rgb": 0.0,
+      "seam_y_rgb": 0.0,
+      "asset_qa_status": "PASS",
+      "c_applicability": {
+        "C1": "environment texture only",
+        "C2": "outlined props only",
+        "C3": "wall/ledge only",
+        "C4": "tile assets only",
+        "C5": "not applicable",
+        "C6": "asset-specific palette/alpha",
+        "C7": "not applicable",
+        "C7b": "not applicable",
+        "C8": "depth scene preview"
+      }
+    },
+    "bug-bite-overlay": {
+      "file": "bug-bite-overlay/final.png",
+      "exists": true,
+      "status": "ready_for_claude_review",
+      "approved": false,
+      "size": [
+        192,
+        96
+      ],
+      "colors": 60,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.7278311965811965,
+      "seam_x_rgb": 0.0,
+      "seam_y_rgb": 0.0,
+      "asset_qa_status": "PASS",
+      "c_applicability": {
+        "C1": "environment texture only",
+        "C2": "outlined props only",
+        "C3": "wall/ledge only",
+        "C4": "tile assets only",
+        "C5": "not applicable",
+        "C6": "asset-specific palette/alpha",
+        "C7": "not applicable",
+        "C7b": "not applicable",
+        "C8": "depth scene preview"
+      }
+    },
+    "bug-drop-icon": {
+      "file": "bug-drop-icon/final.png",
+      "exists": true,
+      "status": "ready_for_claude_review",
+      "approved": false,
+      "size": [
+        192,
+        32
+      ],
+      "colors": 60,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.3098591549295775,
+      "seam_x_rgb": 0.0,
+      "seam_y_rgb": 0.0,
+      "asset_qa_status": "PASS",
+      "c_applicability": {
+        "C1": "environment texture only",
+        "C2": "outlined props only",
+        "C3": "wall/ledge only",
+        "C4": "tile assets only",
+        "C5": "not applicable",
+        "C6": "asset-specific palette/alpha",
+        "C7": "not applicable",
+        "C7b": "not applicable",
+        "C8": "depth scene preview"
+      }
+    },
+    "mutation-aura": {
+      "file": "mutation-aura/mutation-aura.png",
+      "exists": true,
+      "status": "ready_for_claude_review",
+      "approved": false,
+      "size": [
+        768,
+        1152
+      ],
+      "colors": 16,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.555397474657656,
+      "seam_x_rgb": 0.0,
+      "seam_y_rgb": 0.0,
+      "asset_qa_status": "PASS",
+      "c_applicability": {
+        "C1": "environment texture only",
+        "C2": "outlined props only",
+        "C3": "wall/ledge only",
+        "C4": "tile assets only",
+        "C5": "not applicable",
+        "C6": "asset-specific palette/alpha",
+        "C7": "not applicable",
+        "C7b": "not applicable",
+        "C8": "depth scene preview"
+      }
+    },
+    "gd-wall-deep-01": {
+      "file": "gd-wall-deep-01/final.png",
+      "exists": true,
+      "status": "ready_for_claude_review",
+      "approved": false,
+      "size": [
+        512,
+        512
+      ],
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.6460748238662766,
+      "seam_x_rgb": 3.0286458333333335,
+      "seam_y_rgb": 4.5390625,
+      "asset_qa_status": "PASS",
+      "c_applicability": {
+        "C1": "environment texture only",
+        "C2": "outlined props only",
+        "C3": "wall/ledge only",
+        "C4": "tile assets only",
+        "C5": "not applicable",
+        "C6": "asset-specific palette/alpha",
+        "C7": "not applicable",
+        "C7b": "not applicable",
+        "C8": "depth scene preview"
+      }
+    },
+    "gd-wall-deep-02": {
+      "file": "gd-wall-deep-02/final.png",
+      "exists": true,
+      "status": "ready_for_claude_review",
+      "approved": false,
+      "size": [
+        512,
+        512
+      ],
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.5466908966469404,
+      "seam_x_rgb": 2.6822916666666665,
+      "seam_y_rgb": 1.6126302083333333,
+      "asset_qa_status": "PASS",
+      "c_applicability": {
+        "C1": "environment texture only",
+        "C2": "outlined props only",
+        "C3": "wall/ledge only",
+        "C4": "tile assets only",
+        "C5": "not applicable",
+        "C6": "asset-specific palette/alpha",
+        "C7": "not applicable",
+        "C7b": "not applicable",
+        "C8": "depth scene preview"
+      }
+    },
+    "gd-wall-deep-03": {
+      "file": "gd-wall-deep-03/final.png",
+      "exists": true,
+      "status": "ready_for_claude_review",
+      "approved": false,
+      "size": [
+        512,
+        512
+      ],
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.587404626377619,
+      "seam_x_rgb": 1.576171875,
+      "seam_y_rgb": 2.1959635416666665,
+      "asset_qa_status": "PASS",
+      "c_applicability": {
+        "C1": "environment texture only",
+        "C2": "outlined props only",
+        "C3": "wall/ledge only",
+        "C4": "tile assets only",
+        "C5": "not applicable",
+        "C6": "asset-specific palette/alpha",
+        "C7": "not applicable",
+        "C7b": "not applicable",
+        "C8": "depth scene preview"
+      }
+    },
+    "gd-wall-abyss-01": {
+      "file": "gd-wall-abyss-01/final.png",
+      "exists": true,
+      "status": "ready_for_claude_review",
+      "approved": false,
+      "size": [
+        512,
+        512
+      ],
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.459160386075456,
+      "seam_x_rgb": 2.353515625,
+      "seam_y_rgb": 4.026041666666667,
+      "asset_qa_status": "PASS",
+      "c_applicability": {
+        "C1": "environment texture only",
+        "C2": "outlined props only",
+        "C3": "wall/ledge only",
+        "C4": "tile assets only",
+        "C5": "not applicable",
+        "C6": "asset-specific palette/alpha",
+        "C7": "not applicable",
+        "C7b": "not applicable",
+        "C8": "depth scene preview"
+      }
+    },
+    "gd-wall-abyss-02": {
+      "file": "gd-wall-abyss-02/final.png",
+      "exists": true,
+      "status": "ready_for_claude_review",
+      "approved": false,
+      "size": [
+        512,
+        512
+      ],
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.4964948736099377,
+      "seam_x_rgb": 3.826171875,
+      "seam_y_rgb": 3.9830729166666665,
+      "asset_qa_status": "PASS",
+      "c_applicability": {
+        "C1": "environment texture only",
+        "C2": "outlined props only",
+        "C3": "wall/ledge only",
+        "C4": "tile assets only",
+        "C5": "not applicable",
+        "C6": "asset-specific palette/alpha",
+        "C7": "not applicable",
+        "C7b": "not applicable",
+        "C8": "depth scene preview"
+      }
+    },
+    "gd-wall-abyss-03": {
+      "file": "gd-wall-abyss-03/final.png",
+      "exists": true,
+      "status": "ready_for_claude_review",
+      "approved": false,
+      "size": [
+        512,
+        512
+      ],
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.430144190639338,
+      "seam_x_rgb": 4.567057291666667,
+      "seam_y_rgb": 4.595052083333333,
+      "asset_qa_status": "PASS",
+      "c_applicability": {
+        "C1": "environment texture only",
+        "C2": "outlined props only",
+        "C3": "wall/ledge only",
+        "C4": "tile assets only",
+        "C5": "not applicable",
+        "C6": "asset-specific palette/alpha",
+        "C7": "not applicable",
+        "C7b": "not applicable",
+        "C8": "depth scene preview"
+      }
+    },
+    "gd-ledge-deep-01": {
+      "file": "gd-ledge-deep-01/final.png",
+      "exists": true,
+      "status": "ready_for_claude_review",
+      "approved": false,
+      "size": [
+        512,
+        168
+      ],
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.4369643213075542,
+      "seam_x_rgb": 3.2301587301587302,
+      "seam_y_rgb": 0.12044270833333333,
+      "asset_qa_status": "PASS",
+      "c_applicability": {
+        "C1": "environment texture only",
+        "C2": "outlined props only",
+        "C3": "wall/ledge only",
+        "C4": "tile assets only",
+        "C5": "not applicable",
+        "C6": "asset-specific palette/alpha",
+        "C7": "not applicable",
+        "C7b": "not applicable",
+        "C8": "depth scene preview"
+      }
+    },
+    "gd-ledge-deep-02": {
+      "file": "gd-ledge-deep-02/final.png",
+      "exists": true,
+      "status": "ready_for_claude_review",
+      "approved": false,
+      "size": [
+        512,
+        168
+      ],
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.4567625013983667,
+      "seam_x_rgb": 1.5476190476190477,
+      "seam_y_rgb": 0.12174479166666667,
+      "asset_qa_status": "PASS",
+      "c_applicability": {
+        "C1": "environment texture only",
+        "C2": "outlined props only",
+        "C3": "wall/ledge only",
+        "C4": "tile assets only",
+        "C5": "not applicable",
+        "C6": "asset-specific palette/alpha",
+        "C7": "not applicable",
+        "C7b": "not applicable",
+        "C8": "depth scene preview"
+      }
+    },
+    "gd-ledge-abyss-01": {
+      "file": "gd-ledge-abyss-01/final.png",
+      "exists": true,
+      "status": "ready_for_claude_review",
+      "approved": false,
+      "size": [
+        512,
+        168
+      ],
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.3180935949967651,
+      "seam_x_rgb": 0.5595238095238095,
+      "seam_y_rgb": 0.07356770833333333,
+      "asset_qa_status": "PASS",
+      "c_applicability": {
+        "C1": "environment texture only",
+        "C2": "outlined props only",
+        "C3": "wall/ledge only",
+        "C4": "tile assets only",
+        "C5": "not applicable",
+        "C6": "asset-specific palette/alpha",
+        "C7": "not applicable",
+        "C7b": "not applicable",
+        "C8": "depth scene preview"
+      }
+    },
+    "gd-ledge-abyss-02": {
+      "file": "gd-ledge-abyss-02/final.png",
+      "exists": true,
+      "status": "ready_for_claude_review",
+      "approved": false,
+      "size": [
+        512,
+        168
+      ],
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.238137976425537,
+      "seam_x_rgb": 0.11706349206349206,
+      "seam_y_rgb": 0.052083333333333336,
+      "asset_qa_status": "PASS",
+      "c_applicability": {
+        "C1": "environment texture only",
+        "C2": "outlined props only",
+        "C3": "wall/ledge only",
+        "C4": "tile assets only",
+        "C5": "not applicable",
+        "C6": "asset-specific palette/alpha",
+        "C7": "not applicable",
+        "C7b": "not applicable",
+        "C8": "depth scene preview"
+      }
+    },
+    "gd-backdrop-far-deep": {
+      "file": "gd-backdrop-far-deep/final.png",
+      "exists": true,
+      "status": "ready_for_claude_review",
+      "approved": false,
+      "size": [
+        1280,
+        384
+      ],
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 2.0076410469324677,
+      "seam_x_rgb": 5.844618055555555,
+      "seam_y_rgb": 0.0,
+      "asset_qa_status": "PASS",
+      "c_applicability": {
+        "C1": "environment texture only",
+        "C2": "outlined props only",
+        "C3": "wall/ledge only",
+        "C4": "tile assets only",
+        "C5": "not applicable",
+        "C6": "asset-specific palette/alpha",
+        "C7": "not applicable",
+        "C7b": "not applicable",
+        "C8": "depth scene preview"
+      }
+    },
+    "gd-backdrop-far-abyss": {
+      "file": "gd-backdrop-far-abyss/final.png",
+      "exists": true,
+      "status": "ready_for_claude_review",
+      "approved": false,
+      "size": [
+        1280,
+        384
+      ],
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.8477787772393581,
+      "seam_x_rgb": 5.9140625,
+      "seam_y_rgb": 0.0,
+      "asset_qa_status": "PASS",
+      "c_applicability": {
+        "C1": "environment texture only",
+        "C2": "outlined props only",
+        "C3": "wall/ledge only",
+        "C4": "tile assets only",
+        "C5": "not applicable",
+        "C6": "asset-specific palette/alpha",
+        "C7": "not applicable",
+        "C7b": "not applicable",
+        "C8": "depth scene preview"
+      }
+    },
+    "gd-tier-plaque-blank-shallow": {
+      "file": "gd-tier-plaque-blank-shallow/final.png",
+      "exists": true,
+      "status": "ready_for_claude_review",
+      "approved": false,
+      "size": [
+        128,
+        48
+      ],
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.4589750063115374,
+      "seam_x_rgb": 0.0,
+      "seam_y_rgb": 67.75260416666667,
+      "asset_qa_status": "PASS",
+      "c_applicability": {
+        "C1": "environment texture only",
+        "C2": "outlined props only",
+        "C3": "wall/ledge only",
+        "C4": "tile assets only",
+        "C5": "not applicable",
+        "C6": "asset-specific palette/alpha",
+        "C7": "not applicable",
+        "C7b": "not applicable",
+        "C8": "depth scene preview"
+      }
+    },
+    "gd-tier-plaque-blank-deep": {
+      "file": "gd-tier-plaque-blank-deep/final.png",
+      "exists": true,
+      "status": "ready_for_claude_review",
+      "approved": false,
+      "size": [
+        128,
+        48
+      ],
+      "colors": 45,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.3387596899224805,
+      "seam_x_rgb": 0.0,
+      "seam_y_rgb": 5.317708333333333,
+      "asset_qa_status": "PASS",
+      "c_applicability": {
+        "C1": "environment texture only",
+        "C2": "outlined props only",
+        "C3": "wall/ledge only",
+        "C4": "tile assets only",
+        "C5": "not applicable",
+        "C6": "asset-specific palette/alpha",
+        "C7": "not applicable",
+        "C7b": "not applicable",
+        "C8": "depth scene preview"
+      }
+    },
+    "gd-tier-plaque-blank-abyss": {
+      "file": "gd-tier-plaque-blank-abyss/final.png",
+      "exists": true,
+      "status": "ready_for_claude_review",
+      "approved": false,
+      "size": [
+        128,
+        48
+      ],
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.4386845039018952,
+      "seam_x_rgb": 0.0,
+      "seam_y_rgb": 135.390625,
+      "asset_qa_status": "PASS",
+      "c_applicability": {
+        "C1": "environment texture only",
+        "C2": "outlined props only",
+        "C3": "wall/ledge only",
+        "C4": "tile assets only",
+        "C5": "not applicable",
+        "C6": "asset-specific palette/alpha",
+        "C7": "not applicable",
+        "C7b": "not applicable",
+        "C8": "depth scene preview"
+      }
+    },
+    "gd-slot-locked-shallow": {
+      "file": "gd-slot-locked-shallow/final.png",
+      "exists": true,
+      "status": "ready_for_claude_review",
+      "approved": false,
+      "size": [
+        160,
+        200
+      ],
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.4840087890625,
+      "seam_x_rgb": 1.34,
+      "seam_y_rgb": 1.94375,
+      "asset_qa_status": "PASS",
+      "c_applicability": {
+        "C1": "environment texture only",
+        "C2": "outlined props only",
+        "C3": "wall/ledge only",
+        "C4": "tile assets only",
+        "C5": "not applicable",
+        "C6": "asset-specific palette/alpha",
+        "C7": "not applicable",
+        "C7b": "not applicable",
+        "C8": "depth scene preview"
+      }
+    },
+    "gd-slot-locked-deep": {
+      "file": "gd-slot-locked-deep/final.png",
+      "exists": true,
+      "status": "ready_for_claude_review",
+      "approved": false,
+      "size": [
+        160,
+        200
+      ],
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.4575305572819557,
+      "seam_x_rgb": 2.1566666666666667,
+      "seam_y_rgb": 3.935416666666667,
+      "asset_qa_status": "PASS",
+      "c_applicability": {
+        "C1": "environment texture only",
+        "C2": "outlined props only",
+        "C3": "wall/ledge only",
+        "C4": "tile assets only",
+        "C5": "not applicable",
+        "C6": "asset-specific palette/alpha",
+        "C7": "not applicable",
+        "C7b": "not applicable",
+        "C8": "depth scene preview"
+      }
+    },
+    "gd-slot-locked-abyss": {
+      "file": "gd-slot-locked-abyss/final.png",
+      "exists": true,
+      "status": "ready_for_claude_review",
+      "approved": false,
+      "size": [
+        160,
+        200
+      ],
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.5008695652173913,
+      "seam_x_rgb": 0.94,
+      "seam_y_rgb": 4.53125,
+      "asset_qa_status": "PASS",
+      "c_applicability": {
+        "C1": "environment texture only",
+        "C2": "outlined props only",
+        "C3": "wall/ledge only",
+        "C4": "tile assets only",
+        "C5": "not applicable",
+        "C6": "asset-specific palette/alpha",
+        "C7": "not applicable",
+        "C7b": "not applicable",
+        "C8": "depth scene preview"
+      }
+    },
+    "gd-slot-dig-spot": {
+      "file": "gd-slot-dig-spot/final.png",
+      "exists": true,
+      "status": "ready_for_claude_review",
+      "approved": false,
+      "size": [
+        160,
+        200
+      ],
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.4616319913536882,
+      "seam_x_rgb": 1.3066666666666666,
+      "seam_y_rgb": 1.3645833333333333,
+      "asset_qa_status": "PASS",
+      "c_applicability": {
+        "C1": "environment texture only",
+        "C2": "outlined props only",
+        "C3": "wall/ledge only",
+        "C4": "tile assets only",
+        "C5": "not applicable",
+        "C6": "asset-specific palette/alpha",
+        "C7": "not applicable",
+        "C7b": "not applicable",
+        "C8": "depth scene preview"
+      }
+    },
+    "gd-tier-lock-cover": {
+      "file": "gd-tier-lock-cover/final.png",
+      "exists": true,
+      "status": "ready_for_claude_review",
+      "approved": false,
+      "size": [
+        192,
+        512
+      ],
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.528137486159919,
+      "seam_x_rgb": 0.0,
+      "seam_y_rgb": 8.347222222222221,
+      "asset_qa_status": "PASS",
+      "c_applicability": {
+        "C1": "environment texture only",
+        "C2": "outlined props only",
+        "C3": "wall/ledge only",
+        "C4": "tile assets only",
+        "C5": "not applicable",
+        "C6": "asset-specific palette/alpha",
+        "C7": "not applicable",
+        "C7b": "not applicable",
+        "C8": "depth scene preview"
+      }
+    },
+    "gd-entrance-well": {
+      "file": "gd-entrance-well/final.png",
+      "exists": true,
+      "status": "ready_for_claude_review",
+      "approved": false,
+      "size": [
+        512,
+        512
+      ],
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.464895213741731,
+      "seam_x_rgb": 0.0,
+      "seam_y_rgb": 0.0,
+      "asset_qa_status": "PASS",
+      "c_applicability": {
+        "C1": "environment texture only",
+        "C2": "outlined props only",
+        "C3": "wall/ledge only",
+        "C4": "tile assets only",
+        "C5": "not applicable",
+        "C6": "asset-specific palette/alpha",
+        "C7": "not applicable",
+        "C7b": "not applicable",
+        "C8": "depth scene preview"
+      }
+    },
+    "gd-entrance-backdrop": {
+      "file": "gd-entrance-backdrop/final.png",
+      "exists": true,
+      "status": "ready_for_claude_review",
+      "approved": false,
+      "size": [
+        960,
+        540
+      ],
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.671966818683197,
+      "seam_x_rgb": 24.590740740740742,
+      "seam_y_rgb": 28.931597222222223,
+      "asset_qa_status": "PASS",
+      "c_applicability": {
+        "C1": "environment texture only",
+        "C2": "outlined props only",
+        "C3": "wall/ledge only",
+        "C4": "tile assets only",
+        "C5": "not applicable",
+        "C6": "asset-specific palette/alpha",
+        "C7": "not applicable",
+        "C7b": "not applicable",
+        "C8": "depth scene preview"
+      }
+    },
+    "gd-transition-roots": {
+      "file": "gd-transition-roots/final.png",
+      "exists": true,
+      "status": "ready_for_claude_review",
+      "approved": false,
+      "size": [
+        7680,
+        540
+      ],
+      "colors": 48,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.9529877519690295,
+      "seam_x_rgb": 0.0,
+      "seam_y_rgb": 21.959895833333334,
+      "asset_qa_status": "PASS",
+      "c_applicability": {
+        "C1": "environment texture only",
+        "C2": "outlined props only",
+        "C3": "wall/ledge only",
+        "C4": "tile assets only",
+        "C5": "not applicable",
+        "C6": "asset-specific palette/alpha",
+        "C7": "not applicable",
+        "C7b": "not applicable",
+        "C8": "depth scene preview"
+      }
+    },
+    "icons": {
+      "file": "icons.png",
+      "exists": true,
+      "status": "ready_for_claude_review",
+      "approved": false,
+      "size": [
+        192,
+        240
+      ],
+      "colors": 40,
+      "alpha_binary": true,
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.3907863383637808,
+      "seam_x_rgb": 0.0,
+      "seam_y_rgb": 0.0,
+      "asset_qa_status": "see_asset_qa",
+      "c_applicability": {
+        "C1": "environment texture only",
+        "C2": "outlined props only",
+        "C3": "wall/ledge only",
+        "C4": "tile assets only",
+        "C5": "not applicable",
+        "C6": "asset-specific palette/alpha",
+        "C7": "not applicable",
+        "C7b": "not applicable",
+        "C8": "depth scene preview"
+      }
+    },
+    "gd-seal-gate": {
+      "file": "gd-seal-gate/final.png",
+      "exists": false,
+      "status": "blocked",
+      "approved": false,
+      "asset_qa_status": "BLOCKED: source image absent; see manifest blocker",
+      "c_applicability": {
+        "C1": "environment texture only",
+        "C2": "outlined props only",
+        "C3": "wall/ledge only",
+        "C4": "tile assets only",
+        "C5": "not applicable",
+        "C6": "asset-specific palette/alpha",
+        "C7": "not applicable",
+        "C7b": "not applicable",
+        "C8": "depth scene preview"
+      }
+    }
+  },
+  "garden_d_c1_c8_scope_note": "D-pack files are measured and listed here. C1-C8 remain type-scoped; scene and depth C8 data are emitted in scene_checks/depth_zones.",
+  "summary": {
+    "C1_pass": true,
+    "C2_pass": true,
+    "C3_pass": true,
+    "C4_pass": true,
+    "C4_numeric_pass": true,
+    "C5_pass": true,
+    "C6_pass": true,
+    "C7_pass": true,
+    "C7b_pass": true,
+    "C8_pass": true,
+    "scene_frames_pass": true,
+    "decor_placement_pass": true,
+    "scene_checks_pass": true,
+    "phase_c0_pass": true
+  }
+}
