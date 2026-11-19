@@ -46,3 +46,7 @@ Việc còn lại cho review giữa/cuối phase: owner chơi thử trên trình
 ## 3. Review cuối phase
 
 Chơi lại toàn bộ đoạn đầu game từ tài khoản sạch + một nhân vật cũ v1.1.0. So sánh trước/sau theo F01–F11; mỗi finding kết luận **giữ / chỉnh / hoãn** có lý do và phase đích. Không đóng P19 khi phần này trống.
+
+## Chơi thử tự động 2026-11-19
+
+Xem `P19-playtest-result-20261119.md`: 24 mục đạt, 2 lỗi client đã sửa (chấm thư khi online, nhật ký Tinh Thạch). Chờ owner chơi thử tay trước khi đóng phase.
