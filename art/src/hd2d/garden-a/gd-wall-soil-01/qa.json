@@ -32,5 +32,43 @@
   "mechanical_status": "needs_claude_review",
   "notes": "Standalone image_gen retry. Repo seam gate threshold used: opposite-edge mean <= max(14, 1.6*adjacent-edge mean). Full 3x3 and offset previews included.",
   "margins_ge_8": false,
-  "mechanical_failures": []
+  "mechanical_failures": [],
+  "hidden_rgb_nonzero": 0,
+  "C1": {
+    "horizontal_run_mean": 1.395117641736872,
+    "reference_median": 1.46489151668036,
+    "allowed": [
+      0.879,
+      2.051
+    ],
+    "pass": true
+  },
+  "C3": {
+    "luminance_mean": 67.18906595153808,
+    "max_luminance": 86.75978133273489,
+    "saturation_mean": 0.2691813123268817,
+    "max_saturation": 0.46869027106823136,
+    "pass": true
+  },
+  "C4": {
+    "seam_x_mean_abs_rgb": 1.841796875,
+    "seam_y_mean_abs_rgb": 1.7825520833333333,
+    "threshold": 6,
+    "pass": true,
+    "visual": "3x3 and half-tile-offset previews inspected; repeated root marks visible as a rhythm but no clear tile boundary."
+  },
+  "C6_partial": {
+    "colors_le_48": true,
+    "alpha_binary": true,
+    "hidden_rgb_zero": true
+  },
+  "defringe": {
+    "purple_edge_before": 0,
+    "purple_edge_after": 0,
+    "replaced_pixels": 0
+  },
+  "raw_source": "raw-g2-02.png",
+  "sha256": "e3e23f66686e4f0dc34336eaf2fc1b240e2afc67045dd52532b3dd6939daed25",
+  "approved": false,
+  "status": "ready_for_claude_review"
 }

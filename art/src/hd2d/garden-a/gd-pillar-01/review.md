@@ -1,5 +1,3 @@
-# gd-pillar-01
+# gd-pillar-01 G2 self-review
 
-Self-review: Chroma-keyed magenta and nearest-neighbor fitted to requested canvas; exact inter-piece connection alignment not verified.
-
-Status: candidate only; needs Claude review. The image generator output is not certified as matching all style DNA, seamlessness, or assembly-fit requirements.
+Applied shared defringe to opaque alpha-edge pixels and normalized transparent RGB. Opened 4× dark preview; pixel clusters and silhouette remain intact, no detached magenta fringe visible. C1 run=1.3087 (0.879–2.051); C2=99.7% dark boundary (≥85%); C6=48 colors, binary alpha, hidden RGB zero, margins=[16, 8, 16, 8]. Defringe 0→0. Previous final retained as final-before-g2.png.

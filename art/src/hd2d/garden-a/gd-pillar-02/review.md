@@ -1,15 +1,3 @@
-# gd-pillar-02
+# gd-pillar-02 G2 self-review
 
-Self-review: Chroma-keyed magenta and nearest-neighbor fitted to requested canvas; exact inter-piece connection alignment not verified.
-
-Status: candidate only; needs Claude review. The image generator output is not certified as matching all style DNA, seamlessness, or assembly-fit requirements.
-
-
-## Redraw 2026-11-06
-- New imagegen raw preserved in raw-01.png (SHA256 bfc3e16cadd5bddbd7f00c340b3d3925158158fd9ef0044ac631b04473ce080e); previous selected raw/final retained as raw-before-redraw-20261106.png and final-before-redraw-20261106.png.
-- Canvas 160×340; foreground colors 48; binary alpha: True. Mechanical failures: [].
-
-
-## Redraw QA 2026-11-06
-- Final: c68f9478712f119e329c936c3a8462f0cd3e8566d8210e53ab1c3de15dc14ffe; raw: bfc3e16cadd5bddbd7f00c340b3d3925158158fd9ef0044ac631b04473ce080e; 48 foreground colors; alpha binary=True.
-- Approved=false; owner review required.
+Applied shared defringe to opaque alpha-edge pixels and normalized transparent RGB. Opened 4× dark preview; pixel clusters and silhouette remain intact, no detached magenta fringe visible. C1 run=1.2073 (0.879–2.051); C2=99.2% dark boundary (≥85%); C6=48 colors, binary alpha, hidden RGB zero, margins=[16, 8, 16, 8]. Defringe 0→0. Previous final retained as final-before-g2.png.

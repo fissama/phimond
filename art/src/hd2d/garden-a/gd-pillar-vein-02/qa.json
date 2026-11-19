@@ -4,17 +4,18 @@
     160,
     340
   ],
-  "color_count": 47,
+  "colors": 47,
   "alpha_values": [
     0,
     255
   ],
   "alpha_binary": true,
+  "hidden_rgb_zero": true,
   "alpha_bbox": [
     21,
     8,
-    136,
-    326
+    135,
+    325
   ],
   "alpha_margin_px": [
     21,
@@ -22,16 +23,32 @@
     24,
     14
   ],
-  "seam_delta_rgb_mean": {
-    "x": 0.0,
-    "y": 0.0
+  "run_mean": 1.0126135216952574,
+  "C1": {
+    "range": [
+      0.879,
+      2.051
+    ],
+    "pass": true
   },
-  "source_raw_sha256": "c0f7715b2c3e156c6112827944b9478e4b96b23674bad0b89f68008ab1494504",
-  "final_sha256": "8a5ef7a9b73d02c67f741c820bee7236b216569d2b08600a2e20b3364354f8f3",
-  "approved": false,
-  "status": "needs_claude_review",
-  "mechanical_status": "needs_claude_review",
-  "visual_review": "pending_owner_review",
-  "mechanical_failures": [],
-  "pixels_outside_pillar_mask": 0
+  "C2": {
+    "boundary_luma_lt85_fraction": 0.0,
+    "required": 0.85,
+    "pass": null,
+    "note": "not applicable: emissive vein overlay is intentionally contained within pillar mask"
+  },
+  "C6": {
+    "colors_le48": true,
+    "alpha_binary": true,
+    "hidden_rgb_zero": true,
+    "safe_margin_ge8": true
+  },
+  "defringe": {
+    "purple_edge_before": 0,
+    "purple_edge_after": 0,
+    "replaced_pixels": 0,
+    "opaque_color_count_before": 47,
+    "opaque_color_count_after": 47
+  },
+  "status": "ready_for_claude_review"
 }

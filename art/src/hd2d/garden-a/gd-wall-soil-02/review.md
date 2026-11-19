@@ -1,13 +1,7 @@
-# gd-wall-soil-02
+# gd-wall-soil-02 — G2
 
-Selected retry after full 3x3 and half-offset preview review. Candidate remains unapproved; color count and overall style require owner review.
-
-
-## Redraw 2026-11-06
-- New imagegen raw preserved in raw-01.png (SHA256 34a2a6a50a4fc85c688ff80983c450a540a5df2cd7e8f91a9cc2681c5d9a0955); previous selected raw/final retained as raw-before-redraw-20261106.png and final-before-redraw-20261106.png.
-- Canvas 512×512; foreground colors 48; binary alpha: True. Mechanical failures: [].
-
-
-## Redraw QA 2026-11-06
-- Final: d6709f84a4fac361fcf3e799374837f66b7de63e06d7e6ed7ca85f0c79426501; raw: 34a2a6a50a4fc85c688ff80983c450a540a5df2cd7e8f91a9cc2681c5d9a0955; 48 foreground colors; alpha binary=True.
-- Approved=false; owner review required.
+- Candidate promoted after D3 defringe; old final saved as `final-before-g2.png`.
+- D3 edge-purple count 0→0; no pixel replacements required.
+- C1 run mean 1.4391 (allowed 0.879–2.051); C3 luminance 36.61 and saturation 0.3674; C4 seam X/Y 2.997/3.324 (≤6).
+- Visual review: inspected 3×3 and half-tile-offset 3×3; no clear join line. The scattered root marks repeat, but remain low contrast. 4× dark preview inspected; fully opaque tile shows no magenta fringe.
+- State: ready_for_claude_review; approved:false.

@@ -1,0 +1,58 @@
+{
+  "asset_id": "gd-shadow-crop-small",
+  "source_raw": "art/src/hd2d/garden-a/gd-shadow-crop-small/raw-g2-02.png",
+  "source_sha256": "353f8a26b6beedb12a8476f47b7cfc70b5f2c896a0fad41e37774a2120581ea4",
+  "crop_xyxy": [
+    491,
+    235,
+    1681,
+    491
+  ],
+  "padding_px": 32,
+  "size_px": [
+    96,
+    24
+  ],
+  "pivot": "center-bottom; contact shadow centered under anchor",
+  "color_count": 2,
+  "alpha_values": [
+    0,
+    255
+  ],
+  "alpha_binary": true,
+  "hidden_rgb_zero": true,
+  "alpha_bbox": [
+    3,
+    3,
+    92,
+    20
+  ],
+  "run_mean": 2.0,
+  "C1": {
+    "range": [
+      0.879,
+      2.051
+    ],
+    "pass": true
+  },
+  "C2": {
+    "boundary_dark_fraction": 1.0,
+    "pass": true,
+    "note": "diagnostic only; shadows excluded from edge-outline group"
+  },
+  "C6": {
+    "colors_le48": true,
+    "alpha_binary": true,
+    "hidden_rgb_zero": true,
+    "safe_margin": false
+  },
+  "defringe": {
+    "purple_edge_before": 0,
+    "purple_edge_after": 0,
+    "replaced_pixels": 0,
+    "opaque_color_count_before": 2,
+    "opaque_color_count_after": 2
+  },
+  "status": "ready_for_claude_review",
+  "final_sha256": "4e62be5180dfd6a2d0d07ac1bf42b3024de03bfb61db030ef761c7937ee63814"
+}

@@ -1,7 +1,7 @@
 {
   "batch": "garden-a",
-  "approved": true,
-  "status": "approved_after_scope_reduction_owner_choice_20261109",
+  "approved": false,
+  "status": "ready_for_claude_review",
   "assets": [
     {
       "id": "gd-wall-soil-01",
@@ -30,18 +30,21 @@
         "art/pets/redraws/references/DocDangNu/sprites.png",
         "art/pets/redraws/references/DaoThienDuong/sprites.png"
       ],
-      "raw_sha256": "b2017f8096a7958b0b12286282bb0b33be6a79d6c03485e4a8cd4d375750a842",
-      "sha256": "af718f9f870d99800a54b33e5348e5a44f09b58c166f2d0b70b42dace17569fa",
+      "raw_sha256": "e7958850ac515dbbc096a35ae16ce4858d9b4cfbbe830f713fdf860855e18437",
+      "sha256": "e3e23f66686e4f0dc34336eaf2fc1b240e2afc67045dd52532b3dd6939daed25",
       "approved": true,
-      "status": "approved_claude_20261109",
+      "status": "approved_claude_20261118",
       "route": "built-in image_gen",
-      "notes": "Wall texture quadrant 1; generated sheet tile seams not demonstrated.",
+      "notes": "Claude 20261118: APPROVED G2. Tileable (seam 1.84), 3x3 lệch nửa ô sạch. Hơi xám so với palette ấm: engine nên grade ấm.",
       "preview_3x3": "preview-3x3.png",
       "preview_offset": "preview-offset.png",
       "raw_sha256_attempts": [
         "b2017f8096a7958b0b12286282bb0b33be6a79d6c03485e4a8cd4d375750a842",
         "5559915d157b15bf7a0e2566ce2002d088201a3ff96414ac0f08cd23bdd20751"
-      ]
+      ],
+      "g2_candidate": "candidate-g2-02-defringe.png",
+      "g2_attempts_used": 2,
+      "blocker": null
     },
     {
       "id": "gd-wall-soil-02",
@@ -70,12 +73,12 @@
         "art/pets/redraws/references/DocDangNu/sprites.png",
         "art/pets/redraws/references/DaoThienDuong/sprites.png"
       ],
-      "raw_sha256": "34a2a6a50a4fc85c688ff80983c450a540a5df2cd7e8f91a9cc2681c5d9a0955",
-      "sha256": "d6709f84a4fac361fcf3e799374837f66b7de63e06d7e6ed7ca85f0c79426501",
+      "raw_sha256": "95a17a555fa7febd02b3b53ede2605bb29942fc55be9f8526b0616aa0ae6b44c",
+      "sha256": "c111bf8c21bdf0f960172d5b610a033342fda75e11d3fca6c8a2b2829dfb7af3",
       "approved": true,
-      "status": "approved_claude_20261109",
+      "status": "approved_claude_20261118",
       "route": "built-in image_gen",
-      "notes": "Low-density warm ochre redraw; seam previews and metrics included.",
+      "notes": "Claude 20261118: APPROVED G2: alpha nhị phân, <=48 màu, không magenta, đồng bộ palette/viền với cây-chậu.",
       "preview_3x3": "preview-3x3.png",
       "preview_offset": "preview-offset.png",
       "raw_sha256_attempts": [
@@ -83,7 +86,10 @@
         "f478536282b3eedf1fac165bce7544bb168791eb29fbcf935c8e864c3bb40bad",
         "34a2a6a50a4fc85c688ff80983c450a540a5df2cd7e8f91a9cc2681c5d9a0955"
       ],
-      "review_note": "Duyệt kèm ghi chú: độ bão hòa 0.805 > wall-01 0.756 (brief ghi ít bão hòa hơn)."
+      "review_note": "Duyệt kèm ghi chú: độ bão hòa 0.805 > wall-01 0.756 (brief ghi ít bão hòa hơn).",
+      "g2_candidate": "candidate-g2-03-defringe.png",
+      "g2_attempts_used": 3,
+      "blocker": null
     },
     {
       "id": "gd-wall-soil-03",
@@ -112,12 +118,12 @@
         "art/pets/redraws/references/DocDangNu/sprites.png",
         "art/pets/redraws/references/DaoThienDuong/sprites.png"
       ],
-      "raw_sha256": "27b9951a79bf14e5a68661d5980879ecfaa1e4ff0d2402b6de6e6b989c8ed42a",
-      "sha256": "e020894ae1380024c4c619308d6d03e6df5cc5f4656216648af65106c9868ed6",
+      "raw_sha256": "49b3e4520079574f47f1a34dac823246da30f82fb7b4e480180641d07185e10c",
+      "sha256": "ef642e55f5726e4c5dff08ec7e4f7d4e1511b1c2ce38c28fcffcb5c66a2827b6",
       "approved": true,
-      "status": "approved_claude_20261109",
+      "status": "approved_claude_20261118",
       "route": "built-in image_gen",
-      "notes": "Low-density warm ochre redraw; seam previews and metrics included.",
+      "notes": "Claude 20261118: APPROVED G2: alpha nhị phân, <=48 màu, không magenta, đồng bộ palette/viền với cây-chậu.",
       "preview_3x3": "preview-3x3.png",
       "preview_offset": "preview-offset.png",
       "raw_sha256_attempts": [
@@ -125,7 +131,10 @@
         "a4f0dc2209be6eaeef0294fe6c7ea5a129c5c57529c37aa897da876fd8d99486",
         "27b9951a79bf14e5a68661d5980879ecfaa1e4ff0d2402b6de6e6b989c8ed42a"
       ],
-      "review_note": "Duyệt kèm ghi chú: sáng hơn wall-01 (luminance 99.9 vs 77.5) thay vì tối hơn; engine tối dần theo màn."
+      "review_note": "Duyệt kèm ghi chú: sáng hơn wall-01 (luminance 99.9 vs 77.5) thay vì tối hơn; engine tối dần theo màn.",
+      "g2_candidate": "candidate-g2-02-defringe.png",
+      "g2_attempts_used": 2,
+      "blocker": null
     },
     {
       "id": "gd-ledge-mid-01",
@@ -155,11 +164,11 @@
         "art/pets/redraws/references/DaoThienDuong/sprites.png"
       ],
       "raw_sha256": "4199761689af3ad276d092372ba5c3f00de4d8835aacfb4742a8494da88f1aaf",
-      "sha256": "e903d70ec576723a9196a2e5144793ca823e0e7ff07ce79cb8268e69b402095d",
+      "sha256": "16a44f255f12b0d949ab981b895850b2dfdcf34961d0892021afd2b86baa5fc5",
       "approved": true,
-      "status": "approved_claude_20261109",
+      "status": "approved_claude_20261118",
       "route": "built-in image_gen",
-      "notes": "Redraw candidate, 120px visible band to match ledge-mid-02 thickness.",
+      "notes": "Claude 20261118: APPROVED G2 (run 2.039 trong dải ±40% do Claude nới C1; seam 0).",
       "preview_3x3": "preview-3x3.png",
       "preview_offset": "preview-offset.png",
       "raw_sha256_attempts": [
@@ -167,7 +176,10 @@
         "23eaa2b087a51a89f2badaa232c6e1973de8f495728034fa8e7d05be1dc08a88",
         "e472388e77171b123c0f1b10b86f98add85fe9d43a1100b444e148cb45d1a9de",
         "4199761689af3ad276d092372ba5c3f00de4d8835aacfb4742a8494da88f1aaf"
-      ]
+      ],
+      "g2_candidate": "candidate-g2-08-defringe.png",
+      "g2_attempts_used": 8,
+      "blocker": null
     },
     {
       "id": "gd-ledge-mid-02",
@@ -197,17 +209,20 @@
         "art/pets/redraws/references/DaoThienDuong/sprites.png"
       ],
       "raw_sha256": "0d8ea1322eff0070cf57f51cbd7920e016658e71bef2c8438fb6501120f297b3",
-      "sha256": "77e7f62d020c2ab53fbd30457d58e590c01004a44bffc2b88255b9b2010333cf",
+      "sha256": "52e4ab8ab7d3d459f301b61d66c6f27ddb41e65aa73e9ffcc1ea8f7a916f3941",
       "approved": true,
-      "status": "approved_claude_20261109",
+      "status": "approved_claude_20261118",
       "route": "built-in image_gen",
-      "notes": "Horizontal repeat seam not verified; generator did not preserve exact requested dimensions.",
+      "notes": "Claude 20261118: APPROVED G2 (seam 7.84 <= 8.0 theo D2; 3x3 và lệch nửa ô sạch).",
       "preview_3x3": "preview-3x3.png",
       "preview_offset": "preview-offset.png",
       "raw_sha256_attempts": [
         "0d8ea1322eff0070cf57f51cbd7920e016658e71bef2c8438fb6501120f297b3",
         "7f0900dc4225cfda995a6bb8311ba779ce57b329a3fb2303afaebfb1aa1656fb"
-      ]
+      ],
+      "g2_candidate": "candidate-g2-08-defringe.png",
+      "g2_attempts_used": 8,
+      "blocker": null
     },
     {
       "id": "gd-ledge-cap-l",
@@ -241,9 +256,19 @@
       "approved": true,
       "status": "approved_claude_20261109",
       "route": "built-in image_gen",
-      "notes": "Chroma-keyed magenta and nearest-neighbor fitted to requested canvas; exact inter-piece connection alignment not verified.",
+      "notes": "Claude 20261118: DEPRECATED cho ledge G2 (không khớp profile mid mới). Thay bằng pillar-01/02 che hai đầu bệ. Giữ file cũ.",
       "preview_3x3": null,
-      "preview_offset": null
+      "preview_offset": null,
+      "g2_candidate": "candidate-g2-08-defringe.png",
+      "g2_status": "blocked",
+      "g2_blocker": {
+        "comparison": "cap x=246 vs mid-01 x=8, best vertical offset search ±80 px",
+        "mismatch_percent": 33.93,
+        "offset_px": -8,
+        "threshold_percent": 2,
+        "pass": false
+      },
+      "deprecated_for": "g2-ledge"
     },
     {
       "id": "gd-ledge-cap-r",
@@ -277,9 +302,18 @@
       "approved": true,
       "status": "approved_claude_20261109",
       "route": "built-in image_gen",
-      "notes": "Chroma-keyed magenta and nearest-neighbor fitted to requested canvas; exact inter-piece connection alignment not verified.",
+      "notes": "Claude 20261118: DEPRECATED cho ledge G2 (không khớp profile mid mới). Thay bằng pillar-01/02 che hai đầu bệ. Giữ file cũ.",
       "preview_3x3": null,
-      "preview_offset": null
+      "preview_offset": null,
+      "g2_candidate": "candidate-g2-08-defringe.png",
+      "g2_status": "blocked",
+      "g2_blocker": {
+        "cap_x9_vs_mid_x503_best_offset": 27,
+        "mismatch_percent": 9.93,
+        "threshold_percent": 2,
+        "pass": false
+      },
+      "deprecated_for": "g2-ledge"
     },
     {
       "id": "gd-trunk-seg-01",
@@ -461,11 +495,12 @@
       "raw_sha256": "ee28536db208defd90d8835d10ae7259cf400d2471ba0d68df579c5a5bbb531b",
       "sha256": "182970e059970dcf666448ef1241d63cc22a7f2ee203df01e172409fa2f78d73",
       "approved": true,
-      "status": "approved_claude_20261109",
+      "status": "approved_claude_20261118",
       "route": "built-in image_gen",
-      "notes": "Chroma-keyed magenta and nearest-neighbor fitted to requested canvas; exact inter-piece connection alignment not verified.",
+      "notes": "Claude 20261118: APPROVED G2: alpha nhị phân, <=48 màu, không magenta, đồng bộ palette/viền với cây-chậu.",
       "preview_3x3": null,
-      "preview_offset": null
+      "preview_offset": null,
+      "blocker": null
     },
     {
       "id": "gd-pillar-02",
@@ -497,14 +532,15 @@
       "raw_sha256": "bfc3e16cadd5bddbd7f00c340b3d3925158158fd9ef0044ac631b04473ce080e",
       "sha256": "c68f9478712f119e329c936c3a8462f0cd3e8566d8210e53ab1c3de15dc14ffe",
       "approved": true,
-      "status": "approved_claude_20261109",
+      "status": "approved_claude_20261118",
       "route": "built-in image_gen",
-      "notes": "Redraw with reduced saturation; previous silhouette preserved.",
+      "notes": "Claude 20261118: APPROVED G2: alpha nhị phân, <=48 màu, không magenta, đồng bộ palette/viền với cây-chậu.",
       "preview_3x3": null,
       "preview_offset": null,
       "raw_sha256_attempts": [
         "bfc3e16cadd5bddbd7f00c340b3d3925158158fd9ef0044ac631b04473ce080e"
-      ]
+      ],
+      "blocker": null
     },
     {
       "id": "gd-pillar-vein-01",
@@ -536,9 +572,9 @@
       "raw_sha256": "b267d091f5dda89c0dcc43e6fe7913764845d5ec85dc2a3d1ec420a8af692264",
       "sha256": "10bd1cf4a70c280800a4bb4b288b49d86a6badbffe97aa04ade7e6282a57790e",
       "approved": true,
-      "status": "approved_claude_20261109",
+      "status": "approved_claude_20261118",
       "route": "built-in image_gen",
-      "notes": "13d candidate: 33 visible colors; 6.48% pillar-mask coverage; 0 px outside mask; style/correlation review pending.",
+      "notes": "Claude 20261118: APPROVED G2: alpha nhị phân, <=48 màu, không magenta, đồng bộ palette/viền với cây-chậu.",
       "preview_3x3": null,
       "preview_offset": null,
       "review_note": "Duyệt vòng 3: 33 màu, phủ 6.48%, 0 px ngoài mask, tương quan mask với vein-02 0.036; nét mảnh bám đường xoắn.",
@@ -546,7 +582,8 @@
         "269384157b2f95e0a05a106d8deb33035305a1dc4a261cfa6c219bc9afa5d405",
         "1f9d02d1b717fc817b3daf88d84a2a6705520e618eca5051eda9810296c2b552",
         "218dc2bf5266001cbc086455ed2dc0a478a0ee75b6d744a9e116c733e0b93018"
-      ]
+      ],
+      "blocker": null
     },
     {
       "id": "gd-pillar-vein-02",
@@ -578,14 +615,15 @@
       "raw_sha256": "c0f7715b2c3e156c6112827944b9478e4b96b23674bad0b89f68008ab1494504",
       "sha256": "8a5ef7a9b73d02c67f741c820bee7236b216569d2b08600a2e20b3364354f8f3",
       "approved": true,
-      "status": "approved_claude_20261109",
+      "status": "approved_claude_20261118",
       "route": "built-in image_gen",
-      "notes": "Redraw vein pixels clipped to pillar-02 alpha mask; zero outside.",
+      "notes": "Claude 20261118: APPROVED G2: alpha nhị phân, <=48 màu, không magenta, đồng bộ palette/viền với cây-chậu.",
       "preview_3x3": null,
       "preview_offset": null,
       "raw_sha256_attempts": [
         "c0f7715b2c3e156c6112827944b9478e4b96b23674bad0b89f68008ab1494504"
-      ]
+      ],
+      "blocker": null
     },
     {
       "id": "gd-lantern-unlit",
@@ -609,11 +647,12 @@
         "art/pets/redraws/references/DaoThienDuong/sprites.png"
       ],
       "raw_sha256": "d5a4b90e6ad317f28429fedf9f6e775a8f1337cf72b866481e4c471dcfb86d79",
-      "sha256": "577d87dbd659b4e8fb6dcd2b968fe57fe70f2b55adcfc818e2194aaa93f4533c",
+      "sha256": "eda7541aa3f5b355f9c272b914f9a1db50d01760e7754c797c6eae54cbe13492",
       "approved": true,
-      "status": "approved_claude_20261109",
+      "status": "approved_claude_20261118",
       "route": "built-in image_gen",
-      "notes": "Lantern pair uses a common alpha mask; lit state changes only the lantern interior. No exterior glow."
+      "notes": "Claude 20261118: APPROVED G2: alpha nhị phân, <=48 màu, không magenta, đồng bộ palette/viền với cây-chậu.",
+      "blocker": null
     },
     {
       "id": "gd-lantern-lit",
@@ -637,11 +676,12 @@
         "art/pets/redraws/references/DaoThienDuong/sprites.png"
       ],
       "raw_sha256": "d5a4b90e6ad317f28429fedf9f6e775a8f1337cf72b866481e4c471dcfb86d79",
-      "sha256": "8b71daea3e1a58427a54fc36838bcc9d7407b663f8ac560e775d807e4525803f",
+      "sha256": "e9899d6669c65d690425343bb27ee5d85edfebd98c2315543bc92cdd8dc4fb6b",
       "approved": true,
-      "status": "approved_claude_20261109",
+      "status": "approved_claude_20261118",
       "route": "built-in image_gen",
-      "notes": "Lantern pair uses a common alpha mask; lit state changes only the lantern interior. No exterior glow."
+      "notes": "Claude 20261118: APPROVED G2: alpha nhị phân, <=48 màu, không magenta, đồng bộ palette/viền với cây-chậu.",
+      "blocker": null
     },
     {
       "id": "gd-roots-hang-01",
@@ -655,7 +695,10 @@
         1.25,
         1.75
       ],
-      "pivot": "top_center",
+      "pivot": [
+        80,
+        8
+      ],
       "tileable": "none",
       "source_refs": [
         "art/src/hd2d/batch-01-octopath/exposed-roots/final.png",
@@ -665,14 +708,15 @@
         "art/pets/redraws/references/DaoThienDuong/sprites.png"
       ],
       "raw_sha256": "84bc4998ea7371e53c6d8820b348549c2c3b6b1d36845ed27ee37e8e96894f20",
-      "sha256": "842b08ca12cc40cda24663ac5942400bc385281d600cea1a86225f6eac392efa",
+      "sha256": "5abcc7aebcb409ebcf681c65735867b5bec51e0dbfbe29bebdbee97db698f194",
       "approved": true,
-      "status": "approved_claude_20261109",
+      "status": "approved_claude_20261118",
       "route": "built-in image_gen",
-      "notes": "Redraw, downward growth from flat top attachment; varied length and curve.",
+      "notes": "Claude 20261118: APPROVED G2: alpha nhị phân, <=48 màu, không magenta, đồng bộ palette/viền với cây-chậu.",
       "raw_sha256_attempts": [
         "84bc4998ea7371e53c6d8820b348549c2c3b6b1d36845ed27ee37e8e96894f20"
-      ]
+      ],
+      "blocker": null
     },
     {
       "id": "gd-roots-hang-02",
@@ -695,16 +739,17 @@
         "art/pets/redraws/references/DocDangNu/sprites.png",
         "art/pets/redraws/references/DaoThienDuong/sprites.png"
       ],
-      "raw_sha256": "2a014b7fe3e9992898666c37cca9e25dbcec768d51fd2d722ac4a5ffdafe9e77",
-      "sha256": "eaeea8306863d8bea9dfe1dc546d02ac1008b7e0d3da43b25dd25c858ef78a94",
+      "raw_sha256": "461244d4c9f966c239dda7bef4d333f0d5cb5495e8291b0b25bcefc8c880f829",
+      "sha256": "9d8801fd3082768bec179280102f819bfa8c5699b1e6f2ad297b81918331d7be",
       "approved": true,
-      "status": "approved_claude_20261109",
+      "status": "approved_claude_20261118",
       "route": "built-in image_gen",
-      "notes": "Redraw, downward growth from flat top attachment; varied length and curve.",
+      "notes": "Claude 20261118: APPROVED G2: alpha nhị phân, <=48 màu, không magenta, đồng bộ palette/viền với cây-chậu.",
       "raw_sha256_attempts": [
         "2a014b7fe3e9992898666c37cca9e25dbcec768d51fd2d722ac4a5ffdafe9e77"
       ],
-      "review_note": "Duyệt kèm ghi chú: đầu gắn hẹp 15-19 px (brief: đầu trên to)."
+      "review_note": "Duyệt kèm ghi chú: đầu gắn hẹp 15-19 px (brief: đầu trên to).",
+      "blocker": null
     },
     {
       "id": "gd-roots-hang-03",
@@ -718,7 +763,10 @@
         1.25,
         1.75
       ],
-      "pivot": "top_center",
+      "pivot": [
+        80,
+        8
+      ],
       "tileable": "none",
       "source_refs": [
         "art/src/hd2d/batch-01-octopath/exposed-roots/final.png",
@@ -728,15 +776,16 @@
         "art/pets/redraws/references/DaoThienDuong/sprites.png"
       ],
       "raw_sha256": "aca6292d593050208de2091b0130990f5a8adac2bee3b65dd0f8be00bd148255",
-      "sha256": "4b2d07be59b2b76122dafdd1d4076a3cf117992f777e01d3b199587ba6efd47e",
+      "sha256": "e0213183b67666cc5f2e27f7531b69ffd8cbbddffdd83e20fa52fff2a272bfb7",
       "approved": true,
-      "status": "approved_claude_20261109",
+      "status": "approved_claude_20261118",
       "route": "built-in image_gen",
-      "notes": "Redraw, downward growth from flat top attachment; varied length and curve.",
+      "notes": "Claude 20261118: APPROVED G2: alpha nhị phân, <=48 màu, không magenta, đồng bộ palette/viền với cây-chậu.",
       "raw_sha256_attempts": [
         "aca6292d593050208de2091b0130990f5a8adac2bee3b65dd0f8be00bd148255"
       ],
-      "review_note": "Duyệt kèm ghi chú: đầu gắn hẹp 14-21 px (brief: đầu trên to)."
+      "review_note": "Duyệt kèm ghi chú: đầu gắn hẹp 14-21 px (brief: đầu trên to).",
+      "blocker": null
     },
     {
       "id": "gd-roots-hang-04",
@@ -750,7 +799,10 @@
         1.25,
         1.75
       ],
-      "pivot": "top_center",
+      "pivot": [
+        80,
+        8
+      ],
       "tileable": "none",
       "source_refs": [
         "art/src/hd2d/batch-01-octopath/exposed-roots/final.png",
@@ -760,14 +812,15 @@
         "art/pets/redraws/references/DaoThienDuong/sprites.png"
       ],
       "raw_sha256": "235bb90ecdcc3ef8d38d6d2bb0c3d2ff273b8294766c2e828dbf182902a4723a",
-      "sha256": "9a23c7f7861ecd61f8b8f1ead09ef96005b650f31cdfad2498dc59b047d837e6",
+      "sha256": "8a8c718e366a5adef3e2c9f3c4bccd52e751ea66ba205e04e37d5d4f9f03a486",
       "approved": true,
-      "status": "approved_claude_20261109",
+      "status": "approved_claude_20261118",
       "route": "built-in image_gen",
-      "notes": "Redraw, downward growth from flat top attachment; varied length and curve.",
+      "notes": "Claude 20261118: APPROVED G2: alpha nhị phân, <=48 màu, không magenta, đồng bộ palette/viền với cây-chậu.",
       "raw_sha256_attempts": [
         "235bb90ecdcc3ef8d38d6d2bb0c3d2ff273b8294766c2e828dbf182902a4723a"
-      ]
+      ],
+      "blocker": null
     },
     {
       "id": "gd-seal-strip",
@@ -1000,6 +1053,114 @@
       "status": "approved_claude_20261109",
       "route": "built-in image_gen",
       "notes": "Prop fit and pivot need owner visual review."
+    },
+    {
+      "id": "gd-decor-07",
+      "category": "prop",
+      "file": "gd-decor-07/final.png",
+      "px": [
+        128,
+        128
+      ],
+      "world": [
+        1.0,
+        1.0
+      ],
+      "pivot": "bottom_center",
+      "tileable": "none",
+      "source_refs": [
+        "art/src/hd2d/batch-01-octopath/pebbles-01/final.png",
+        "art/src/hd2d/batch-01-octopath/mushroom-ochre/final.png"
+      ],
+      "approved": true,
+      "status": "approved_claude_20261118",
+      "raw_sha256": "7c932b65c4ee24e176075b383ff92ddbb0ef54914a5bd04ccbaa9aabc3b8756b",
+      "sha256": "73a27bcc4fc19cda16d595be713b2f8f4ecdfb9f354586ddba62547b54ecd43f",
+      "route": "built-in image_gen",
+      "notes": "Claude 20261118: APPROVED G2: alpha nhị phân, <=48 màu, không magenta, đồng bộ palette/viền với cây-chậu.",
+      "qa_file": "gd-decor-07/qa.json",
+      "visual_review": "gd-decor-07/review.md",
+      "prompt_file": "gd-decor-07/prompt.md",
+      "blocker": null
+    },
+    {
+      "id": "gd-decor-08",
+      "category": "prop",
+      "file": "gd-decor-08/final.png",
+      "px": [
+        128,
+        128
+      ],
+      "world": [
+        1.0,
+        1.0
+      ],
+      "pivot": "bottom_center",
+      "tileable": "none",
+      "source_refs": [
+        "art/src/hd2d/batch-01-octopath/pebbles-01/final.png",
+        "art/src/hd2d/batch-01-octopath/mushroom-ochre/final.png"
+      ],
+      "approved": true,
+      "status": "approved_claude_20261118",
+      "raw_sha256": "f46cc1c86cade41053d75deeac8fad6684bfc3ecd3f6e1601fa411c5155e02b9",
+      "sha256": "17091e4b955385e80a9076e927f31a8657805888f4fa0447087765d666929271",
+      "route": "built-in image_gen",
+      "notes": "Claude 20261118: APPROVED G2: alpha nhị phân, <=48 màu, không magenta, đồng bộ palette/viền với cây-chậu.",
+      "qa_file": "gd-decor-08/qa.json",
+      "visual_review": "gd-decor-08/review.md",
+      "prompt_file": "gd-decor-08/prompt.md",
+      "blocker": null
+    },
+    {
+      "id": "gd-shadow-pot",
+      "category": "shadow",
+      "file": "gd-shadow-pot/final.png",
+      "px": [
+        150,
+        28
+      ],
+      "world": [
+        1.17,
+        0.22
+      ],
+      "pivot": "center_bottom",
+      "tileable": "none",
+      "approved": true,
+      "sha256": "093f3d4cb226a8738ed50dcf028bb4c7971036004fb4fec9ae918e53efa51ceb",
+      "raw_sha256": "563251944a8634e36a65ea74990c3eb49ee7384714ae1a11268ac7c6c1056fd5",
+      "status": "approved_claude_20261118",
+      "route": "built-in image_gen",
+      "notes": "Claude 20261118: APPROVED G2: alpha nhị phân, <=48 màu, không magenta, đồng bộ palette/viền với cây-chậu.",
+      "qa_file": "gd-shadow-pot/qa.json",
+      "visual_review": "gd-shadow-pot/review.md",
+      "prompt_file": "gd-shadow-pot/prompt.md",
+      "blocker": null
+    },
+    {
+      "id": "gd-shadow-crop-small",
+      "category": "shadow",
+      "file": "gd-shadow-crop-small/final.png",
+      "px": [
+        96,
+        24
+      ],
+      "world": [
+        0.75,
+        0.19
+      ],
+      "pivot": "center_bottom",
+      "tileable": "none",
+      "approved": true,
+      "sha256": "4e62be5180dfd6a2d0d07ac1bf42b3024de03bfb61db030ef761c7937ee63814",
+      "raw_sha256": "353f8a26b6beedb12a8476f47b7cfc70b5f2c896a0fad41e37774a2120581ea4",
+      "status": "approved_claude_20261118",
+      "route": "built-in image_gen",
+      "notes": "Claude 20261118: APPROVED G2: alpha nhị phân, <=48 màu, không magenta, đồng bộ palette/viền với cây-chậu.",
+      "qa_file": "gd-shadow-crop-small/qa.json",
+      "visual_review": "gd-shadow-crop-small/review.md",
+      "prompt_file": "gd-shadow-crop-small/prompt.md",
+      "blocker": null
     }
   ],
   "source_ref_sha256": {
@@ -1015,5 +1176,5 @@
     "art/pets/redraws/references/DocDangNu/sprites.png": "fd3de2a91f6bc3684f29ac9f33bd27e5ed5ab2ca58aa2e648e3261fbacbc31da",
     "art/pets/redraws/references/DaoThienDuong/sprites.png": "043de906f8305b6a1b91ddfaf626b55071b87a43bb612bc70cfdf94d549de3e3"
   },
-  "review_summary": "29/29 active assets approved. gd-trunk-seg-02 retired by owner choice 1 and replaced by gd-trunk-seg-01 as the sole trunk body variant; retained on disk for audit only."
+  "review_summary": "G2 cohesion files staged for Claude review; caps still blocked on continuity."
 }

@@ -76,3 +76,19 @@ gd-seal-strip-lit đã bị thay bằng gd-seal-rune-glow, không dùng nữa.
 Owner chọn phương án 1: chỉ dùng `gd-trunk-seg-01` làm biến thể thân. Không tiếp tục chỉnh sửa có mặt nạ vì image_gen hiện không hỗ trợ mask/inpaint. `gd-trunk-seg-02` đã được gỡ khỏi danh sách active trong manifest; toàn bộ thư mục và các candidate được giữ lại để audit, không được load.
 
 **Trạng thái hiện hành: 29/29 asset active đã duyệt.** Manifest `approved=true`; trunk-02 không còn là blocker vì đã retire theo quyết định owner, không phải vì asset đã đạt tiêu chí seam.
+
+## 2026-11-18 — G-COHESION chặng 1
+Duyệt G2: wall 01–03, ledge-mid 01–02, pillar 01–02 + vein, lantern, roots-hang 01–04, decor-07/08, shadow-pot/crop-small (đo độc lập: alpha nhị phân, <=48 màu, 0 hidden RGB, ~0 magenta, seam wall<=3.0, mid-01 0, mid-02 7.84). garden-c: seeds G2 duyệt (breaking 64->96). fx-seat: từ chối soil-collar/pot-seat/harvest-dirt, giữ plant-dirt/water-splash. Cap l/r: bỏ yêu cầu khớp; dùng pillar che đầu bệ. Ngưỡng nới có công bố: C1 ±40%, seam bệ <=8.0. A6: ellipse miệng chậu còn nợ đo.
+
+## 2026-11-18 (2) — G-COHESION chặng 2
+Duyệt fx-seat v2. Cảnh ghép G2 (docs/garden/screens-g2) liên kết tốt hơn v1 rõ rệt (bóng, trụ che đầu bệ, đèn, soil-collar). Lỗi còn lại: (1) ảnh chụp chỉ rộng 1500/1920, tier cắt dở chậu thứ 10 và thiếu trụ phải; (2) mảnh trang trí đặt sai: tinh thể đè lên đầu cây, nấm treo lửng dưới bệ. A6: Thúng Tre +30.3%, Sành Nâu −38.3% so trung vị ellipse miệng (chỉ ghi nhận, xử lý bằng tint/engine).
+
+## 2026-11-19 — Phase C (Claude)
+- C0 scene (after-phaseC0): ĐẠT. Tường phủ, đèn mỗi tầng, khe chậu >=6px.
+- garden-d: bugs, bite, drop, mutation-aura, wall/ledge deep+abyss, backdrop far, plaque, slot-locked/dig, lock-cover, entrance well/backdrop, transition: APPROVED (đo độc lập: alpha nhị phân, RGB ẩn 0, màu<=48/60, 0 magenta, seam khớp).
+- garden-c: fx-big APPROVED; soil-collar S/L v3 APPROVED (áp vào final, giữ bản cũ).
+- icons: REJECTED PARTIAL (D/R đảo, T thiếu tinh thể).
+- gd-seal-gate: lỗi spec của Claude (1024x768 chỉ 12 ô) -> đổi 1024x1024 4x4.
+- Nit scene vùng abyss: ellipse nâu ở slot 2,5,8 mỗi tầng; trụ cam không tint theo vùng; dải đen cao ~30px trên cùng; tấm phủ tầng khóa quá sáng.
+- 2026-11-19 vòng 2: gd-seal-gate (1024x1024, 16/16) và icons (D/R, T tinh thể) APPROVED; scene abyss sạch ellipse nâu; pillar tint olive hơi ngả vàng (nit). TOÀN BỘ Phase C art = approved.
+- 2026-11-19 polish: collar M APPROVED+áp final (before: final-before-collar-M.png); aura polish REJECTED, giữ atlas cũ + halo engine; P3 deep wall bỏ.

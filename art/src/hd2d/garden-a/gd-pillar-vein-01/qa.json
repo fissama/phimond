@@ -4,17 +4,18 @@
     160,
     340
   ],
-  "color_count": 33,
+  "colors": 33,
   "alpha_values": [
     0,
     255
   ],
   "alpha_binary": true,
+  "hidden_rgb_zero": true,
   "alpha_bbox": [
     27,
     18,
-    123,
-    319
+    122,
+    318
   ],
   "alpha_margin_px": [
     27,
@@ -22,15 +23,32 @@
     37,
     21
   ],
-  "source_raw_sha256": "b267d091f5dda89c0dcc43e6fe7913764845d5ec85dc2a3d1ec420a8af692264",
-  "final_sha256": "10bd1cf4a70c280800a4bb4b288b49d86a6badbffe97aa04ade7e6282a57790e",
-  "approved": false,
-  "status": "needs_claude_review",
-  "mechanical_status": "pass_pending_visual_review",
-  "generation_route": "built-in image_gen",
-  "postprocess": "nearest-neighbor resize to 160x340; alpha threshold 16; global palette reduction to max 48 visible colors; transparent RGB normalized",
-  "outside_pillar_pixels": 0,
-  "coverage_of_pillar": 0.06481,
-  "jaccard_mask_vs_vein02": 0.03559,
-  "pearson_mask_correlation_vs_vein02": 0.0357
+  "run_mean": 1.0717791411042945,
+  "C1": {
+    "range": [
+      0.879,
+      2.051
+    ],
+    "pass": true
+  },
+  "C2": {
+    "boundary_luma_lt85_fraction": 0.001749271137026239,
+    "required": 0.85,
+    "pass": null,
+    "note": "not applicable: emissive vein overlay is intentionally contained within pillar mask"
+  },
+  "C6": {
+    "colors_le48": true,
+    "alpha_binary": true,
+    "hidden_rgb_zero": true,
+    "safe_margin_ge8": true
+  },
+  "defringe": {
+    "purple_edge_before": 0,
+    "purple_edge_after": 0,
+    "replaced_pixels": 0,
+    "opaque_color_count_before": 33,
+    "opaque_color_count_after": 33
+  },
+  "status": "ready_for_claude_review"
 }

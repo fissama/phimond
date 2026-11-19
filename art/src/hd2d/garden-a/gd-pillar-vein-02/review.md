@@ -1,14 +1,3 @@
-# gd-pillar-vein-02
+# gd-pillar-vein-02 G2 self-review
 
-Weakest candidate in self-review: sparse/low-color overlay or weak repeat continuity. It remains unapproved and needs Claude review.
-
-
-## Redraw 2026-11-06
-- New imagegen raw preserved in raw-01.png (SHA256 c0f7715b2c3e156c6112827944b9478e4b96b23674bad0b89f68008ab1494504); previous selected raw/final retained as raw-before-redraw-20261106.png and final-before-redraw-20261106.png.
-- Canvas 160×340; foreground colors 47; binary alpha: True. Mechanical failures: [].
-- Pixels outside pillar mask: 0.
-
-
-## Redraw QA 2026-11-06
-- Final: 8a5ef7a9b73d02c67f741c820bee7236b216569d2b08600a2e20b3364354f8f3; raw: c0f7715b2c3e156c6112827944b9478e4b96b23674bad0b89f68008ab1494504; 47 foreground colors; alpha binary=True.
-- Approved=false; owner review required.
+Applied shared defringe to opaque alpha-edge pixels and normalized transparent RGB. Opened 4× dark preview; pixel clusters and silhouette remain intact, no detached magenta fringe visible. C1 run=1.0126 (0.879–2.051); C2=N/A overlay; C6=47 colors, binary alpha, hidden RGB zero, margins=[21, 8, 24, 14]. Defringe 0→0. Previous final retained as final-before-g2.png.

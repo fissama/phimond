@@ -1,0 +1,58 @@
+{
+  "asset_id": "gd-shadow-pot",
+  "source_raw": "art/src/hd2d/garden-a/gd-shadow-pot/raw-g2-02.png",
+  "source_sha256": "563251944a8634e36a65ea74990c3eb49ee7384714ae1a11268ac7c6c1056fd5",
+  "crop_xyxy": [
+    88,
+    240,
+    2084,
+    486
+  ],
+  "padding_px": 0,
+  "size_px": [
+    150,
+    28
+  ],
+  "pivot": "center-bottom; contact shadow centered under anchor",
+  "color_count": 2,
+  "alpha_values": [
+    0,
+    255
+  ],
+  "alpha_binary": true,
+  "hidden_rgb_zero": true,
+  "alpha_bbox": [
+    0,
+    0,
+    149,
+    27
+  ],
+  "run_mean": 1.4265217391304348,
+  "C1": {
+    "range": [
+      0.879,
+      2.051
+    ],
+    "pass": true
+  },
+  "C2": {
+    "boundary_dark_fraction": 1.0,
+    "pass": true,
+    "note": "diagnostic only; shadows excluded from edge-outline group"
+  },
+  "C6": {
+    "colors_le48": true,
+    "alpha_binary": true,
+    "hidden_rgb_zero": true,
+    "safe_margin": "contact shadow fill follows exact target dimensions"
+  },
+  "defringe": {
+    "purple_edge_before": 0,
+    "purple_edge_after": 0,
+    "replaced_pixels": 0,
+    "opaque_color_count_before": 2,
+    "opaque_color_count_after": 2
+  },
+  "status": "ready_for_claude_review",
+  "final_sha256": "093f3d4cb226a8738ed50dcf028bb4c7971036004fb4fec9ae918e53efa51ceb"
+}

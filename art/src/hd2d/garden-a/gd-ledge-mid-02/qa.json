@@ -33,5 +33,119 @@
   "mechanical_status": "needs_claude_review",
   "notes": "Standalone image_gen retry. Repo seam gate threshold used: opposite-edge mean <= max(14, 1.6*adjacent-edge mean). Full 3x3 and offset previews included.",
   "margins_ge_8": false,
-  "mechanical_failures": []
+  "mechanical_failures": [],
+  "g2_attempts": [
+    {
+      "attempt": 1,
+      "raw": "raw-g2-01.png",
+      "candidate": "candidate-g2-01.png",
+      "colors": 27,
+      "C1_run_mean": 1.351477,
+      "C4_seam_x": 1.902778,
+      "visual": "palette below 28-color floor; magenta fringe visible",
+      "pass": false
+    },
+    {
+      "attempt": 2,
+      "raw": "raw-g2-02.png",
+      "candidate": "candidate-g2-02.png",
+      "colors": 39,
+      "C1_run_mean": 1.389782,
+      "C4_seam_x": 6.063492,
+      "visual": "magenta flecks visible at outer and dangling-root edges",
+      "pass": false
+    },
+    {
+      "attempt": 3,
+      "raw": "raw-g2-03.png",
+      "candidate": "candidate-g2-03.png",
+      "colors": 34,
+      "C1_run_mean": 1.407271,
+      "C4_seam_x": 7.573413,
+      "pass": false
+    },
+    {
+      "attempt": 4,
+      "raw": "raw-g2-04.png",
+      "candidate": "candidate-g2-04.png",
+      "colors": 35,
+      "C1_run_mean": 1.412315,
+      "C4_seam_x": 12.970238,
+      "pass": false
+    },
+    {
+      "attempt": 5,
+      "raw": "raw-g2-05.png",
+      "candidate": "candidate-g2-05.png",
+      "colors": 38,
+      "C1_run_mean": 1.444871,
+      "C4_seam_x": 10.968254,
+      "pass": false
+    },
+    {
+      "attempt": 6,
+      "raw": "raw-g2-06.png",
+      "candidate": "candidate-g2-06.png",
+      "colors": 35,
+      "C1_run_mean": 1.423197,
+      "C4_seam_x": 5.384921,
+      "visual": "magenta streak along upper outline and specks at root edges",
+      "pass": false
+    },
+    {
+      "attempt": 7,
+      "raw": "raw-g2-07.png",
+      "candidate": "candidate-g2-07.png",
+      "colors": 36,
+      "C1_run_mean": 1.63711,
+      "C4_seam_x": 6.72619,
+      "pass": false
+    },
+    {
+      "attempt": 8,
+      "raw": "raw-g2-08.png",
+      "candidate": "candidate-g2-08.png",
+      "colors": 36,
+      "C1_run_mean": 1.427927,
+      "C4_seam_x": 7.84127,
+      "pass": false
+    }
+  ],
+  "g2_attempt_08_sha256": {
+    "raw": "60bf1dbe67a9ac381b2ea9a65e819ed41ba082742b0457cc2da1380ed3fbeef3",
+    "candidate": "447dc860b4ce0ea5c591913906c6b97b1aa55954ee41c327e89cc44d0c202542"
+  },
+  "g2_status": "blocked_after_8_attempts",
+  "g2_final": {
+    "source": "candidate-g2-08-defringe.png",
+    "defringe": {
+      "purple_edge_before": 42,
+      "purple_edge_after": 1,
+      "replaced_pixels": 41
+    },
+    "colors": 36,
+    "C1_run_mean": 1.4289316289,
+    "C1_allowed_range": [
+      0.879,
+      2.051
+    ],
+    "C1_pass": true,
+    "C4_seam_x_rgb_mean": 7.8412698413,
+    "C4_allowed_max": 8.0,
+    "C4_pass": true,
+    "alpha_values": [
+      0,
+      255
+    ],
+    "hidden_rgb_nonzero": 0,
+    "visual_dark": "4x opened; no visible magenta/purple fringe",
+    "visual_tile": "3x3 and half-width offset 3x3 opened; no obvious seam line",
+    "approved": false,
+    "run_mean": 1.4289,
+    "seam_x_rgb_mean": 7.8413,
+    "selected_as_final": true,
+    "status": "ready_for_claude_review"
+  },
+  "status": "ready_for_claude_review",
+  "approved": false
 }

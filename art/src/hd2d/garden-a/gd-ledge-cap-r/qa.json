@@ -1,33 +1,47 @@
 {
   "asset_id": "gd-ledge-cap-r",
+  "raw": "raw-g2-08.png",
+  "candidate": "candidate-g2-08-defringe.png",
+  "attempts_used": 8,
   "size_px": [
-    192,
+    256,
     176
   ],
-  "color_count": 47,
-  "alpha_values": [
-    0,
-    255
-  ],
+  "colors": 46,
   "alpha_binary": true,
   "alpha_bbox": [
     8,
-    21,
-    184,
-    154
+    14,
+    246,
+    161
   ],
   "alpha_margin_px": [
     8,
-    21,
-    8,
-    22
+    14,
+    9,
+    14
   ],
-  "margins_ge_8": true,
-  "tileable_claim": "false",
-  "seam_test": "not_applicable",
-  "mechanical_status": "needs_claude_review",
-  "notes": "Chroma-keyed magenta and nearest-neighbor fitted to requested canvas; exact inter-piece connection alignment not verified.",
-  "key_residue_pixels": 0,
-  "mechanical_failures": [],
-  "tileable": "false"
+  "defringe": {
+    "purple_edge_before": 0,
+    "purple_edge_after": 0,
+    "replaced_pixels": 0,
+    "opaque_color_count_before": 46,
+    "opaque_color_count_after": 46
+  },
+  "join_profile": {
+    "cap_x9_vs_mid_x503_best_offset": 27,
+    "mismatch_percent": 9.93,
+    "threshold_percent": 2,
+    "pass": false
+  },
+  "status": "blocked",
+  "visual_review": "4x dark view reviewed; no obvious detached magenta remains; ledge thickness/profile at left join still differs from mid-01.",
+  "composition_experiment": {
+    "method": "replace 16px join band with a wrapped crop from gd-ledge-mid-01 plus existing cap body",
+    "colors_before_palette_limit": 83,
+    "C2_dark_boundary_fraction": 0.4851,
+    "C2_required": 0.85,
+    "C2_pass": false,
+    "visual_review": "4x dark inspected; visible rectangular join band, rejected and not promoted."
+  }
 }

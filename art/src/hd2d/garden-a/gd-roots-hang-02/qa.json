@@ -1,40 +1,65 @@
 {
   "asset_id": "gd-roots-hang-02",
+  "source_raw": "art/src/hd2d/garden-a/gd-roots-hang-02/raw-g2-02.png",
+  "source_sha256": "461244d4c9f966c239dda7bef4d333f0d5cb5495e8291b0b25bcefc8c880f829",
+  "source_bbox": [
+    156,
+    116,
+    891,
+    1375
+  ],
+  "attempts_used": 2,
   "size_px": [
     160,
     224
   ],
-  "color_count": 47,
+  "colors": 45,
   "alpha_values": [
     0,
     255
   ],
   "alpha_binary": true,
+  "hidden_rgb_zero": true,
   "alpha_bbox": [
-    23,
-    0,
-    137,
-    185
+    19,
+    8,
+    139,
+    215
   ],
   "alpha_margin_px": [
-    23,
-    0,
-    23,
-    39
+    19,
+    8,
+    20,
+    8
   ],
-  "seam_delta_rgb_mean": {
-    "x": 0.0,
-    "y": 0.0
+  "run_mean": 1.21724333522405,
+  "C1": {
+    "range": [
+      0.879,
+      2.051
+    ],
+    "pass": true
   },
-  "source_raw_sha256": "2a014b7fe3e9992898666c37cca9e25dbcec768d51fd2d722ac4a5ffdafe9e77",
-  "final_sha256": "eaeea8306863d8bea9dfe1dc546d02ac1008b7e0d3da43b25dd25c858ef78a94",
-  "approved": false,
-  "status": "needs_claude_review",
-  "mechanical_status": "needs_claude_review",
-  "visual_review": "pending_owner_review",
-  "mechanical_failures": [],
-  "attachment_top_row_opaque_pixels": 0,
-  "attachment_top_8_rows_full_profile": false,
-  "attachment_top_8_rows_common_flat_width_px": 15,
-  "attachment_top_8_rows_profile_pass": true
+  "C2": {
+    "boundary_luma_lt85_fraction": 0.960887332165791,
+    "required": 0.85,
+    "pass": true,
+    "boundary_pixels": 1713
+  },
+  "C6": {
+    "colors_le48": true,
+    "alpha_binary": true,
+    "hidden_rgb_zero": true,
+    "safe_margin_ge8": true
+  },
+  "defringe": {
+    "purple_edge_before": 0,
+    "purple_edge_after": 0,
+    "replaced_pixels": 0,
+    "opaque_color_count_before": 45,
+    "opaque_color_count_after": 45
+  },
+  "status": "ready_for_claude_review",
+  "visual_review": "4x dark inspected: clean silhouette, no isolated magenta; thick branching root cluster retained.",
+  "final_sha256": "9d8801fd3082768bec179280102f819bfa8c5699b1e6f2ad297b81918331d7be"
 }

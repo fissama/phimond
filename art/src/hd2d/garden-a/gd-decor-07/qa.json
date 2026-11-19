@@ -1,0 +1,64 @@
+{
+  "asset_id": "gd-decor-07",
+  "raw": "art/src/hd2d/garden-a/gd-g2-mushroom/raw-g2-04.png",
+  "crop_xyxy": [
+    218,
+    185,
+    979,
+    1008
+  ],
+  "attempts_used": 4,
+  "size_px": [
+    128,
+    128
+  ],
+  "processing": "largest connected component; magenta chroma-key before and after palette reduction; nearest-neighbor scaling; adaptive palette reduction; defringe from garden-b/tools/defringe.py; hidden RGB zero",
+  "colors": 47,
+  "alpha_values": [
+    0,
+    255
+  ],
+  "alpha_binary": true,
+  "alpha_bbox": [
+    12,
+    8,
+    115,
+    119
+  ],
+  "alpha_margin_px": [
+    12,
+    8,
+    12,
+    8
+  ],
+  "run_mean": 1.4825777444735857,
+  "C1": {
+    "range": [
+      0.879,
+      2.051
+    ],
+    "pass": true
+  },
+  "C2": {
+    "boundary_luma_lt85_fraction": 1.0,
+    "required": 0.85,
+    "pass": true,
+    "boundary_pixels": 654
+  },
+  "C6": {
+    "colors_le48": true,
+    "alpha_binary": true,
+    "hidden_rgb_zero": true,
+    "safe_margin_ge8": true
+  },
+  "defringe": {
+    "purple_edge_before": 0,
+    "purple_edge_after": 0,
+    "replaced_pixels": 0,
+    "opaque_color_count_before": 47,
+    "opaque_color_count_after": 47
+  },
+  "raw_sha256": "7c932b65c4ee24e176075b383ff92ddbb0ef54914a5bd04ccbaa9aabc3b8756b",
+  "final_sha256": "73a27bcc4fc19cda16d595be713b2f8f4ecdfb9f354586ddba62547b54ecd43f",
+  "status": "ready_for_claude_review"
+}

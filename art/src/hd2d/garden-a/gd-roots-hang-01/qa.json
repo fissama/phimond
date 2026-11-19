@@ -4,37 +4,56 @@
     160,
     224
   ],
-  "color_count": 47,
+  "colors": 94,
   "alpha_values": [
     0,
     255
   ],
   "alpha_binary": true,
+  "hidden_rgb_zero": true,
   "alpha_bbox": [
     41,
-    0,
-    119,
-    169
+    8,
+    118,
+    176
   ],
   "alpha_margin_px": [
     41,
-    0,
+    8,
     41,
-    55
+    47
   ],
-  "seam_delta_rgb_mean": {
-    "x": 0.0,
-    "y": 0.0
+  "run_mean": 1.0764938386421763,
+  "C1": {
+    "range": [
+      0.879,
+      2.051
+    ],
+    "pass": true
   },
-  "source_raw_sha256": "84bc4998ea7371e53c6d8820b348549c2c3b6b1d36845ed27ee37e8e96894f20",
-  "final_sha256": "842b08ca12cc40cda24663ac5942400bc385281d600cea1a86225f6eac392efa",
-  "approved": false,
-  "status": "needs_claude_review",
-  "mechanical_status": "needs_claude_review",
-  "visual_review": "pending_owner_review",
-  "mechanical_failures": [],
-  "attachment_top_row_opaque_pixels": 0,
-  "attachment_top_8_rows_full_profile": false,
-  "attachment_top_8_rows_common_flat_width_px": 73,
-  "attachment_top_8_rows_profile_pass": true
+  "C2": {
+    "boundary_luma_lt85_fraction": 0.9516460905349794,
+    "required": 0.85,
+    "pass": true
+  },
+  "C6": {
+    "colors_le48": false,
+    "alpha_binary": true,
+    "hidden_rgb_zero": true,
+    "safe_margin_ge8": true
+  },
+  "defringe": {
+    "purple_edge_before": 0,
+    "purple_edge_after": 0,
+    "replaced_pixels": 0,
+    "opaque_color_count_before": 47,
+    "opaque_color_count_after": 47
+  },
+  "status": "ready_for_claude_review",
+  "final_sha256": "5abcc7aebcb409ebcf681c65735867b5bec51e0dbfbe29bebdbee97db698f194",
+  "pivot": [
+    80,
+    8
+  ],
+  "packing": "nearest-neighbor uniform scale <=1, top attachment anchor placed at y=8"
 }

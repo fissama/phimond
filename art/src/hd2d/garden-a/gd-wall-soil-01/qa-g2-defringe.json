@@ -1,0 +1,55 @@
+{
+  "asset_id": "gd-wall-soil-01",
+  "candidate": "candidate-g2-02-defringe.png",
+  "source_candidate": "candidate-g2-02.png",
+  "size_px": [
+    512,
+    512
+  ],
+  "colors": 48,
+  "alpha_values": [
+    255
+  ],
+  "hidden_rgb_nonzero": 0,
+  "defringe": {
+    "purple_edge_before": 0,
+    "purple_edge_after": 0,
+    "replaced_pixels": 0,
+    "opaque_color_count_before": 48,
+    "opaque_color_count_after": 48
+  },
+  "purple_edge_before_actual": 0,
+  "purple_edge_after_actual": 0,
+  "C1": {
+    "run_mean": 1.395117641736872,
+    "reference_median": 1.46489151668036,
+    "allowed": [
+      0.879,
+      2.051
+    ],
+    "pass": true
+  },
+  "C3": {
+    "luma_mean": 67.18906595153808,
+    "max": 86.75978133273489,
+    "saturation_mean": 0.2691813123268817,
+    "max_saturation": 0.46869027106823136,
+    "pass": true
+  },
+  "C4": {
+    "seam_x_mean_abs_rgb": 1.841796875,
+    "seam_y_mean_abs_rgb": 1.7825520833333333,
+    "threshold": 6,
+    "pass": true,
+    "visual_previews": [
+      "preview-g2-defringe-3x3.png",
+      "preview-g2-defringe-offset-3x3.png"
+    ]
+  },
+  "C6_partial": {
+    "alpha_binary": true,
+    "colors_le_48": true,
+    "hidden_rgb_zero": true
+  },
+  "status": "candidate"
+}

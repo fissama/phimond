@@ -34,11 +34,47 @@
   "source_raw_sha256": "27b9951a79bf14e5a68661d5980879ecfaa1e4ff0d2402b6de6e6b989c8ed42a",
   "final_sha256": "e020894ae1380024c4c619308d6d03e6df5cc5f4656216648af65106c9868ed6",
   "approved": false,
-  "status": "needs_claude_review",
+  "status": "ready_for_claude_review",
   "mechanical_status": "needs_claude_review",
   "visual_review": "pending_owner_review",
   "mechanical_failures": [],
   "tileable": "xy",
   "tile_seam_status": "pending_visual_and_gate",
-  "seam_status": "pass"
+  "seam_status": "pass",
+  "hidden_rgb_nonzero": 0,
+  "C1": {
+    "horizontal_run_mean": 1.2939184686841365,
+    "reference_median": 1.46489151668036,
+    "allowed": [
+      0.879,
+      2.051
+    ],
+    "pass": true
+  },
+  "C3": {
+    "luminance_mean": 44.740045116424554,
+    "max_luminance": 86.75978133273489,
+    "saturation_mean": 0.30956902567036065,
+    "max_saturation": 0.46869027106823136,
+    "pass": true
+  },
+  "C4": {
+    "seam_x_mean_abs_rgb": 1.7845052083333333,
+    "seam_y_mean_abs_rgb": 3.8893229166666665,
+    "threshold": 6,
+    "pass": true,
+    "visual": "3x3 and half-tile-offset previews inspected; repeated root marks visible as a rhythm but no clear tile boundary."
+  },
+  "C6_partial": {
+    "colors_le_48": true,
+    "alpha_binary": true,
+    "hidden_rgb_zero": true
+  },
+  "defringe": {
+    "purple_edge_before": 0,
+    "purple_edge_after": 0,
+    "replaced_pixels": 0
+  },
+  "raw_source": "raw-g2-02.png",
+  "sha256": "ef642e55f5726e4c5dff08ec7e4f7d4e1511b1c2ce38c28fcffcb5c66a2827b6"
 }

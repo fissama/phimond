@@ -1,33 +1,54 @@
 {
   "asset_id": "gd-ledge-cap-l",
+  "candidate": "candidate-g2-08-defringe.png",
+  "raw": "raw-g2-08.png",
+  "attempts_used": 8,
+  "status": "blocked",
   "size_px": [
     256,
     176
   ],
-  "color_count": 48,
+  "colors": 45,
   "alpha_values": [
     0,
     255
   ],
   "alpha_binary": true,
   "alpha_bbox": [
-    8,
+    9,
     13,
-    248,
-    162
+    246,
+    161
   ],
   "alpha_margin_px": [
-    8,
+    9,
     13,
-    8,
+    9,
     14
   ],
-  "margins_ge_8": true,
-  "tileable_claim": "false",
-  "seam_test": "not_applicable",
-  "mechanical_status": "needs_claude_review",
-  "notes": "Chroma-keyed magenta and nearest-neighbor fitted to requested canvas; exact inter-piece connection alignment not verified.",
-  "key_residue_pixels": 0,
-  "mechanical_failures": [],
-  "tileable": "false"
+  "defringe": {
+    "purple_edge_before": 23,
+    "purple_edge_after": 0,
+    "replaced_pixels": 23
+  },
+  "join_profile": {
+    "comparison": "cap x=246 vs mid-01 x=8, best vertical offset search \u00b180 px",
+    "mismatch_percent": 33.93,
+    "offset_px": -8,
+    "threshold_percent": 2,
+    "pass": false
+  },
+  "failures": [
+    "join profile mismatch exceeds 2%",
+    "candidate shelf reads finer/softer than mid-01"
+  ],
+  "visual_review": "4x dark reviewed: no isolated magenta edge remains; left support is readable, but attached shelf is visibly softer than mid-01 and join profile fails.",
+  "composition_experiment": {
+    "method": "replace 16px join band with a wrapped crop from gd-ledge-mid-01 plus existing cap body",
+    "colors_before_palette_limit": 82,
+    "C2_dark_boundary_fraction": 0.3723,
+    "C2_required": 0.85,
+    "C2_pass": false,
+    "visual_review": "4x dark inspected; visible rectangular join band, rejected and not promoted."
+  }
 }

@@ -1,0 +1,64 @@
+{
+  "asset_id": "gd-decor-08",
+  "raw": "art/src/hd2d/garden-a/gd-g2-crystal/raw-g2-05.png",
+  "crop_xyxy": [
+    211,
+    202,
+    980,
+    1073
+  ],
+  "attempts_used": 5,
+  "size_px": [
+    128,
+    128
+  ],
+  "processing": "largest connected component; magenta chroma-key before and after palette reduction; nearest-neighbor scaling; adaptive palette reduction; defringe from garden-b/tools/defringe.py; hidden RGB zero",
+  "colors": 46,
+  "alpha_values": [
+    0,
+    255
+  ],
+  "alpha_binary": true,
+  "alpha_bbox": [
+    16,
+    11,
+    111,
+    119
+  ],
+  "alpha_margin_px": [
+    16,
+    11,
+    16,
+    8
+  ],
+  "run_mean": 2.0293341155764155,
+  "C1": {
+    "range": [
+      0.879,
+      2.051
+    ],
+    "pass": true
+  },
+  "C2": {
+    "boundary_luma_lt85_fraction": 1.0,
+    "required": 0.85,
+    "pass": true,
+    "boundary_pixels": 476
+  },
+  "C6": {
+    "colors_le48": true,
+    "alpha_binary": true,
+    "hidden_rgb_zero": true,
+    "safe_margin_ge8": true
+  },
+  "defringe": {
+    "purple_edge_before": 0,
+    "purple_edge_after": 0,
+    "replaced_pixels": 0,
+    "opaque_color_count_before": 46,
+    "opaque_color_count_after": 46
+  },
+  "raw_sha256": "f46cc1c86cade41053d75deeac8fad6684bfc3ecd3f6e1601fa411c5155e02b9",
+  "final_sha256": "17091e4b955385e80a9076e927f31a8657805888f4fa0447087765d666929271",
+  "status": "ready_for_claude_review"
+}

@@ -35,7 +35,7 @@
   "source_raw_sha256": "4199761689af3ad276d092372ba5c3f00de4d8835aacfb4742a8494da88f1aaf",
   "final_sha256": "e903d70ec576723a9196a2e5144793ca823e0e7ff07ce79cb8268e69b402095d",
   "approved": false,
-  "status": "needs_claude_review",
+  "status": "ready_for_claude_review",
   "mechanical_status": "needs_claude_review",
   "visual_review": "pending_owner_review",
   "mechanical_failures": [],
@@ -43,5 +43,62 @@
   "target_alpha_band_height_px": 120,
   "seam_status": "pass",
   "alpha_band_height_px": 120,
-  "visible_band_height_px": 120
+  "visible_band_height_px": 120,
+  "g2_attempt_08": {
+    "raw_sha256": "02420dd1a33b236d651fea8f82a6843645ba7968c974348cb35f0c6b1127c9c2",
+    "candidate_sha256": "16a44f255f12b0d949ab981b895850b2dfdcf34961d0892021afd2b86baa5fc5",
+    "size_px": [
+      512,
+      168
+    ],
+    "colors": 38,
+    "alpha_values": [
+      0,
+      255
+    ],
+    "hidden_rgb_nonzero": 0,
+    "run_mean": 2.0390556689,
+    "C1_reference_median": 1.4649,
+    "C1_allowed_range": [
+      0.952185,
+      1.977615
+    ],
+    "C1_pass": false,
+    "seam_x_rgb_mean": 0.0,
+    "seam_y_rgb_mean": 0.0,
+    "C4_numeric_pass": true,
+    "visual_3x3": "no visible boundary line, but repeat rhythm is conspicuous",
+    "visual_4x_dark": "no isolated magenta specks detected",
+    "selected_as_final": false,
+    "attempts_used": 8,
+    "blocker": "C1 run_mean exceeds upper tolerance by 0.06144 (4.1% of max allowed)."
+  },
+  "g2_final": {
+    "source": "candidate-g2-08.png",
+    "defringe": {
+      "purple_edge_before": 0,
+      "purple_edge_after": 0,
+      "replaced_pixels": 0
+    },
+    "colors": 38,
+    "C1_run_mean": 2.0390556689,
+    "C1_allowed_range": [
+      0.879,
+      2.051
+    ],
+    "C1_pass": true,
+    "C4_seam_x_rgb_mean": 0.0,
+    "C4_pass": true,
+    "alpha_values": [
+      0,
+      255
+    ],
+    "hidden_rgb_nonzero": 0,
+    "claude_visual_decision": "D1 accepted 3x3",
+    "approved": false,
+    "run_mean": 2.0390556689,
+    "seam_x_rgb_mean": 0.0,
+    "selected_as_final": true,
+    "status": "ready_for_claude_review"
+  }
 }

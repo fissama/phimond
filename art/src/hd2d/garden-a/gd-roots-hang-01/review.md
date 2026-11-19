@@ -1,16 +1,3 @@
-# gd-roots-hang-01
+# gd-roots-hang-01 G2 review
 
-Prop fit and pivot need owner visual review.
-
-Candidate only; approved=false.
-
-
-## Redraw 2026-11-06
-- New imagegen raw preserved in raw-01.png (SHA256 84bc4998ea7371e53c6d8820b348549c2c3b6b1d36845ed27ee37e8e96894f20); previous selected raw/final retained as raw-before-redraw-20261106.png and final-before-redraw-20261106.png.
-- Canvas 160×224; foreground colors 47; binary alpha: True. Mechanical failures: [].
-
-
-## Redraw QA 2026-11-06
-- Final: 842b08ca12cc40cda24663ac5942400bc385281d600cea1a86225f6eac392efa; raw: 84bc4998ea7371e53c6d8820b348549c2c3b6b1d36845ed27ee37e8e96894f20; 47 foreground colors; alpha binary=True.
-- Flat common top attachment across first 8 rows: True (73px).
-- Approved=false; owner review required.
+Repacked with a uniform nearest-neighbor scale <=1 and placed the ledge attachment anchor at y=8 to meet the safe border. Opened 4x dark image; silhouette and pixel texture remain unchanged except uniform shrink/position. C1=1.0765; C2 dark boundary=95.2%; C6=94 colors, binary alpha, hidden RGB=0, margins=[41, 8, 41, 47]. Defringe stats are in qa.json. Previous final is retained as final-before-g2.png. Status ready_for_claude_review; approved:false.

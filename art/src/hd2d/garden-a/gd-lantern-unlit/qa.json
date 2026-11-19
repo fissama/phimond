@@ -4,28 +4,52 @@
     96,
     224
   ],
-  "color_count": 48,
+  "colors": 47,
   "alpha_values": [
     0,
     255
   ],
   "alpha_binary": true,
+  "hidden_rgb_zero": true,
   "alpha_bbox": [
     12,
     8,
-    83,
-    216
+    82,
+    214
   ],
   "alpha_margin_px": [
     12,
     8,
     13,
-    8
+    9
   ],
-  "margins_ge_8": true,
-  "tileable": "none",
-  "seam_test": "not applicable",
-  "mechanical_status": "needs_claude_review",
-  "notes": "Generated on a multi-item sheet; fitted to requested canvas, magenta keyed, palette reduced only from foreground pixels. Approved=false pending review.",
-  "mechanical_failures": []
+  "run_mean": 1.2977777777777777,
+  "C1": {
+    "range": [
+      0.879,
+      2.051
+    ],
+    "pass": true
+  },
+  "C2": {
+    "boundary_luma_lt85_fraction": 0.8983308042488619,
+    "required": 0.85,
+    "pass": true,
+    "boundary_pixels": 659
+  },
+  "C6": {
+    "colors_le48": true,
+    "alpha_binary": true,
+    "hidden_rgb_zero": true,
+    "safe_margin_ge8": true
+  },
+  "defringe": {
+    "purple_edge_before": 0,
+    "purple_edge_after": 0,
+    "replaced_pixels": 0,
+    "opaque_color_count_before": 47,
+    "opaque_color_count_after": 47
+  },
+  "visual_review": "Opened candidate 4x dark preview: no isolated magenta edge pixels visible. Candidate promoted; old final retained as final-before-g2.png.",
+  "status": "ready_for_claude_review"
 }

@@ -1,0 +1,86 @@
+{
+  "status": "INCOMPLETE",
+  "foreground_scope": "largest connected body in ripe f1 for crops and idle f1 for pots",
+  "reference_medians": {
+    "run_mean": 1.46489151668036,
+    "luma_mean": 133.47658666574597,
+    "saturation_mean": 0.6695575300974734
+  },
+  "crop_reference_medians": {
+    "luma_mean": 141.63049062981293,
+    "saturation_mean": 0.6588272451277616
+  },
+  "assets": {
+    "gd-wall-soil-01": {
+      "size": [
+        512,
+        512
+      ],
+      "colors": 48,
+      "alpha_values": [
+        255
+      ],
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.395117641736872,
+      "luma_mean": 67.18906595153808,
+      "saturation_mean": 0.2691813123268817,
+      "seam_x": 1.841796875,
+      "seam_y": 1.7825520833333333,
+      "C1_provisional_pass": true,
+      "C3_provisional_pass": true,
+      "C4_numeric_pass": true,
+      "C6_partial_pass": true
+    },
+    "gd-wall-soil-02": {
+      "size": [
+        512,
+        512
+      ],
+      "colors": 48,
+      "alpha_values": [
+        255
+      ],
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.4391260190497104,
+      "luma_mean": 36.606401379394526,
+      "saturation_mean": 0.36738657482771886,
+      "seam_x": 2.9967447916666665,
+      "seam_y": 3.32421875,
+      "C1_provisional_pass": true,
+      "C3_provisional_pass": true,
+      "C4_numeric_pass": true,
+      "C6_partial_pass": true
+    },
+    "gd-wall-soil-03": {
+      "size": [
+        512,
+        512
+      ],
+      "colors": 48,
+      "alpha_values": [
+        255
+      ],
+      "hidden_rgb_nonzero": 0,
+      "run_mean": 1.2939184686841365,
+      "luma_mean": 44.740045116424554,
+      "saturation_mean": 0.30956902567036065,
+      "seam_x": 1.7845052083333333,
+      "seam_y": 3.8893229166666665,
+      "C1_provisional_pass": true,
+      "C3_provisional_pass": true,
+      "C4_numeric_pass": true,
+      "C6_partial_pass": true
+    }
+  },
+  "pending": [
+    "C1 other background assets",
+    "C2",
+    "C3 brightest background versus crop centers",
+    "C4 visual tiling and ledge/caps",
+    "C5",
+    "C6 safe regions and other assets",
+    "C7",
+    "C7b",
+    "C8"
+  ]
+}

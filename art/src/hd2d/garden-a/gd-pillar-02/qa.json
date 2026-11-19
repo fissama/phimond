@@ -4,17 +4,18 @@
     160,
     340
   ],
-  "color_count": 48,
+  "colors": 48,
   "alpha_values": [
     0,
     255
   ],
   "alpha_binary": true,
+  "hidden_rgb_zero": true,
   "alpha_bbox": [
     16,
     8,
-    144,
-    332
+    143,
+    331
   ],
   "alpha_margin_px": [
     16,
@@ -22,15 +23,32 @@
     16,
     8
   ],
-  "seam_delta_rgb_mean": {
-    "x": 0.0,
-    "y": 0.0
+  "run_mean": 1.2073187018652896,
+  "C1": {
+    "range": [
+      0.879,
+      2.051
+    ],
+    "pass": true
   },
-  "source_raw_sha256": "bfc3e16cadd5bddbd7f00c340b3d3925158158fd9ef0044ac631b04473ce080e",
-  "final_sha256": "c68f9478712f119e329c936c3a8462f0cd3e8566d8210e53ab1c3de15dc14ffe",
-  "approved": false,
-  "status": "needs_claude_review",
-  "mechanical_status": "needs_claude_review",
-  "visual_review": "pending_owner_review",
-  "mechanical_failures": []
+  "C2": {
+    "boundary_luma_lt85_fraction": 0.9915693904020753,
+    "required": 0.85,
+    "pass": true,
+    "note": "outer-alpha boundary luma proxy"
+  },
+  "C6": {
+    "colors_le48": true,
+    "alpha_binary": true,
+    "hidden_rgb_zero": true,
+    "safe_margin_ge8": true
+  },
+  "defringe": {
+    "purple_edge_before": 0,
+    "purple_edge_after": 0,
+    "replaced_pixels": 0,
+    "opaque_color_count_before": 48,
+    "opaque_color_count_after": 48
+  },
+  "status": "ready_for_claude_review"
 }
