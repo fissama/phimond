@@ -22,3 +22,10 @@ src/**/jobs/**
 # Dữ liệu dựng lại được
 build/
 apk-extracted/
+
+# Garden (Căn Mạch Linh Viên): atlas runtime không tên final.png vẫn phải theo dõi
+!src/hd2d/garden-d/bugs/bugs.png
+!src/hd2d/garden-d/mutation-aura/mutation-aura.png
+!src/hd2d/garden-d/icons.png
+# Bản trước khi sửa chỉ giữ trên đĩa (backup art/), không đẩy GitHub
+src/hd2d/garden-*/**/final-before-*.png
