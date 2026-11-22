@@ -41,6 +41,22 @@ export interface IntentMap {
   'mail.claim': { mail_id: string };
   'mail.claim_all': Record<string, never>;
   'arena.challenge': Record<string, never>;
+  /** Căn Mạch Linh Viên: vào từ giếng ở Điền Trang (đứng kề) hoặc từ nút Menu; rời vườn luôn về Quảng Trường. */
+  'garden.enter': { source: 'well' | 'menu' };
+  'garden.leave': Record<string, never>;
+  'garden.buy_seed': { crop_id: string; quantity: number };
+  /** tier/slot 1-based. */
+  'garden.plant': { tier: number; slot: number; crop_id: string };
+  'garden.water': { tier: number; slot: number };
+  'garden.harvest': { tier: number; slot: number };
+  'garden.clear_pest': { tier: number; slot: number };
+  /** crop_id: id cây (nông sản) hoặc id vật phẩm sâu rơi (drop-*). */
+  'garden.sell': { crop_id: string; quantity: number };
+  'garden.upgrade_pot': { tier: number; slot: number };
+  'garden.set_pot': { tier: number; slot: number; pot_id: string };
+  'garden.unlock_tier': Record<string, never>;
+  /** Chăm cả vườn (mở từ rules.tend_unlock_level): bắt sâu, thu cây chín, tưới cây khát; có crop_id thì gieo lại chậu trống. */
+  'garden.tend': { crop_id?: string };
   'battle.action': { battle_id: string; turn: number; choice: BattleChoice; skill_id?: string; item_id?: string; target_id?: string };
 }
 export type IntentOp = keyof IntentMap;

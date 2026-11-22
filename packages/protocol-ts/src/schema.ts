@@ -86,6 +86,37 @@ export const Pet = z
   .passthrough();
 export type Pet = z.infer<typeof Pet>;
 
+/** Căn Mạch Linh Viên: một ô chậu (thời gian theo đồng hồ server, ms). */
+export const GardenCell = z
+  .object({
+    pot: z.string(),
+    crop: z.string().optional().default(''),
+    planted_ms: z.number().optional().default(0),
+    grown_ms: z.number().optional().default(0),
+    settled_ms: z.number().optional().default(0),
+    moist_until_ms: z.number().optional().default(0),
+    mutation: z.number().optional().default(0),
+    pest: z.string().optional().default(''),
+    pest_at_ms: z.number().optional().default(0),
+  })
+  .passthrough();
+export type GardenCell = z.infer<typeof GardenCell>;
+
+export const GardenState = z
+  .object({
+    level: z.number(),
+    xp: z.number().optional().default(0),
+    tiers: z.number(),
+    cells: list(GardenCell),
+    seeds: rec(z.number()),
+    produce: rec(z.number()),
+    book: rec(z.number()),
+    drops: rec(z.number()),
+    inside: z.boolean().optional().default(false),
+  })
+  .passthrough();
+export type GardenState = z.infer<typeof GardenState>;
+
 export const Character = z
   .object({
     id: z.string(),
@@ -118,6 +149,8 @@ export const Character = z
     bag: z.object({ used: z.number(), max: z.number() }).optional().default({ used: 0, max: 48 }),
     /** P19c: hiệu ứng chia/nhân EXP; remaining_ms tính tới server_time_ms, chỉ trừ khi running. */
     effects: list(z.object({ kind: z.string(), multiplier: z.number().optional().default(0), remaining_ms: z.number(), running: z.boolean().optional().default(false) }).passthrough()),
+    /** Căn Mạch Linh Viên (null tới lần đầu xuống vườn). */
+    garden: GardenState.nullable().optional().default(null),
   })
   .passthrough();
 export type Character = z.infer<typeof Character>;
@@ -236,6 +269,41 @@ export const ItemDef = z
   .passthrough();
 export type ItemDef = z.infer<typeof ItemDef>;
 
+export const GardenCrop = z
+  .object({ id: z.string(), name: z.string(), full_name: z.string().optional().default(''), family: z.string(), unlock_level: z.number(), grow_s: z.number(), seed_price: z.number(), sell_price: z.number(), yield_min: z.number(), yield_max: z.number(), exp: z.number(), atlas: z.string() })
+  .passthrough();
+export type GardenCrop = z.infer<typeof GardenCrop>;
+export const GardenPot = z
+  .object({ id: z.string(), name: z.string(), grade: z.number(), grow_cut_pct: z.number(), unlock_level: z.number(), upgrade_cost: z.number(), atlas: z.string() })
+  .passthrough();
+export type GardenPot = z.infer<typeof GardenPot>;
+export const GardenRules = z
+  .object({
+    slots_per_tier: z.number(),
+    tiers: list(z.object({ tier: z.number(), unlock_level: z.number(), unlock_cost: z.number(), sealed: z.boolean().optional().default(false) }).passthrough()),
+    level_exp: list(z.number()),
+    max_level: z.number(),
+    moist_share_pct: z.number(),
+    moist_min_s: z.number(),
+    moist_max_s: z.number(),
+    moist_full_from_s: z.number().optional().default(0),
+    tend_unlock_level: z.number().optional().default(5),
+    pest_yield_cut_pct: z.number().optional().default(0),
+    stages: list(z.object({ id: z.string(), from_pct: z.number() })),
+    families: rec(z.string()),
+    stack_max: z.number(),
+    mutations: list(z.object({ level: z.number(), name: z.string(), chance_pm: z.number(), yield_mul: z.number() }).passthrough()),
+    pests: list(z.object({ id: z.string(), name: z.string(), min_tier: z.number(), drop: z.string(), drop_name: z.string(), drop_price: z.number() }).passthrough()),
+    entrance: z.object({ map: z.string(), x: z.number(), y: z.number() }),
+    exit_map: z.string(),
+  })
+  .passthrough();
+export type GardenRules = z.infer<typeof GardenRules>;
+export const GardenCatalog = z
+  .object({ rules: GardenRules, crops: rec(GardenCrop), pots: rec(GardenPot), crop_order: list(z.string()), default_pot: z.string() })
+  .passthrough();
+export type GardenCatalog = z.infer<typeof GardenCatalog>;
+
 export const Catalog = z
   .object({
     species: rec(z.object({ id: z.string(), name: z.string() }).passthrough()),
@@ -248,6 +316,8 @@ export const Catalog = z
     shops: rec(z.object({ currency: z.string(), where: z.string().optional(), stock: list(z.object({ item: z.string(), price: z.number() })) }).passthrough()),
     recipes: rec(z.object({ id: z.string(), name: z.string() }).passthrough()),
     quests: rec(z.object({ id: z.string(), name: z.string() }).passthrough()),
+    /** Căn Mạch Linh Viên; thiếu = server chưa có vườn. */
+    garden: GardenCatalog.optional(),
   })
   .passthrough();
 export type Catalog = z.infer<typeof Catalog>;
