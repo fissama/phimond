@@ -13,16 +13,14 @@ import (
 func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 	b := c.Battle
 	if b == nil || d.BattleID != b.ID || d.Turn != b.Turn || b.Phase != "WAIT_COMMAND" {
-		return nil, fmt.Errorf("battle or turn is stale")
+		return nil, battleErr("turn_stale", "Lượt này đã qua, trận đang được tải lại")
 	}
-	if e.Data.Rules.BattleTurnCap > 0 && b.Turn >= e.Data.Rules.BattleTurnCap {
-		return nil, fmt.Errorf("battle turn limit reached")
-	}
+	// P02-D05: không từ chối lệnh khi đã chạm trần lượt (save cũ có thể ở lượt > trần mới); vòng này chạy rồi kết thúc Hòa.
 	player := b.Units[0]
 	foes := sideUnits(b, "enemy")
 	enemy := firstAlive(foes)
 	if enemy == nil {
-		return nil, fmt.Errorf("no living enemy")
+		return nil, battleErr("battle_missing", "Trận đã kết thúc")
 	}
 	f := &fight{e: e, b: b, round: b.Turn}
 	// Mục tiêu do người chơi chọn (nếu có): đơn vị còn sống bất kỳ; kiểm hợp lệ theo từng loại hành động bên dưới.
@@ -34,7 +32,7 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 			}
 		}
 		if chosen == nil {
-			return nil, fmt.Errorf("invalid target")
+			return nil, battleErr("invalid_target", "Mục tiêu không hợp lệ")
 		}
 	}
 	item := content.Item{}
@@ -43,10 +41,10 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 	switch d.Choice {
 	case "attack":
 		if chosen != nil && chosen.Side != "enemy" {
-			return nil, fmt.Errorf("invalid target")
+			return nil, battleErr("invalid_target", "Mục tiêu không hợp lệ")
 		}
 		if why := blockedChannel(player, "physical"); why != "" {
-			return nil, fmt.Errorf("đang bị trói, không thể đánh thường")
+			return nil, battleErr("bound", "Đang bị trói, không thể đánh thường")
 		}
 		if chosen != nil {
 			enemy = chosen
@@ -56,41 +54,41 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 		var ok bool
 		skill, ok = e.Data.Skills[d.SkillID]
 		if !ok || !has(player.Pet.Skills, d.SkillID) {
-			return nil, fmt.Errorf("skill has not been learned")
+			return nil, battleErr("skill_not_learned", "Linh thú chưa học kỹ năng này")
 		}
 		rank = player.Pet.Rank(skill.ID)
 		switch f.usable(player, skill, rank) {
 		case "mp":
-			return nil, fmt.Errorf("not enough MP")
+			return nil, battleErr("mp_low", "Không đủ MP")
 		case "cooldown":
-			return nil, fmt.Errorf("skill is on cooldown")
+			return nil, battleErr("cooldown", "Kỹ năng đang hồi chiêu")
 		case "bind":
-			return nil, fmt.Errorf("đang bị trói, không dùng được kỹ năng vật lý")
+			return nil, battleErr("bound", "Đang bị trói, không dùng được kỹ năng vật lý")
 		case "silence":
-			return nil, fmt.Errorf("đang bị câm lặng, không dùng được kỹ năng phép")
+			return nil, battleErr("silenced", "Đang bị câm lặng, không dùng được kỹ năng phép")
 		}
 		if ts := f.targets(player, skill, chosen); !f.valid(player, skill, ts) {
-			return nil, fmt.Errorf("invalid target or nothing to do")
+			return nil, battleErr("invalid_target", "Kỹ năng không có mục tiêu phù hợp")
 		}
 	case "capture":
 		if b.Arena || !e.Data.Species[enemy.SpeciesID].Catchable {
-			return nil, fmt.Errorf("target cannot be captured")
+			return nil, battleErr("cannot_capture", "Không thể bắt mục tiêu này")
 		}
 		if chosen != nil && chosen.Side == "enemy" {
 			enemy = chosen
 		}
 		if c.Inventory["capture_seal"] < 1 {
-			return nil, fmt.Errorf("no binding seals")
+			return nil, battleErr("no_seal", "Hết Phù Ấn")
 		}
 	case "item":
 		var ok bool
 		item, ok = e.Data.Items[d.ItemID]
 		if !ok || (item.Kind != "heal" && item.Kind != "mp") || c.Inventory[item.ID] < 1 {
-			return nil, fmt.Errorf("usable item not available")
+			return nil, battleErr("item_unavailable", "Không có vật phẩm dùng được")
 		}
-	case "flee":
+	case "flee", "defend":
 	default:
-		return nil, fmt.Errorf("unknown battle action")
+		return nil, battleErr("unknown_action", "Lệnh không hợp lệ")
 	}
 	b.Commands = append(b.Commands, d)
 	b.Phase = "LOCK_COMMANDS"
@@ -104,6 +102,17 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 	if d.Choice == "flee" {
 		b.Result = "flee"
 		emit(event("battle_flee", "You returned to the path"))
+	}
+	// Phòng thủ (P02-D09) có hiệu lực ngay đầu vòng, che cả đòn của quái nhanh hơn. Đang ngủ/hóa đá/hỗn loạn thì
+	// không thủ được: lượt của pet vẫn bị khống chế tiêu như mọi lệnh khác. Trói/câm lặng không chặn.
+	if d.Choice == "defend" && !hasStatus(player, "sleep") && !hasStatus(player, "petrify") && !hasStatus(player, "confuse") {
+		player.DefendRound = b.Turn
+		gain := 0
+		if bp := e.Data.Rules.DefendMPBP; bp > 0 && player.MaxMP > 0 {
+			gain = min(player.MaxMP-player.MP, max(1, (player.MaxMP*bp+9999)/10000))
+			player.MP += gain
+		}
+		f.say("defend", player, player, gain, player.Name+" takes a defensive stance", "")
 	}
 	for _, u := range order {
 		if player.HP <= 0 || !anyAlive(foes) || b.Result != "" {
@@ -126,6 +135,19 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 		if u.Side == "enemy" {
 			f.enemyTurn(u)
 			continue
+		}
+		// P02-D07: mục tiêu đã chọn gục trước lượt (vd chết vì phản đòn) → chuyển sang quái sống kế tiếp A→B→C.
+		switch d.Choice {
+		case "attack", "capture":
+			if enemy = f.retarget(foes, enemy); enemy == nil {
+				continue
+			}
+		case "skill":
+			if chosen != nil && chosen.Side == "enemy" && chosen.HP <= 0 {
+				if chosen = f.retarget(foes, chosen); chosen == nil {
+					continue
+				}
+			}
 		}
 		switch d.Choice {
 		case "capture":
@@ -164,6 +186,8 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 		case "flee":
 			b.Result = "flee"
 			emit(event("battle_flee", "You returned to the path"))
+		case "defend":
+			// Đã thủ ở đầu vòng; lượt của pet không làm gì thêm.
 		case "attack":
 			f.basic(u, enemy)
 		case "auto":
@@ -200,14 +224,7 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 	if b.Result != "" {
 		b.Phase = "FINISHED"
 		if b.Result == "win" || b.Result == "capture" {
-			// Mỗi quái bị hạ/bắt cộng XP và vàng riêng (quái cùng cấp nên XP = n × một quái).
-			xp, gold := 0, 0
-			for _, u := range foes {
-				if u.HP <= 0 {
-					xp += e.Data.Rules.BattleXP * max(1, u.Pet.Level)
-					gold += e.Data.Rules.BattleGold
-				}
-			}
+			xp, gold := e.battleReward(foes)
 			// P19c: nhân EXP áp cho mọi pet nhận EXP; chia EXP: 2 pet dự bị nhận 100% (D33), trainer và vàng không nhân.
 			share, mult, fx := e.battleExpBonus(c, b.StartedMS)
 			e.petXP(p, xp*mult)
@@ -259,6 +276,61 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 		b.Phase = "WAIT_COMMAND"
 	}
 	return ev, nil
+}
+
+// BattleError là lỗi lệnh trận có mã ổn định (P02-S01) và câu tiếng Việt cho người chơi.
+type BattleError struct{ Code, Message string }
+
+func (e *BattleError) Error() string     { return e.Message }
+func (e *BattleError) ErrorCode() string { return e.Code }
+
+func battleErr(code, msg string) error { return &BattleError{Code: code, Message: msg} }
+
+// retarget trả t nếu còn sống; nếu đã gục thì trả quái sống đầu tiên đứng sau t theo thứ tự A→B→C (vòng lại từ A),
+// kèm event target_changed (target_id = mục tiêu mới, detail = id mục tiêu cũ); không còn quái sống thì nil (hành động bỏ, trận sắp kết thúc).
+func (f *fight) retarget(foes []*battle.Unit, t *battle.Unit) *battle.Unit {
+	if t == nil || t.HP > 0 {
+		return t
+	}
+	at := 0
+	for i, u := range foes {
+		if u == t {
+			at = i
+		}
+	}
+	for k := 1; k <= len(foes); k++ {
+		if u := foes[(at+k)%len(foes)]; u.HP > 0 {
+			f.say("target_changed", nil, u, 0, "Target changed to "+u.Name, t.ID)
+			return u
+		}
+	}
+	return nil
+}
+
+// battleReward tính EXP và vàng của trận thắng/bắt (P02-D06). Mỗi quái bị hạ/bắt góp EXP = battle_xp × cấp và
+// vàng = battle_gold_base + battle_gold_per_level × cấp; tổng được quy về trung bình một quái rồi nhân hệ số đàn
+// theo số quái lúc vào trận (pack_reward), thay cho việc nhân đủ số quái. Thiếu cấu hình mới thì giữ luật cũ.
+func (e *Engine) battleReward(foes []*battle.Unit) (int, int) {
+	r := e.Data.Rules
+	xp, gold := 0, 0
+	for _, u := range foes {
+		if u.HP > 0 {
+			continue
+		}
+		lv := max(1, u.Pet.Level)
+		xp += r.BattleXP * lv
+		if r.BattleGoldBase > 0 || r.BattleGoldPerLevel > 0 {
+			gold += r.BattleGoldBase + r.BattleGoldPerLevel*lv
+		} else {
+			gold += r.BattleGold
+		}
+	}
+	n := len(foes)
+	if n == 0 || n > len(r.PackReward) || r.PackReward[n-1] <= 0 {
+		return xp, gold
+	}
+	f := r.PackReward[n-1] / float64(n)
+	return int(math.Round(float64(xp) * f)), int(math.Round(float64(gold) * f))
 }
 
 // autoTurn hành động theo chính sách tự động: kỹ năng phù hợp nhất, không có thì đòn thường vào địch yếu máu nhất.

@@ -5,6 +5,7 @@ import (
 	"math/big"
 	"phimond/server/internal/battle"
 	"phimond/server/internal/content"
+	"strings"
 	"testing"
 )
 
@@ -20,7 +21,6 @@ func combatFixture(t *testing.T) (*Engine, *fight, *battle.Unit, *battle.Unit) {
 	f := &fight{e: e, b: bt, round: 1, emit: func(Event) {}}
 	return e, f, a, b
 }
-
 
 func forceStat(e *Engine, u *battle.Unit, stat string, v int) {
 	p := u.Pet
@@ -192,13 +192,69 @@ func TestBattleRejectsUnlearnedSkillWithoutSpendingOrRNG(t *testing.T) {
 	}
 }
 
-func TestDefendNoLongerExists(t *testing.T) {
+// P02-D09: Phòng thủ giảm 50% đòn trực tiếp trong vòng đang thủ (cùng RNG → đúng một nửa, làm tròn xuống).
+func TestDefendHalvesDirectDamage(t *testing.T) {
+	e, f, a, b := combatFixture(t)
+	hit := func(defend bool) int {
+		a.HP = a.MaxHP
+		a.DefendRound = 0
+		if defend {
+			a.DefendRound = f.round
+		}
+		f.b.RNG = RNG{7}
+		lost, _ := f.strike(b, a, e.eff(b, "atk"), 3, 1, "neutral", 0, false)
+		return lost
+	}
+	full, half := hit(false), hit(true)
+	if full < 4 || half != full/2 && half != (full+1)/2 {
+		t.Fatalf("phòng thủ phải còn ~50%%: %d → %d", full, half)
+	}
+	a.DefendRound = f.round - 1
+	if got := hit(false); got != full {
+		t.Fatal("hết vòng thì hết thủ")
+	}
+}
+
+// Qua Apply: thủ ở đầu vòng, hồi 10% MP tối đa, đòn của quái trong vòng có nhãn guarded; bị ngủ thì không thủ.
+func TestDefendCommandFlow(t *testing.T) {
 	e := engine(t)
 	c := veteran(e, "t", "Test", 3)
 	command(t, e, c, "world.encounter", nil)
-	d, _ := json.Marshal(map[string]any{"battle_id": c.Battle.ID, "turn": 1, "choice": "defend"})
-	if _, err := e.Apply(c, "battle.action", d); err == nil {
-		t.Fatal("defend phải bị bỏ ở P13")
+	p := c.Battle.Units[0]
+	foe := c.Battle.Units[1]
+	forceStat(e, foe, "spd", 999) // quái đi trước vẫn bị giảm
+	p.MP = 0
+	want := max(1, (p.MaxMP*e.Data.Rules.DefendMPBP+9999)/10000)
+	ev := command(t, e, c, "battle.action", map[string]any{"battle_id": c.Battle.ID, "turn": 1, "choice": "defend"})
+	first, guarded := "", false
+	for _, x := range ev {
+		if first == "" && (x.Type == "defend" || x.Type == "skill_cast") {
+			first = x.Type
+		}
+		if x.Type == "damage" && x.TargetID == p.ID && strings.Contains(x.Detail, "guarded") {
+			guarded = true
+		}
+	}
+	if first != "defend" {
+		t.Fatalf("phòng thủ phải xảy ra trước đòn đầu tiên, gặp %q", first)
+	}
+	if c.Battle != nil && c.Battle.Units[0].MP < want {
+		t.Fatalf("MP phải hồi %d, còn %d", want, c.Battle.Units[0].MP)
+	}
+	if !guarded {
+		t.Log("không có đòn trúng pet trong vòng (hụt) — kiểm giảm sát thương ở TestDefendHalvesDirectDamage")
+	}
+	// Đang ngủ: không thủ, lượt bị khống chế tiêu.
+	if c.Battle == nil {
+		return
+	}
+	pl := c.Battle.Units[0]
+	pl.Statuses = []battle.ActiveStatus{{ID: "sleep", ExpireRound: 9, Remaining: 1}}
+	ev = command(t, e, c, "battle.action", map[string]any{"battle_id": c.Battle.ID, "turn": 2, "choice": "defend"})
+	for _, x := range ev {
+		if x.Type == "defend" {
+			t.Fatal("đang ngủ không được thủ")
+		}
 	}
 }
 
@@ -281,3 +337,32 @@ func TestQuestRewardsOnlyOnce(t *testing.T) {
 }
 
 var _ = content.Skill{}
+
+// P02-D05: hết trần lượt chưa phân thắng thua → Hòa, không thưởng, quái ẩn; save cũ đã quá trần vẫn ra lệnh được và kết thúc Hòa.
+func TestTurnCapEndsInDrawWithoutReward(t *testing.T) {
+	for _, start := range []int{50, 120} {
+		e := engine(t)
+		c := veteran(e, "t", "Test", 3)
+		command(t, e, c, "world.encounter", nil)
+		b := c.Battle
+		b.Turn = start
+		for _, u := range b.Units {
+			u.HP, u.MaxHP = 1_000_000, 1_000_000
+		}
+		gold, xp := c.Gold, c.Battle.Units[0].Pet.XP
+		ev := command(t, e, c, "battle.action", map[string]any{"battle_id": b.ID, "turn": start, "choice": "defend"})
+		if c.Battle != nil || c.History[len(c.History)-1].Result != "draw" {
+			t.Fatalf("lượt %d phải kết thúc Hòa", start)
+		}
+		if c.Gold != gold || c.Pets[0].XP != xp {
+			t.Fatal("Hòa không thưởng")
+		}
+		seen := false
+		for _, x := range ev {
+			seen = seen || x.Type == "battle_draw"
+		}
+		if !seen {
+			t.Fatal("thiếu event battle_draw")
+		}
+	}
+}

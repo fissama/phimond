@@ -8,7 +8,16 @@
  "xp_per_level": 25,
  "battle_xp": 20,
  "battle_gold": 12,
- "battle_turn_cap": 300,
+ "battle_gold_base": 8,
+ "battle_gold_per_level": 2,
+ "pack_reward": [
+  1,
+  1.3,
+  1.6
+ ],
+ "defend_damage_bp": 5000,
+ "defend_mp_bp": 1000,
+ "battle_turn_cap": 50,
  "encounter_weights": [
   0,
   40,

@@ -6,6 +6,7 @@ import (
 	"phimond/server/internal/battle"
 	"phimond/server/internal/content"
 	"sort"
+	"strings"
 )
 
 // fight là bối cảnh một vòng chiến đấu: tra cứu luật, RNG của trận và phát sự kiện.
@@ -267,6 +268,11 @@ func (f *fight) strike(src, t *battle.Unit, offense *big.Rat, powNum, powDen int
 		scale := new(big.Rat)
 		scale.SetFloat64(src.Power)
 		base.Mul(base, scale)
+	}
+	// Phòng thủ (P02-D09): giảm sát thương đòn trực tiếp trong vòng đang thủ; nhân sau guard (guard đã nằm trong DEF).
+	if bp := f.e.Data.Rules.DefendDamageBP; t.DefendRound == f.round && bp > 0 && bp < 10000 {
+		base.Mul(base, big.NewRat(int64(bp), 10000))
+		detail = strings.TrimSpace(strings.TrimSpace(detail) + " guarded")
 	}
 	dmg := ratFloor(base)
 	if offense.Sign() > 0 && dmg < 1 {

@@ -3,6 +3,9 @@ package character
 import (
 	"encoding/json"
 	"fmt"
+	"math"
+	"phimond/server/internal/battle"
+	"phimond/server/internal/pet"
 	"testing"
 )
 
@@ -56,9 +59,80 @@ func TestMultiFoeBattleNeedsAllDefeatedAndSumsRewards(t *testing.T) {
 	if c.Battle != nil || c.History[len(c.History)-1].Result != "win" {
 		t.Fatal("killing the last foe must win")
 	}
-	if c.Gold != gold+3*e.Data.Rules.BattleGold {
-		t.Fatalf("gold must scale with foes: %d", c.Gold-gold)
+	// P02-D06: vàng theo cấp quái, cả trận = trung bình một quái × hệ số đàn 3 quái.
+	lv := foes[0].Pet.Level
+	want := int(math.Round(float64(8+2*lv) * 1.6))
+	if c.Gold != gold+want {
+		t.Fatalf("gold must follow level and pack reward: got %d want %d", c.Gold-gold, want)
+	}
+}
+
+// P02-D06: ví dụ trong spec S01 (A3) — đàn 3 quái Lv8: vàng 38, EXP 256; luật cũ khi thiếu cấu hình.
+func TestBattleRewardByLevelAndPack(t *testing.T) {
+	e := engine(t)
+	mk := func(n, lv int) []*battle.Unit {
+		out := []*battle.Unit{}
+		for i := 0; i < n; i++ {
+			out = append(out, &battle.Unit{HP: 0, Pet: &pet.Pet{Level: lv}})
+		}
+		return out
+	}
+	cases := []struct{ n, lv, xp, gold int }{{1, 8, 160, 24}, {2, 8, 208, 31}, {3, 8, 256, 38}, {3, 3, 96, 22}, {3, 40, 1280, 141}}
+	for _, k := range cases {
+		xp, gold := e.battleReward(mk(k.n, k.lv))
+		if xp != k.xp || gold != k.gold {
+			t.Fatalf("%d×Lv%d: got xp %d gold %d, want %d/%d", k.n, k.lv, xp, gold, k.xp, k.gold)
+		}
+	}
+	// Quái còn sống (không bị hạ) không góp thưởng.
+	alive := mk(3, 8)
+	alive[2].HP = 5
+	if xp, _ := e.battleReward(alive); xp != int(math.Round(320*1.6/3)) {
+		t.Fatalf("alive foe must not pay: %d", xp)
+	}
+	// Dữ liệu cũ: không có pack_reward/gold theo cấp → nhân đủ số quái, vàng cố định.
+	e.Data.Rules.PackReward = nil
+	e.Data.Rules.BattleGoldBase, e.Data.Rules.BattleGoldPerLevel = 0, 0
+	if xp, gold := e.battleReward(mk(3, 8)); xp != 480 || gold != 3*e.Data.Rules.BattleGold {
+		t.Fatalf("legacy rules: %d %d", xp, gold)
 	}
 }
 
 func mustJSON(v any) []byte { b, _ := json.Marshal(v); return b }
+
+// P02-D07: quái được chọn (B) chết vì phản đòn trước lượt pet → đòn chuyển sang quái sống kế tiếp (C), có target_changed.
+func TestChosenTargetDownBeforeTurnRetargets(t *testing.T) {
+	e := engine(t)
+	e.Data.Rules.EncounterWeights = []int{0, 0, 1}
+	c := veteran(e, "t", "Test", 1)
+	command(t, e, c, "world.encounter", nil)
+	b := c.Battle
+	p := b.Units[0]
+	foes := sideUnits(b, "enemy")
+	forceStat(e, p, "spd", 1)
+	forceStat(e, p, "atk", 500)
+	forceStat(e, p, "def", 999)
+	p.CounterUntil = 99
+	for i, f := range foes {
+		forceStat(e, f, "spd", 50+i)
+	}
+	foes[1].HP = 1
+	ev := command(t, e, c, "battle.action", map[string]any{"battle_id": b.ID, "turn": 1, "choice": "attack", "target_id": foes[1].ID})
+	downByCounter, changed := false, false
+	for _, x := range ev {
+		switch {
+		case x.Type == "unit_down" && x.TargetID == foes[1].ID && x.ActorID == p.ID:
+			downByCounter = true
+		case x.Type == "target_changed":
+			changed = x.Detail == foes[1].ID && x.TargetID == foes[2].ID
+		case x.Type == "skill_cast" && x.ActorID == p.ID && x.TargetID == foes[1].ID:
+			t.Fatal("pet không được đánh vào quái đã gục")
+		}
+	}
+	if !downByCounter {
+		t.Fatal("kịch bản cần B gục vì phản đòn trước lượt pet (dữ liệu/AI đổi?)")
+	}
+	if !changed {
+		t.Fatal("phải có target_changed B → C")
+	}
+}

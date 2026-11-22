@@ -68,7 +68,9 @@ type Unit struct {
 	// Power nhân HP/sát thương theo lớp điều chỉnh encounter (rules.pack_scale/wild_scale); 0 = 1.
 	Power float64 `json:"power,omitempty"`
 	// Acted: đã hành động trong vòng hiện tại (cho kiểm tra phản đòn/đổi thứ tự).
-	CounterUntil int `json:"counter_until,omitempty"`
-	CounterUsed  int `json:"counter_used,omitempty"`
+	CounterUntil int  `json:"counter_until,omitempty"`
+	CounterUsed  int  `json:"counter_used,omitempty"`
 	Revived      bool `json:"revived,omitempty"`
+	// DefendRound: vòng đơn vị đang Phòng thủ (P02-D09); 0 = không. Chỉ có hiệu lực khi bằng vòng hiện tại.
+	DefendRound int `json:"defend_round,omitempty"`
 }

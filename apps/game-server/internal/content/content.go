@@ -286,6 +286,15 @@ type Rules struct {
 	XPPerLevel         int     `json:"xp_per_level"`
 	BattleXP           int     `json:"battle_xp"`
 	BattleGold         int     `json:"battle_gold"`
+	// P02-D06: vàng mỗi quái = BattleGoldBase + BattleGoldPerLevel × cấp quái (cả hai 0 = dùng BattleGold cố định, dữ liệu cũ).
+	BattleGoldBase     int `json:"battle_gold_base"`
+	BattleGoldPerLevel int `json:"battle_gold_per_level"`
+	// PackReward[i]: hệ số thưởng cả trận khi encounter có i+1 quái, áp lên thưởng trung bình một quái
+	// (rỗng/thiếu = nhân đủ số quái như trước P02).
+	PackReward []float64 `json:"pack_reward"`
+	// P02-D09 Phòng thủ: phần sát thương trực tiếp giữ lại (điểm cơ bản, 5000 = 50%) và MP hồi (điểm cơ bản MP tối đa).
+	DefendDamageBP int `json:"defend_damage_bp"`
+	DefendMPBP     int `json:"defend_mp_bp"`
 	// LevelCaps[star-1]: cấp tối đa theo Sao (P11: 60/70/80/90/100, chưa tính Plus).
 	LevelCaps     []int `json:"level_caps"`
 	BattleTurnCap int   `json:"battle_turn_cap"`
