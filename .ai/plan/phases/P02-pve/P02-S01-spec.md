@@ -3,7 +3,7 @@
 ## 1. Identity / status
 
 - **Sprint:** P02-S01. **Phase:** P02. **Ngày:** 2026-11-18. **Thực hiện:** Claude. **Review:** owner.
-- **Trạng thái:** ready — mọi quyết định đã chốt (D01–D09). Code chỉ bắt đầu sau khi P19 được push.
+- **Trạng thái:** **verified (tự động) 2026-11-22** — code ở commit `489ff242d`, `a1f1fa097`, `6ac08ff74` và test S01; A1–A9 có bằng chứng ở [P02-verification.md](P02-verification.md). A10 (owner chơi) còn chờ.
 
 ## 2. Player outcome
 

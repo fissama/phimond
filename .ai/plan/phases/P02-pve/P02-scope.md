@@ -1,6 +1,6 @@
 # P02 — Phạm vi, khảo sát hiện trạng và câu hỏi cần chốt
 
-- **Ngày:** 2026-11-18. **Trạng thái:** draft. Owner đã chốt Q01–Q08 (2026-11-18, §4.1). Sprint đầu: [P02-S01-spec.md](P02-S01-spec.md).
+- **Ngày:** 2026-11-18, cập nhật 2026-11-22. **Trạng thái:** Q01–Q08 + D09 đã chốt (§4.1). S01–S03 đã code và test tự động (2026-11-22), xem [P02-verification.md](P02-verification.md) và [P02-closure-checklist.md](P02-closure-checklist.md).
 - **Nguồn đối chiếu:** code `main` local (v1.1.0 + 10 commit P19 chưa push), `apps/game-server/internal/character/{battle_methods,battle_action,combat_round,combat_cast}.go`, `apps/client/src/ui/Battle.tsx`, `data/balance/rules.json`, `.ai/design/v1.0.1/{COMBAT-HUD-SPEC,DEBT}.md`, `P01-closure.md`, `P13-closure.md`, `P19-design.md` §12.
 - **Mức bằng chứng:** đọc code, **chưa chơi lại và chưa chạy test** trong lượt này. Mọi dòng "Đã có" dưới đây là theo code, cần xác nhận bằng playtest/e2e ở review đầu phase.
 
