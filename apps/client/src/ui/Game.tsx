@@ -8,6 +8,7 @@ import type { Direction } from '../world/coords.ts';
 import { Battle } from './Battle.tsx';
 import { Hud } from './Hud.tsx';
 import { Overlays } from './Overlays.tsx';
+import { GardenScreen } from './Garden.tsx';
 import { uiUrl } from './skin.ts';
 import { bindMusic } from './music.ts';
 
@@ -35,6 +36,8 @@ export function Game() {
     const sync = () => w.setHeld(held.at(-1) ?? null);
     const down = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
+      // Màn vườn tự xử lý phím (Esc lên mặt đất, mũi tên đổi tầng).
+      if (session.character.value?.garden?.inside) return;
       const d = KEYS[e.code];
       if (d) {
         e.preventDefault();
@@ -95,6 +98,7 @@ export function Game() {
       {world && ch && <Hud world={world} ch={ch} />}
       {world && ch && <Battle world={world} ch={ch} />}
       {world && ch && <Overlays world={world} ch={ch} />}
+      {world && ch?.garden?.inside && world.content.cat.garden && <GardenScreen world={world} ch={ch} />}
       {fatal.value && (
         <div class="loading" data-testid="fatal" style={{ fontSize: 16, padding: 24, textAlign: 'center', lineHeight: 1.6 }}>
           {fatal.value}

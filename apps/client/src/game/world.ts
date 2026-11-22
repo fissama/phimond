@@ -59,7 +59,15 @@ export class GameWorld {
       }),
     );
     // Mở lớp phủ/hiện trận/mất focus → dừng di chuyển ngay (P01-R03).
-    this.unsub.push(effect(() => this.updatePause(overlay.value.kind !== 'none', this.session.character.value?.battle != null || battleResultOpen.value, loading.value !== null)));
+    this.unsub.push(
+      effect(() =>
+        this.updatePause(
+          overlay.value.kind !== 'none' || !!this.session.character.value?.garden?.inside,
+          this.session.character.value?.battle != null || battleResultOpen.value,
+          loading.value !== null,
+        ),
+      ),
+    );
     // Tự kết nối lại khi mất kết nối (không gửi lại intent nào): 2s, 4s, 8s… tối đa 30s.
     let retry: ReturnType<typeof setTimeout> | null = null;
     let backoff = 2000;
@@ -231,7 +239,33 @@ export class GameWorld {
     const ped = map.pedestals.find((p) => chebyshev(p, c) <= 1);
     if (ped) return { label: 'Chọn bệ', run: () => (overlay.value = { kind: 'pedestal', index: ped.index }) };
     if (map.pillar && chebyshev(map.pillar, c) <= 1) return { label: 'Dùng trụ', run: () => (overlay.value = { kind: 'pillar' }) };
+    const well = this.gardenWell(map.id);
+    if (well && chebyshev(well, c) <= 1) return { label: 'Xuống vườn', run: () => void this.enterGarden('well') };
     return null;
+  }
+
+  /** Giếng Linh Mạch (lối xuống Căn Mạch Linh Viên) nếu nằm trên map này. */
+  gardenWell(mapId: string): Cell | null {
+    const w = this.content.cat.garden?.rules.entrance;
+    return w && w.map === mapId ? { x: w.x, y: w.y } : null;
+  }
+
+  /** Xuống Căn Mạch Linh Viên (giếng ở Điền Trang hoặc nút Menu). Server kiểm điều kiện. */
+  async enterGarden(source: 'well' | 'menu'): Promise<boolean> {
+    if (!this.content.cat.garden) {
+      toast('Căn Mạch Linh Viên chưa mở');
+      return false;
+    }
+    this.mover?.stop();
+    closeOverlay();
+    const ok = await this.intent('garden.enter', { source });
+    if (ok) sfx('open');
+    return ok;
+  }
+
+  /** Rời vườn: server luôn đưa về Quảng Trường. */
+  async leaveGarden(): Promise<boolean> {
+    return this.intent('garden.leave', {});
   }
 
   /** Ô đi được gần nhất (Chebyshev ≤ SNAP_RADIUS), ưu tiên ô gần điểm chạm rồi gần người chơi. */
@@ -248,7 +282,7 @@ export class GameWorld {
     return best;
   }
 
-  private serverNow(): number {
+  serverNow(): number {
     return Date.now() + this.serverOffset;
   }
 
@@ -383,6 +417,8 @@ export class GameWorld {
     switch (p.kind) {
       case 'ground': {
         let target = p.cell;
+        const well = this.gardenWell(map.id);
+        if (well && well.x === target.x && well.y === target.y) return goTo(around(well), () => void this.enterGarden('well'));
         if (!grid.walkable(target.x, target.y)) {
           const npcHere = this.content.npcsOn(map.id).find((n) => n.x === p.cell.x && n.y === p.cell.y);
           if (npcHere) return this.act({ kind: 'npc', id: npcHere.id });

@@ -10,6 +10,8 @@ import type { Direction } from '../world/coords.ts';
 import { session } from '../state/app.ts';
 import { PetPortrait } from './PetArt.tsx';
 import { uiUrl } from './skin.ts';
+import { iconStyle } from '../garden/art.ts';
+import { needsCare, view } from '../garden/model.ts';
 
 /** Cùng công thức server: lên cấp khi XP ≥ cấp × 25 (data/balance/rules.json → xp_per_level). */
 const XP_PER_LEVEL = 25;
@@ -24,7 +26,10 @@ export function Hud({ world, ch }: { world: GameWorld; ch: Character }) {
   const status = session.status.value;
   // Trong trận, giao diện trận đấu lo hết: ẩn điều khiển thế giới để không đè lên nhau (đánh giá T5).
   const inBattle = !!ch.battle || battleResultOpen.value;
+  // Trong Căn Mạch Linh Viên: màn vườn có điều khiển riêng, HUD world chỉ giữ thông báo nổi.
+  const inGarden = !!ch.garden?.inside;
   const compact = settings.value.hud === 'compact';
+  const gardenCare = useGardenCare(world, ch);
   const goal = currentGoal(ch, world.content);
   const hint = interactHint.value;
   // Cảnh báo máu thấp (đánh giá P0-2): viền thẻ pet nháy đỏ dưới 30%, nhắc một lần mỗi khi tụt qua ngưỡng.
@@ -39,7 +44,7 @@ export function Hud({ world, ch }: { world: GameWorld; ch: Character }) {
     if (!low && !down) warned.current = false;
   }, [low, down, inBattle]);
   return (
-    <div class={`hud ${compact ? 'compact' : ''} ${inBattle ? 'in-battle' : ''} ${pet ? '' : 'no-pet'} ${subs.length ? 'has-subs' : ''}`}>
+    <div class={`hud ${compact ? 'compact' : ''} ${inBattle ? 'in-battle' : ''} ${inGarden ? 'in-garden' : ''} ${pet ? '' : 'no-pet'} ${subs.length ? 'has-subs' : ''}`}>
       <div class="hud-status" data-testid="hud-status-panel">
         {/* Trên cùng: tấm người chơi nhỏ (chỉ cấp + tên + EXP, phụ để mở map). */}
         <div class="me-row hud-card">
@@ -116,7 +121,7 @@ export function Hud({ world, ch }: { world: GameWorld; ch: Character }) {
         </span>
       )}
 
-      <MenuFan />
+      <MenuFan garden={world.content.cat.garden && ch.pets.some((p) => !p.retired) ? () => void world.enterGarden('menu') : null} gardenCare={gardenCare} />
       <div class="hud-bar" aria-hidden="true" />
 
       {settings.value.dpad && <DPad world={world} />}
@@ -230,8 +235,24 @@ function Minimap({ world, ch }: { world: GameWorld; ch: Character }) {
   );
 }
 
-/** Một nút Menu; bấm mới sổ các nút Linh thú, Túi đồ, Nhiệm vụ, Cài đặt (như bản runtime). */
-function MenuFan() {
+/** Một nút Menu; bấm mới sổ các nút Linh thú, Túi đồ, Nhiệm vụ, Cài đặt (như bản runtime) và Linh Viên (vào thẳng vườn). */
+/** Số chậu cần chăm (chín/khát/có sâu) khi đang ở ngoài vườn; tính lại mỗi 15 s vì cây chín theo giờ server. */
+function useGardenCare(world: GameWorld, ch: Character): number {
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const t = window.setInterval(() => tick((n) => n + 1), 15_000);
+    return () => window.clearInterval(t);
+  }, []);
+  const cat = world.content.cat.garden;
+  const g = ch.garden;
+  if (!cat || !g || g.inside) return 0;
+  const now = world.serverNow();
+  let n = 0;
+  for (const c of g.cells) if (c.crop && needsCare(view(cat, c, now))) n++;
+  return n;
+}
+
+function MenuFan({ garden, gardenCare }: { garden: (() => void) | null; gardenCare: number }) {
   const [open, setOpen] = useState(false);
   const go = (page: 'pets' | 'bag' | 'quests' | 'settings') => {
     setOpen(false);
@@ -241,7 +262,7 @@ function MenuFan() {
     <div class={`hud-menu ${open ? 'open' : ''}`}>
       <button class="rbtn main" data-testid="menu-open" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span>Menu</span>
-        {mailUnclaimed.value > 0 && <i class="mail-dot" data-testid="mail-dot" aria-label="Có thư chưa nhận" />}
+        {(mailUnclaimed.value > 0 || (garden && gardenCare > 0)) && <i class="mail-dot" data-testid="mail-dot" aria-label="Có việc chưa làm" />}
       </button>
       {open && (
         <div class="fan">
@@ -255,6 +276,25 @@ function MenuFan() {
           <button class="rbtn quest" data-testid="menu-quests" aria-label="Nhiệm vụ" onClick={() => go('quests')}>
             <span>Nhiệm vụ</span>
           </button>
+          {garden && (
+            <button
+              class="rbtn garden"
+              data-testid="menu-garden"
+              aria-label="Căn Mạch Linh Viên"
+              onClick={() => {
+                setOpen(false);
+                garden();
+              }}
+            >
+              <i class="g-ico" style={iconStyle('seed-bag-H', 30)} aria-hidden="true" />
+              <span>Linh Viên</span>
+              {gardenCare > 0 && (
+                <b class="care-dot" data-testid="garden-care" aria-label={`${gardenCare} chậu cần chăm`}>
+                  {gardenCare}
+                </b>
+              )}
+            </button>
+          )}
           <button class="rbtn settings" data-testid="menu-settings" aria-label="Cài đặt" onClick={() => go('settings')}>
             <span>Cài đặt</span>
           </button>

@@ -34,7 +34,7 @@ export default defineConfig({
     {
       command: DEVSERVER,
       cwd: '../game-server',
-      env: { GAME_ADDR: `127.0.0.1:${SERVER_PORT}`, GAME_DATA_DIR: '../../data', GAME_ENCOUNTER_WEIGHTS: '1' },
+      env: { GAME_ADDR: `127.0.0.1:${SERVER_PORT}`, GAME_DATA_DIR: '../../data', GAME_ENCOUNTER_WEIGHTS: '1', GAME_GARDEN_TIME_SCALE: '12' },
       url: `http://127.0.0.1:${SERVER_PORT}/healthz`,
       timeout: 120_000,
       reuseExistingServer: false,
