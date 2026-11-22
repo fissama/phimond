@@ -43,8 +43,11 @@ type LocalConn struct {
 
 func (s *Server) NewLocalConn() *LocalConn { return &LocalConn{s: s} }
 
-func errFrame(id, msg string) []byte {
-	b, _ := json.Marshal(map[string]any{"op": "error", "request_id": id, "data": map[string]string{"message": msg}})
+func errFrame(id, msg string) []byte { return errFrameCode(id, msg, "") }
+
+// errFrameCode thêm mã lỗi ổn định (P02-S01) khi có.
+func errFrameCode(id, msg, code string) []byte {
+	b, _ := json.Marshal(map[string]any{"op": "error", "request_id": id, "data": errorData(msg, code)})
 	return b
 }
 
@@ -92,12 +95,12 @@ func (c *LocalConn) Handle(ctx context.Context, raw []byte) (out []byte, closed 
 	fresh := false
 	updated, err := c.s.applyLive(ctx, c.id, m, &fresh)
 	if err != nil {
-		msg := "could not apply action"
+		msg, code := "could not apply action", ""
 		var de *domainError
 		if errors.As(err, &de) {
-			msg = de.Error()
+			msg, code = de.Error(), errorCode(de.error)
 		}
-		return errFrame(m.RequestID, msg), false
+		return errFrameCode(m.RequestID, msg, code), false
 	}
 	p, err := c.s.stateEnvelope(m, updated, fresh)
 	if err != nil {

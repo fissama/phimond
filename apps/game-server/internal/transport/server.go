@@ -433,12 +433,12 @@ func (s *Server) ws(w http.ResponseWriter, r *http.Request) {
 		fresh := false
 		updated, err := s.applyLive(ctx, id, m, &fresh)
 		if err != nil {
-			msg := "could not apply action" // Domain failures are safe; DB errors are kept out of the wire.
+			msg, code := "could not apply action", "" // Domain failures are safe; DB errors are kept out of the wire.
 			var de *domainError
 			if errors.As(err, &de) {
-				msg = de.Error()
+				msg, code = de.Error(), errorCode(de.error)
 			}
-			if !send(map[string]any{"op": "error", "request_id": m.RequestID, "data": map[string]string{"message": msg}}) {
+			if !send(map[string]any{"op": "error", "request_id": m.RequestID, "data": errorData(msg, code)}) {
 				return
 			}
 			continue
@@ -450,6 +450,24 @@ func (s *Server) ws(w http.ResponseWriter, r *http.Request) {
 }
 
 type domainError struct{ error }
+
+// errorCode trả mã lỗi ổn định nếu lỗi miền có (vd lệnh trận P02-S01: turn_stale, mp_low…), không thì rỗng.
+func errorCode(err error) string {
+	var c interface{ ErrorCode() string }
+	if errors.As(err, &c) {
+		return c.ErrorCode()
+	}
+	return ""
+}
+
+// errorData là phần data của khung lỗi; chỉ thêm "code" khi có để client cũ không đổi.
+func errorData(msg, code string) map[string]string {
+	d := map[string]string{"message": msg}
+	if code != "" {
+		d["code"] = code
+	}
+	return d
+}
 
 func Run(ctx context.Context, s *Server, addr string) error {
 	checkpoints, stopCheckpoints := context.WithCancel(context.Background())
