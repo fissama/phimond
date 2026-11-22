@@ -31,7 +31,7 @@ Code đã cắm sẵn cho mọi asset P0–P1 và `icon-tend`; kit khung UI sẽ
 | # | Việc | Đề xuất của Claude | Cần chốt |
 |---|---|---|---|
 | 3.1 | **Nối vườn với linh thú** (lý do để người chơi đánh pet quay lại vườn) | Mỗi họ cây có công dụng: Thảo → hồi máu pet ngoài trận; Quả → EXP pet nhỏ; Hoa → buff kháng hệ 30 phút; Củ/Nấm/Tinh thể → nguyên liệu nâng cấp sau. Ăn từ Kho vườn, không chiếm túi. | Danh sách công dụng + mức số; có cho dùng trong trận không |
-| 3.2 | **Bảng đơn hàng hằng ngày** | 3 đơn/ngày theo cấp vườn ("giao 5 Bạc Hà + 2 Cà Chua"), thưởng vàng + EXP vườn + hạt hiếm; làm mới 0 giờ (giờ VN); đơn thứ 3 khó hơn. | Thưởng có cho Tinh Thạch không; số đơn |
+| 3.2 | ✅ **Bảng đơn hàng hằng ngày** — đã làm (G21, G22) theo quyết định 2026-11-06 "thưởng chủ yếu EXP vườn, ít vàng". | 3 đơn/ngày, làm mới 0 giờ giờ VN, đơn sau khó hơn; chưa thưởng hạt hiếm/Tinh Thạch. | Có thêm hạt hiếm hoặc Tinh Thạch vào thưởng không |
 | 3.3 | **Kinh tế đầu game** | Hiện ~45 vàng/giờ/ô khi chăm liên tục (quái: 12 vàng/con). Có "Chăm vườn" thì người cày dễ hơn → giảm giá bán cây Lv1–15 còn 2/3, bù bằng EXP vườn + công dụng ở 3.1. | Giữ hay giảm |
 | 3.4 | **Biến dị có tác động người chơi** | Chậu hạng 3+ cộng ‰ biến dị; Sách ghi biến dị cao nhất đã đạt mỗi cây (huy hiệu ở thẻ sách). | Mức cộng |
 | 3.5 | **Lối về thành miễn phí** (Menu → vườn → Lên mặt đất) | Giữ (G5) hoặc thêm hồi chiêu 5 phút cho lối vào bằng Menu. | Giữ hay chặn |
