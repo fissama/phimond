@@ -23,7 +23,7 @@ export interface Batch {
 
 export type SendResult =
   | { ok: true; revision: number; character: Character }
-  | { ok: false; message: string; reason: 'rejected' | 'offline' | 'timeout' };
+  | { ok: false; message: string; reason: 'rejected' | 'offline' | 'timeout'; /** Mã lỗi ổn định của server (vd lệnh trận P02-S01), nếu có. */ code?: string };
 
 /** P19: một thư hệ thống (server: GET /api/mail). */
 export interface MailItem {
@@ -308,7 +308,7 @@ export class Session {
     if (!msg) return;
     const p = msg.request_id ? this.pending.get(msg.request_id) : undefined;
     if (msg.op === 'error') {
-      if (p) this.settle(msg.request_id, { ok: false, message: msg.data.message, reason: 'rejected' });
+      if (p) this.settle(msg.request_id, { ok: false, message: msg.data.message, reason: 'rejected', code: typeof msg.data.code === 'string' ? msg.data.code : undefined });
       else this._lastError.value = msg.data.message;
       return;
     }

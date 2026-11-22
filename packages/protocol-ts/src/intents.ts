@@ -1,6 +1,6 @@
 // Danh sách intent hợp lệ và dữ liệu đi kèm. Số phải là JSON integer.
 export type Direction = 'left' | 'right' | 'up' | 'down';
-export type BattleChoice = 'attack' | 'skill' | 'capture' | 'item' | 'auto' | 'flee';
+export type BattleChoice = 'attack' | 'skill' | 'capture' | 'item' | 'auto' | 'flee' | 'defend';
 
 export interface IntentMap {
   'auth.session': { token: string };

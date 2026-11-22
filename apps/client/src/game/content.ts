@@ -120,7 +120,7 @@ export function eventText(e: BattleEvent, unitName: (id?: string) => string = ()
       return `${a} dùng ${viName(e.message.split(' used ')[1] ?? '')}`;
     case 'damage': {
       const d = e.detail ?? '';
-      const tag = [d.includes('crit') ? 'Bạo kích!' : '', d.includes('super') ? 'Khắc hệ!' : d.includes('weak') ? 'Bị kháng hệ' : ''].filter(Boolean).join(' ');
+      const tag = [d.includes('crit') ? 'Bạo kích!' : '', d.includes('super') ? 'Khắc hệ!' : d.includes('weak') ? 'Bị kháng hệ' : '', d.includes('guarded') ? 'Phòng thủ' : ''].filter(Boolean).join(' ');
       const src = d === 'poison' ? ' (Độc)' : d === 'burn' ? ' (Bỏng)' : '';
       return `${t} mất ${e.amount ?? 0} HP${src}${tag ? ` · ${tag}` : ''}`;
     }
@@ -128,6 +128,10 @@ export function eventText(e: BattleEvent, unitName: (id?: string) => string = ()
       return `Khiên của ${t} hấp thụ ${e.amount ?? 0} sát thương`;
     case 'status_blocked':
       return `${t} không thể nhiễm hiệu ứng này`;
+    case 'defend':
+      return `${a} phòng thủ${e.amount ? ` · hồi ${e.amount} MP` : ''}`;
+    case 'target_changed':
+      return `Mục tiêu đã gục, chuyển sang ${t}`;
     case 'counter':
       return `${a} phản kích!`;
     case 'unit_down':
@@ -171,7 +175,7 @@ export function eventText(e: BattleEvent, unitName: (id?: string) => string = ()
     case 'battle_capture':
       return 'Trận đấu kết thúc';
     case 'battle_draw':
-      return 'Hòa — hết lượt';
+      return 'Hòa — hết lượt, quái đã bỏ đi';
     case 'currency_gain':
     case 'currency_spend':
       // P19: Tinh Thạch — server đã gửi câu tiếng Việt (không phải vàng).

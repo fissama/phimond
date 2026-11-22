@@ -26,10 +26,10 @@ function labelOf(units: BattleT['units'], id?: string): string {
   return same.length > 1 ? `${base} ${String.fromCharCode(65 + same.indexOf(u))}` : base;
 }
 
-type Choice = 'attack' | 'skill' | 'capture' | 'item' | 'auto' | 'flee';
+type Choice = 'attack' | 'skill' | 'capture' | 'item' | 'auto' | 'flee' | 'defend';
 const STAT_VI: Record<string, string> = { atk: 'ATK', mag: 'MAG', def: 'DEF', spd: 'SPD', status_resistance: 'KTT' };
 const BANNER: Record<string, string> = { win: 'battle_win_banner', loss: 'battle_loss_banner', capture: 'battle_capture_banner' };
-const RESULT: Record<string, string> = { win: 'Chiến thắng!', loss: 'Thất bại', capture: 'Bắt thành công!', flee: 'Đã chạy thoát', draw: 'Hòa' };
+const RESULT: Record<string, string> = { win: 'Chiến thắng!', loss: 'Thất bại', capture: 'Bắt thành công!', flee: 'Đã chạy thoát', draw: 'Hòa — quái đã bỏ đi' };
 
 /**
  * Màn trận đấu: hiển thị theo trạng thái server (client không tính toán kết quả). Sự kiện mỗi lượt được phát lần lượt;
@@ -206,7 +206,10 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
     setPending(null);
     setSending(true);
     await session.send('battle.action', { battle_id: live.id, turn: live.turn, choice, ...extra }).then((r) => {
-      if (!r.ok) setLines((l) => [...l, r.message]);
+      if (r.ok) return;
+      // Lượt cũ (bấm chồng, auto + tay, mạng chập chờn): tải lại trạng thái, không báo lỗi đỏ.
+      if (r.reason === 'rejected' && r.code === 'turn_stale') return void session.send('character.get', {});
+      setLines((l) => [...l, r.message]);
     });
     setSending(false);
   };
@@ -446,6 +449,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
               </button>
               {round('attack', 'Tấn công', 'icon_attack', busy, '', () => begin('attack'))}
               {skills.length > 0 && round('skill', 'Kỹ năng', 'icon_magic', busy, '', () => (setMore(false), setMenu('skill')))}
+              {round('defend', 'Phòng thủ', 'icon_defend', busy, '', () => void act('defend'))}
               {round('capture', `Bắt (${seals})`, 'capture_seal', busy || seals === 0, seals === 0 ? 'Hết Phù' : '', () => begin('capture'))}
               {round('flee', 'Chạy', 'icon_run', busy, '', () => void act('flee'))}
               <button class={`bbtn more ${more ? 'on' : ''}`} aria-label="Thêm" data-testid="act-more" onClick={() => (setMenu(null), setMore(!more))}>
