@@ -1,0 +1,297 @@
+{
+ "id": "garden-v2",
+ "slots_per_tier": 10,
+ "tiers": [
+  {
+   "tier": 1,
+   "unlock_level": 1,
+   "unlock_cost": 0,
+   "sealed": false
+  },
+  {
+   "tier": 2,
+   "unlock_level": 8,
+   "unlock_cost": 300,
+   "sealed": false
+  },
+  {
+   "tier": 3,
+   "unlock_level": 16,
+   "unlock_cost": 1200,
+   "sealed": false
+  },
+  {
+   "tier": 4,
+   "unlock_level": 25,
+   "unlock_cost": 3000,
+   "sealed": false
+  },
+  {
+   "tier": 5,
+   "unlock_level": 35,
+   "unlock_cost": 6000,
+   "sealed": false
+  },
+  {
+   "tier": 6,
+   "unlock_level": 45,
+   "unlock_cost": 10000,
+   "sealed": false
+  },
+  {
+   "tier": 7,
+   "unlock_level": 55,
+   "unlock_cost": 16000,
+   "sealed": false
+  },
+  {
+   "tier": 8,
+   "unlock_level": 65,
+   "unlock_cost": 24000,
+   "sealed": false
+  },
+  {
+   "tier": 9,
+   "unlock_level": 75,
+   "unlock_cost": 34000,
+   "sealed": false
+  },
+  {
+   "tier": 10,
+   "unlock_level": 85,
+   "unlock_cost": 48000,
+   "sealed": true
+  }
+ ],
+ "level_exp": [
+  0,
+  2,
+  9,
+  20,
+  37,
+  59,
+  86,
+  119,
+  158,
+  202,
+  252,
+  308,
+  369,
+  437,
+  510,
+  590,
+  676,
+  767,
+  865,
+  969,
+  1079,
+  1196,
+  1319,
+  1448,
+  1583,
+  1725,
+  1873,
+  2027,
+  2188,
+  2355,
+  2529,
+  2710,
+  2896,
+  3090,
+  3290,
+  3496,
+  3709,
+  3929,
+  4155,
+  4388,
+  4628,
+  4874,
+  5127,
+  5387,
+  5653,
+  5926,
+  6206,
+  6493,
+  6786,
+  7087,
+  7394,
+  7708,
+  8029,
+  8356,
+  8691,
+  9032,
+  9380,
+  9736,
+  10098,
+  10467,
+  10843,
+  11226,
+  11616,
+  12013,
+  12417,
+  12828,
+  13246,
+  13671,
+  14103,
+  14542,
+  14988,
+  15441,
+  15901,
+  16368,
+  16843,
+  17324,
+  17813,
+  18309,
+  18812,
+  19322,
+  19839,
+  20363,
+  20895,
+  21434,
+  21979,
+  22533,
+  23093,
+  23660,
+  24235,
+  24817,
+  25406,
+  26003,
+  26606,
+  27217,
+  27835,
+  28461,
+  29094,
+  29734,
+  30381,
+  31036
+ ],
+ "max_level": 100,
+ "moist_share_pct": 40,
+ "moist_min_s": 60,
+ "moist_max_s": 14400,
+ "moist_full_from_s": 3600,
+ "tend_unlock_level": 5,
+ "stages": [
+  {
+   "id": "seed",
+   "from_pct": 0
+  },
+  {
+   "id": "sprout",
+   "from_pct": 15
+  },
+  {
+   "id": "grow",
+   "from_pct": 45
+  },
+  {
+   "id": "sparkle",
+   "from_pct": 85
+  },
+  {
+   "id": "ripe",
+   "from_pct": 100
+  }
+ ],
+ "families": {
+  "H": "Thảo",
+  "F": "Hoa",
+  "D": "Quả",
+  "R": "Củ",
+  "N": "Nấm",
+  "T": "Tinh thể"
+ },
+ "starter_seeds": {
+  "cr-bac-ha": 5
+ },
+ "stack_max": 9999,
+ "mutations": [
+  {
+   "level": 1,
+   "name": "Linh Quang",
+   "chance_pm": 60,
+   "yield_mul": 2
+  },
+  {
+   "level": 2,
+   "name": "Huyền Quang",
+   "chance_pm": 18,
+   "yield_mul": 3
+  },
+  {
+   "level": 3,
+   "name": "Thần Quang",
+   "chance_pm": 4,
+   "yield_mul": 5
+  }
+ ],
+ "pest_chance_pm": 220,
+ "pest_at_min_pct": 30,
+ "pest_at_max_pct": 75,
+ "pest_exp_pct": 50,
+ "pest_yield_cut_pct": 30,
+ "pests": [
+  {
+   "id": "bug-sau-xanh",
+   "name": "Sâu Xanh",
+   "weight": 40,
+   "min_tier": 1,
+   "drop": "drop-sau-xanh",
+   "drop_name": "Tơ Sâu Xanh",
+   "drop_price": 2
+  },
+  {
+   "id": "bug-bo-rua",
+   "name": "Bọ Rùa",
+   "weight": 30,
+   "min_tier": 1,
+   "drop": "drop-bo-rua",
+   "drop_name": "Vỏ Bọ Rùa",
+   "drop_price": 3
+  },
+  {
+   "id": "bug-oc-sen",
+   "name": "Ốc Sên",
+   "weight": 16,
+   "min_tier": 2,
+   "drop": "drop-oc-sen",
+   "drop_name": "Vỏ Ốc Xoắn",
+   "drop_price": 5
+  },
+  {
+   "id": "bug-buom-dem",
+   "name": "Bướm Đêm",
+   "weight": 9,
+   "min_tier": 4,
+   "drop": "drop-buom-dem",
+   "drop_name": "Phấn Bướm Đêm",
+   "drop_price": 9
+  },
+  {
+   "id": "bug-dom-dom",
+   "name": "Đom Đóm",
+   "weight": 4,
+   "min_tier": 6,
+   "drop": "drop-dom-dom",
+   "drop_name": "Đèn Đom Đóm",
+   "drop_price": 16
+  },
+  {
+   "id": "bug-ve-linh",
+   "name": "Ve Linh",
+   "weight": 1,
+   "min_tier": 8,
+   "drop": "drop-ve-linh",
+   "drop_name": "Xác Ve Linh",
+   "drop_price": 40
+  }
+ ],
+ "entrance": {
+  "map": "city_farm",
+  "x": 21,
+  "y": 5
+ },
+ "exit_map": "city_square",
+ "confidence": "designed",
+ "source": "tools/garden/garden_balance.py (bản nháp cân bằng v1, chờ chủ dự án duyệt)"
+}

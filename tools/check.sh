@@ -10,6 +10,10 @@ cd "$root"
 python3 tools/p01/build_maps.py --check
 # P19: catalog vật phẩm (mô tả/tên tiếng Việt/icon)
 python3 tools/p19/check_items.py
+# Căn Mạch Linh Viên: data/garden khớp bộ sinh cân bằng
+python3 tools/garden/garden_balance.py --check
+# art vườn trong client khớp art đã duyệt (cần art/ đầy đủ trên máy + Pillow; bỏ qua trên bản clone thiếu art)
+if [ -f art/src/hd2d/garden-b/manifest.json ]; then python3 tools/garden/install_garden_art.py --check; fi
 (cd "$root/apps/client" && npm run check)
 node --test tools/load_gameplay_test.mjs
 # Cổng thiết kế P13 (skill/roster candidate V7.1, review server)
