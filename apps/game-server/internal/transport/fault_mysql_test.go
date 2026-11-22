@@ -43,7 +43,17 @@ func TestMySQLWireRecovery(t *testing.T) {
 			ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 			defer cancel()
 			token, id, err := db.Register(ctx, fmt.Sprintf("p00f_%x", time.Now().UnixNano()), "integration-password", func(id string) (json.RawMessage, error) {
-				return json.Marshal(engine.NewCharacter(id, "Fault test", 5))
+				c := engine.NewCharacter(id, "Fault test", 5)
+				// P19: shop.buy cần đứng cạnh NPC bán hàng (nhân vật mới ở sảnh triệu hồi không có quầy).
+				npc := catalog.NPCs["bia_shop"]
+				g := catalog.Maps[npc.MapID].Grid()
+				for _, d := range [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+					if g.Walkable(npc.X+d[0], npc.Y+d[1]) {
+						c.MapID, c.X, c.Y = npc.MapID, npc.X+d[0], npc.Y+d[1]
+						break
+					}
+				}
+				return json.Marshal(c)
 			})
 			if err != nil {
 				t.Fatal(err)
@@ -125,7 +135,7 @@ func TestMySQLWireRecovery(t *testing.T) {
 				return c
 			}
 			c := dial("ws" + strings.TrimPrefix(proxy.URL, "http") + "/ws")
-			cmd := []byte(`{"op":"shop.buy","request_id":"purchase","data":{"item_id":"potion","quantity":1}}`)
+			cmd := []byte(`{"op":"shop.buy","request_id":"purchase","data":{"item_id":"potion","quantity":1,"npc_id":"bia_shop"}}`)
 			started := time.Now()
 			if err = c.Write(ctx, websocket.MessageText, cmd); err != nil {
 				t.Fatal(err)
