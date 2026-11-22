@@ -820,3 +820,10 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
   .g-order { grid-template-columns: minmax(0, 1fr) auto; }
   .g-order-reward { grid-column: 1; grid-row: 2; text-align: left; flex-direction: row; gap: 8px; }
 }
+
+/* P19: điện thoại hẹp — hàng vật phẩm/thư xuống dòng để nút không bị cắt, chữ không bị ép một từ/dòng */
+@media (max-width: 520px) {
+  .dialog .item { flex-wrap: wrap; row-gap: 4px; }
+  .dialog .item .grow { flex: 1 1 150px; overflow-wrap: anywhere; }
+  .dialog .item > .btn.small { flex: 0 0 auto; }
+}
