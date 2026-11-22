@@ -1,4 +1,4 @@
-import type { GardenCatalog, GardenCell, GardenState } from '@phimond/protocol';
+import type { GardenCatalog, GardenCell, GardenOrder, GardenState } from '@phimond/protocol';
 
 /**
  * Căn Mạch Linh Viên — luật hiển thị phía client. Server là nguồn sự thật; ở đây chỉ tính lại giai đoạn/khát/sâu
@@ -117,4 +117,28 @@ export function tapAction(v: CellView, hasLastSeed: boolean): TapAction {
   if (v.ripe) return 'harvest';
   if (v.thirsty) return 'water';
   return 'inspect';
+}
+
+/** Ngày của bảng đơn hàng chứa `now` (khớp server orderDay: UTC + rules.orders.day_offset_min). */
+export function orderDay(cat: GardenCatalog, now: number): number {
+  const off = (cat.rules.orders?.day_offset_min ?? 0) * 60_000;
+  return Math.floor((now + off) / 86_400_000);
+}
+
+/** ms tới lần làm mới bảng đơn kế tiếp. */
+export function msToNextOrders(cat: GardenCatalog, now: number): number {
+  const off = (cat.rules.orders?.day_offset_min ?? 0) * 60_000;
+  return (orderDay(cat, now) + 1) * 86_400_000 - off - now;
+}
+
+/** Đơn chưa giao và kho đã đủ hàng. */
+export function orderReady(g: GardenState, ord: GardenOrder): boolean {
+  return !ord.done && ord.items.every((it) => (g.produce[it.crop] ?? 0) >= it.qty);
+}
+
+/** Số hàng mỗi loại cây cần giữ cho các đơn chưa giao (Bán hết kho chừa lại phần này). */
+export function reservedForOrders(g: GardenState): Record<string, number> {
+  const r: Record<string, number> = {};
+  for (const ord of g.orders) if (!ord.done) for (const it of ord.items) r[it.crop] = (r[it.crop] ?? 0) + it.qty;
+  return r;
 }

@@ -61,6 +61,14 @@ test('Menu → Linh Viên ở map bất kỳ, rời vườn về Quảng Trườ
   expect(c.map_id).toBe('emerald_forest_main_woods'); // vị trí trên map giữ nguyên khi ở trong vườn
   // "Chăm vườn" khóa tới cấp vườn 5 (server test TestGardenTendWholeGarden lo phần luật).
   await expect(page.getByTestId('garden-tend')).toContainText('Cấp 5');
+  // Bảng đơn hằng ngày: 3 đơn, chưa đủ hàng thì không giao được.
+  await page.getByTestId('garden-orders').click();
+  await expect(page.getByTestId('garden-orders-sheet')).toBeVisible();
+  await expect(page.getByTestId('garden-order-3')).toBeVisible();
+  await expect(page.getByTestId('garden-deliver-1')).toBeDisabled();
+  await page.keyboard.press('Escape'); // đóng bảng, chưa rời vườn
+  await expect(page.getByTestId('garden-orders-sheet')).toHaveCount(0);
+  await expect(page.getByTestId('garden')).toBeVisible();
   await leaveToSquare(page);
 });
 
@@ -92,10 +100,11 @@ test('vòng chơi: gieo → khát → tưới → chín → thu → bán', async
     )
     .toBe(true);
   await expect(page.getByTestId('garden-level')).toBeVisible();
-  // Bán hết kho lấy vàng.
+  // Kho: Bạc Hà đang được đơn hàng cần nên "Bán phần dư" chừa lại; bán cả hàng giữ cho đơn để lấy vàng.
   const gold = (await ch(page)).gold;
   await page.getByTestId('garden-store').click();
-  await page.getByTestId('garden-sell-all').click();
+  await expect(page.getByTestId('garden-sell-all')).toContainText('chừa hàng cho đơn');
+  await page.getByTestId('garden-sell-everything').click();
   await expect.poll(async () => (await ch(page)).gold).toBeGreaterThan(gold);
   expect(Object.keys((await ch(page)).garden!.produce)).toHaveLength(0);
   await page.getByTestId('garden-store').click();

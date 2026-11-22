@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { GardenCatalog, GardenCell } from '@phimond/protocol';
-import { cellIndex, fmtDuration, needMs, needsCare, nextPot, selfWatering, tapAction, view, zoneOf } from '../../src/garden/model.ts';
+import { cellIndex, fmtDuration, msToNextOrders, needMs, needsCare, nextPot, orderDay, orderReady, reservedForOrders, selfWatering, tapAction, view, zoneOf } from '../../src/garden/model.ts';
 
 // Dữ liệu thật (data/garden), dựng giống /api/content của server.
 const read = (f: string) => JSON.parse(readFileSync(new URL(`../../../../data/garden/${f}`, import.meta.url), 'utf8'));
@@ -75,5 +75,21 @@ describe('vườn: tiện ích', () => {
     expect(fmtDuration(125_000)).toBe('2p 05s');
     expect(fmtDuration(3_900_000)).toBe('1g 05p');
     expect(fmtDuration(9_100)).toBe('10s');
+  });
+  it('bảng đơn: ngày theo giờ VN, đủ hàng, hàng giữ cho đơn', () => {
+    const vn = { ...cat, rules: { ...cat.rules, orders: { per_day: 3, day_offset_min: 420, recent_crops: 6, items: [1, 2, 3], harvests: [2, 2, 3], exp_pct: [100, 130, 160], gold_pct: 60 } } };
+    const t = Date.UTC(2026, 10, 21, 16, 59); // 23:59 giờ VN
+    expect(orderDay(vn, t + 60_000)).toBe(orderDay(vn, t) + 1);
+    expect(msToNextOrders(vn, t)).toBe(60_000);
+    const g = {
+      produce: { 'cr-bac-ha': 6 },
+      orders: [
+        { items: [{ crop: 'cr-bac-ha', qty: 5 }], exp: 12, gold: 3, done: false },
+        { items: [{ crop: 'cr-bac-ha', qty: 8 }], exp: 28, gold: 4, done: false },
+        { items: [{ crop: 'cr-bac-ha', qty: 9 }], exp: 1, gold: 1, done: true },
+      ],
+    } as unknown as Parameters<typeof orderReady>[0];
+    expect(g.orders.map((o) => orderReady(g, o))).toEqual([true, false, false]);
+    expect(reservedForOrders(g)).toEqual({ 'cr-bac-ha': 13 });
   });
 });

@@ -1,9 +1,25 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import type { Character, GardenCatalog, GardenCrop, GardenState, IntentMap, IntentOp } from '@phimond/protocol';
+import type { Character, GardenCatalog, GardenCrop, GardenOrder, GardenState, IntentMap, IntentOp } from '@phimond/protocol';
 import type { GameWorld } from '../game/world.ts';
 import { assetUrl } from '../assetUrl.ts';
 import { DROP_ORDER, GARDEN_CORE, OPTIONAL_ART, gardenImg, iconStyle, preloadGarden } from '../garden/art.ts';
-import { cellIndex, cropsFor, fmtDuration, levelNeed, needsCare, nextPot, potsOfGrade, selfWatering, tapAction, view, zoneOf } from '../garden/model.ts';
+import {
+  cellIndex,
+  cropsFor,
+  fmtDuration,
+  levelNeed,
+  msToNextOrders,
+  needsCare,
+  nextPot,
+  orderDay,
+  orderReady,
+  potsOfGrade,
+  reservedForOrders,
+  selfWatering,
+  tapAction,
+  view,
+  zoneOf,
+} from '../garden/model.ts';
 import { GardenScene } from '../garden/scene.ts';
 import { toast } from '../state/ui.ts';
 import { sfx } from './sound.ts';
@@ -14,7 +30,7 @@ import { sfx } from './sound.ts';
  * (hoặc Esc khi không có bảng mở) rời vườn, server đưa về Quảng Trường.
  */
 
-type Sheet = 'none' | 'seeds' | 'store' | 'book' | 'tiers';
+type Sheet = 'none' | 'seeds' | 'store' | 'book' | 'tiers' | 'orders';
 const LAST_SEED_KEY = 'phimond.garden.lastSeed';
 const FAMILY_ICON: Record<string, string> = { H: 'H', F: 'F', D: 'D', R: 'R', N: 'N', T: 'T' };
 
@@ -139,6 +155,13 @@ export function GardenScreen({ world, ch }: { world: GameWorld; ch: Character })
               break;
             case 'garden_water':
               if (bulk) scene.playWater(i);
+              break;
+            case 'garden_order_done':
+              sfx('level');
+              toast(e.message, 3200);
+              break;
+            case 'garden_orders_new':
+              toast(e.message, 3200);
               break;
             case 'garden_tend':
               sfx('magic');
@@ -306,13 +329,16 @@ export function GardenScreen({ world, ch }: { world: GameWorld; ch: Character })
   }
 
   // Bàn phím: Esc đóng bảng → bỏ chọn → lên mặt đất; mũi tên lên/xuống đổi tầng.
+  // Đọc trạng thái qua ref: effect của Preact chạy sau khi vẽ, bấm Esc ngay sau khi mở bảng không được dùng trạng thái cũ.
+  const keyState = useRef({ sheet, selected });
+  keyState.current = { sheet, selected };
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.code === 'Escape' || e.code === 'Backspace') {
         e.preventDefault();
         e.stopPropagation();
-        if (sheet !== 'none') setSheet('none');
-        else if (selected >= 0) setSelected(-1);
+        if (keyState.current.sheet !== 'none') setSheet('none');
+        else if (keyState.current.selected >= 0) setSelected(-1);
         else void world.leaveGarden();
       } else if (e.code === 'ArrowUp' || e.code === 'KeyW') {
         e.preventDefault();
@@ -324,9 +350,20 @@ export function GardenScreen({ world, ch }: { world: GameWorld; ch: Character })
     };
     window.addEventListener('keydown', key, true);
     return () => window.removeEventListener('keydown', key, true);
-  }, [sheet, selected]);
+  }, []);
 
   // Gợi ý cho người mới / việc cần làm ngay.
+  const ordersReady = g.orders.filter((o) => orderReady(g, o)).length;
+  const ordersLeft = g.orders.filter((o) => !o.done).length;
+  // Sang ngày mà server chưa làm mới (đang ở trong vườn qua 0 giờ): xin bảng đơn mới một lần.
+  const staleOrders = cat.rules.orders != null && g.orders_day !== orderDay(cat, now);
+  const askedDay = useRef(-1);
+  useEffect(() => {
+    if (!staleOrders || askedDay.current === orderDay(cat, now)) return;
+    askedDay.current = orderDay(cat, now);
+    void world.intent('garden.orders', {});
+  }, [staleOrders]);
+
   const hint = useMemo(() => {
     let thirsty = 0;
     let ripe = 0;
@@ -343,6 +380,7 @@ export function GardenScreen({ world, ch }: { world: GameWorld; ch: Character })
     if (pest) return `Sâu ở ${pest} chậu: chạm để bắt, để tới lúc thu sẽ mất ${cat.rules.pest_yield_cut_pct ?? 0}%.${all}`;
     if (ripe) return `${ripe} cây đã chín: chạm để thu hoạch.${all}`;
     if (thirsty) return `${thirsty} cây đang khát (bong bóng giọt nước): chạm để tưới.${all}`;
+    if (ordersReady) return `Đủ hàng giao ${ordersReady} đơn: mở Đơn hàng để nhận EXP vườn.`;
     if (empty === g.cells.length && seedsOwned > 0) return 'Chạm vào một chậu trống để gieo hạt.';
     if (empty === g.cells.length) return 'Mở Túi hạt để mua hạt giống, rồi chạm chậu trống để gieo.';
     return '';
@@ -392,6 +430,13 @@ export function GardenScreen({ world, ch }: { world: GameWorld; ch: Character })
           <span>{g.level < tendLevel ? `Cấp ${tendLevel}` : 'Chăm vườn'}</span>
           {g.level >= tendLevel && care > 0 && <em>{care}</em>}
         </button>
+        {cat.rules.orders && (
+          <button class={`g-side${sheet === 'orders' ? ' on' : ''}${ordersReady > 0 ? ' ready' : ''}`} data-testid="garden-orders" onClick={() => setSheet(sheet === 'orders' ? 'none' : 'orders')}>
+            <Icon id="produce-T" size={34} />
+            <span>Đơn hàng</span>
+            {ordersReady > 0 ? <em>{ordersReady}</em> : ordersLeft > 0 && <em class="soft">{ordersLeft}</em>}
+          </button>
+        )}
         <button class={`g-side${sheet === 'store' ? ' on' : ''}`} data-testid="garden-store" onClick={() => setSheet(sheet === 'store' ? 'none' : 'store')}>
           <Icon id="produce-D" size={34} />
           <span>Kho</span>
@@ -469,6 +514,9 @@ export function GardenScreen({ world, ch }: { world: GameWorld; ch: Character })
         />
       )}
       {sheet === 'book' && <BookSheet cat={cat} g={g} onClose={() => setSheet('none')} />}
+      {sheet === 'orders' && (
+        <OrdersSheet cat={cat} g={g} now={now} onClose={() => setSheet('none')} onDeliver={(slot) => void world.intent('garden.deliver', { slot })} />
+      )}
       {sheet === 'tiers' && nextTier && (
         <TierSheet
           cat={cat}
@@ -684,22 +732,38 @@ function SeedCard({ crop, selfWater, unlocked, owned, gold, onBuy, onPlant }: { 
 function StoreSheet({ cat, g, onClose, onSell, onSellAll }: { cat: GardenCatalog; g: GardenState; onClose: () => void; onSell: (id: string, n: number) => void; onSellAll: (items: [string, number][]) => void }) {
   const produce = cat.crop_order.filter((id) => (g.produce[id] ?? 0) > 0);
   const drops = cat.rules.pests.filter((p) => (g.drops[p.drop] ?? 0) > 0);
-  const total = produce.reduce((s, id) => s + (g.produce[id] ?? 0) * (cat.crops[id]?.sell_price ?? 0), 0) + drops.reduce((s, p) => s + (g.drops[p.drop] ?? 0) * p.drop_price, 0);
+  // "Bán hết kho" chừa lại hàng cho đơn chưa giao; bán từng dòng vẫn bán được hết.
+  const keep = reservedForOrders(g);
+  const spare = (id: string) => Math.max(0, (g.produce[id] ?? 0) - (keep[id] ?? 0));
+  const total = produce.reduce((s, id) => s + spare(id) * (cat.crops[id]?.sell_price ?? 0), 0) + drops.reduce((s, p) => s + (g.drops[p.drop] ?? 0) * p.drop_price, 0);
+  const kept = produce.some((id) => (keep[id] ?? 0) > 0);
   return (
     <Sheet title="Kho nông sản" onClose={onClose} testid="garden-store-sheet">
       {produce.length === 0 && drops.length === 0 && <p class="g-note">Kho trống. Thu hoạch cây chín hoặc bắt sâu để có hàng bán.</p>}
       {(produce.length > 0 || drops.length > 0) && (
         <div class="g-store-head">
           <p class="g-note">
-            Tổng giá trị: <b>{total.toLocaleString('vi-VN')} ◈</b>
+            {kept ? 'Phần dư' : 'Tổng giá trị'}: <b>{total.toLocaleString('vi-VN')} ◈</b>
           </p>
           <button
             class="btn primary"
             data-testid="garden-sell-all"
-            onClick={() => onSellAll([...produce.map((id) => [id, g.produce[id] ?? 0] as [string, number]), ...drops.map((p) => [p.drop, g.drops[p.drop] ?? 0] as [string, number])])}
+            disabled={total === 0}
+            onClick={() =>
+              onSellAll([...produce.filter((id) => spare(id) > 0).map((id) => [id, spare(id)] as [string, number]), ...drops.map((p) => [p.drop, g.drops[p.drop] ?? 0] as [string, number])])
+            }
           >
-            Bán hết kho · {total.toLocaleString('vi-VN')} ◈
+            {kept ? 'Bán phần dư (chừa hàng cho đơn)' : 'Bán hết kho'} · {total.toLocaleString('vi-VN')} ◈
           </button>
+          {kept && (
+            <button
+              class="btn small"
+              data-testid="garden-sell-everything"
+              onClick={() => onSellAll([...produce.map((id) => [id, g.produce[id] ?? 0] as [string, number]), ...drops.map((p) => [p.drop, g.drops[p.drop] ?? 0] as [string, number])])}
+            >
+              Bán cả hàng giữ cho đơn
+            </button>
+          )}
         </div>
       )}
       <div class="g-rows">
@@ -711,7 +775,9 @@ function StoreSheet({ cat, g, onClose, onSell, onSellAll }: { cat: GardenCatalog
               <CropArt id={id} size={44} />
               <span>
                 <b>{cr.name}</b> ×{n}
-                <small>{cr.sell_price} ◈ mỗi cái</small>
+                <small>
+                  {cr.sell_price} ◈ mỗi cái{(keep[id] ?? 0) > 0 ? ` · đơn cần ${keep[id]}` : ''}
+                </small>
               </span>
               <button class="btn small" onClick={() => onSell(id, 1)}>
                 Bán 1
@@ -734,6 +800,49 @@ function StoreSheet({ cat, g, onClose, onSell, onSellAll }: { cat: GardenCatalog
               <button class="btn small primary" onClick={() => onSell(p.drop, n)}>
                 Bán hết · {n * p.drop_price}◈
               </button>
+            </div>
+          );
+        })}
+      </div>
+    </Sheet>
+  );
+}
+
+function OrdersSheet({ cat, g, now, onClose, onDeliver }: { cat: GardenCatalog; g: GardenState; now: number; onClose: () => void; onDeliver: (slot: number) => void }) {
+  const done = g.orders.filter((o) => o.done).length;
+  return (
+    <Sheet title={`Đơn hàng hôm nay · ${done}/${g.orders.length}`} onClose={onClose} testid="garden-orders-sheet">
+      <p class="g-note">Giao nông sản để nhận EXP vườn (và ít vàng). Đơn mới sau {fmtDuration(msToNextOrders(cat, now))}.</p>
+      <div class="g-rows">
+        {g.orders.map((ord: GardenOrder, i) => {
+          const ready = orderReady(g, ord);
+          return (
+            <div class={`g-order${ord.done ? ' done' : ''}`} key={i} data-testid={`garden-order-${i + 1}`}>
+              <div class="g-order-items">
+                {ord.items.map((it) => {
+                  const have = g.produce[it.crop] ?? 0;
+                  return (
+                    <span class={`g-order-item${have >= it.qty || ord.done ? ' ok' : ''}`} key={it.crop} title={cat.crops[it.crop]?.name}>
+                      <CropArt id={it.crop} size={40} />
+                      <small>
+                        {cat.crops[it.crop]?.name}
+                        <b>{ord.done ? it.qty : `${Math.min(have, it.qty)}/${it.qty}`}</b>
+                      </small>
+                    </span>
+                  );
+                })}
+              </div>
+              <span class="g-order-reward">
+                +{ord.exp} EXP vườn
+                <small>+{ord.gold} ◈</small>
+              </span>
+              {ord.done ? (
+                <span class="g-order-done">✓ Đã giao</span>
+              ) : (
+                <button class={`btn small${ready ? ' primary' : ''}`} disabled={!ready} data-testid={`garden-deliver-${i + 1}`} onClick={() => onDeliver(i + 1)}>
+                  Giao
+                </button>
+              )}
             </div>
           );
         })}
