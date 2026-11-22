@@ -341,9 +341,19 @@ export class Engine {
     return null;
   }
 
+  /**
+   * Tạm ngừng vẽ cảnh 3D (P02-R08): màn trận phủ kín và làm mờ cảnh phía sau, nên giữ nguyên khung cuối thay vì
+   * vẽ lại 30–60 lần/giây dưới lớp blur — đỡ GPU/pin trên điện thoại ở mọi mức Low/Medium/High.
+   */
+  suspended = false;
+
   start(): void {
     const tick = (t: number) => {
       this.raf = requestAnimationFrame(tick);
+      if (this.suspended) {
+        this.last = 0; // tiếp tục vẽ lại không bị bước thời gian dài
+        return;
+      }
       const minDt = 1000 / this.cap - 1.5;
       if (this.last && t - this.last < minDt) return;
       const dt = this.last ? Math.min(0.1, (t - this.last) / 1000) : 1 / 60;

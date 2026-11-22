@@ -354,6 +354,7 @@ export class GameWorld {
 
   private updatePause(overlayOpen: boolean, inBattle: boolean, isLoading: boolean): void {
     this.mover?.setPaused(overlayOpen || inBattle || isLoading || this.hiddenTab);
+    this.engine.suspended = inBattle;
   }
 
   // ------------------------------------------------------------ gửi intent
