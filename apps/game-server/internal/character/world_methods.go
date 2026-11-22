@@ -37,8 +37,9 @@ func (e *Engine) placeAt(c *Character, mapID string, p world.Point) []Event {
 // snapshot đầu tiên gửi client đã hợp lệ. Trả true nếu có thay đổi.
 func (e *Engine) NormalizeLocation(c *Character) bool {
 	before := [3]any{c.MapID, c.X, c.Y}
+	left := e.leaveGardenOnLoad(c)
 	e.normalizeLocation(c)
-	return before != [3]any{c.MapID, c.X, c.Y}
+	return left || before != [3]any{c.MapID, c.X, c.Y}
 }
 
 func (e *Engine) normalizeLocation(c *Character) {

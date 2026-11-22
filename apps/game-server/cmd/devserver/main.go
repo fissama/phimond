@@ -36,6 +36,19 @@ func main() {
 			catalog.Rules.EncounterWeights = append(catalog.Rules.EncounterWeights, n)
 		}
 	}
+	// Chỉ dev/e2e: GAME_GARDEN_TIME_SCALE=N làm cây vườn chín nhanh gấp N lần (thử vòng chơi không phải chờ hàng phút).
+	if v := os.Getenv("GAME_GARDEN_TIME_SCALE"); v != "" && catalog.Garden != nil {
+		scale, convErr := strconv.Atoi(v)
+		if convErr != nil || scale < 1 {
+			log.Fatalf("GAME_GARDEN_TIME_SCALE: %q", v)
+		}
+		for id, cr := range catalog.Garden.Crops {
+			cr.GrowS = max(1, cr.GrowS/scale)
+			catalog.Garden.Crops[id] = cr
+		}
+		catalog.Garden.Rules.MoistMinS = max(1, catalog.Garden.Rules.MoistMinS/scale)
+		catalog.Garden.Rules.MoistFullFromS = max(1, catalog.Garden.Rules.MoistFullFromS/scale)
+	}
 	addr := os.Getenv("GAME_ADDR")
 	if addr == "" {
 		addr = "127.0.0.1:8090"

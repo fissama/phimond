@@ -335,6 +335,8 @@ type Catalog struct {
 	Recipes map[string]Recipe `json:"recipes"`
 	Quests  map[string]Quest  `json:"quests"`
 	Rules   Rules             `json:"rules"`
+	// Garden: Căn Mạch Linh Viên (data/garden); nil nếu chưa có dữ liệu.
+	Garden *Garden `json:"garden,omitempty"`
 	// LegacySpecies ánh xạ id loài trước P11 sang id chuẩn (tùy chọn, chỉ để chuyển save cũ).
 	LegacySpecies map[string]string `json:"-"`
 }
@@ -370,6 +372,9 @@ func LoadFS(root fs.FS) (*Catalog, error) {
 		}
 	}
 	if err := c.loadMaps(root); err != nil {
+		return nil, err
+	}
+	if err := c.loadGarden(root); err != nil {
 		return nil, err
 	}
 	c.normalizeItems()
@@ -501,6 +506,9 @@ func (c *Catalog) Validate() error {
 		if _, ok := c.Maps[n.MapID]; !ok {
 			return fmt.Errorf("NPC %s chưa được đặt lên map nào", n.ID)
 		}
+	}
+	if err := c.validateGarden(); err != nil {
+		return err
 	}
 	return c.validateEffects()
 }

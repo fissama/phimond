@@ -112,6 +112,8 @@ type Character struct {
 	// Effects: hiệu ứng thời gian chia/nhân EXP (P19c); LastSeenMS: lệnh bền gần nhất (giới hạn trừ giờ khi server sập).
 	Effects    []TimedEffect `json:"effects,omitempty"`
 	LastSeenMS int64         `json:"last_seen_ms,omitempty"`
+	// Garden: Căn Mạch Linh Viên (nil tới lần đầu xuống vườn).
+	Garden *Garden `json:"garden,omitempty"`
 	// box: hòm thư trong giao dịch đang áp (không lưu).
 	box mail.Tx
 }
@@ -167,6 +169,12 @@ type Intent struct {
 	Name      string `json:"name,omitempty"`
 	Gender    string `json:"gender,omitempty"`
 	MailID    string `json:"mail_id,omitempty"`
+	// Căn Mạch Linh Viên: nguồn vào (well|menu), ô (tầng/chỗ 1-based), cây, kiểu chậu.
+	Source string `json:"source,omitempty"`
+	Tier   int    `json:"tier,omitempty"`
+	Slot   int    `json:"slot,omitempty"`
+	CropID string `json:"crop_id,omitempty"`
+	PotID  string `json:"pot_id,omitempty"`
 }
 
 // Engine is the orchestrator over the content catalog. Methods on *Engine

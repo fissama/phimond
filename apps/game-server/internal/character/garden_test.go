@@ -1,0 +1,378 @@
+package character
+
+import (
+	"strings"
+	"testing"
+	"time"
+)
+
+// gardenEngine: engine với đồng hồ giả (ms) để kiểm tăng trưởng.
+func gardenEngine(t *testing.T) (*Engine, *int64) {
+	t.Helper()
+	e := engine(t)
+	if e.Data.Garden == nil {
+		t.Fatal("thiếu data/garden")
+	}
+	now := int64(1_000_000)
+	e.Now = func() time.Time { return time.UnixMilli(now) }
+	// Test luật lõi không phụ thuộc may rủi: tắt sâu và biến dị (test riêng ở dưới bật lại).
+	e.Data.Garden.Rules.PestChancePM = 0
+	for i := range e.Data.Garden.Rules.Mutations {
+		e.Data.Garden.Rules.Mutations[i].ChancePM = 0
+	}
+	return e, &now
+}
+
+// inGarden: nhân vật có pet, đã xuống vườn bằng nút Menu.
+func inGarden(t *testing.T, e *Engine) *Character {
+	t.Helper()
+	c := veteran(e, "g", "Vườn", 7)
+	command(t, e, c, "garden.enter", map[string]any{"source": "menu"})
+	return c
+}
+
+func TestGardenEnterFromWellAndLeaveToSquare(t *testing.T) {
+	e, _ := gardenEngine(t)
+	c := veteran(e, "w", "Giếng", 3)
+	farm := e.Data.Maps["city_farm"]
+	c.MapID, c.X, c.Y = farm.ID, farm.SpawnDefault.X, farm.SpawnDefault.Y
+	mustFail(t, e, c, "garden.enter", map[string]any{"source": "well"}, "Giếng")
+	c.X, c.Y = 20, 5 // kề giếng (21,5)
+	ev := command(t, e, c, "garden.enter", map[string]any{"source": "well"})
+	if c.Garden == nil || !c.Garden.Inside || c.Garden.Seeds["cr-bac-ha"] != 5 || len(c.Garden.Cells) != 10 {
+		t.Fatalf("vào vườn lần đầu sai: %+v", c.Garden)
+	}
+	if ev[0].Type != "garden_first_visit" || ev[len(ev)-1].Type != "garden_enter" {
+		t.Fatal("thiếu sự kiện lần đầu / vào vườn")
+	}
+	mustFail(t, e, c, "garden.enter", map[string]any{"source": "menu"}, "đang ở trong")
+	mustFail(t, e, c, "world.move", map[string]any{"direction": "left"}, "rời Căn Mạch")
+	mustFail(t, e, c, "world.portal", map[string]any{"portal_id": "farm_to_square"}, "rời Căn Mạch")
+	command(t, e, c, "garden.leave", nil)
+	sq := e.Data.Maps["city_square"]
+	if c.Garden.Inside || c.MapID != "city_square" || c.X != sq.SpawnDefault.X || c.Y != sq.SpawnDefault.Y {
+		t.Fatalf("rời vườn phải về Quảng Trường (%d,%d), đang ở %s (%d,%d)", sq.SpawnDefault.X, sq.SpawnDefault.Y, c.MapID, c.X, c.Y)
+	}
+	mustFail(t, e, c, "garden.leave", nil, "chưa ở trong")
+	// Lần sau không tặng hạt nữa.
+	ev = command(t, e, c, "garden.enter", map[string]any{"source": "menu"})
+	if len(ev) != 1 || c.Garden.Seeds["cr-bac-ha"] != 5 {
+		t.Fatal("chỉ tặng hạt lần đầu")
+	}
+}
+
+func TestGardenEnterRules(t *testing.T) {
+	e, _ := gardenEngine(t)
+	fresh := e.NewCharacter("f", "Mới", 1)
+	mustFail(t, e, fresh, "garden.enter", map[string]any{"source": "menu"}, "chọn linh thú")
+	c := veteran(e, "m", "Menu", 2) // đang ở Bìa Rừng
+	mustFail(t, e, c, "garden.enter", map[string]any{"source": "nowhere"}, "Nguồn")
+	c.Battle = &Battle{ID: "b"}
+	mustFail(t, e, c, "garden.enter", map[string]any{"source": "menu"}, "finish your battle")
+	c.Battle = nil
+	command(t, e, c, "garden.enter", map[string]any{"source": "menu"})
+	if !c.Garden.Inside || c.MapID != "emerald_forest_main_woods" {
+		t.Fatal("vào từ Menu: ở trong vườn, vị trí trên map giữ nguyên")
+	}
+	command(t, e, c, "garden.leave", nil)
+	if c.MapID != "city_square" {
+		t.Fatal("vào từ Menu ở Bìa Rừng, rời vườn vẫn phải về Quảng Trường")
+	}
+}
+
+func TestGardenRelogLeavesToSquare(t *testing.T) {
+	e, _ := gardenEngine(t)
+	c := inGarden(t, e)
+	if !e.NormalizeLocation(c) {
+		t.Fatal("nạp lại khi đang ở vườn phải báo có thay đổi")
+	}
+	sq := e.Data.Maps["city_square"]
+	if c.Garden.Inside || c.MapID != sq.ID || c.X != sq.SpawnDefault.X || c.Y != sq.SpawnDefault.Y {
+		t.Fatal("nạp lại khi đang ở vườn phải về Quảng Trường")
+	}
+	if e.NormalizeLocation(c) {
+		t.Fatal("lần hai không đổi gì")
+	}
+}
+
+func TestGardenGrowthStagesAndThirst(t *testing.T) {
+	e, now := gardenEngine(t)
+	c := inGarden(t, e)
+	cell := func() GardenCell { return c.Garden.Cells[0] }
+	stage := func() (string, bool) { return e.GardenStage(cell(), *now) }
+	mustFail(t, e, c, "garden.plant", map[string]any{"tier": 1, "slot": 1, "crop_id": "cr-rau-ma"}, "Cần cấp vườn 2")
+	command(t, e, c, "garden.plant", map[string]any{"tier": 1, "slot": 1, "crop_id": "cr-bac-ha"})
+	if c.Garden.Seeds["cr-bac-ha"] != 4 {
+		t.Fatal("gieo phải trừ 1 hạt")
+	}
+	mustFail(t, e, c, "garden.plant", map[string]any{"tier": 1, "slot": 1, "crop_id": "cr-bac-ha"}, "đang có cây")
+	// Bạc Hà chín sau 120 s; một lần tưới giữ ẩm max(40% × 120 s, 60 s) = 60 s.
+	steps := []struct {
+		at      int64
+		stage   string
+		thirsty bool
+	}{{0, "seed", false}, {17_999, "seed", false}, {18_000, "sprout", false}, {53_999, "sprout", false},
+		{54_000, "grow", false}, {59_999, "grow", false}, {60_000, "grow", true}, {100_000, "grow", true}}
+	start := *now
+	for _, s := range steps {
+		*now = start + s.at
+		if st, th := stage(); st != s.stage || th != s.thirsty {
+			t.Fatalf("t=%dms: %s khát=%v, cần %s khát=%v", s.at, st, th, s.stage, s.thirsty)
+		}
+	}
+	mustFail(t, e, c, "garden.harvest", map[string]any{"tier": 1, "slot": 1}, "chưa chín")
+	// Khát 40 s không lớn: tưới lúc 100 s, tới 142 s đã tích 60+42 = 102 s = 85% → lấp lánh.
+	command(t, e, c, "garden.water", map[string]any{"tier": 1, "slot": 1})
+	*now = start + 142_000
+	if st, th := stage(); st != "sparkle" || th {
+		t.Fatalf("142 s: %s khát=%v", st, th)
+	}
+	*now = start + 160_000
+	if st, _ := stage(); st != "ripe" {
+		t.Fatalf("160 s phải chín, đang %s", st)
+	}
+	mustFail(t, e, c, "garden.water", map[string]any{"tier": 1, "slot": 1}, "đã chín")
+	ev := command(t, e, c, "garden.harvest", map[string]any{"tier": 1, "slot": 1})
+	got := c.Garden.Produce["cr-bac-ha"]
+	cr := e.Data.Garden.Crops["cr-bac-ha"]
+	if got < cr.YieldMin || got > cr.YieldMax || c.Garden.Book["cr-bac-ha"] != 1 || cell().Crop != "" || cell().Pot != "pot-g1-tho-dao" {
+		t.Fatalf("thu hoạch sai: sản lượng %d, sổ %d, ô %+v", got, c.Garden.Book["cr-bac-ha"], cell())
+	}
+	if c.Garden.XP != cr.Exp && c.Garden.Level == 1 {
+		t.Fatalf("EXP vườn %d, cần %d", c.Garden.XP, cr.Exp)
+	}
+	if ev[0].Type != "garden_harvest" || ev[0].Amount != got {
+		t.Fatal("thiếu sự kiện thu hoạch")
+	}
+	mustFail(t, e, c, "garden.harvest", map[string]any{"tier": 1, "slot": 1}, "chưa có cây")
+}
+
+func TestGardenSeedsSellAndLevel(t *testing.T) {
+	e, _ := gardenEngine(t)
+	c := inGarden(t, e)
+	c.Gold = 10
+	mustFail(t, e, c, "garden.buy_seed", map[string]any{"crop_id": "cr-bac-ha", "quantity": 0}, "Số lượng")
+	mustFail(t, e, c, "garden.buy_seed", map[string]any{"crop_id": "cr-linh-mach-mam", "quantity": 1}, "Cần cấp vườn")
+	mustFail(t, e, c, "garden.buy_seed", map[string]any{"crop_id": "nope", "quantity": 1}, "Không có loại cây")
+	mustFail(t, e, c, "garden.buy_seed", map[string]any{"crop_id": "cr-bac-ha", "quantity": 11}, "Không đủ vàng")
+	command(t, e, c, "garden.buy_seed", map[string]any{"crop_id": "cr-bac-ha", "quantity": 3})
+	if c.Gold != 7 || c.Garden.Seeds["cr-bac-ha"] != 8 {
+		t.Fatalf("mua hạt: vàng %d, hạt %d", c.Gold, c.Garden.Seeds["cr-bac-ha"])
+	}
+	mustFail(t, e, c, "garden.sell", map[string]any{"crop_id": "cr-bac-ha", "quantity": 1}, "Không đủ nông sản")
+	c.Garden.Produce["cr-bac-ha"] = 4
+	command(t, e, c, "garden.sell", map[string]any{"crop_id": "cr-bac-ha", "quantity": 4})
+	if _, left := c.Garden.Produce["cr-bac-ha"]; left || c.Gold != 7+4*e.Data.Garden.Crops["cr-bac-ha"].SellPrice {
+		t.Fatal("bán nông sản sai")
+	}
+	// Lên cấp vườn: đủ EXP cho cấp 1 → 2 thì mở cây Lv2.
+	ev := e.gardenXP(c.Garden, e.Data.Garden.Rules.LevelExp[1])
+	if c.Garden.Level != 2 || ev[len(ev)-1].Type != "garden_level" {
+		t.Fatalf("lên cấp vườn sai: cấp %d", c.Garden.Level)
+	}
+	command(t, e, c, "garden.buy_seed", map[string]any{"crop_id": "cr-rau-ma", "quantity": 1})
+}
+
+func TestGardenPotsAndTiers(t *testing.T) {
+	e, _ := gardenEngine(t)
+	c := inGarden(t, e)
+	g := e.Data.Garden
+	c.Gold = 100_000
+	mustFail(t, e, c, "garden.upgrade_pot", map[string]any{"tier": 1, "slot": 1}, "Cần cấp vườn")
+	mustFail(t, e, c, "garden.set_pot", map[string]any{"tier": 1, "slot": 1, "pot_id": "pot-g2a-gao-dua"}, "Kiểu chậu")
+	command(t, e, c, "garden.set_pot", map[string]any{"tier": 1, "slot": 1, "pot_id": "pot-g1b-thung-tre"})
+	c.Garden.Level = g.Pots["pot-g2a-gao-dua"].UnlockLevel
+	command(t, e, c, "garden.upgrade_pot", map[string]any{"tier": 1, "slot": 1})
+	if p := c.Garden.Cells[0].Pot; p != "pot-g2a-gao-dua" || c.Gold != 100_000-g.Pots[p].UpgradeCost {
+		t.Fatalf("nâng chậu sai: %s, vàng %d", p, c.Gold)
+	}
+	// Chậu hạng 2 rút ngắn 8%: Bạc Hà 120 s → 110,4 s.
+	cell := GardenCell{Pot: "pot-g2a-gao-dua", Crop: "cr-bac-ha"}
+	if got := e.needMS(&cell); got != 110_400 {
+		t.Fatalf("thời gian chín chậu hạng 2 = %d ms", got)
+	}
+	// Tầng: ô tầng 2 chưa mở.
+	mustFail(t, e, c, "garden.plant", map[string]any{"tier": 2, "slot": 1, "crop_id": "cr-bac-ha"}, "Ô chậu")
+	mustFail(t, e, c, "garden.plant", map[string]any{"tier": 1, "slot": 11, "crop_id": "cr-bac-ha"}, "Ô chậu")
+	c.Garden.Level = 1
+	mustFail(t, e, c, "garden.unlock_tier", nil, "Cần cấp vườn")
+	tr, _ := g.Tier(2)
+	c.Garden.Level = tr.UnlockLevel
+	command(t, e, c, "garden.unlock_tier", nil)
+	if c.Garden.Tiers != 2 || len(c.Garden.Cells) != 20 || c.Garden.Cells[10].Pot != g.DefaultPot {
+		t.Fatal("mở tầng 2 sai")
+	}
+	command(t, e, c, "garden.plant", map[string]any{"tier": 2, "slot": 10, "crop_id": "cr-bac-ha"})
+	if c.Garden.Cells[19].Crop != "cr-bac-ha" {
+		t.Fatal("ô (2,10) phải là phần tử 19")
+	}
+}
+
+func TestGardenOpsNeedInside(t *testing.T) {
+	e, _ := gardenEngine(t)
+	c := veteran(e, "o", "Ngoài", 4)
+	for _, op := range []string{"garden.plant", "garden.water", "garden.harvest", "garden.buy_seed", "garden.sell", "garden.unlock_tier"} {
+		mustFail(t, e, c, op, map[string]any{"tier": 1, "slot": 1, "crop_id": "cr-bac-ha", "quantity": 1}, "chưa ở trong")
+	}
+	command(t, e, c, "garden.enter", map[string]any{"source": "menu"})
+	command(t, e, c, "garden.leave", nil)
+	mustFail(t, e, c, "garden.plant", map[string]any{"tier": 1, "slot": 1, "crop_id": "cr-bac-ha"}, "chưa ở trong")
+	mustFail(t, e, c, "garden.fly", nil, "chưa ở trong")
+}
+
+func TestGardenPestDoesNotStopGrowth(t *testing.T) {
+	e, now := gardenEngine(t)
+	r := &e.Data.Garden.Rules
+	r.PestChancePM, r.PestAtMinPct, r.PestAtMaxPct = 1000, 50, 50
+	c := inGarden(t, e)
+	start := *now
+	command(t, e, c, "garden.plant", map[string]any{"tier": 1, "slot": 2, "crop_id": "cr-bac-ha"})
+	cell := c.Garden.Cells[1]
+	if cell.Pest != "bug-sau-xanh" && cell.Pest != "bug-bo-rua" || cell.PestAtMS != 60_000 {
+		t.Fatalf("tầng 1 chỉ gặp sâu xanh/bọ rùa, ở 50%% = 60 s: %+v", cell)
+	}
+	mustFail(t, e, c, "garden.clear_pest", map[string]any{"tier": 1, "slot": 2}, "Không có sâu")
+	*now = start + 59_000
+	command(t, e, c, "garden.water", map[string]any{"tier": 1, "slot": 2})
+	*now = start + 110_000
+	if !e.GardenPestActive(c.Garden.Cells[1], *now) {
+		t.Fatal("sâu phải xuất hiện khi cây đạt 50%")
+	}
+	// Sâu không làm cây ngừng lớn và không chặn tưới.
+	if st, _ := e.GardenStage(c.Garden.Cells[1], *now); st != "sparkle" {
+		t.Fatalf("có sâu cây vẫn lớn: phải sparkle ở ~92%%, đang %s", st)
+	}
+	command(t, e, c, "garden.water", map[string]any{"tier": 1, "slot": 2})
+	ev := command(t, e, c, "garden.clear_pest", map[string]any{"tier": 1, "slot": 2})
+	p, _ := e.Data.Garden.Pest(cell.Pest)
+	if c.Garden.Drops[p.Drop] != 1 || c.Garden.Cells[1].Pest != "" || ev[0].Type != "garden_pest_caught" {
+		t.Fatalf("bắt sâu sai: %+v", c.Garden)
+	}
+	gold := c.Gold
+	command(t, e, c, "garden.sell", map[string]any{"crop_id": p.Drop, "quantity": 1})
+	if c.Gold != gold+p.DropPrice || c.Garden.Drops[p.Drop] != 0 {
+		t.Fatal("bán vật phẩm sâu sai")
+	}
+}
+
+func TestGardenHarvestWithPestLosesYield(t *testing.T) {
+	e, now := gardenEngine(t)
+	r := &e.Data.Garden.Rules
+	r.PestChancePM, r.PestAtMinPct, r.PestAtMaxPct, r.PestYieldCutPct = 1000, 30, 30, 50
+	r.Mutations[2].ChancePM = 1000 // Thần Quang ×5 để thấy rõ phần bị cắt
+	c := inGarden(t, e)
+	command(t, e, c, "garden.plant", map[string]any{"tier": 1, "slot": 1, "crop_id": "cr-bac-ha"})
+	for i := 0; i < 2; i++ {
+		*now += 48_000
+		command(t, e, c, "garden.water", map[string]any{"tier": 1, "slot": 1})
+	}
+	*now += 48_000
+	ev := command(t, e, c, "garden.harvest", map[string]any{"tier": 1, "slot": 1})
+	cr := e.Data.Garden.Crops["cr-bac-ha"]
+	got := c.Garden.Produce["cr-bac-ha"]
+	if got < cr.YieldMin*5/2 || got > cr.YieldMax*5/2 || !strings.Contains(ev[0].Message, "sâu") || len(c.Garden.Drops) != 0 {
+		t.Fatalf("thu khi còn sâu phải mất 50%% và không có vật phẩm: %d %q", got, ev[0].Message)
+	}
+}
+
+func TestGardenLongCropNeedsNoRewater(t *testing.T) {
+	e, now := gardenEngine(t)
+	r := &e.Data.Garden.Rules
+	c := inGarden(t, e)
+	c.Garden.Level = 100
+	long := ""
+	for _, id := range e.Data.Garden.CropOrder {
+		if e.Data.Garden.Crops[id].GrowS >= r.MoistFullFromS {
+			long = id
+			break
+		}
+	}
+	c.Garden.Seeds[long] = 1
+	command(t, e, c, "garden.plant", map[string]any{"tier": 1, "slot": 1, "crop_id": long})
+	*now += int64(e.Data.Garden.Crops[long].GrowS) * 1000
+	if st, thirsty := e.GardenStage(c.Garden.Cells[0], *now); st != "ripe" || thirsty {
+		t.Fatalf("cây ≥1 giờ gieo một lần phải tự chín: %s khát=%v", st, thirsty)
+	}
+	// Cây ngắn vẫn cần tưới.
+	command(t, e, c, "garden.harvest", map[string]any{"tier": 1, "slot": 1})
+	command(t, e, c, "garden.plant", map[string]any{"tier": 1, "slot": 1, "crop_id": "cr-bac-ha"})
+	*now += 120_000
+	if _, thirsty := e.GardenStage(c.Garden.Cells[0], *now); !thirsty {
+		t.Fatal("cây ngắn hết ẩm phải khát")
+	}
+}
+
+func TestGardenTendWholeGarden(t *testing.T) {
+	e, now := gardenEngine(t)
+	r := &e.Data.Garden.Rules
+	c := inGarden(t, e)
+	mustFail(t, e, c, "garden.tend", map[string]any{"crop_id": "cr-bac-ha"}, "Cần cấp vườn")
+	c.Garden.Level = r.TendUnlockLevel
+	c.Garden.Seeds["cr-bac-ha"] = 3
+	ev := command(t, e, c, "garden.tend", map[string]any{"crop_id": "cr-bac-ha"})
+	if c.Garden.Seeds["cr-bac-ha"] != 0 || c.Garden.Cells[2].Crop == "" || c.Garden.Cells[3].Crop != "" {
+		t.Fatalf("chăm vườn phải gieo hết 3 hạt vào 3 chậu đầu: %+v", c.Garden.Cells[:4])
+	}
+	if ev[0].ActorID != "cell:0" || ev[len(ev)-1].Type != "garden_tend" {
+		t.Fatalf("sự kiện theo ô phải gắn cell:<i>, cuối là garden_tend: %+v", ev)
+	}
+	*now += 60_000 // khát
+	command(t, e, c, "garden.tend", map[string]any{})
+	if c.Garden.Cells[0].MoistUntilMS <= *now {
+		t.Fatal("chăm vườn phải tưới cây khát")
+	}
+	*now += 60_000 // chín
+	xp := c.Garden.XP
+	ev = command(t, e, c, "garden.tend", map[string]any{})
+	if c.Garden.Produce["cr-bac-ha"] < 6 || c.Garden.Cells[0].Crop != "" || c.Garden.XP <= xp && c.Garden.Level == r.TendUnlockLevel {
+		t.Fatalf("chăm vườn phải thu hết cây chín: %+v", c.Garden)
+	}
+	if tend := ev[3]; tend.Type != "garden_tend" || !strings.Contains(tend.Message, "thu 3 cây") {
+		t.Fatalf("thông báo tóm tắt sai: %+v", ev)
+	}
+	mustFail(t, e, c, "garden.tend", map[string]any{}, "chưa có việc")
+	mustFail(t, e, c, "garden.tend", map[string]any{"crop_id": "cr-khong-co"}, "Không có loại cây")
+}
+
+func TestGardenMutationMultipliesYield(t *testing.T) {
+	e, now := gardenEngine(t)
+	r := &e.Data.Garden.Rules
+	r.Mutations[2].ChancePM = 1000 // luôn Thần Quang
+	c := inGarden(t, e)
+	command(t, e, c, "garden.plant", map[string]any{"tier": 1, "slot": 1, "crop_id": "cr-bac-ha"})
+	if c.Garden.Cells[0].Mutation != 3 {
+		t.Fatalf("biến dị phải là cấp 3, có %d", c.Garden.Cells[0].Mutation)
+	}
+	command(t, e, c, "garden.water", map[string]any{"tier": 1, "slot": 1})
+	*now += 60_000
+	command(t, e, c, "garden.water", map[string]any{"tier": 1, "slot": 1})
+	*now += 60_000
+	ev := command(t, e, c, "garden.harvest", map[string]any{"tier": 1, "slot": 1})
+	cr := e.Data.Garden.Crops["cr-bac-ha"]
+	got := c.Garden.Produce["cr-bac-ha"]
+	if got < cr.YieldMin*5 || got > cr.YieldMax*5 || got%5 != 0 || ev[0].Detail != "3" {
+		t.Fatalf("Thần Quang phải nhân 5 sản lượng: %d, chi tiết %q", got, ev[0].Detail)
+	}
+}
+
+func TestGardenPestRarityByTier(t *testing.T) {
+	e, _ := gardenEngine(t)
+	r := &e.Data.Garden.Rules
+	r.PestChancePM = 1000
+	seen := map[string]bool{}
+	for seed := uint64(1); seed < 400; seed++ {
+		c := veteran(e, "p", "Sâu", seed)
+		cell := GardenCell{Pot: e.Data.Garden.DefaultPot, Crop: "cr-bac-ha"}
+		e.rollPlant(c, &cell, 1)
+		seen[cell.Pest] = true
+	}
+	for id := range seen {
+		p, _ := e.Data.Garden.Pest(id)
+		if p.MinTier > 1 {
+			t.Fatalf("tầng 1 không được gặp %s (từ tầng %d)", id, p.MinTier)
+		}
+	}
+	if len(seen) < 2 {
+		t.Fatal("tầng 1 phải gặp được cả hai loài sâu thường")
+	}
+}

@@ -90,6 +90,12 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 	if c.Battle != nil {
 		return nil, fmt.Errorf("finish your battle first")
 	}
+	if isGardenOp(op) {
+		return e.gardenOp(c, op, d)
+	}
+	if c.Garden != nil && c.Garden.Inside && gardenBlocked[op] {
+		return nil, errInGarden
+	}
 	switch op {
 	case "world.move":
 		return e.move(c, d.Direction)
