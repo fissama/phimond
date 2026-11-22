@@ -230,6 +230,27 @@
  "pest_at_max_pct": 75,
  "pest_exp_pct": 50,
  "pest_yield_cut_pct": 30,
+ "orders": {
+  "per_day": 3,
+  "day_offset_min": 420,
+  "recent_crops": 6,
+  "items": [
+   1,
+   2,
+   3
+  ],
+  "harvests": [
+   2,
+   2,
+   3
+  ],
+  "exp_pct": [
+   100,
+   130,
+   160
+  ],
+  "gold_pct": 60
+ },
  "pests": [
   {
    "id": "bug-sau-xanh",

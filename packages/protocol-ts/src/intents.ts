@@ -1,6 +1,6 @@
 // Danh sách intent hợp lệ và dữ liệu đi kèm. Số phải là JSON integer.
 export type Direction = 'left' | 'right' | 'up' | 'down';
-export type BattleChoice = 'attack' | 'skill' | 'capture' | 'item' | 'auto' | 'flee' | 'defend';
+export type BattleChoice = 'attack' | 'skill' | 'capture' | 'item' | 'auto' | 'flee';
 
 export interface IntentMap {
   'auth.session': { token: string };
@@ -57,6 +57,10 @@ export interface IntentMap {
   'garden.unlock_tier': Record<string, never>;
   /** Chăm cả vườn (mở từ rules.tend_unlock_level): bắt sâu, thu cây chín, tưới cây khát; có crop_id thì gieo lại chậu trống. */
   'garden.tend': { crop_id?: string };
+  /** Làm mới bảng đơn nếu đã sang ngày (không làm gì khác). */
+  'garden.orders': Record<string, never>;
+  /** Giao đơn thứ slot (1-based) bằng nông sản trong kho. */
+  'garden.deliver': { slot: number };
   'battle.action': { battle_id: string; turn: number; choice: BattleChoice; skill_id?: string; item_id?: string; target_id?: string };
 }
 export type IntentOp = keyof IntentMap;

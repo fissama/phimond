@@ -78,6 +78,19 @@ type GardenEntrance struct {
 }
 
 // GardenRules là luật chung của vườn.
+// GardenOrderRules: bảng đơn hàng hằng ngày. Đơn thứ k cần Items[k] loại cây (chọn trong RecentCrops cây mở gần
+// nhất), mỗi loại bằng sản lượng trung bình của Harvests[k] lần thu; thưởng ExpPct[k]% EXP của số lần thu đó và
+// GoldPct% giá bán. Ngày đổi lúc 0 giờ theo UTC + DayOffsetMin phút.
+type GardenOrderRules struct {
+	PerDay       int   `json:"per_day"`
+	DayOffsetMin int   `json:"day_offset_min"`
+	RecentCrops  int   `json:"recent_crops"`
+	Items        []int `json:"items"`
+	Harvests     []int `json:"harvests"`
+	ExpPct       []int `json:"exp_pct"`
+	GoldPct      int   `json:"gold_pct"`
+}
+
 type GardenRules struct {
 	ID            string       `json:"id"`
 	SlotsPerTier  int          `json:"slots_per_tier"`
@@ -101,10 +114,11 @@ type GardenRules struct {
 	PestAtMaxPct    int               `json:"pest_at_max_pct"`
 	PestExpPct      int               `json:"pest_exp_pct"`
 	// PestYieldCutPct: thu hoạch khi sâu còn bám thì mất bấy nhiêu % sản lượng (sâu không làm cây ngừng lớn).
-	PestYieldCutPct int            `json:"pest_yield_cut_pct"`
-	Pests           []GardenPest   `json:"pests"`
-	Entrance        GardenEntrance `json:"entrance"`
-	ExitMap         string         `json:"exit_map"`
+	PestYieldCutPct int              `json:"pest_yield_cut_pct"`
+	Orders          GardenOrderRules `json:"orders"`
+	Pests           []GardenPest     `json:"pests"`
+	Entrance        GardenEntrance   `json:"entrance"`
+	ExitMap         string           `json:"exit_map"`
 	Evidence
 }
 
@@ -269,7 +283,8 @@ func (c *Catalog) validateGarden() error {
 		prevMut, sumPM = mu.Level, sumPM+mu.ChancePM
 	}
 	if sumPM > 1000 || r.PestChancePM < 0 || r.PestChancePM > 1000 || r.PestAtMinPct < 1 || r.PestAtMaxPct < r.PestAtMinPct || r.PestAtMaxPct > 99 || r.PestExpPct < 0 ||
-		r.PestYieldCutPct < 0 || r.PestYieldCutPct > 90 || r.MoistFullFromS < 0 || r.TendUnlockLevel < 1 || r.TendUnlockLevel > r.MaxLevel {
+		r.PestYieldCutPct < 0 || r.PestYieldCutPct > 90 || r.MoistFullFromS < 0 || r.TendUnlockLevel < 1 || r.TendUnlockLevel > r.MaxLevel ||
+		!validOrders(r.Orders) {
 		return fmt.Errorf("garden: xác suất biến dị/sâu không hợp lệ")
 	}
 	pestIDs := map[string]bool{}
@@ -308,3 +323,16 @@ func (g *Garden) maxGrade() int {
 
 // MaxGrade là hạng chậu cao nhất.
 func (g *Garden) MaxGrade() int { return g.maxGrade() }
+
+func validOrders(o GardenOrderRules) bool {
+	if o.PerDay < 1 || o.PerDay > 6 || len(o.Items) != o.PerDay || len(o.Harvests) != o.PerDay || len(o.ExpPct) != o.PerDay ||
+		o.RecentCrops < 1 || o.GoldPct < 0 || o.GoldPct > 100 || o.DayOffsetMin < -720 || o.DayOffsetMin > 840 {
+		return false
+	}
+	for k := 0; k < o.PerDay; k++ {
+		if o.Items[k] < 1 || o.Items[k] > o.RecentCrops || o.Harvests[k] < 1 || o.ExpPct[k] < 0 {
+			return false
+		}
+	}
+	return true
+}

@@ -102,6 +102,16 @@ export const GardenCell = z
   .passthrough();
 export type GardenCell = z.infer<typeof GardenCell>;
 
+export const GardenOrder = z
+  .object({
+    items: list(z.object({ crop: z.string(), qty: z.number() }).passthrough()),
+    exp: z.number(),
+    gold: z.number(),
+    done: z.boolean().optional().default(false),
+  })
+  .passthrough();
+export type GardenOrder = z.infer<typeof GardenOrder>;
+
 export const GardenState = z
   .object({
     level: z.number(),
@@ -113,6 +123,9 @@ export const GardenState = z
     book: rec(z.number()),
     drops: rec(z.number()),
     inside: z.boolean().optional().default(false),
+    /** Bảng đơn hàng của ngày orders_day (ngày theo giờ rules.orders.day_offset_min). */
+    orders: list(GardenOrder),
+    orders_day: z.number().optional().default(0),
   })
   .passthrough();
 export type GardenState = z.infer<typeof GardenState>;
@@ -289,6 +302,18 @@ export const GardenRules = z
     moist_full_from_s: z.number().optional().default(0),
     tend_unlock_level: z.number().optional().default(5),
     pest_yield_cut_pct: z.number().optional().default(0),
+    orders: z
+      .object({
+        per_day: z.number(),
+        day_offset_min: z.number(),
+        recent_crops: z.number(),
+        items: z.array(z.number()),
+        harvests: z.array(z.number()),
+        exp_pct: z.array(z.number()),
+        gold_pct: z.number(),
+      })
+      .passthrough()
+      .optional(),
     stages: list(z.object({ id: z.string(), from_pct: z.number() })),
     families: rec(z.string()),
     stack_max: z.number(),

@@ -68,6 +68,18 @@ PEST_CHANCE_PM = 220
 PEST_AT_PCT = (30, 75)
 PEST_EXP_PCT = 50           # bắt sâu cho 50% EXP của cây
 PEST_YIELD_CUT_PCT = 30
+
+# Bảng đơn hàng hằng ngày (đã chốt 2026-11-06: thưởng chủ yếu EXP vườn, ít vàng). Làm mới lúc 0 giờ giờ Việt Nam.
+# Đơn thứ k: ORDER_ITEMS[k] loại cây khác nhau lấy trong ORDER_RECENT cây mở gần nhất; mỗi loại cần sản lượng
+# của ORDER_HARVESTS[k] lần thu (theo sản lượng trung bình). Thưởng: EXP = ORDER_EXP_PCT[k]% EXP của số lần thu đó
+# (cộng thêm EXP đã nhận khi thu), vàng = ORDER_GOLD_PCT% giá bán số hàng giao (giao đơn lấy ít vàng hơn bán).
+ORDERS_PER_DAY = 3
+ORDER_DAY_OFFSET_MIN = 7 * 60
+ORDER_RECENT = 6
+ORDER_ITEMS = [1, 2, 3]
+ORDER_HARVESTS = [2, 2, 3]
+ORDER_EXP_PCT = [100, 130, 160]
+ORDER_GOLD_PCT = 60
 # (id, tên, trọng số, tầng thấp nhất, id vật phẩm rơi, tên vật phẩm, giá bán)
 PESTS = [
     ("bug-sau-xanh", "Sâu Xanh", 40, 1, "drop-sau-xanh", "Tơ Sâu Xanh", 2),
@@ -146,6 +158,8 @@ def build():
         "pest_at_max_pct": PEST_AT_PCT[1],
         "pest_exp_pct": PEST_EXP_PCT,
         "pest_yield_cut_pct": PEST_YIELD_CUT_PCT,
+        "orders": {"per_day": ORDERS_PER_DAY, "day_offset_min": ORDER_DAY_OFFSET_MIN, "recent_crops": ORDER_RECENT,
+                   "items": ORDER_ITEMS, "harvests": ORDER_HARVESTS, "exp_pct": ORDER_EXP_PCT, "gold_pct": ORDER_GOLD_PCT},
         "pests": [{"id": i, "name": n, "weight": w, "min_tier": t, "drop": d, "drop_name": dn, "drop_price": pr}
                   for i, n, w, t, d, dn, pr in PESTS],
         "entrance": ENTRANCE,

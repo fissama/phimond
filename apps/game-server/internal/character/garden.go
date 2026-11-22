@@ -25,6 +25,9 @@ type Garden struct {
 	Book   map[string]int `json:"book"`
 	Drops  map[string]int `json:"drops"`
 	Inside bool           `json:"inside,omitempty"`
+	// Orders: bảng đơn hàng của ngày OrdersDay (garden_orders.go); làm mới khi sang ngày lúc người chơi thao tác.
+	Orders    []GardenOrder `json:"orders,omitempty"`
+	OrdersDay int64         `json:"orders_day,omitempty"`
 }
 
 // GardenCell là một ô chậu. GrownMS là thời gian chín đã tích lũy tới SettledMS; cây chỉ lớn khi đất còn ẩm
@@ -91,6 +94,27 @@ func (e *Engine) gardenOp(c *Character, op string, d Intent) ([]Event, error) {
 		return nil, errNotInGarden
 	}
 	gd := c.Garden
+	var pre []Event
+	if e.refreshOrders(c, gd, now) {
+		pre = append(pre, Event{Type: "garden_orders_new", Amount: len(gd.Orders), Message: "Bảng đơn hàng hôm nay đã có đơn mới"})
+	}
+	switch op {
+	case "garden.orders":
+		return pre, nil
+	case "garden.deliver":
+		ev, err := e.gardenDeliver(c, gd, d.Slot)
+		return append(pre, ev...), err
+	}
+	ev, err := e.gardenCellOp(c, gd, op, d, now)
+	if err != nil {
+		return nil, err
+	}
+	return append(pre, ev...), nil
+}
+
+// gardenCellOp: các lệnh trong vườn ngoài bảng đơn (mua/bán, tầng, chậu, ô).
+func (e *Engine) gardenCellOp(c *Character, gd *Garden, op string, d Intent, now int64) ([]Event, error) {
+	g := e.Data.Garden
 	switch op {
 	case "garden.buy_seed":
 		cr, err := e.unlockedCrop(gd, d.CropID)
@@ -407,6 +431,7 @@ func (e *Engine) gardenEnter(c *Character, source string) ([]Event, error) {
 	}
 	c.Garden.normalize()
 	c.Garden.Inside = true
+	e.refreshOrders(c, c.Garden, e.nowMS())
 	return append(ev, event("garden_enter", "Bạn bước xuống Căn Mạch Linh Viên")), nil
 }
 
