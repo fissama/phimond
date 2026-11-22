@@ -222,6 +222,13 @@ button:disabled { opacity: 0.45; cursor: default; }
 .battle .dmg img { height: 64px; }
 .float { position: absolute; font-weight: 800; font-size: 26px; color: #fff; text-shadow: 0 2px 4px #000; animation: rise 1s forwards; pointer-events: none; }
 .float.heal { color: #9be89a; }
+/* P02-S02: chữ nổi không phải số máu (Hụt, trạng thái, buff, khiên, Phòng thủ). Nhỏ hơn số sát thương, màu theo loại. */
+.battle .float.lbl { font-size: 15px; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap; animation: rise 1s forwards; }
+.battle .float.lbl.miss { color: #e4e8f2; }
+.battle .float.lbl.buff { color: #ffd76a; }
+.battle .float.lbl.debuff { color: #c99cff; }
+.battle .float.lbl.mp { color: #7ec8ff; }
+.battle .float.lbl.info { color: #bfe9ff; }
 .battle .bbtn.auto.on { filter: drop-shadow(0 0 8px #5eeaff) brightness(1.25); }
 .battle .bbtn.auto.on span { color: #5eeaff; }
 @keyframes rise { to { transform: translateY(-40px); opacity: 0; } }

@@ -11,6 +11,7 @@ import { damageGlyphs, iconFor, uiUrl } from './skin.ts';
 import { sfx } from './sound.ts';
 import { playJingle } from './music.ts';
 import { assetUrl } from '../assetUrl.ts';
+import { actingMs, floatLabel, planPlayback } from './battlePlayback.ts';
 
 /** Tên hiển thị của đơn vị; quái cùng tên (encounter 2–3 quái giống nhau) có hậu tố A/B/C theo thứ tự đội hình. */
 /** Bảng hiệu ứng 6 khung 192×192 đã duyệt (public/battle/fx-*.png). Hệ khác (phong/quang/ám/vô) dùng hiệu ứng CSS cho tới khi có bảng. */
@@ -26,6 +27,24 @@ function labelOf(units: BattleT['units'], id?: string): string {
   return same.length > 1 ? `${base} ${String.fromCharCode(65 + same.indexOf(u))}` : base;
 }
 
+/** Ngưỡng máu pet ra trận để Tự động tự dừng (P02-D04, S03). */
+export const AUTO_STOP_HP = 0.25;
+const AUTO_KEY = 'phimond.battle.auto';
+function readAuto(): boolean {
+  try {
+    return localStorage.getItem(AUTO_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+function writeAuto(on: boolean): void {
+  try {
+    localStorage.setItem(AUTO_KEY, on ? '1' : '0');
+  } catch {
+    /* trình duyệt chặn lưu: chỉ nhớ trong phiên */
+  }
+}
+
 type Choice = 'attack' | 'skill' | 'capture' | 'item' | 'auto' | 'flee' | 'defend';
 const STAT_VI: Record<string, string> = { atk: 'ATK', mag: 'MAG', def: 'DEF', spd: 'SPD', status_resistance: 'KTT' };
 const BANNER: Record<string, string> = { win: 'battle_win_banner', loss: 'battle_loss_banner', capture: 'battle_capture_banner' };
@@ -39,14 +58,19 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
   const [finished, setFinished] = useState<{ battle: BattleT; lines: string[] } | null>(null);
   const [lines, setLines] = useState<string[]>([]);
   const [hit, setHit] = useState<string | null>(null);
-  const [acting, setActing] = useState<string | null>(null);
+  // Đơn vị đang ra đòn và động tác (đánh thường/kỹ năng vật lý = attack, phép = cast), giữ trọn một clip.
+  const [acting, setActing] = useState<{ id: string; row: 'attack' | 'cast' } | null>(null);
+  // Chữ nổi không phải số máu: Hụt, trạng thái, buff, khiên, Phòng thủ, MP (P02-S02).
+  const [labels, setLabels] = useState<{ id: number; unit: string; text: string; tone: string }[]>([]);
   const [floats, setFloats] = useState<{ id: number; unit: string; text: string; heal: boolean }[]>([]);
   const [menu, setMenu] = useState<'skill' | 'item' | null>(null);
   // Chế độ chọn mục tiêu (khi còn ≥2 quái sống): hành động chờ xác nhận bằng cách chạm vào quái.
   const [pending, setPending] = useState<{ choice: Choice; extra: { skill_id?: string } } | null>(null);
   const [aim, setAim] = useState<string | null>(null);
   // Tự động (PvE): bật thì mỗi lượt tự gửi 'auto' tới khi tắt hoặc hết trận; chạm lại để dừng và về lệnh tay.
-  const [autoOn, setAutoOn] = useState(false);
+  // P02-D04: nhớ lựa chọn sang trận sau (theo trình duyệt); vẫn phải tự chạm quái, không có auto farm.
+  const [autoOn, setAutoOn] = useState(readAuto);
+  const lowStop = useRef('');
   // Tốc độ ×2 (nhớ theo trình duyệt): phát sự kiện và tự động nhanh gấp đôi.
   const [fast, setFast] = useState(() => {
     try {
@@ -90,6 +114,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
         const unitName = (id?: string) => labelOf(battle.units, id);
         const evs = b.events as BattleEvent[];
         setPlaying(true);
+        const plan = planPlayback(evs, fastRef.current);
         // Gói cuối: server đã xoá `battle` nhưng cảnh phải ở yên tới hết lượt phát; đặt `finished` ngay để không tắt rồi bật lại.
         if (!b.character.battle && b.presentation?.completed_battle) setFinished({ battle: b.presentation.completed_battle as BattleT, lines: [] });
         evs.forEach((e, i) =>
@@ -115,9 +140,16 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
               sfx(kind === 'magic' ? 'magic' : 'hit');
             }
             if (e.type === 'miss') sfx('miss');
-            if (e.type === 'skill_cast' || e.type === 'miss' || (e.type === 'damage' && e.actor_id)) {
-              setActing(e.actor_id || null);
-              setTimeout(() => setActing(null), 420);
+            if (e.type === 'skill_cast' && e.actor_id) {
+              const id = e.actor_id;
+              setActing({ id, row: lastKind.current === 'magic' ? 'cast' : 'attack' });
+              setTimeout(() => setActing((a) => (a?.id === id ? null : a)), actingMs(fastRef.current));
+            }
+            const lbl = floatLabel(e, (sid) => viName(world.content.cat.statuses[sid]?.name ?? sid));
+            if (lbl) {
+              const lid = Math.random();
+              setLabels((f) => [...f, { id: lid, ...lbl }]);
+              setTimeout(() => setLabels((f) => f.filter((x) => x.id !== lid)), 1000);
             }
             if ((e.type === 'damage' || e.type === 'heal') && e.target_id) {
               setHit(e.type === 'damage' ? e.target_id : null);
@@ -129,39 +161,40 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
               setFloats((f) => [...f, { id, unit: e.target_id!, text: `${e.type === 'heal' ? '+' : '-'}${e.amount ?? 0}`, heal: e.type === 'heal' }]);
               setTimeout(() => setFloats((f) => f.filter((x) => x.id !== id)), 900);
             }
-            if (i === evs.length - 1) {
-              setPlaying(false);
-              setTimeout(() => setHit(null), 250);
-              if (!b.character.battle && b.presentation?.completed_battle) {
-                const done = b.presentation.completed_battle as BattleT;
-                const rewards = evs.filter((x) => /currency|pet_capture|respawn|item_gain|level_up|pet_learn/.test(x.type)).map((x) => eventText(x, unitName));
-                // Kết quả, vàng, EXP, vật phẩm do world ghi vào khung chat (không popup chặn); cảnh trận tự đóng sau một nhịp.
-                // Server không gửi sự kiện lên cấp: so cấp trước/sau trận để báo (cả khung thưởng lẫn chat).
-                const s0 = startLv.current;
-                const after = b.character;
-                const petAfter = after.pets.find((p) => p.id === after.active_pet_id);
-                if (s0 && petAfter && petAfter.level > s0.pet) {
-                  const t = `${viName(petAfter.name)} lên cấp ${petAfter.level}!`;
-                  rewards.push(t);
-                  pushLog(t, 'system');
-                  setTimeout(() => sfx('level'), 500);
-                }
-                if (s0 && after.level > s0.me) {
-                  const t = `Bạn lên cấp ${after.level}!`;
-                  rewards.push(t);
-                  pushLog(t, 'system');
-                }
-                startLv.current = null;
-                // Thua: giữ bảng tới khi chạm, kèm gợi ý; thắng/bắt/lên cấp: tự đóng sau một nhịp.
-                if (done.result === 'loss') pushLog('Gợi ý: hồi phục ở Kiểm Lâm Lio (Bìa Rừng) hoặc Y Sư Selka (Quảng Trường), dùng Thuốc Rễ Dại trong trận, hoặc luyện cấp ở Bìa Rừng trước khi vào Rừng Sâu.', 'system');
-                setFinished({ battle: done, lines: [] });
-                sfx(done.result === 'loss' ? 'lose' : done.result === 'flee' ? 'flee' : 'win');
-                if (done.result === 'win' || done.result === 'capture') playJingle('victory');
-                if (done.result !== 'loss') closeTimer.current = window.setTimeout(close, done.result === 'win' || done.result === 'capture' ? 1800 : 1200);
-              }
-            }
-          }, i * (fastRef.current ? 150 : 300)),
+          }, plan.at[i]),
         );
+        // Gói phát xong (sau đuôi chờ hiệu ứng cuối) mới mở khóa lệnh và hiện kết quả.
+        setTimeout(() => {
+          setPlaying(false);
+          setTimeout(() => setHit(null), 250);
+          if (!b.character.battle && b.presentation?.completed_battle) {
+            const done = b.presentation.completed_battle as BattleT;
+            const rewards = evs.filter((x) => /currency|pet_capture|respawn|item_gain|level_up|pet_learn/.test(x.type)).map((x) => eventText(x, unitName));
+            // Kết quả, vàng, EXP, vật phẩm do world ghi vào khung chat (không popup chặn); cảnh trận tự đóng sau một nhịp.
+            // Server không gửi sự kiện lên cấp: so cấp trước/sau trận để báo (cả khung thưởng lẫn chat).
+            const s0 = startLv.current;
+            const after = b.character;
+            const petAfter = after.pets.find((p) => p.id === after.active_pet_id);
+            if (s0 && petAfter && petAfter.level > s0.pet) {
+              const t = `${viName(petAfter.name)} lên cấp ${petAfter.level}!`;
+              rewards.push(t);
+              pushLog(t, 'system');
+              setTimeout(() => sfx('level'), 500);
+            }
+            if (s0 && after.level > s0.me) {
+              const t = `Bạn lên cấp ${after.level}!`;
+              rewards.push(t);
+              pushLog(t, 'system');
+            }
+            startLv.current = null;
+            // Thua: giữ bảng tới khi chạm, kèm gợi ý; thắng/bắt/lên cấp: tự đóng sau một nhịp.
+            if (done.result === 'loss') pushLog('Gợi ý: hồi phục ở Kiểm Lâm Lio (Bìa Rừng) hoặc Y Sư Selka (Quảng Trường), dùng Thuốc Rễ Dại trong trận, hoặc luyện cấp ở Bìa Rừng trước khi vào Rừng Sâu.', 'system');
+            setFinished({ battle: done, lines: [] });
+            sfx(done.result === 'loss' ? 'lose' : done.result === 'flee' ? 'flee' : 'win');
+            if (done.result === 'win' || done.result === 'capture') playJingle('victory');
+            if (done.result !== 'loss') closeTimer.current = window.setTimeout(close, done.result === 'win' || done.result === 'capture' ? 1800 : 1200);
+          }
+        }, plan.end);
       }),
     [],
   );
@@ -179,15 +212,26 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
     }
     setPending(null);
     setAim(null);
-    setAutoOn(false);
+    setAutoOn(readAuto());
     if (!live && !finished) setLines([]);
   }, [live?.id]);
 
   // Tự động: đợi lượt rảnh rồi gửi 'auto' (đặt trước mọi return để giữ thứ tự hook).
   const idle = !!live && !sending && !playing && !pending;
+  // Tự dừng một lần mỗi trận khi pet ra trận dưới ngưỡng máu (giữ lựa chọn đã nhớ cho trận sau); bật lại tay thì không dừng nữa.
+  const lead = live?.units.find((u) => u.side === 'player');
+  useEffect(() => {
+    if (!autoOn || !idle || !live || !lead || lowStop.current === live.id) return;
+    if (lead.hp > 0 && lead.hp < lead.max_hp * AUTO_STOP_HP) {
+      lowStop.current = live.id;
+      setAutoOn(false);
+      setLines((l) => [...l, `Tự động dừng: máu ${viName(lead.name)} dưới ${Math.round(AUTO_STOP_HP * 100)}%`]);
+    }
+  }, [autoOn, idle, live?.turn, lead?.hp]);
   useEffect(() => {
     if (!autoOn || !idle) return;
-    const t = window.setTimeout(() => void actRef.current('auto'), fast ? 250 : 600);
+    // Gói trước đã có đuôi chờ hiệu ứng (TAIL_MS) nên chỉ nghỉ ngắn trước lượt auto kế (P02-S02: giữ trận auto ~≤ 35 s ở ×1).
+    const t = window.setTimeout(() => void actRef.current('auto'), fast ? 100 : 200);
     return () => window.clearTimeout(t);
   }, [autoOn, idle, live?.turn, fast]);
 
@@ -233,6 +277,18 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
   const seals = ch.inventory['capture_seal'] ?? 0;
   const skills = (pet?.skills ?? []).filter((s) => s !== 'attack');
   const consumables = Object.entries(ch.inventory).filter(([id, n]) => n > 0 && /potion|ether/.test(id));
+  // P02-R04: lý do không dùng được hiện ngay trên nút, khớp kiểm tra của server (MP, hồi chiêu, trói/câm lặng, cần đồng đội).
+  const myStatus = new Set((me?.statuses ?? []).map((x) => x.id));
+  const skillBlock = (sk: { target?: string; channel?: string } | undefined, mp: number, cd: number): string => {
+    if (cd > 0) return `chờ ${cd} lượt`;
+    if ((me?.mp ?? 0) < mp) return 'thiếu MP';
+    if (sk?.channel === 'physical' && myStatus.has('bind')) return 'đang bị trói';
+    if (sk?.channel === 'magic' && myStatus.has('silence')) return 'đang bị câm lặng';
+    if (sk?.target === 'ally_other' || sk?.target === 'ally_fainted') return 'cần đồng đội';
+    return '';
+  };
+  // Bắt: hết Phù, hoặc loài không bắt được (đấu trường, loài cấm bắt).
+  const catchable = aliveFoes.some((u) => (world.content.cat.species[u.species_id] as unknown as { catchable?: boolean } | undefined)?.catchable !== false);
 
   // Dưới chân mỗi con chỉ có 2 vạch (đỏ máu, xanh mana) cho gọn; tên + cấp chỉ hiện khi đang nhắm/di chuột vào mục tiêu.
   const unitPlate = (u: typeof foe, side: 'player' | 'enemy', showName: boolean) => {
@@ -279,7 +335,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
   const sceneH = Math.max(240, window.innerHeight - (portrait ? 170 : window.innerHeight < 500 ? 70 : 110));
   const fighter = (u: typeof me, side: 'player' | 'enemy', i: number, n: number) => {
     if (!u) return null;
-    const row = u.hp <= 0 ? 'down' : acting === u.id ? 'attack' : 'idle';
+    const row = u.hp <= 0 ? 'down' : acting?.id === u.id ? acting.row : 'idle';
     const targetable = side === 'enemy' && pending !== null && u.hp > 0;
     const at = slotOf(side, i, n);
     const art = petArt(u.species_id) as (ReturnType<typeof petArt> & { footPad?: number; bodyH?: number; bodyW?: number }) | null;
@@ -305,7 +361,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
         {targetable && <div class="tmark" aria-hidden="true" />}
         <div class="shadow" style={{ width: bodyW * 0.95, height: Math.max(10, bodyW * 0.22) }} />
         <div class="sprite-wrap" style={{ marginBottom: -foot }}>
-          <PetAnimated species={u.species_id} size={size} row={row} />
+          <PetAnimated species={u.species_id} size={size} row={row} once={row !== 'idle'} />
           {fx
             .filter((f) => f.unit === u.id)
             .map((f) => (
@@ -320,6 +376,13 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
                 }}
                 aria-hidden="true"
               />
+            ))}
+          {labels
+            .filter((f) => f.unit === u.id)
+            .map((f) => (
+              <span key={f.id} class={`float lbl ${f.tone}`} data-testid="battle-float-label" style={{ bottom: foot + bodyH * 1.02 }}>
+                {f.text}
+              </span>
             ))}
           {floats
             .filter((f) => f.unit === u.id)
@@ -409,18 +472,29 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
               <div class="cmdsub">
                 {menu === 'skill' &&
                   skills.map((id) => {
-                    const sk = world.content.cat.skills[id] as unknown as { name: string; mp?: number; target?: string; cooldown?: number; rank_policy?: string; description?: string };
+                    const sk = world.content.cat.skills[id] as unknown as { name: string; mp?: number; target?: string; cooldown?: number; rank_policy?: string; description?: string; channel?: string };
                     const rank = pet?.skill_ranks?.[id] ?? 1;
                     // Chi phí MP theo bậc (đồng bộ rankMP phía server): bậc 2 ×1.2, bậc 3 ×1.4 làm tròn lên.
                     const base = sk?.mp ?? 0;
                     const mp = sk?.rank_policy === 'damage_heal_3_ranks' && rank > 1 ? Math.ceil(base * (rank === 2 ? 1.2 : 1.4)) : base;
                     const cd = Math.max(0, (me?.cooldowns?.[id] ?? 0) - (live?.turn ?? 0));
-                    const low = (me?.mp ?? 0) < mp;
+                    const why = skillBlock(sk, mp, cd);
                     const aimed1 = sk?.target === 'enemy_one';
+                    // Đánh một mình (PvE 1 pet): kỹ năng nhắm đồng đội áp lên chính pet (nợ D27, 3v3 ở P07).
+                    const selfNote = sk?.target === 'ally_one' || sk?.target === 'ally_all' ? ' (lên bản thân)' : '';
                     return (
-                      <button key={id} class="btn" data-testid={`skill-${id}`} title={sk?.description ?? ''} disabled={busy || low || cd > 0} onClick={() => (aimed1 ? begin('skill', { skill_id: id }) : void act('skill', { skill_id: id }))}>
+                      <button
+                        key={id}
+                        class="btn"
+                        data-testid={`skill-${id}`}
+                        data-why={why || undefined}
+                        title={[sk?.description ?? '', why ? `Không dùng được: ${why}` : ''].filter(Boolean).join(' — ')}
+                        disabled={busy || why !== ''}
+                        onClick={() => (aimed1 ? begin('skill', { skill_id: id }) : void act('skill', { skill_id: id }))}
+                      >
                         {sk?.name ?? id}
-                        {rank > 1 ? ` ${'★'.repeat(rank - 1)}` : ''} · {mp} MP{cd > 0 ? ` · chờ ${cd}` : ''}
+                        {rank > 1 ? ` ${'★'.repeat(rank - 1)}` : ''} · {mp} MP{selfNote}
+                        {why ? <em class="why"> · {why}</em> : null}
                       </button>
                     );
                   })}
@@ -443,14 +517,14 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
               </div>
             )}
             <div class="cmds">
-              <button class={`bbtn auto ${autoOn ? 'on' : ''}`} data-testid="act-auto" aria-pressed={autoOn} aria-label="Tự động" disabled={!live || (!autoOn && busy)} onClick={() => (setMore(false), setMenu(null), setAutoOn(!autoOn))}>
+              <button class={`bbtn auto ${autoOn ? 'on' : ''}`} data-testid="act-auto" aria-pressed={autoOn} aria-label="Tự động" disabled={!live || (!autoOn && busy)} onClick={() => (setMore(false), setMenu(null), !autoOn && live && lead && lead.hp < lead.max_hp * AUTO_STOP_HP && (lowStop.current = live.id), setAutoOn(!autoOn), writeAuto(!autoOn))}>
                 {iconFor('icon_auto') ? <img src={iconFor('icon_auto')!} alt="" /> : null}
                 <span>{autoOn ? 'Dừng' : 'Tự động'}</span>
               </button>
-              {round('attack', 'Tấn công', 'icon_attack', busy, '', () => begin('attack'))}
+              {round('attack', 'Tấn công', 'icon_attack', busy || myStatus.has('bind'), myStatus.has('bind') ? 'Bị trói' : '', () => begin('attack'))}
               {skills.length > 0 && round('skill', 'Kỹ năng', 'icon_magic', busy, '', () => (setMore(false), setMenu('skill')))}
               {round('defend', 'Phòng thủ', 'icon_defend', busy, '', () => void act('defend'))}
-              {round('capture', `Bắt (${seals})`, 'capture_seal', busy || seals === 0, seals === 0 ? 'Hết Phù' : '', () => begin('capture'))}
+              {round('capture', `Bắt (${seals})`, 'capture_seal', busy || seals === 0 || !catchable, seals === 0 ? 'Hết Phù' : !catchable ? 'Không bắt được' : '', () => begin('capture'))}
               {round('flee', 'Chạy', 'icon_run', busy, '', () => void act('flee'))}
               <button class={`bbtn more ${more ? 'on' : ''}`} aria-label="Thêm" data-testid="act-more" onClick={() => (setMenu(null), setMore(!more))}>
                 <b>⋯</b>

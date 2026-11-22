@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest';
+import type { BattleEvent } from '@phimond/protocol';
+import { CLIP_MS, TAIL_MS, actingMs, eventStep, floatLabel, planPlayback } from '../../src/ui/battlePlayback.ts';
+
+const ev = (type: string, extra: Partial<BattleEvent> = {}) => ({ type, seq: 0, message: '', ...extra }) as BattleEvent;
+
+describe('nhịp phát trận (P02-S02)', () => {
+  it('sát thương hiện ở khung chạm của clip ra đòn, không trước', () => {
+    const p = planPlayback([ev('skill_cast'), ev('damage')]);
+    expect(p.at[0]).toBe(0);
+    expect(p.at[1]).toBeGreaterThanOrEqual(CLIP_MS * 0.5);
+    expect(p.at[1]).toBeLessThan(CLIP_MS);
+  });
+  it('kết quả chỉ hiện sau khi hiệu ứng cuối chạy xong (đuôi chờ)', () => {
+    const evs = [ev('skill_cast'), ev('damage'), ev('unit_down'), ev('currency_gain'), ev('battle_win')];
+    const p = planPlayback(evs);
+    const lastHit = p.at[1]! + 520; // FX đánh thường dài nhất 520–640 ms
+    expect(p.end).toBeGreaterThanOrEqual(lastHit);
+    expect(p.end - p.at[p.at.length - 1]!).toBeGreaterThanOrEqual(TAIL_MS);
+  });
+  it('thưởng/tiền chỉ ghi vào chat, gần như không chờ', () => {
+    expect(eventStep(ev('currency_gain'))).toBeLessThan(100);
+    expect(eventStep(ev('item_gain'))).toBeLessThan(100);
+  });
+  it('tốc độ ×2 chia đôi mọi nhịp và clip ra đòn', () => {
+    const evs = [ev('skill_cast'), ev('damage'), ev('defend'), ev('status_applied')];
+    const a = planPlayback(evs);
+    const b = planPlayback(evs, true);
+    expect(b.end).toBeLessThanOrEqual(Math.ceil(a.end / 2) + evs.length);
+    expect(actingMs(true)).toBe(actingMs() / 2);
+  });
+  it('mốc tăng dần, đủ một mốc cho mỗi sự kiện', () => {
+    const evs = ['skill_cast', 'miss', 'counter', 'damage', 'status_applied', 'buff_applied', 'battle_flee'].map((t) => ev(t));
+    const p = planPlayback(evs);
+    expect(p.at).toHaveLength(evs.length);
+    for (let i = 1; i < p.at.length; i++) expect(p.at[i]!).toBeGreaterThanOrEqual(p.at[i - 1]!);
+  });
+});
+
+describe('chữ nổi không phải số máu', () => {
+  it('Hụt, trạng thái, khiên, Phòng thủ, đổi mục tiêu', () => {
+    expect(floatLabel(ev('miss', { actor_id: 'a', target_id: 'b' }))).toMatchObject({ unit: 'b', text: 'Hụt' });
+    expect(floatLabel(ev('status_applied', { target_id: 'b', detail: 'poison' }), (id) => (id === 'poison' ? 'Trúng độc' : id))).toMatchObject({ unit: 'b', text: 'Trúng độc' });
+    expect(floatLabel(ev('buff_applied', { target_id: 'a', detail: 'shield', amount: 30 }))).toMatchObject({ text: 'Khiên +30' });
+    expect(floatLabel(ev('defend', { actor_id: 'a', target_id: 'a', amount: 4 }))).toMatchObject({ unit: 'a', text: 'Thủ · +4 MP', tone: 'mp' });
+    expect(floatLabel(ev('target_changed', { target_id: 'c', detail: 'b' }))).toMatchObject({ unit: 'c' });
+    expect(floatLabel(ev('damage', { target_id: 'b', amount: 9 }))).toBeNull();
+  });
+});

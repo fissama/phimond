@@ -1,0 +1,101 @@
+import type { BattleEvent } from '@phimond/protocol';
+
+/**
+ * Nhịp phát sự kiện trận (P02-S02, R02). Atlas P10 có 4 khung mỗi động tác và phát trọn một vòng trong CLIP_MS
+ * (PetArt `petframes 0.8s`), nên nhịp đánh/phép tính theo clip thay vì cố định 300 ms mỗi sự kiện:
+ * - ra đòn (`skill_cast`/`miss`): chờ tới khung chạm (≈ 55% clip) rồi mới hiện sát thương;
+ * - sát thương/hồi: đủ cho số nổi và hiệu ứng trúng (FX 520–640 ms) bắt đầu trước sự kiện kế;
+ * - gục: giữ khung gục một nhịp; đổi trạng thái/buff/khiên/Phòng thủ: một nhịp ngắn có chữ nổi;
+ * - thưởng/tiền/vật phẩm: chỉ ghi vào chat hệ thống (luật 2026-11-02), gần như không chờ.
+ * Cuối gói chờ thêm TAIL_MS để hiệu ứng cuối chạy xong rồi mới hiện kết quả (không để kết quả "nhảy" trước đòn kết liễu).
+ * Tốc độ ×2 chia đôi mọi nhịp.
+ */
+export const CLIP_MS = 800;
+export const TAIL_MS = 450;
+
+const STEP: Record<string, number> = {
+  skill_cast: Math.round(CLIP_MS * 0.55),
+  miss: Math.round(CLIP_MS * 0.55),
+  damage: 380,
+  heal: 380,
+  shield_absorb: 320,
+  counter: 260,
+  unit_down: 600,
+  defend: 420,
+  target_changed: 300,
+  action_fallback: 260,
+  action_blocked: 420,
+  status_applied: 320,
+  status_resisted: 280,
+  status_blocked: 280,
+  status_cleansed: 280,
+  status_expired: 160,
+  status_fatal: 320,
+  buff_applied: 320,
+  mp_burn: 320,
+  item_spend: 420,
+  pet_capture: 650,
+  capture_failed: 520,
+  battle_start: 0,
+};
+const QUIET = 40;
+
+/** Thời gian (ms) chiếm bởi một sự kiện trước khi phát sự kiện kế tiếp. */
+export function eventStep(e: Pick<BattleEvent, 'type'>, fast = false): number {
+  const base = STEP[e.type] ?? QUIET;
+  return fast ? Math.round(base / 2) : base;
+}
+
+/** Mốc bắt đầu (ms) của từng sự kiện trong gói và thời điểm gói phát xong (sau đuôi chờ hiệu ứng). */
+export function planPlayback(events: Pick<BattleEvent, 'type'>[], fast = false): { at: number[]; end: number } {
+  const at: number[] = [];
+  let t = 0;
+  for (const e of events) {
+    at.push(t);
+    t += eventStep(e, fast);
+  }
+  return { at, end: t + (fast ? Math.round(TAIL_MS / 2) : TAIL_MS) };
+}
+
+/** Thời gian giữ động tác ra đòn/phép của actor: trọn một clip. */
+export function actingMs(fast = false): number {
+  return fast ? CLIP_MS / 2 : CLIP_MS;
+}
+
+/**
+ * Chữ nổi ngắn trên đầu đơn vị cho sự kiện không phải số máu (hụt, trạng thái, buff, khiên, Phòng thủ, MP).
+ * `statusName`/`stat` tra tên hiển thị; trả null nếu sự kiện không cần chữ nổi.
+ */
+export function floatLabel(
+  e: BattleEvent,
+  statusName: (id: string) => string = (id) => id,
+): { unit: string; text: string; tone: 'miss' | 'buff' | 'debuff' | 'mp' | 'info' } | null {
+  const d = e.detail ?? '';
+  switch (e.type) {
+    case 'miss':
+      return e.target_id || e.actor_id ? { unit: (e.target_id || e.actor_id)!, text: 'Hụt', tone: 'miss' } : null;
+    case 'status_applied': {
+      const id = d || e.message.split(' by ')[1] || '';
+      return e.target_id ? { unit: e.target_id, text: statusName(id), tone: 'debuff' } : null;
+    }
+    case 'status_resisted':
+      return e.target_id ? { unit: e.target_id, text: 'Kháng', tone: 'info' } : null;
+    case 'status_cleansed':
+      return e.target_id ? { unit: e.target_id, text: 'Giải trừ', tone: 'buff' } : null;
+    case 'buff_applied':
+      if (!e.target_id) return null;
+      return d === 'shield' ? { unit: e.target_id, text: `Khiên +${e.amount ?? 0}`, tone: 'buff' } : { unit: e.target_id, text: 'Cường hóa', tone: 'buff' };
+    case 'shield_absorb':
+      return e.target_id ? { unit: e.target_id, text: `Khiên −${e.amount ?? 0}`, tone: 'info' } : null;
+    case 'defend':
+      return e.actor_id ? { unit: e.actor_id, text: e.amount ? `Thủ · +${e.amount} MP` : 'Thủ', tone: 'mp' } : null;
+    case 'mp_burn':
+      return e.target_id ? { unit: e.target_id, text: `−${e.amount ?? 0} MP`, tone: 'mp' } : null;
+    case 'action_blocked':
+      return e.actor_id ? { unit: e.actor_id, text: 'Bị khống chế', tone: 'debuff' } : null;
+    case 'target_changed':
+      return e.target_id ? { unit: e.target_id, text: 'Mục tiêu mới', tone: 'info' } : null;
+    default:
+      return null;
+  }
+}

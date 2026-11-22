@@ -44,7 +44,7 @@ export function PetPortrait({ species, size = 44, bust = false }: { species: str
 }
 
 /** Linh thú hoạt họa (CSS steps) cho màn trận đấu. `row`: idle/move/attack/cast/down. */
-export function PetAnimated({ species, size, row = 'idle' }: { species: string; size: number; row?: string }) {
+export function PetAnimated({ species, size, row = 'idle', once = false }: { species: string; size: number; row?: string; once?: boolean }) {
   const atlas = petAtlas();
   const art = petArt(species);
   if (!atlas || !art) return <div class="sprite" />;
@@ -59,7 +59,9 @@ export function PetAnimated({ species, size, row = 'idle' }: { species: string; 
         backgroundSize: `${size * atlas.cols}px ${size * atlas.rows}px`,
         backgroundPositionY: `${-r * size}px`,
         ['--s' as string]: `${size}px`,
-        animation: `petframes 0.8s steps(${atlas.cols}) infinite`,
+        // Đánh/phép/gục là one-shot (P10 ART-I: idle/move lặp, attack/cast/die một lần, giữ khung cuối).
+        // `key` theo row ở nơi gọi không cần: đổi animation-name/iteration làm trình duyệt chạy lại từ đầu.
+        animation: once ? `petframes 0.8s steps(${atlas.cols}) 1 forwards` : `petframes 0.8s steps(${atlas.cols}) infinite`,
       }}
     />
   );
