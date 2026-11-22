@@ -150,6 +150,20 @@ func (e *Engine) activateEffect(c *Character, kind string, mult int, dur int64) 
 func (e *Engine) battleExpBonus(c *Character, startedMS int64) (share bool, mult int, ev []Event) {
 	mult = 1
 	now := e.nowMS()
+	// Bàn giao nhân EXP: hiệu ứng nhân cao hơn đã hết TRƯỚC khi trận bắt đầu thì mức thấp hơn (đang đứng yên)
+	// phải chạy từ lúc đó, nếu không trận đầu tiên sau khi hết giờ mất hệ số nhân. Lặp để xử lý chuỗi x3 → x2.
+	for startedMS > 0 {
+		first := int64(0)
+		for _, t := range c.Effects {
+			if t.RunningSinceMS > 0 && t.endsAt() <= startedMS && (first == 0 || t.endsAt() < first) {
+				first = t.endsAt()
+			}
+		}
+		if first == 0 {
+			break
+		}
+		ev = append(ev, expiredEvents(c.settleEffects(first, first, true))...)
+	}
 	for _, t := range c.Effects {
 		if t.RunningSinceMS == 0 {
 			continue
@@ -163,7 +177,7 @@ func (e *Engine) battleExpBonus(c *Character, startedMS int64) (share bool, mult
 			}
 		}
 	}
-	ev = expiredEvents(c.settleEffects(now, now, true))
+	ev = append(ev, expiredEvents(c.settleEffects(now, now, true))...)
 	return share, mult, ev
 }
 

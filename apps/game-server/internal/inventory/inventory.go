@@ -41,6 +41,10 @@ func SlotsUsed(inv map[string]int, items map[string]content.Item, extra int) int
 // Capacity trả số ô tối đa: bag_slots của nhân vật (đã mở rộng) hoặc mặc định của rules.
 func Capacity(bagSlots int, rules content.Rules) int {
 	if bagSlots > 0 {
+		// Trần cứng: save hỏng/sửa tay không được vượt số ô tối đa của luật.
+		if rules.BagSlotsMax > 0 && bagSlots > rules.BagSlotsMax {
+			return rules.BagSlotsMax
+		}
 		return bagSlots
 	}
 	return rules.BagSlotsBase

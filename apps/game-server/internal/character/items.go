@@ -77,7 +77,7 @@ func (e *Engine) shopBuy(c *Character, d Intent) ([]Event, error) {
 	}
 	it, ok := e.Data.Items[d.ItemID]
 	if !ok || d.Quantity < 1 || d.Quantity > 99 {
-		return nil, fmt.Errorf("invalid item or quantity")
+		return nil, fmt.Errorf("Vật phẩm hoặc số lượng không hợp lệ")
 	}
 	price, ok := stockPrice(s, it.ID)
 	if !ok {
@@ -85,7 +85,7 @@ func (e *Engine) shopBuy(c *Character, d Intent) ([]Event, error) {
 	}
 	cost := price * d.Quantity
 	if c.Gold < cost {
-		return nil, fmt.Errorf("insufficient gold")
+		return nil, fmt.Errorf("Không đủ vàng")
 	}
 	if need := inventory.Need(c.Inventory, e.Data.Items, map[string]int{it.ID: d.Quantity}, e.bagCapacity(c), 0); need > 0 {
 		return nil, errBagFull(need)
@@ -103,7 +103,7 @@ func (e *Engine) crystalBuy(c *Character, d Intent) ([]Event, error) {
 	}
 	it, ok := e.Data.Items[d.ItemID]
 	if !ok || d.Quantity < 1 || d.Quantity > 99 {
-		return nil, fmt.Errorf("invalid item or quantity")
+		return nil, fmt.Errorf("Vật phẩm hoặc số lượng không hợp lệ")
 	}
 	price, ok := stockPrice(s, it.ID)
 	if !ok {
@@ -128,7 +128,7 @@ func (e *Engine) itemSell(c *Character, d Intent) ([]Event, error) {
 	}
 	it, ok := e.Data.Items[d.ItemID]
 	if !ok || d.Quantity < 1 || d.Quantity > 999 {
-		return nil, fmt.Errorf("invalid item or quantity")
+		return nil, fmt.Errorf("Vật phẩm hoặc số lượng không hợp lệ")
 	}
 	if !it.Sellable() {
 		return nil, fmt.Errorf("%s không bán được", it.Name)
@@ -144,7 +144,7 @@ func (e *Engine) itemSell(c *Character, d Intent) ([]Event, error) {
 // itemDiscard: bỏ đồ khỏi túi. Id không còn trong catalog (đồ cũ) vẫn bỏ được.
 func (e *Engine) itemDiscard(c *Character, d Intent) ([]Event, error) {
 	if d.Quantity < 1 || d.Quantity > 999 {
-		return nil, fmt.Errorf("invalid quantity")
+		return nil, fmt.Errorf("Số lượng không hợp lệ")
 	}
 	name := d.ItemID
 	if it, ok := e.Data.Items[d.ItemID]; ok {

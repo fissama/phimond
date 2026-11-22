@@ -13,6 +13,11 @@ import (
 
 var errMailUnavailable = errors.New("Hòm thư chưa sẵn sàng, hãy thử lại")
 
+// fatalMail: lỗi hạ tầng khi đóng thư; hủy cả lệnh thay vì bỏ qua thư đó.
+type fatalMail struct{ error }
+
+func (f fatalMail) Unwrap() error { return f.error }
+
 const defaultMailboxSoftCap = 100
 
 func (e *Engine) mailSoftCap() int {
@@ -109,25 +114,53 @@ func (e *Engine) itemList(items map[string]int) string {
 }
 
 // claimOne áp một thư vào state: kiểm đủ ô cho TOÀN BỘ đính kèm, nhận trọn thư hoặc không nhận gì.
+// Phần không còn tồn tại trong game (vật phẩm/linh thú đã gỡ khỏi danh mục) được bỏ qua kèm thông báo, để thư
+// không bao giờ kẹt vĩnh viễn và chấm đỏ không treo mãi.
 func (e *Engine) claimOne(c *Character, r mail.Row) ([]Event, error) {
 	a := r.Attach
-	if need := inventory.Need(c.Inventory, e.Data.Items, a.Items, e.bagCapacity(c), 0); need > 0 {
-		return nil, errBagFull(need)
-	}
-	for id := range a.Items {
-		if _, ok := e.Data.Items[id]; !ok {
-			return nil, fmt.Errorf("Thư chứa vật phẩm không còn trong danh mục")
-		}
-	}
-	for _, g := range a.GrantPets {
-		if _, ok := e.Data.Species[g.SpeciesID]; !ok || g.Level < 1 {
-			return nil, fmt.Errorf("Thư chứa linh thú không hợp lệ")
-		}
-	}
 	if len(a.EquipmentIDs) > 0 {
 		return nil, fmt.Errorf("Trang bị chưa mở ở bản này")
 	}
-	ev := []Event{event("mail_claim", "Đã nhận thư: "+r.Title)}
+	var skipped []Event
+	if len(a.Items) > 0 {
+		valid := map[string]int{}
+		gone := map[string]int{}
+		for id, n := range a.Items {
+			if _, ok := e.Data.Items[id]; ok {
+				valid[id] = n
+			} else {
+				gone[id] = n
+			}
+		}
+		if len(gone) > 0 {
+			skipped = append(skipped, event("item_lost", "Không còn trong game, bỏ qua: "+e.itemList(gone)))
+			a.Items = valid
+		}
+	}
+	if len(a.GrantPets) > 0 {
+		valid := a.GrantPets[:0:0]
+		for _, g := range a.GrantPets {
+			if _, ok := e.Data.Species[g.SpeciesID]; !ok || g.Level < 1 {
+				skipped = append(skipped, event("item_lost", "Linh thú không còn trong game, bỏ qua: "+g.SpeciesID))
+				continue
+			}
+			valid = append(valid, g)
+		}
+		a.GrantPets = valid
+	}
+	for _, id := range a.PetIDs {
+		held := false
+		for _, p := range c.Pets {
+			held = held || (p.ID == id && p.HeldByMail == r.ID)
+		}
+		if !held {
+			skipped = append(skipped, event("item_lost", "Linh thú trong thư không còn, bỏ qua"))
+		}
+	}
+	if need := inventory.Need(c.Inventory, e.Data.Items, a.Items, e.bagCapacity(c), 0); need > 0 {
+		return nil, errBagFull(need)
+	}
+	ev := append([]Event{event("mail_claim", "Đã nhận thư: "+r.Title)}, skipped...)
 	inventory.Add(c.Inventory, a.Items)
 	if len(a.Items) > 0 {
 		ev = append(ev, event("item_gain", e.itemList(a.Items)))
@@ -141,16 +174,11 @@ func (e *Engine) claimOne(c *Character, r mail.Row) ([]Event, error) {
 		ev = append(ev, currencyEvent("crystals", a.Crystals, "mail:"+r.Kind, r.ID, c.Crystals, fmt.Sprintf("Nhận %d Tinh Thạch", a.Crystals)))
 	}
 	for _, id := range a.PetIDs {
-		found := false
 		for _, p := range c.Pets {
 			if p.ID == id && p.HeldByMail == r.ID {
 				p.HeldByMail = ""
-				found = true
 				ev = append(ev, event("pet_return", p.Name+" đã về kho"))
 			}
-		}
-		if !found {
-			return nil, fmt.Errorf("Linh thú trong thư không còn")
 		}
 	}
 	for _, g := range a.GrantPets {
@@ -159,7 +187,8 @@ func (e *Engine) claimOne(c *Character, r mail.Row) ([]Event, error) {
 		ev = append(ev, event("pet_gain", p.Name+" đã đến"))
 	}
 	if err := c.box.Claim(r.ID); err != nil {
-		return nil, err
+		// Sau khi state đã đổi: lỗi hạ tầng phải hủy cả lệnh (copy-on-success), không được "bỏ qua thư".
+		return nil, fatalMail{err}
 	}
 	return ev, nil
 }
@@ -180,7 +209,8 @@ func (e *Engine) mailClaim(c *Character, id string) ([]Event, error) {
 	return nil, fmt.Errorf("Thư không tồn tại hoặc đã nhận")
 }
 
-// mailClaimAll nhận lần lượt thư cũ → mới, dừng ở thư đầu tiên không vừa.
+// mailClaimAll nhận lần lượt thư cũ → mới. Thư không nhận được (túi không đủ chỗ, trang bị chưa mở) được bỏ qua
+// để không chặn các thư phía sau; thư bị bỏ qua vẫn nằm trong hòm thư. Không nhận được thư nào thì trả lỗi đầu tiên.
 func (e *Engine) mailClaimAll(c *Character) ([]Event, error) {
 	if c.box == nil {
 		return nil, errMailUnavailable
@@ -190,19 +220,32 @@ func (e *Engine) mailClaimAll(c *Character) ([]Event, error) {
 		return nil, err
 	}
 	var ev []Event
+	var firstErr error
+	left := 0
 	for _, r := range rows {
+		// claimOne kiểm hết điều kiện TRƯỚC khi đổi state, nên thư bị từ chối không để lại thay đổi dở dang.
 		got, err := e.claimOne(c, r)
 		if err != nil {
-			if len(ev) == 0 {
+			var fatal fatalMail
+			if errors.Is(err, errMailUnavailable) || errors.As(err, &fatal) {
 				return nil, err
 			}
-			ev = append(ev, event("mail_stop", "Dừng nhận: "+err.Error()))
-			break
+			if firstErr == nil {
+				firstErr = err
+			}
+			left++
+			continue
 		}
 		ev = append(ev, got...)
 	}
 	if len(ev) == 0 {
+		if firstErr != nil {
+			return nil, firstErr
+		}
 		return nil, fmt.Errorf("Không có thư nào để nhận")
+	}
+	if left > 0 {
+		ev = append(ev, event("mail_stop", fmt.Sprintf("Còn %d thư chưa nhận được: %s", left, firstErr.Error())))
 	}
 	return ev, nil
 }
