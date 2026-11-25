@@ -1,0 +1,1 @@
+Built-in ImageGen, raw-02 selected; raw-01 retained. Bottom-up well mouth cropped by top edge, center rope and wooden bucket, sparse roots and a warm pixel-cluster light shaft that thins toward transparent lower area. Packed 640x240 by alpha bounds + nearest resize; <=48 colors, binary alpha.

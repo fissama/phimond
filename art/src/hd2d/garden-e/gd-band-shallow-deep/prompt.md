@@ -1,0 +1,1 @@
+Built-in ImageGen, raw-01. Seamless horizontal transition strip, warm soil above / mossy gray-green stone below, large root and mineral stones. Packed 512x128 from a source crop; edge RGB seam mean 14.13; visually checked 3x.

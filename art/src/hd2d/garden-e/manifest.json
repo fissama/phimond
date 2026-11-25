@@ -1,0 +1,296 @@
+{
+  "batch": "garden-e",
+  "status": "ready_for_claude_review",
+  "approved": false,
+  "assets": [
+    {
+      "id": "bubble-ripe",
+      "category": "status-bubble",
+      "file": "bubble-ripe/final.png",
+      "px": [
+        256,
+        64
+      ],
+      "cell_px": [
+        64,
+        64
+      ],
+      "anchor": [
+        32,
+        60
+      ],
+      "approved": true,
+      "status": "approved",
+      "notes": "Four-frame ripe harvest bubble; gold rim, fruit basket, sparkles.",
+      "qa_file": "bubble-ripe/qa.json",
+      "prompt_file": "bubble-ripe/prompt.md",
+      "preview_file": "bubble-ripe/preview.png",
+      "sha256": "ad252114e0f6181f78d1d6b0990e0f2f86bdb31bb00830c7ea88080b21652ba5",
+      "all_checks_pass": true,
+      "anim_file": "bubble-ripe/anim.json",
+      "claude_review": "Claude duyệt 2026-11-25: đặt thử trong cảnh thật (PC 1280×720, điện thoại 844×390), đúng kích thước/lưới/neo, đọc rõ ở 0,4×."
+    },
+    {
+      "id": "bubble-pest",
+      "category": "status-bubble",
+      "file": "bubble-pest/final.png",
+      "px": [
+        256,
+        64
+      ],
+      "cell_px": [
+        64,
+        64
+      ],
+      "anchor": [
+        32,
+        60
+      ],
+      "approved": true,
+      "status": "approved",
+      "notes": "Four-frame pest bubble; red-orange rim, side-view caterpillar and bitten leaf.",
+      "qa_file": "bubble-pest/qa.json",
+      "prompt_file": "bubble-pest/prompt.md",
+      "preview_file": "bubble-pest/preview.png",
+      "sha256": "bee31f82a711708219675d38f2e757081e75d5e87cff1b009c4815be875fc833",
+      "all_checks_pass": true,
+      "anim_file": "bubble-pest/anim.json",
+      "claude_review": "Claude duyệt 2026-11-25: đặt thử trong cảnh thật (PC 1280×720, điện thoại 844×390), đúng kích thước/lưới/neo, đọc rõ ở 0,4×."
+    },
+    {
+      "id": "gd-tier-plaque-v2-shallow",
+      "category": "tier-plaque",
+      "file": "gd-tier-plaque-v2-shallow/final.png",
+      "px": [
+        192,
+        64
+      ],
+      "cell_px": null,
+      "anchor": [
+        96,
+        32
+      ],
+      "approved": true,
+      "status": "approved",
+      "notes": "Blank dark walnut tier plaque with warm root/bronze frame.",
+      "qa_file": "gd-tier-plaque-v2-shallow/qa.json",
+      "prompt_file": "gd-tier-plaque-v2-shallow/prompt.md",
+      "preview_file": "gd-tier-plaque-v2-shallow/preview.png",
+      "sha256": "f07ab5f25a4007582e222b5451942987a9fcd0f357df48e627e85d4f7ef71823",
+      "all_checks_pass": true,
+      "claude_review": "Claude duyệt 2026-11-25: đặt thử trong cảnh thật (PC 1280×720, điện thoại 844×390), đúng kích thước/lưới/neo, đọc rõ ở 0,4×."
+    },
+    {
+      "id": "gd-tier-plaque-v2-deep",
+      "category": "tier-plaque",
+      "file": "gd-tier-plaque-v2-deep/final.png",
+      "px": [
+        192,
+        64
+      ],
+      "cell_px": null,
+      "anchor": [
+        96,
+        32
+      ],
+      "approved": true,
+      "status": "approved",
+      "notes": "Blank dark inset plaque in mossy stone and oxidized bronze.",
+      "qa_file": "gd-tier-plaque-v2-deep/qa.json",
+      "prompt_file": "gd-tier-plaque-v2-deep/prompt.md",
+      "preview_file": "gd-tier-plaque-v2-deep/preview.png",
+      "sha256": "18cabc159ddadff4a0440041b4884241b45f0e4cd4342d3736abef8a683ce003",
+      "all_checks_pass": true,
+      "claude_review": "Claude duyệt 2026-11-25: đặt thử trong cảnh thật (PC 1280×720, điện thoại 844×390), đúng kích thước/lưới/neo, đọc rõ ở 0,4×."
+    },
+    {
+      "id": "gd-tier-plaque-v2-abyss",
+      "category": "tier-plaque",
+      "file": "gd-tier-plaque-v2-abyss/final.png",
+      "px": [
+        192,
+        64
+      ],
+      "cell_px": null,
+      "anchor": [
+        96,
+        32
+      ],
+      "approved": true,
+      "status": "approved",
+      "notes": "Blank navy inset plaque with subtle violet/cyan border veins.",
+      "qa_file": "gd-tier-plaque-v2-abyss/qa.json",
+      "prompt_file": "gd-tier-plaque-v2-abyss/prompt.md",
+      "preview_file": "gd-tier-plaque-v2-abyss/preview.png",
+      "sha256": "af1d9828c0803d6ac22a157ee97f8082c742efb55123bb22d49f6b642f8f5fe9",
+      "all_checks_pass": true,
+      "claude_review": "Claude duyệt 2026-11-25: đặt thử trong cảnh thật (PC 1280×720, điện thoại 844×390), đúng kích thước/lưới/neo, đọc rõ ở 0,4×."
+    },
+    {
+      "id": "gd-well-mouth",
+      "category": "scene-overlay",
+      "file": "gd-well-mouth/final.png",
+      "px": [
+        640,
+        240
+      ],
+      "cell_px": null,
+      "anchor": [
+        320,
+        0
+      ],
+      "approved": true,
+      "status": "approved",
+      "notes": "Bottom-up stone well rim, descending rope/bucket and pixel light shaft.",
+      "qa_file": "gd-well-mouth/qa.json",
+      "prompt_file": "gd-well-mouth/prompt.md",
+      "preview_file": "gd-well-mouth/preview.png",
+      "sha256": "0d0a4ccc76ec0ac503fb6ffccac7a433f823b2ffdac43801b0780e42ebfd7f0d",
+      "all_checks_pass": true,
+      "claude_review": "Claude duyệt 2026-11-25: đặt thử trong cảnh thật (PC 1280×720, điện thoại 844×390), đúng kích thước/lưới/neo, đọc rõ ở 0,4×."
+    },
+    {
+      "id": "gd-lock-roots",
+      "category": "tile",
+      "file": "gd-lock-roots/final.png",
+      "px": [
+        384,
+        300
+      ],
+      "cell_px": null,
+      "anchor": [
+        192,
+        150
+      ],
+      "approved": true,
+      "status": "approved",
+      "notes": "Horizontally tileable braided neutral-brown root curtain for a locked tier.",
+      "qa_file": "gd-lock-roots/qa.json",
+      "prompt_file": "gd-lock-roots/prompt.md",
+      "preview_file": "gd-lock-roots/preview.png",
+      "sha256": "99cffdee781b18fb2c2e5d188f832ee6d5f6188d8923a0b34dd115325950a2e0",
+      "all_checks_pass": true,
+      "claude_review": "Claude duyệt 2026-11-25: đặt thử trong cảnh thật (PC 1280×720, điện thoại 844×390), đúng kích thước/lưới/neo, đọc rõ ở 0,4×."
+    },
+    {
+      "id": "gd-lock-board",
+      "category": "signboard",
+      "file": "gd-lock-board/final.png",
+      "px": [
+        560,
+        120
+      ],
+      "cell_px": null,
+      "anchor": [
+        280,
+        60
+      ],
+      "approved": true,
+      "status": "approved",
+      "notes": "Blank hanging dark wooden condition board with ropes and bronze nails.",
+      "qa_file": "gd-lock-board/qa.json",
+      "prompt_file": "gd-lock-board/prompt.md",
+      "preview_file": "gd-lock-board/preview.png",
+      "sha256": "4e05d68bb49b8bf734c3ad19e68aa1eb0e35a005f50ee5bb0d6b598111e15898",
+      "all_checks_pass": true,
+      "claude_review": "Claude duyệt 2026-11-25: đặt thử trong cảnh thật (PC 1280×720, điện thoại 844×390), đúng kích thước/lưới/neo, đọc rõ ở 0,4×."
+    },
+    {
+      "id": "gd-band-shallow-deep",
+      "category": "transition-band",
+      "file": "gd-band-shallow-deep/final.png",
+      "px": [
+        512,
+        128
+      ],
+      "cell_px": null,
+      "anchor": [
+        256,
+        64
+      ],
+      "approved": false,
+      "status": "needs_redraw",
+      "notes": "Seamless soil-to-moss-rock strip with crossing root.",
+      "qa_file": "gd-band-shallow-deep/qa.json",
+      "prompt_file": "gd-band-shallow-deep/prompt.md",
+      "preview_file": "gd-band-shallow-deep/preview.png",
+      "sha256": "9266eed7b34d31f202f5dd649b4df1a04d7d8f792e314283ec0f65a713d74c45",
+      "all_checks_pass": true,
+      "claude_review": "Claude 2026-11-25 — VẼ LẠI: ảnh gần như đục toàn phần (95%), mép dưới là đường thẳng cắt ngang cả màn hình khi lát 4 ô dưới bệ tầng 3, nhìn thành một vạch kẻ. Đề bài yêu cầu mép trên và dưới tan vào trong suốt. Giữ nguyên nội dung giữa (rễ ngang, rêu, mạch đá) nhưng: 1) 24–32 px dưới cùng thành mép RĂNG CƯA/KHÔNG ĐỀU bằng alpha nhị phân (rễ thòng xuống, đá vụn, cục đất rơi lơ lửng), chiều cao vết cắt thay đổi liên tục, không có đoạn thẳng nào dài quá 24 px; 2) 12–16 px trên cùng cũng răng cưa nhẹ; 3) vẫn lát ngang liền (mép trái khớp mép phải, cả phần răng cưa); 4) tỉ lệ pixel đục toàn ảnh khoảng 70–80%."
+    },
+    {
+      "id": "gd-band-deep-abyss",
+      "category": "transition-band",
+      "file": "gd-band-deep-abyss/final.png",
+      "px": [
+        512,
+        128
+      ],
+      "cell_px": null,
+      "anchor": [
+        256,
+        64
+      ],
+      "approved": false,
+      "status": "needs_redraw",
+      "notes": "Seamless moss-rock-to-indigo-abyss strip with thin spirit veins.",
+      "qa_file": "gd-band-deep-abyss/qa.json",
+      "prompt_file": "gd-band-deep-abyss/prompt.md",
+      "preview_file": "gd-band-deep-abyss/preview.png",
+      "sha256": "d96f9e883763b31bca64337fd654cd2f54c24a61c8eeb08239aa9cdf23dbbf9e",
+      "all_checks_pass": true,
+      "claude_review": "Claude 2026-11-25 — VẼ LẠI: như gd-band-shallow-deep: đục 98%, mép dưới thẳng tạo vạch kẻ dưới bệ tầng 6. Giữ đá rêu → đá lam tím + mạch linh khí; mép dưới 24–32 px răng cưa (thạch nhũ nhỏ thòng xuống, đá vụn, đốm linh khí lơ lửng), mép trên 12–16 px răng cưa nhẹ, lát ngang liền, đục khoảng 70–80%."
+    },
+    {
+      "id": "gd-seal-gate-v2",
+      "category": "animation-atlas",
+      "file": "gd-seal-gate-v2/final.png",
+      "px": [
+        2560,
+        960
+      ],
+      "cell_px": [
+        640,
+        320
+      ],
+      "anchor": [
+        320,
+        316
+      ],
+      "approved": true,
+      "status": "approved",
+      "notes": "Large 4x3 sealed gate atlas; four sealed idle frames and eight breaking frames.",
+      "qa_file": "gd-seal-gate-v2/qa.json",
+      "prompt_file": "gd-seal-gate-v2/prompt.md",
+      "preview_file": "gd-seal-gate-v2/preview.png",
+      "sha256": "6ee7dd6cefc6ed570867fc08cfa8bfc7163b43ffda222966dfe55c776a80ad28",
+      "all_checks_pass": true,
+      "anim_file": "gd-seal-gate-v2/anim.json",
+      "claude_review": "Claude duyệt 2026-11-25: đặt thử trong cảnh thật (PC 1280×720, điện thoại 844×390), đúng kích thước/lưới/neo, đọc rõ ở 0,4×."
+    },
+    {
+      "id": "icon-tend",
+      "category": "ui-icon",
+      "file": "icon-tend/final.png",
+      "px": [
+        48,
+        48
+      ],
+      "cell_px": null,
+      "anchor": [
+        24,
+        24
+      ],
+      "approved": true,
+      "status": "approved",
+      "notes": "One-tap garden care icon with watering can, sickle and spirit sparkles.",
+      "qa_file": "icon-tend/qa.json",
+      "prompt_file": "icon-tend/prompt.md",
+      "preview_file": "icon-tend/preview.png",
+      "sha256": "4724da36c04807729f0b191af7cc2dfae91d21116d455a2a47edd0fa4b79fdf6",
+      "all_checks_pass": true,
+      "claude_review": "Claude duyệt 2026-11-25: đặt thử trong cảnh thật (PC 1280×720, điện thoại 844×390), đúng kích thước/lưới/neo, đọc rõ ở 0,4×."
+    }
+  ],
+  "last_updated": "2026-11-25"
+}

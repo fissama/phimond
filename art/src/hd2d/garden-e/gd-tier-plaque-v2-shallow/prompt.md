@@ -1,0 +1,1 @@
+Built-in ImageGen, raw-02 selected after raw-01 contained faint fake glyph-like marks. Warm wood/root-and-bronze frame, plain dark walnut text panel with no marks; packed 192x64 from a 3:1 source. Game supplies all text.

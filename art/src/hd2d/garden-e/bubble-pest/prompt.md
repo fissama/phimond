@@ -1,0 +1,1 @@
+Built-in ImageGen, raw-01. Four 64x64 status-bubble frames in a 2x2 source grid: red-orange rim, cream center, chubby green caterpillar in side view and a zigzag-bitten leaf, transparent background. Packed left-to-right with shared scale and anchor (32,60); palette <=48, binary alpha.

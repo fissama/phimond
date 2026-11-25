@@ -1,0 +1,1 @@
+Built-in ImageGen, raw-01. Deep-zone plaque: weathered gray-green stone, moss, muted green-bronze roots and oxidized copper studs; plain dark charcoal inset with empty 140x36 text-safe area. Packed 192x64, no text.

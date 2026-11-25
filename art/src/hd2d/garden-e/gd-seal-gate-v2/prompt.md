@@ -1,0 +1,1 @@
+Built-in ImageGen, raw-01. Exact 4x3 source grid of 12 2:1 landscape gate frames. First row sealed idle with red rune pulse; rows 2–3 form eight-frame break sequence from cracks through fragments and dark open doorway. Packed 2560x960, cell 640x320, anchor (320,316), shared nearest-neighbor scale.

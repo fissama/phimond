@@ -1,0 +1,1 @@
+Built-in ImageGen, raw-01. Four 64x64 status-bubble frames in a 2x2 source grid: gold-bronze rim, cream center, fruit basket, downward tail, tiny moving sparkles, transparent background. Packed left-to-right with shared scale and anchor (32,60); palette <=48, binary alpha.

@@ -1,0 +1,48 @@
+{
+  "asset_id": "gd-band-shallow-deep",
+  "source": "raw-01.png",
+  "px": [
+    512,
+    128
+  ],
+  "colors": 48,
+  "palette_limit": 48,
+  "alpha_values": [
+    0,
+    255
+  ],
+  "semtransparent_pixels": 0,
+  "hidden_rgb_nonzero": 0,
+  "bbox": [
+    0,
+    1,
+    512,
+    126
+  ],
+  "checks": {
+    "size_exact": true,
+    "alpha_binary": true,
+    "semtransparent_le_2pct": true,
+    "hidden_rgb_zero": true,
+    "colors_le_48": true,
+    "tile_center_edge_coverage_gt_0_90": true,
+    "seam_x_rgb_mean_le_16": true
+  },
+  "tileable_x": true,
+  "seam_x_rgb_mean": 14.125,
+  "edge_alpha_coverage": [
+    0.9765625,
+    0.9765625
+  ],
+  "edge_alpha_coverage_center_25_75": [
+    1.0,
+    1.0
+  ],
+  "source_content_bbox": [
+    0,
+    0,
+    2172,
+    530
+  ],
+  "all_pass": true
+}

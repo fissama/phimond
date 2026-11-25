@@ -1,0 +1,1 @@
+Built-in ImageGen, raw-02 selected after raw-01 had pale soft edges. Dark neutral-brown ancient roots braided across an opaque center, sparse olive moss/thorns, transparent gaps at top/bottom, no lock or text. Packed 384x300; horizontal 5-tile visual seam RGB mean 2.93.

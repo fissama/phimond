@@ -1,0 +1,1 @@
+Built-in ImageGen, raw-01. Wide low hanging walnut board with rope/root loops, bronze nails and empty dark center panel for game text. Source cropped to preserve the board’s horizontal proportions, packed 560x120; no text.

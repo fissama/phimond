@@ -1,0 +1,1 @@
+Built-in ImageGen, raw-01. Seamless horizontal transition strip, mossy gray-green stone above / indigo-blue-violet abyss stone below, crossing root and thin spirit veins. Packed 512x128 from a source crop; edge RGB seam mean 5.92; visually checked 3x.

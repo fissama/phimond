@@ -1,0 +1,83 @@
+{
+  "asset_id": "bubble-ripe",
+  "source": "raw-01.png",
+  "px": [
+    256,
+    64
+  ],
+  "colors": 48,
+  "palette_limit": 48,
+  "alpha_values": [
+    0,
+    255
+  ],
+  "semtransparent_pixels": 0,
+  "hidden_rgb_nonzero": 0,
+  "bbox": [
+    7,
+    2,
+    249,
+    60
+  ],
+  "checks": {
+    "size_exact": true,
+    "alpha_binary": true,
+    "semtransparent_le_2pct": true,
+    "hidden_rgb_zero": true,
+    "colors_le_48": true,
+    "frames_bbox_stable_le_2px": true,
+    "loop_iou_ge_0_85": true
+  },
+  "source_cells": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      1
+    ]
+  ],
+  "packed_bbox_cell_local": [
+    [
+      7,
+      2,
+      57,
+      60
+    ],
+    [
+      7,
+      3,
+      57,
+      60
+    ],
+    [
+      7,
+      2,
+      57,
+      60
+    ],
+    [
+      7,
+      2,
+      57,
+      60
+    ]
+  ],
+  "bbox_delta_max_px": 1,
+  "adjacent_loop_iou": [
+    0.9635141622659625,
+    0.9592130518234165,
+    0.9874517374517374,
+    0.9898697539797395
+  ],
+  "all_pass": true
+}
