@@ -26,6 +26,19 @@ V2_IDS = [
     "gd-well-mouth", "gd-lock-roots", "gd-lock-board", "gd-band-shallow-deep", "gd-band-deep-abyss",
     "gd-seal-gate-v2", "icon-tend",
 ]
+# Kit khung giao diện vườn (lô garden-f, docs/garden/ART-BRIEF-v2b.md). Ảnh nhiều trạng thái được cắt thành từng file
+# `<id>-<trạng thái>.png` (CSS border-image không cắt được một phần ảnh): (hướng xếp khung, tên trạng thái).
+UI_IDS = [
+    "gd-ui-sheet", "gd-ui-sheet-title", "gd-ui-panel", "gd-ui-card", "gd-ui-card-ready", "gd-ui-card-locked",
+    "gd-ui-btn", "gd-ui-btn-primary", "gd-ui-side", "gd-ui-topbar", "gd-ui-xpbar", "gd-ui-xpbar-fill",
+    "gd-ui-hint", "gd-ui-badge", "gd-ui-close",
+]
+UI_FRAMES = {
+    "gd-ui-btn": ("v", ["normal", "pressed", "disabled"]),
+    "gd-ui-btn-primary": ("v", ["normal", "pressed", "disabled"]),
+    "gd-ui-side": ("h", ["normal", "on", "ready"]),
+    "gd-ui-close": ("h", ["normal", "pressed"]),
+}
 
 # (thư mục batch, id asset, đường dẫn nguồn trong batch). Garden-b lấy toàn bộ cây + chậu từ manifest.
 FIXED = [
@@ -94,10 +107,39 @@ def plan_v2():
     return [(got[i], i) for i in V2_IDS if i in got]
 
 
+def plan_ui():
+    """Kit khung UI đã duyệt trong garden-f: [(nguồn, id runtime, ô cắt hoặc None)]."""
+    man = ART / "garden-f/manifest.json"
+    if not man.exists():
+        return []
+    m = json.loads(man.read_text(encoding="utf-8"))
+    got = {}
+    for a in m.get("assets", []):
+        if a.get("approved") is not True:
+            continue
+        if a["id"] not in UI_IDS:
+            sys.exit(f"garden-f/{a['id']}: id lạ, xem UI_IDS trong {Path(__file__).name}")
+        got[a["id"]] = (ART / "garden-f" / a["file"], a.get("cell_px"))
+    out = []
+    for aid in UI_IDS:
+        if aid not in got:
+            continue
+        src, cell = got[aid]
+        if aid not in UI_FRAMES:
+            out.append((src, aid, None))
+            continue
+        axis, states = UI_FRAMES[aid]
+        cw, ch = cell
+        for k, st in enumerate(states):
+            box = (0, k * ch, cw, (k + 1) * ch) if axis == "v" else (k * cw, 0, (k + 1) * cw, ch)
+            out.append((src, f"{aid}-{st}", box))
+    return out
+
+
 def gen_text(ids):
     body = "".join(f"  '{i}',\n" for i in ids)
     return ("// SINH TỰ ĐỘNG bởi tools/garden/install_garden_art.py — đừng sửa tay.\n"
-            "// Art vòng 2 (docs/garden/ART-BRIEF-v2.md) đã duyệt và cài vào public/hd2d/garden.\n"
+            "// Art vòng 2 + kit khung UI (docs/garden/ART-BRIEF-v2.md, ART-BRIEF-v2b.md) đã duyệt, cài vào public/hd2d/garden.\n"
             + (f"export const INSTALLED_V2: readonly string[] = [\n{body}];\n" if ids else "export const INSTALLED_V2: readonly string[] = [];\n"))
 
 
@@ -136,8 +178,10 @@ def main():
     check = "--check" in sys.argv
     bad = []
     v2 = plan_v2()
-    items = items + v2
-    gen = gen_text([i for _, i in v2])
+    ui = plan_ui()
+    items = items + v2 + [(src, aid) for src, aid, box in ui if box is None]
+    crops = [(src, aid, box) for src, aid, box in ui if box is not None]
+    gen = gen_text([i for _, i in v2] + [aid for _, aid, _ in ui])
     if check:
         if not GEN.exists() or GEN.read_text(encoding="utf-8") != gen:
             bad.append(f"lệch {GEN.relative_to(ROOT)} (chạy lại install_garden_art.py)")
@@ -154,6 +198,17 @@ def main():
         else:
             OUT.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(src, dst)
+    if crops:
+        from PIL import Image
+
+        for src, aid, box in crops:
+            dst = OUT / f"{aid}.png"
+            part = Image.open(src).convert("RGBA").crop(box)
+            if check:
+                if not dst.exists() or Image.open(dst).convert("RGBA").tobytes() != part.tobytes():
+                    bad.append(f"lệch {dst.relative_to(ROOT)}")
+            else:
+                part.save(dst, "PNG", optimize=True)
     thumbs = crop_thumbs()
     tdst = OUT / "crop-thumbs.png"
     if check:
@@ -166,7 +221,7 @@ def main():
         thumbs.save(tdst, "PNG", optimize=True)
     if bad:
         sys.exit("\n".join(bad))
-    print(f"{'khớp' if check else 'đã chép'} {len(items)} ảnh vườn ({len(v2)} ảnh vòng 2) → {OUT.relative_to(ROOT)}")
+    print(f"{'khớp' if check else 'đã chép'} {len(items) + len(crops)} ảnh vườn ({len(v2)} ảnh vòng 2, {len(ui)} ảnh khung UI) → {OUT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

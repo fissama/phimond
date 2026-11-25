@@ -1,5 +1,5 @@
 // SINH TỰ ĐỘNG bởi tools/garden/install_garden_art.py — đừng sửa tay.
-// Art vòng 2 (docs/garden/ART-BRIEF-v2.md) đã duyệt và cài vào public/hd2d/garden.
+// Art vòng 2 + kit khung UI (docs/garden/ART-BRIEF-v2.md, ART-BRIEF-v2b.md) đã duyệt, cài vào public/hd2d/garden.
 export const INSTALLED_V2: readonly string[] = [
   'bubble-ripe',
   'bubble-pest',
@@ -9,6 +9,27 @@ export const INSTALLED_V2: readonly string[] = [
   'gd-well-mouth',
   'gd-lock-roots',
   'gd-lock-board',
+  'gd-band-shallow-deep',
+  'gd-band-deep-abyss',
   'gd-seal-gate-v2',
   'icon-tend',
+  'gd-ui-sheet',
+  'gd-ui-sheet-title',
+  'gd-ui-panel',
+  'gd-ui-card',
+  'gd-ui-card-ready',
+  'gd-ui-card-locked',
+  'gd-ui-btn-normal',
+  'gd-ui-btn-pressed',
+  'gd-ui-btn-disabled',
+  'gd-ui-side-normal',
+  'gd-ui-side-on',
+  'gd-ui-side-ready',
+  'gd-ui-topbar',
+  'gd-ui-xpbar',
+  'gd-ui-xpbar-fill',
+  'gd-ui-hint',
+  'gd-ui-badge',
+  'gd-ui-close-normal',
+  'gd-ui-close-pressed',
 ];
