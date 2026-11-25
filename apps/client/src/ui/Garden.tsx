@@ -3,6 +3,7 @@ import type { Character, GardenCatalog, GardenCrop, GardenOrder, GardenState, In
 import type { GameWorld } from '../game/world.ts';
 import { assetUrl } from '../assetUrl.ts';
 import { DROP_ORDER, GARDEN_CORE, OPTIONAL_ART, gardenImg, iconStyle, preloadGarden } from '../garden/art.ts';
+import { installGardenSkin } from '../garden/skin.ts';
 import {
   cellIndex,
   cropsFor,
@@ -110,6 +111,7 @@ export function GardenScreen({ world, ch }: { world: GameWorld; ch: Character })
   const [opening, setOpening] = useState(true);
   const [ready, setReady] = useState(false);
 
+  useEffect(() => installGardenSkin(), []);
   // Dựng cảnh một lần; nạp ảnh nền trước để không nháy.
   useEffect(() => {
     const scene = new GardenScene(host.current!, cat);
@@ -817,7 +819,7 @@ function OrdersSheet({ cat, g, now, onClose, onDeliver }: { cat: GardenCatalog; 
         {g.orders.map((ord: GardenOrder, i) => {
           const ready = orderReady(g, ord);
           return (
-            <div class={`g-order${ord.done ? ' done' : ''}`} key={i} data-testid={`garden-order-${i + 1}`}>
+            <div class={`g-order${ord.done ? ' done' : ready ? ' ready' : ''}`} key={i} data-testid={`garden-order-${i + 1}`}>
               <div class="g-order-items">
                 {ord.items.map((it) => {
                   const have = g.produce[it.crop] ?? 0;
