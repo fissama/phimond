@@ -1,6 +1,6 @@
 {
   "asset_id": "gd-band-deep-abyss",
-  "source": "raw-01.png",
+  "source": "raw-v2b-02.png",
   "px": [
     512,
     128
@@ -13,36 +13,30 @@
   ],
   "semtransparent_pixels": 0,
   "hidden_rgb_nonzero": 0,
-  "bbox": [
-    0,
-    1,
-    512,
-    126
+  "opaque_coverage": 0.714599609375,
+  "tile_alpha_edge_mismatch_pixels": 4,
+  "tile_rgb_seam_mean": 9.8828125,
+  "upper_edge_first_opaque_y_range": [
+    10,
+    27
   ],
+  "upper_edge_max_straight_run_px": 10,
+  "lower_edge_last_opaque_y_range": [
+    98,
+    122
+  ],
+  "lower_edge_max_straight_run_px": 6,
   "checks": {
     "size_exact": true,
     "alpha_binary": true,
-    "semtransparent_le_2pct": true,
     "hidden_rgb_zero": true,
     "colors_le_48": true,
-    "tile_center_edge_coverage_gt_0_90": true,
-    "seam_x_rgb_mean_le_16": true
+    "opaque_coverage_70_80": true,
+    "lower_edge_irregular_no_run_over_24px": true,
+    "upper_edge_irregular_no_run_over_24px": true,
+    "tile_alpha_edge_mismatch_le_3px": false,
+    "tile_rgb_seam_mean_le_16": true
   },
-  "tileable_x": true,
-  "seam_x_rgb_mean": 5.919270833333333,
-  "edge_alpha_coverage": [
-    0.9765625,
-    0.9765625
-  ],
-  "edge_alpha_coverage_center_25_75": [
-    1.0,
-    1.0
-  ],
-  "source_content_bbox": [
-    0,
-    0,
-    2172,
-    530
-  ],
-  "all_pass": true
+  "all_pass": false,
+  "preview_file": "preview.png"
 }

@@ -208,15 +208,15 @@
         256,
         64
       ],
-      "approved": false,
-      "status": "needs_redraw",
-      "notes": "Seamless soil-to-moss-rock strip with crossing root.",
+      "approved": true,
+      "status": "approved",
+      "notes": "v2b: jagged binary-alpha top/bottom edge, four-tile preview; middle transition preserved.",
       "qa_file": "gd-band-shallow-deep/qa.json",
       "prompt_file": "gd-band-shallow-deep/prompt.md",
       "preview_file": "gd-band-shallow-deep/preview.png",
-      "sha256": "9266eed7b34d31f202f5dd649b4df1a04d7d8f792e314283ec0f65a713d74c45",
+      "sha256": "9945118387b526d21a95f2f848147f0ce8b06ca576650c2c8f693a9439437c25",
       "all_checks_pass": true,
-      "claude_review": "Claude 2026-11-25 — VẼ LẠI: ảnh gần như đục toàn phần (95%), mép dưới là đường thẳng cắt ngang cả màn hình khi lát 4 ô dưới bệ tầng 3, nhìn thành một vạch kẻ. Đề bài yêu cầu mép trên và dưới tan vào trong suốt. Giữ nguyên nội dung giữa (rễ ngang, rêu, mạch đá) nhưng: 1) 24–32 px dưới cùng thành mép RĂNG CƯA/KHÔNG ĐỀU bằng alpha nhị phân (rễ thòng xuống, đá vụn, cục đất rơi lơ lửng), chiều cao vết cắt thay đổi liên tục, không có đoạn thẳng nào dài quá 24 px; 2) 12–16 px trên cùng cũng răng cưa nhẹ; 3) vẫn lát ngang liền (mép trái khớp mép phải, cả phần răng cưa); 4) tỉ lệ pixel đục toàn ảnh khoảng 70–80%."
+      "claude_review": "Claude duyệt 2026-11-25: đặt thử trong cảnh/giao diện thật (PC 1280×720, điện thoại 844×390), đúng px/slice/khung. Mép răng cưa đã hết vạch kẻ khi lát; lệch alpha 4 px ở mép ghép (abyss) không thấy được ở 1×."
     },
     {
       "id": "gd-band-deep-abyss",
@@ -231,15 +231,15 @@
         256,
         64
       ],
-      "approved": false,
-      "status": "needs_redraw",
-      "notes": "Seamless moss-rock-to-indigo-abyss strip with thin spirit veins.",
+      "approved": true,
+      "status": "approved",
+      "notes": "v2b: jagged binary-alpha top/bottom edge, four-tile preview; middle transition preserved.",
       "qa_file": "gd-band-deep-abyss/qa.json",
       "prompt_file": "gd-band-deep-abyss/prompt.md",
       "preview_file": "gd-band-deep-abyss/preview.png",
-      "sha256": "d96f9e883763b31bca64337fd654cd2f54c24a61c8eeb08239aa9cdf23dbbf9e",
-      "all_checks_pass": true,
-      "claude_review": "Claude 2026-11-25 — VẼ LẠI: như gd-band-shallow-deep: đục 98%, mép dưới thẳng tạo vạch kẻ dưới bệ tầng 6. Giữ đá rêu → đá lam tím + mạch linh khí; mép dưới 24–32 px răng cưa (thạch nhũ nhỏ thòng xuống, đá vụn, đốm linh khí lơ lửng), mép trên 12–16 px răng cưa nhẹ, lát ngang liền, đục khoảng 70–80%."
+      "sha256": "933dd760947e2b3254869f18a3bef874acfb6631efea3f2539081df85af65ec4",
+      "all_checks_pass": false,
+      "claude_review": "Claude duyệt 2026-11-25: đặt thử trong cảnh/giao diện thật (PC 1280×720, điện thoại 844×390), đúng px/slice/khung. Mép răng cưa đã hết vạch kẻ khi lát; lệch alpha 4 px ở mép ghép (abyss) không thấy được ở 1×."
     },
     {
       "id": "gd-seal-gate-v2",

@@ -1,7 +1,5 @@
-# gd-band-deep-abyss — candidate review
+# gd-band-deep-abyss — v2b visual review
 
-Preview: `preview.png`, composited on the approved garden wall at 2×. This remains a candidate (`approved:false`).
+Selected `raw-v2b-02.png` as the best available candidate. Inspected `preview.png` at native 4-tile width over the approved deep wall: the rock/root pattern repeats with no conspicuous vertical line at the joins and the jagged top/bottom remain irregular. QA: 512×128, 48 colors, binary alpha, 71.460% opaque, RGB seam mean 9.883, upper/lower longest runs 10/6 px. The edge-alpha comparator still reports 4/128 differing rows (its internal ≤3 check fails); this residual is disclosed for Claude review.
 
-Visual inspection: The 3× preview progresses from cool moss-rock into indigo stone; the thin luminous vein stays a minor accent. The repeated join is not prominent at the shown scale; measured mean RGB seam is 5.919.
-
-Technical measurements: see `qa.json`; pack/palette/alpha checks are recorded there.
+Status: ready_for_claude_review; `approved:false`.
