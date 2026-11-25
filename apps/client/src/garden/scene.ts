@@ -108,7 +108,9 @@ export class GardenScene {
   // ------------------------------------------------------------ hình học
   get sceneH(): number {
     const tiers = this.visibleTiers();
-    return TOP0 + (tiers - 1) * PITCH + 90 + (this.hasCover() ? 200 : 0);
+    // Tầng cổng phong ấn còn khóa: chừa chỗ cho chân cổng lớn + bảng điều kiện treo dưới (b + 70).
+    const sealedLocked = !!this.g && this.g.tiers < tiers && !!this.cat.rules.tiers[tiers - 1]?.sealed;
+    return TOP0 + (tiers - 1) * PITCH + 90 + (this.hasCover() ? 200 : 0) + (sealedLocked ? 150 : 0);
   }
   private visibleTiers(): number {
     const g = this.g;
@@ -166,7 +168,8 @@ export class GardenScene {
   /** Cuộn mượt tới tầng (1-based) cho tầng nằm giữa khung. */
   scrollToTier(tier: number): void {
     const t = Math.max(1, Math.min(this.visibleTiers(), tier)) - 1;
-    const y = this.base(t) - PITCH / 2 - 40 - this.viewH / 2 + PITCH / 2;
+    // Tầng cuối: cuộn hết xuống đáy (thấy trọn tầng khóa/cổng phong ấn + bảng điều kiện).
+    const y = t === this.visibleTiers() - 1 ? this.maxScroll() : this.base(t) - PITCH / 2 - 40 - this.viewH / 2 + PITCH / 2;
     this.targetScroll = Math.max(0, Math.min(this.maxScroll(), y));
   }
 
@@ -458,10 +461,13 @@ export class GardenScene {
       const lv = this.g?.level ?? 0;
       const ok = lv >= info.unlock_level;
       const text = `${info.sealed ? 'Cổng phong ấn' : `Tầng ${tier}`} · cấp vườn ${info.unlock_level} · ${info.unlock_cost.toLocaleString('vi-VN')}◈`;
+      const board = gardenImg('gd-lock-board', true);
       c.font = '700 28px Inter, system-ui, sans-serif';
+      // Trên bảng gỗ: vùng chữ rộng 460 px, chữ dài (cổng phong ấn) thì thu nhỏ cho vừa.
+      const fit = ready(board) ? Math.min(28, Math.floor((28 * 460) / c.measureText(text).width)) : 28;
+      c.font = `700 ${fit}px Inter, system-ui, sans-serif`;
       const w = c.measureText(text).width + 56;
       const y = info.sealed ? (ready(gate2) ? b + 70 : b - 300) : b - 130;
-      const board = gardenImg('gd-lock-board', true);
       if (ready(board)) c.drawImage(board, SCENE_W / 2 - 280, y - 68, 560, 120);
       else {
         c.fillStyle = 'rgba(16,10,6,.82)';
