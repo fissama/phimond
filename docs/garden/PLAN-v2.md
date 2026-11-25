@@ -22,7 +22,9 @@ chăm cả vườn), 12 unit test client, e2e vườn 3/3 (thêm kiểm nút "C�
 
 ## Giai đoạn 2 — art vòng 2 (Codex vẽ, Claude duyệt)
 
-**Trạng thái 2026-11-25:** lô `garden-e` đạt 10/12, đã cài vào game: 2 bong bóng, 3 biển tầng, đáy giếng, rễ + bảng tầng khóa, cổng phong ấn lớn, icon Chăm vườn. **Vẽ lại:** `gd-band-shallow-deep`, `gd-band-deep-abyss` (đục gần hết, mép dưới thẳng thành vạch kẻ; lý do chi tiết ở `claude_review` trong `art/src/hd2d/garden-e/manifest.json`). Kit khung UI (P2) chưa ra đề.
+**Trạng thái 2026-11-25 (chiều):** `garden-e` đủ 12/12 (2 dải chuyển vùng vẽ lại đã đạt). Kit khung UI `garden-f` ([ART-BRIEF-v2b.md](ART-BRIEF-v2b.md)) đạt 14/15, đã cài và áp vào giao diện vườn (`src/garden/skin.ts`); còn **`gd-ui-btn-primary` vẽ lại** (không nổi hơn nút thường; lý do ở `claude_review` trong `garden-f/manifest.json`) — trong lúc chờ, nút chính dùng skin chung của game.
+
+Trước đó: lô `garden-e` đạt 10/12, đã cài vào game: 2 bong bóng, 3 biển tầng, đáy giếng, rễ + bảng tầng khóa, cổng phong ấn lớn, icon Chăm vườn. **Vẽ lại:** `gd-band-shallow-deep`, `gd-band-deep-abyss` (đục gần hết, mép dưới thẳng thành vạch kẻ; lý do chi tiết ở `claude_review` trong `art/src/hd2d/garden-e/manifest.json`). Kit khung UI (P2) chưa ra đề.
 
 Đề bài: [ART-BRIEF-v2.md](ART-BRIEF-v2.md). P0: `bubble-ripe`, `bubble-pest`, 3 biển tầng v2. P1: đáy giếng, rễ khóa tầng +
 bảng treo, 2 dải chuyển vùng, cổng phong ấn lớn. P2: icon Chăm vườn, kit khung UI.

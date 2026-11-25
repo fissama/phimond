@@ -51,6 +51,5 @@ cd apps/game-server && GAME_ADDR=127.0.0.1:8090 GAME_DATA_DIR=../../data GAME_GA
 ## Còn lại
 
 - Công dụng nông sản cho linh thú, hạt rơi từ quái, thăm vườn bạn bè: chưa làm (PLAN-v2 giai đoạn 3).
-- Art vòng 2: đã cài 10/12 (lô `garden-e`); 2 dải chuyển vùng đang chờ Codex vẽ lại, chưa có thì game không vẽ dải.
-- Khung UI vườn đang dùng skin nút/khung sẵn có; thay khi có khung riêng.
+- Art vòng 2 (`garden-e`) đã cài đủ 12/12. Kit khung UI (`garden-f`) đã cài 14/15, áp bằng `src/garden/skin.ts`; còn chờ Codex vẽ lại `gd-ui-btn-primary` (cài xong là tự dùng, không cần sửa code).
 - Số cân bằng là bản nháp, xem mục "Cân bằng" trong DECISIONS.md.
