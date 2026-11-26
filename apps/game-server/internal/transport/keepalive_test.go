@@ -14,9 +14,8 @@ import (
 
 // Kết nối đứng yên vẫn nhận ping từ máy chủ và không bị đóng.
 func TestWebSocketKeepalivePing(t *testing.T) {
-	old := pingInterval
-	pingInterval = 40 * time.Millisecond
-	defer func() { pingInterval = old }()
+	old := pingInterval.Swap(int64(40 * time.Millisecond))
+	defer pingInterval.Store(old)
 	s, _ := liveFixture(t)
 	server := httptest.NewServer(s.Handler())
 	defer server.Close()

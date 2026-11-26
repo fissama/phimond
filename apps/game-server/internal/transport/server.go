@@ -61,7 +61,9 @@ type Server struct {
 }
 
 // pingInterval: chu kỳ ping WebSocket (ngắn hơn timeout idle 60 giây thường gặp ở ingress).
-var pingInterval = 25 * time.Second
+var pingInterval atomic.Int64 // nanosecond; atomic để test đổi chu kỳ không đua với goroutine ws cũ
+
+func init() { pingInterval.Store(int64(25 * time.Second)) }
 
 func New(s Storage, e *character.Engine) *Server {
 	return &Server{metrics: newRuntimeMetrics(os.Getenv("GAME_METRICS") == "1"), Store: s, Game: e, limits: map[string]window{}, connections: map[string]int{}, live: map[string]*liveCharacter{}, sessions: map[string]sessionEntry{}, cors: parseCORSOrigins(os.Getenv("GAME_CORS_ORIGINS")), mailer: mailerFromEnv(), trustedProxies: parseTrustedProxies(os.Getenv("GAME_TRUSTED_PROXIES"))}
@@ -384,7 +386,7 @@ func (s *Server) ws(w http.ResponseWriter, r *http.Request) {
 	s.systemOp(ctx, id, "sys.effects_resume")
 	// Giữ kết nối: ping định kỳ để proxy/ingress không cắt WebSocket khi người chơi đứng yên.
 	go func() {
-		ticker := time.NewTicker(pingInterval)
+		ticker := time.NewTicker(time.Duration(pingInterval.Load()))
 		defer ticker.Stop()
 		for {
 			select {
