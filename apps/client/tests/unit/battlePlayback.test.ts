@@ -47,3 +47,28 @@ describe('chữ nổi không phải số máu', () => {
     expect(floatLabel(ev('damage', { target_id: 'b', amount: 9 }))).toBeNull();
   });
 });
+
+describe('chọn bảng hiệu ứng (fxFor)', () => {
+  const ctx = (kind: string, element: string, actorRace?: string) => ({ kind, element, actorRace, playerId: 'me' });
+  it('mọi hệ có bảng riêng; hệ vô/đòn thường rơi về phép/vật lý hoặc bảng tộc', async () => {
+    const { fxFor } = await import('../../src/ui/battlePlayback.ts');
+    const hit = (k: string, el: string, race?: string) => fxFor(ev('damage', { actor_id: 'a', target_id: 'b' }), ctx(k, el, race))?.sheet;
+    for (const [el, f] of Object.entries({ fire: 'fx-fire', water: 'fx-water', earth: 'fx-earth', wind: 'fx-wind', light: 'fx-light', dark: 'fx-dark' })) expect(hit('magic', el)).toBe(f);
+    expect(hit('magic', 'neutral')).toBe('fx-neutral');
+    expect(hit('magic', '')).toBe('fx-magic');
+    expect(hit('physical', '', 'beast')).toBe('fx-beast');
+    expect(hit('physical', '', 'dragon')).toBe('fx-physical');
+  });
+  it('hồi, khiên, buff, Phòng thủ, bắt, gục, chạy', async () => {
+    const { fxFor } = await import('../../src/ui/battlePlayback.ts');
+    const c = ctx('physical', '');
+    expect(fxFor(ev('heal', { target_id: 'a' }), c)).toEqual({ unit: 'a', sheet: 'fx-heal' });
+    expect(fxFor(ev('buff_applied', { target_id: 'a', detail: 'shield' }), c)?.sheet).toBe('fx-defend');
+    expect(fxFor(ev('buff_applied', { target_id: 'a', detail: 'atk' }), c)?.sheet).toBe('fx-buff');
+    expect(fxFor(ev('defend', { actor_id: 'me', target_id: 'me' }), c)).toEqual({ unit: 'me', sheet: 'fx-defend' });
+    expect(fxFor(ev('pet_capture', { actor_id: 'me', target_id: 'b' }), c)).toEqual({ unit: 'b', sheet: 'fx-capture' });
+    expect(fxFor(ev('unit_down', { target_id: 'b' }), c)?.sheet).toBe('fx-ko');
+    expect(fxFor(ev('battle_flee'), c)).toEqual({ unit: 'me', sheet: 'fx-escape' });
+    expect(fxFor(ev('currency_gain'), c)).toBeNull();
+  });
+});

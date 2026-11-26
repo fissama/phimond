@@ -40,11 +40,15 @@ async function enterBattle(p: Page): Promise<void> {
 
 test('Phòng thủ: một chạm, không chọn mục tiêu, hồi MP, sang lượt 2', async ({ page }) => {
   await enterBattle(page);
+  // Chọn pet xong đã có đòn đầu (owner chọn a, 2026-11-26): nút Kỹ năng có mặt ngay trận đầu.
+  await expect(page.getByTestId('act-skill')).toBeVisible();
   const before = await battle(page);
   const me = before!.units.find((u) => u.side === 'player')!;
   await page.getByTestId('act-defend').click();
   await expect(page.getByTestId('aim-bar')).toHaveCount(0);
   await expect(page.getByTestId('battle-log')).toContainText('phòng thủ', { timeout: 15_000 });
+  // Hiệu ứng khiên (bảng 6 khung) hiện trên pet mình khi Phòng thủ.
+  await expect(page.locator('.battle .fx.sheet').first()).toBeAttached({ timeout: 5_000 });
   await expect.poll(async () => (await battle(page))?.turn ?? 0, { timeout: 15_000 }).toBe(2);
   const after = (await battle(page))!.units.find((u) => u.id === me.id)!;
   expect(after.mp).toBeGreaterThanOrEqual(Math.min(me.max_mp, me.mp + 1));

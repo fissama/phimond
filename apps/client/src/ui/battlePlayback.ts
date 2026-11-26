@@ -99,3 +99,43 @@ export function floatLabel(
       return null;
   }
 }
+
+/**
+ * Bảng hiệu ứng (public/battle/fx-*.png, 6 khung 192 px) cho một sự kiện, hoặc null (P02, 2026-11-26).
+ * - trúng đòn: theo hệ kỹ năng (lửa/nước/đất/phong/quang/ám); hệ vô hoặc đòn thường: phép → fx-neutral/fx-magic,
+ *   vật lý → bảng tộc của bên ra đòn (thú/côn trùng/thực vật) nếu có, không thì fx-physical;
+ * - hồi máu → fx-heal; khiên → fx-defend; buff khác → fx-buff; Phòng thủ → fx-defend lên chính pet;
+ * - bắt thành công → fx-capture lên con bị bắt; gục → fx-ko; chạy → fx-escape lên pet mình.
+ */
+export const FX_ELEMENT: Record<string, string> = { fire: 'fx-fire', water: 'fx-water', earth: 'fx-earth', wind: 'fx-wind', light: 'fx-light', dark: 'fx-dark' };
+export const FX_RACE: Record<string, string> = { beast: 'fx-beast', insect: 'fx-insect', plant: 'fx-plant' };
+export const FX_MS = 640;
+
+export function fxFor(
+  e: BattleEvent,
+  ctx: { kind: string; element: string; actorRace?: string; playerId?: string },
+): { unit: string; sheet: string } | null {
+  switch (e.type) {
+    case 'damage': {
+      if (!e.target_id) return null;
+      const el = FX_ELEMENT[ctx.element];
+      if (el) return { unit: e.target_id, sheet: el };
+      if (ctx.kind === 'magic') return { unit: e.target_id, sheet: ctx.element === 'neutral' ? 'fx-neutral' : 'fx-magic' };
+      return { unit: e.target_id, sheet: (ctx.actorRace && FX_RACE[ctx.actorRace]) || 'fx-physical' };
+    }
+    case 'heal':
+      return e.target_id ? { unit: e.target_id, sheet: 'fx-heal' } : null;
+    case 'buff_applied':
+      return e.target_id ? { unit: e.target_id, sheet: e.detail === 'shield' ? 'fx-defend' : 'fx-buff' } : null;
+    case 'defend':
+      return e.actor_id ? { unit: e.actor_id, sheet: 'fx-defend' } : null;
+    case 'pet_capture':
+      return e.target_id ? { unit: e.target_id, sheet: 'fx-capture' } : null;
+    case 'unit_down':
+      return e.target_id ? { unit: e.target_id, sheet: 'fx-ko' } : null;
+    case 'battle_flee':
+      return ctx.playerId ? { unit: ctx.playerId, sheet: 'fx-escape' } : null;
+    default:
+      return null;
+  }
+}

@@ -11,14 +11,9 @@ import { damageGlyphs, iconFor, uiUrl } from './skin.ts';
 import { sfx } from './sound.ts';
 import { playJingle } from './music.ts';
 import { assetUrl } from '../assetUrl.ts';
-import { actingMs, floatLabel, planPlayback } from './battlePlayback.ts';
+import { FX_MS, actingMs, floatLabel, fxFor, planPlayback } from './battlePlayback.ts';
 
 /** Tên hiển thị của đơn vị; quái cùng tên (encounter 2–3 quái giống nhau) có hậu tố A/B/C theo thứ tự đội hình. */
-/** Bảng hiệu ứng 6 khung 192×192 đã duyệt (public/battle/fx-*.png). Hệ khác (phong/quang/ám/vô) dùng hiệu ứng CSS cho tới khi có bảng. */
-const FX_SHEETS_ELEMENT = new Set(['fire', 'water', 'earth']);
-const FX_SHEETS_RACE = new Set(['beast', 'insect', 'plant']);
-const FX_SHEET_FILE: Record<string, string> = { fire: 'fx-fire', water: 'fx-water', earth: 'fx-earth', beast: 'fx-beast', insect: 'fx-insect', plant: 'fx-plant' };
-
 function labelOf(units: BattleT['units'], id?: string): string {
   const u = units.find((x) => x.id === id);
   if (!u) return '';
@@ -46,6 +41,8 @@ function writeAuto(on: boolean): void {
 }
 
 type Choice = 'attack' | 'skill' | 'capture' | 'item' | 'auto' | 'flee' | 'defend';
+/** Trạng thái → icon trong ui.json (tên icon khác id trạng thái). Trạng thái chưa có icon hiện chữ. */
+const STATUS_ICON: Record<string, string> = { confuse: 'status_confusion' };
 const STAT_VI: Record<string, string> = { atk: 'ATK', mag: 'MAG', def: 'DEF', spd: 'SPD', status_resistance: 'KTT' };
 const BANNER: Record<string, string> = { win: 'battle_win_banner', loss: 'battle_loss_banner', capture: 'battle_capture_banner' };
 const RESULT: Record<string, string> = { win: 'Chiến thắng!', loss: 'Thất bại', capture: 'Bắt thành công!', flee: 'Đã chạy thoát', draw: 'Hòa — quái đã bỏ đi' };
@@ -59,7 +56,8 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
   const [lines, setLines] = useState<string[]>([]);
   const [hit, setHit] = useState<string | null>(null);
   // Đơn vị đang ra đòn và động tác (đánh thường/kỹ năng vật lý = attack, phép = cast), giữ trọn một clip.
-  const [acting, setActing] = useState<{ id: string; row: 'attack' | 'cast' } | null>(null);
+  const [acting, setActing] = useState<{ id: string; row: 'attack' | 'cast'; n: number } | null>(null);
+  const actN = useRef(0);
   // Chữ nổi không phải số máu: Hụt, trạng thái, buff, khiên, Phòng thủ, MP (P02-S02).
   const [labels, setLabels] = useState<{ id: number; unit: string; text: string; tone: string }[]>([]);
   const [floats, setFloats] = useState<{ id: number; unit: string; text: string; heal: boolean }[]>([]);
@@ -128,21 +126,20 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
               lastKind.current = sk?.kind ?? 'physical';
               lastElement.current = sk?.element ?? '';
             }
-            if (e.type === 'damage' && e.target_id) {
+            // Hiệu ứng theo sự kiện (bảng 6 khung đã duyệt cho mọi hệ, hồi, buff/khiên, Phòng thủ, bắt, gục, chạy).
+            const actor = battle.units.find((u) => u.id === e.actor_id);
+            const actorRace = actor ? (world.content.cat.species[actor.species_id] as unknown as { race?: string } | undefined)?.race : undefined;
+            const fxPick = fxFor(e, { kind: lastKind.current, element: lastElement.current, actorRace, playerId: battle.units.find((u) => u.side === 'player')?.id });
+            if (fxPick) {
               const fid = Math.random();
-              const kind = lastKind.current === 'magic' ? 'magic' : 'slash';
-              // Có bảng hiệu ứng đã vẽ thì dùng: theo hệ của kỹ năng (lửa/nước/đất), nếu không thì theo tộc của bên ra đòn (thú/côn trùng/thực vật).
-              const actor = battle.units.find((u) => u.id === e.actor_id);
-              const race = actor ? (world.content.cat.species[actor.species_id] as unknown as { race?: string } | undefined)?.race : undefined;
-              const sheet = FX_SHEETS_ELEMENT.has(lastElement.current) ? lastElement.current : race && FX_SHEETS_RACE.has(race) ? race : undefined;
-              setFx((f) => [...f, { id: fid, unit: e.target_id!, kind: sheet ? 'sheet' : kind, sheet: sheet ? FX_SHEET_FILE[sheet] : undefined }]);
-              setTimeout(() => setFx((f) => f.filter((x) => x.id !== fid)), sheet ? 640 : 520);
-              sfx(kind === 'magic' ? 'magic' : 'hit');
+              setFx((f) => [...f, { id: fid, unit: fxPick.unit, kind: 'sheet', sheet: fxPick.sheet }]);
+              setTimeout(() => setFx((f) => f.filter((x) => x.id !== fid)), FX_MS);
             }
+            if (e.type === 'damage' && e.target_id) sfx(lastKind.current === 'magic' ? 'magic' : 'hit');
             if (e.type === 'miss') sfx('miss');
             if (e.type === 'skill_cast' && e.actor_id) {
               const id = e.actor_id;
-              setActing({ id, row: lastKind.current === 'magic' ? 'cast' : 'attack' });
+              setActing({ id, row: lastKind.current === 'magic' ? 'cast' : 'attack', n: ++actN.current });
               setTimeout(() => setActing((a) => (a?.id === id ? null : a)), actingMs(fastRef.current));
             }
             const lbl = floatLabel(e, (sid) => viName(world.content.cat.statuses[sid]?.name ?? sid));
@@ -307,11 +304,18 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
         <MiniBar kind="mp" v={u.mp} max={u.max_mp} label="MP" />
         {(u.statuses.length > 0 || u.buffs.length > 0 || (u.shield?.amount ?? 0) > 0) && (
           <div class="st">
+            {/* Trạng thái có icon đã vẽ thì hiện icon (tên ở tooltip), chưa có icon thì hiện chữ (P02, 2026-11-26). */}
+            {u.statuses.map((s) => {
+              const name = world.content.cat.statuses[s.id]?.name ?? s.id;
+              const icon = iconFor(STATUS_ICON[s.id] ?? `status_${s.id}`);
+              return icon ? <img key={s.id} class="st-ico" src={icon} alt={name} title={`${name} · còn ${s.remaining} lượt`} /> : <span key={s.id} class="st-txt" title={`còn ${s.remaining} lượt`}>{name}</span>;
+            })}
             {[
-              ...u.statuses.map((s) => world.content.cat.statuses[s.id]?.name ?? s.id),
               ...u.buffs.map((b) => `${STAT_VI[b.stat] ?? b.stat} ${b.amount_bp > 0 ? '+' : ''}${Math.round(b.amount_bp / 100)}%`),
               ...((u.shield?.amount ?? 0) > 0 ? [`Khiên ${u.shield!.amount}`] : []),
-            ].join(' · ')}
+            ].map((t) => (
+              <span key={t} class="st-txt">{t}</span>
+            ))}
           </div>
         )}
       </div>
@@ -361,7 +365,8 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
         {targetable && <div class="tmark" aria-hidden="true" />}
         <div class="shadow" style={{ width: bodyW * 0.95, height: Math.max(10, bodyW * 0.22) }} />
         <div class="sprite-wrap" style={{ marginBottom: -foot }}>
-          <PetAnimated species={u.species_id} size={size} row={row} once={row !== 'idle'} />
+          {/* key theo lần ra đòn: hai đòn liền nhau cùng động tác vẫn chạy lại clip từ khung đầu. */}
+          <PetAnimated key={acting?.id === u.id ? `act-${acting.n}` : row} species={u.species_id} size={size} row={row} once={row !== 'idle'} />
           {fx
             .filter((f) => f.unit === u.id)
             .map((f) => (
