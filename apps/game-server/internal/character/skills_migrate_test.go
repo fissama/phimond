@@ -120,3 +120,33 @@ func TestFirstQuestGiftsStarterAttack(t *testing.T) {
 		}
 	}
 }
+
+// P02-R3 (owner chọn a): tặng đòn đầu ngay khi chọn pet ở bệ đá; nhận nhiệm vụ Lio sau đó không tặng trùng.
+func TestStarterGiftOnPedestalNotDuplicatedByQuest(t *testing.T) {
+	e := engine(t)
+	c := e.NewCharacter("p", "P", 5)
+	c.X, c.Y = 10, 3 // kề bệ 1 (Sa Hạt)
+	ev := command(t, e, c, "starter.choose", map[string]any{"pedestal": 1})
+	p := c.Pets[0]
+	if len(p.Skills) != 1 || p.Skills[0] != "bolt_earth" {
+		t.Fatalf("chọn pet xong phải có đòn đầu, có %v", p.Skills)
+	}
+	learned := false
+	for _, x := range ev {
+		learned = learned || x.Type == "pet_learn"
+	}
+	if !learned {
+		t.Fatal("thiếu sự kiện pet_learn khi chọn pet")
+	}
+	lio := e.Data.NPCs["forest_guide"]
+	c.X, c.Y = lio.X+1, lio.Y
+	ev = command(t, e, c, "quest.accept", map[string]any{"quest_id": "first_battle"})
+	for _, x := range ev {
+		if x.Type == "pet_learn" {
+			t.Fatal("nhiệm vụ không được tặng lại")
+		}
+	}
+	if len(c.Pets[0].Skills) != 1 {
+		t.Fatalf("không được thêm đòn trùng: %v", c.Pets[0].Skills)
+	}
+}

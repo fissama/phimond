@@ -189,8 +189,8 @@ test('menu: chi tiết linh thú và dùng thuốc ngoài trận', async ({ page
   await page.getByTestId('menu-pets').click();
   await page.locator('[data-testid^="pet-detail-"]').first().click();
   await expect(page.getByText('Kỹ năng', { exact: true })).toBeVisible();
-  await expect(page.locator('.pd-skill')).toHaveCount(0); // P13: pet mới 0/6 kỹ năng, học ở thầy trong Bìa Rừng
-  await expect(page.getByText('Chưa học kỹ năng nào')).toBeVisible();
+  // P02 (owner chọn a, 2026-11-26): chọn pet xong đã có đúng 1 đòn đầu của loài; kỹ năng khác học ở thầy Bìa Rừng.
+  await expect(page.locator('.pd-skill')).toHaveCount(1);
   await page.getByTestId('overlay-close').click();
   await page.getByTestId('menu-open').click();
   await page.getByTestId('menu-bag').click();
@@ -245,17 +245,18 @@ test('NPC: tới gần, hội thoại, hồi phục; Thương Phố (cửa hàng
   await walk(page, { x: 9, y: 9 }, 'city_royal_palace'); // lối ra dưới sảnh
 });
 
-test('học kỹ năng đầu tiên ở thầy Bìa Rừng, rồi dùng được trong trận', async ({ page }) => {
+test('học kỹ năng ở thầy Bìa Rừng, rồi dùng được trong trận', async ({ page }) => {
   test.setTimeout(180_000);
   await register(page);
-  await chooseStarter(page, 2); // Xích Ưng: vật lý, học Cường kích
+  await chooseStarter(page, 2); // Xích Ưng: đã có Cường kích từ lúc chọn pet, học thêm Giáp hộ thân
   await act(page, { kind: 'npc', id: 'bia_skill' });
   await expect(page.getByTestId('npc-name')).toBeVisible({ timeout: 15_000 });
   await page.getByTestId('npc-role-learn').click();
-  await expect(page.getByTestId('learn-panel')).toContainText('đã học 0/6');
-  await page.getByTestId('learn-strike').click();
-  await expect(page.getByTestId('learned-strike')).toBeVisible({ timeout: 10_000 });
   await expect(page.getByTestId('learn-panel')).toContainText('đã học 1/6');
+  await expect(page.getByTestId('learned-strike')).toBeVisible();
+  await page.getByTestId('learn-guard').click();
+  await expect(page.getByTestId('learned-guard')).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByTestId('learn-panel')).toContainText('đã học 2/6');
   await page.getByTestId('npc-close').click();
   const spawn = await page.evaluate(() => {
     const w = (window as unknown as { __phimond: { world: { content: { map(id: string): { wild_spawns: { id: string }[] } } } } }).__phimond.world;
@@ -265,6 +266,7 @@ test('học kỹ năng đầu tiên ở thầy Bìa Rừng, rồi dùng được
   await expect(page.getByTestId('battle')).toBeVisible({ timeout: 30_000 });
   await page.getByTestId('act-skill').click();
   await expect(page.getByTestId('skill-strike')).toBeVisible();
+  await expect(page.getByTestId('skill-guard')).toBeVisible();
 });
 
 test('cài đặt đồ họa lưu qua tải lại trang', async ({ page }) => {

@@ -136,6 +136,9 @@ func (e *Engine) chooseStarter(c *Character, idx *int) ([]Event, error) {
 		}
 		pt := e.GiveStarter(c, p.Species, 1)
 		ev := []Event{event("starter_chosen", pt.Name+" đã chọn bạn")}
+		// P02-R3 (owner chọn a, 2026-11-26): tặng đòn đầu ngay khi chọn pet, để người mới đánh quái trước khi gặp Lio
+		// không bị kẹt với đòn thường (Sa Hạt chỉ thắng ~38%). Nhiệm vụ first_battle gọi lại cùng hàm, không tặng trùng.
+		ev = append(ev, e.giftStarterAttack(c)...)
 		for _, exit := range m.Portals {
 			if exit.Requires == "has_pet" && exit.Arrive != nil {
 				return append(ev, e.placeAt(c, exit.To, *exit.Arrive)...), nil
