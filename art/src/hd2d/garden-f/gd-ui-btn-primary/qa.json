@@ -1,36 +1,12 @@
 {
   "asset_id": "gd-ui-btn-primary",
-  "source": "raw-01.png",
+  "source": "raw-v3-05.png",
   "px": [
     192,
     192
   ],
-  "colors": 44,
+  "colors": 47,
   "palette_limit": 48,
-  "alpha_values": [
-    0,
-    255
-  ],
-  "semtransparent_pixels": 0,
-  "hidden_rgb_nonzero": 0,
-  "bbox": [
-    2,
-    4,
-    190,
-    188
-  ],
-  "checks": {
-    "size_exact": true,
-    "alpha_binary": true,
-    "hidden_rgb_zero": true,
-    "colors_le_48": true,
-    "all_cells_nonempty": true,
-    "state_center_delta_le_2px_except_pressed": true,
-    "button_silhouette_delta_le_2px": true,
-    "slice_within_asset": true
-  },
-  "all_pass": true,
-  "kind": "nine-slice-atlas-3v",
   "source_grid": [
     1,
     3
@@ -42,32 +18,287 @@
   "packed_bbox_cell_local": [
     [
       2,
-      4,
+      7,
       190,
-      60
+      57
     ],
     [
       2,
-      6,
+      9,
       190,
-      62
+      59
     ],
     [
       2,
-      4,
+      7,
       190,
-      60
+      57
     ]
   ],
-  "uniform_scale": 0.20958751393534003,
-  "center_delta_px": [
-    2.0,
-    0.0
-  ],
+  "uniform_scale": 0.15346938775510205,
   "slice": [
     40,
     24,
     40,
     24
-  ]
+  ],
+  "bbox_cell_local": [
+    [
+      2,
+      7,
+      190,
+      57
+    ],
+    [
+      2,
+      9,
+      190,
+      59
+    ],
+    [
+      2,
+      7,
+      190,
+      57
+    ]
+  ],
+  "centers_cell_local": [
+    [
+      96.0,
+      32.0
+    ],
+    [
+      96.0,
+      34.0
+    ],
+    [
+      96.0,
+      32.0
+    ]
+  ],
+  "pressed_offset_y_px": 2.0,
+  "alpha_values": [
+    0,
+    255
+  ],
+  "face": {
+    "normal": {
+      "sample_cell_xyxy_exclusive": [
+        64,
+        33,
+        128,
+        37
+      ],
+      "gd-ui-btn": {
+        "rgb_mean": [
+          83.809,
+          47.27,
+          26.09
+        ],
+        "luma_y_prime_0_255": 53.509,
+        "cream_contrast_min": 9.245,
+        "sample_pixels": 256
+      },
+      "gd-ui-btn-primary": {
+        "rgb_mean": [
+          29.0,
+          102.0,
+          78.0
+        ],
+        "luma_y_prime_0_255": 84.747,
+        "cream_contrast_min": 5.817,
+        "sample_pixels": 256
+      },
+      "primary_minus_standard_luma": 31.238
+    },
+    "pressed": {
+      "sample_cell_xyxy_exclusive": [
+        64,
+        37,
+        128,
+        38
+      ],
+      "gd-ui-btn": {
+        "rgb_mean": [
+          62.0,
+          33.0,
+          17.0
+        ],
+        "luma_y_prime_0_255": 38.01,
+        "cream_contrast_min": 12.455,
+        "sample_pixels": 64
+      },
+      "gd-ui-btn-primary": {
+        "rgb_mean": [
+          17.125,
+          74.344,
+          55.219
+        ],
+        "luma_y_prime_0_255": 60.798,
+        "cream_contrast_min": 7.421,
+        "sample_pixels": 64
+      },
+      "primary_minus_standard_luma": 22.788
+    },
+    "locked": {
+      "sample_cell_xyxy_exclusive": [
+        64,
+        33,
+        128,
+        36
+      ],
+      "gd-ui-btn": {
+        "rgb_mean": [
+          48.0,
+          43.0,
+          37.0
+        ],
+        "luma_y_prime_0_255": 43.63,
+        "cream_contrast_min": 11.894,
+        "sample_pixels": 192
+      },
+      "gd-ui-btn-primary": {
+        "rgb_mean": [
+          82.0,
+          86.0,
+          76.0
+        ],
+        "luma_y_prime_0_255": 84.428,
+        "cream_contrast_min": 6.376,
+        "sample_pixels": 192
+      },
+      "primary_minus_standard_luma": 40.798
+    }
+  },
+  "checks": {
+    "size_exact": true,
+    "alpha_binary": true,
+    "hidden_rgb_zero": true,
+    "colors_le_48": true,
+    "all_cells_nonempty_and_inside": true,
+    "pressed_down_2px": true,
+    "silhouette_bbox_delta_le_2px_after_press_alignment": true,
+    "jade_brighter_than_standard": true,
+    "pressed_darker_than_normal": true,
+    "first_two_frames_unchanged": true,
+    "alpha_and_locked_frame_unchanged": true,
+    "locked_face_one_color": true,
+    "locked_face_not_brighter_than_upper_bevel": true,
+    "cream_contrast_ge_4_5_all_states": true
+  },
+  "preview_widths_px": [
+    120,
+    240
+  ],
+  "normal_luma_delta_vs_standard": 31.27,
+  "pressed_luma_delta_vs_normal": -24.1,
+  "all_pass": true,
+  "source_sha256": "f73ca5aae6e4acd2881d1b7e1b3f3ab152616bd34e25ee983cc0a083ebdec292",
+  "visual_previews": {
+    "comparison": "compare.png",
+    "stretch": "stretch.png",
+    "text": "text-test.png"
+  },
+  "source_stage": "Local swatch cleanup on the delivered packed atlas",
+  "before_edit_sha256": "6cf17671016c07f1c1802d73efc832b48bf9a97488bec681beb5b2a9065ed05a",
+  "contrast_text_hex": "#f4ecd6",
+  "luma_scale": "Rec.709 weights on encoded 8-bit RGB. No numeric luma increment for 'two brightness steps' is specified.",
+  "contrast_method": "WCAG relative luminance, minimum raw foreground/background ratio on the sample or under the rendered glyph footprint.",
+  "rendered_text": {
+    "normal": {
+      "Gieo": {
+        "rgb_mean": [
+          29.0,
+          102.0,
+          78.0
+        ],
+        "luma_y_prime_0_255": 84.747,
+        "cream_contrast_min": 5.817,
+        "sample_pixels": 175
+      },
+      "Thu hoạch": {
+        "rgb_mean": [
+          29.0,
+          102.0,
+          78.0
+        ],
+        "luma_y_prime_0_255": 84.747,
+        "cream_contrast_min": 5.817,
+        "sample_pixels": 363
+      }
+    },
+    "pressed": {
+      "Gieo": {
+        "rgb_mean": [
+          16.943,
+          73.6,
+          54.714
+        ],
+        "luma_y_prime_0_255": 60.191,
+        "cream_contrast_min": 8.655,
+        "sample_pixels": 175
+      },
+      "Thu hoạch": {
+        "rgb_mean": [
+          16.964,
+          73.702,
+          54.785
+        ],
+        "luma_y_prime_0_255": 60.274,
+        "cream_contrast_min": 7.421,
+        "sample_pixels": 363
+      }
+    },
+    "locked": {
+      "Gieo": {
+        "rgb_mean": [
+          82.0,
+          86.0,
+          76.0
+        ],
+        "luma_y_prime_0_255": 84.428,
+        "cream_contrast_min": 6.376,
+        "sample_pixels": 175
+      },
+      "Thu hoạch": {
+        "rgb_mean": [
+          82.0,
+          86.0,
+          76.0
+        ],
+        "luma_y_prime_0_255": 84.428,
+        "cream_contrast_min": 6.376,
+        "sample_pixels": 363
+      }
+    }
+  },
+  "locked_cleanup": {
+    "bright_speck_pixels_removed": 103,
+    "face_pixels_recolored": 4413,
+    "fill_rgb": [
+      82,
+      86,
+      76
+    ],
+    "region_atlas_xyxy_exclusive": [
+      11,
+      151,
+      181,
+      177
+    ],
+    "original_face_palette_rgb": [
+      [
+        94,
+        89,
+        83
+      ],
+      [
+        114,
+        109,
+        101
+      ]
+    ],
+    "fill_luma": 84.428,
+    "upper_inner_bevel_min_luma": 192.77
+  }
 }

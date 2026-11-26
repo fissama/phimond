@@ -233,9 +233,9 @@
         96,
         32
       ],
-      "approved": false,
-      "status": "needs_redraw",
-      "notes": "Three green-accent primary button states.",
+      "approved": true,
+      "status": "approved",
+      "notes": "v3: muted jade, upper corner studs, pressed at +2 px, flat moss-gray locked inset.",
       "slice": [
         40,
         24,
@@ -245,11 +245,14 @@
       "qa_file": "gd-ui-btn-primary/qa.json",
       "prompt_file": "gd-ui-btn-primary/prompt.md",
       "preview_file": "gd-ui-btn-primary/preview.png",
-      "sha256": "9739c068bad9514fd85f4c51e64a91cc65d9c8f9590f013bb405edd33205fe53",
+      "sha256": "6ca8f918b6a3d615fe461c5cd86bde5f4c76915247cbb1ccac34fa82e65ee1dc",
       "all_checks_pass": true,
       "stretch_preview_file": "gd-ui-btn-primary/stretch-preview.png",
       "anim_file": "gd-ui-btn-primary/anim.json",
-      "claude_review": "Claude 2026-11-25 — VẼ LẠI: nút chính phải nổi hơn hẳn nút thường (đề bài: ngọc bích xanh lá / lá cây bọc khung đồng). Bản này vẫn là gỗ nâu viền dây leo, lòng còn tối hơn gd-ui-btn (RGB trung bình ~67,35,16 so với ~83,47,26); trong mock 'Gieo/Giao' gần như giống 'Mua'. Giữ khung đồng, đinh hai đầu, kích thước 192×192 (3 khung 192×64 dọc) và slice [40,24,40,24]; đổi LÒNG nút thành ngọc bích xanh lá sáng (độ sáng lòng cao hơn gd-ui-btn ít nhất 2 bậc, chữ trắng/kem đọc rõ), viền trong có ánh sáng nhẹ; khung 'ấn' tối hơn 1 bậc và lún 2 px; khung 'khóa' xám rêu mất màu. Đặt cạnh gd-ui-btn trong preview để thấy khác biệt."
+      "comparison_preview_file": "gd-ui-btn-primary/compare.png",
+      "slice_comparison_file": "gd-ui-btn-primary/stretch.png",
+      "text_test_file": "gd-ui-btn-primary/text-test.png",
+      "claude_review": "Duyệt vòng 2: lòng jade xanh lá sáng hơn hẳn gd-ui-btn, chữ kem đọc rõ cả 3 khung, đinh/cuộn góc không méo khi giãn 120-240 px, khung khóa đã sạch đốm sáng. Khung đồng mảnh hơn gd-ui-btn nhưng đủ phân biệt nút chính."
     },
     {
       "id": "gd-ui-side",

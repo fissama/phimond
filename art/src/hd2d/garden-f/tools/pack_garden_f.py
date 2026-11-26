@@ -123,10 +123,10 @@ def pack_atlas(id_: str, raw: Path, size: tuple[int, int], cols: int, rows: int,
 def pack_one(id_: str) -> dict:
     size, kind, slice_px, grid = ASSETS[id_]
     d=F/id_; raw=d/"raw-01.png"
-    if id_ == "gd-ui-xpbar-fill":
+    if id_ in {"gd-ui-xpbar-fill", "gd-ui-card-locked"}:
         raw=d/"raw-02.png"
-    if id_ == "gd-ui-card-locked":
-        raw=d/"raw-02.png"
+    if id_ == "gd-ui-btn-primary":
+        raw=d/"raw-v3-05.png"
     if not raw.exists(): raise FileNotFoundError(raw)
     extra={"kind":kind}
     if grid:
