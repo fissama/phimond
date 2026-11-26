@@ -73,7 +73,7 @@ Nhãn: **[code]** đã xác minh bằng code/dữ liệu ngày 2026-11-17 · **[
 | Reroll tư chất | `reroll` | `growth_reroll_all`, `growth_reroll_strength`… (từ authoring APK) | shop Tinh Thạch, event, admin | P16-R03a | 99 | **khóa** | không | được | P16 |
 | Bản vẽ pet 1★–4★ thường | `blueprint` | `bp_<species>` | **rơi quái**, quest, event, admin | học công thức (P20) | 99 | giao dịch được khi P08 mở | 10–50 vàng theo sao | được | P20 (loài, tỉ lệ) |
 | Bản vẽ 5★ thường, thần thú 4★/5★ | `blueprint` (`special`/`star:5`) | `bp_<species>` | shop Tinh Thạch, event, admin. **Cấm trong mọi drop table** | học công thức | 99 | **khóa** | không | được (xác nhận 2 lần) | P20 |
-| Chia EXP | `exp_share` | `exp_share_30` (vàng), `exp_share_120` (Tinh Thạch) | shop vàng / Tinh Thạch, event, admin | kích hoạt hiệu ứng thời gian | 99 | **khóa** | không | được | P19 (thời lượng/giá P15) |
+| Chia EXP | `exp_share` | `exp_share_30`, `exp_share_120` (đều Tinh Thạch) | shop Tinh Thạch, event, admin | kích hoạt hiệu ứng thời gian | 99 | **khóa** | không | được | P19 (thời lượng/giá P15) |
 | Nhân EXP | `exp_boost` | `exp_boost_x2_60`, `exp_boost_x3_60` | shop Tinh Thạch, event, admin | kích hoạt hiệu ứng thời gian | 99 | **khóa** | không | được | P19/P15 |
 | Mở rộng | `expansion` | `bag_slots_8`, `pet_storage_5` | shop Tinh Thạch, event, admin | dùng ngay: +ô túi / +chỗ kho pet | 99 | **khóa** | không | không | P19 (túi), P16 (kho pet) |
 | Tiện ích | `utility` | vé dịch chuyển về safe zone, đổi tên… | shop Tinh Thạch (+ có thể vàng) | theo item | 99 | **khóa** | không | được | P19 khung, nội dung phase liên quan |
@@ -141,12 +141,12 @@ Giữ dạng map `id → item`; mọi trường cũ giữ nguyên, trường m�
 {
   "bia_shop":   { "currency": "gold", "stock": [ {"item": "capture_seal", "price": 8}, {"item": "potion", "price": 5} ] },
   "mk_general": { "currency": "gold", "stock": [ {"item": "capture_seal", "price": 8}, {"item": "potion", "price": 5}, {"item": "ether", "price": 5} ] },
-  "pet_shop":   { "currency": "gold", "stock": [ {"item": "synthesis_soul", "price": 30}, {"item": "blessing_leaf", "price": 25}, {"item": "exp_share_30", "price": 300} ] },
+  "pet_shop":   { "currency": "gold", "stock": [ {"item": "synthesis_soul", "price": 30}, {"item": "blessing_leaf", "price": 25} ] },
   "crystal":    { "currency": "crystals", "where": "menu", "stock": [ {"item": "exp_share_120", "price": 20}, {"item": "exp_boost_x2_60", "price": 30} ] }
 }
 ```
 
-[đề xuất] Quầy theo NPC như trên (D35). Giá `exp_share_30` = 300 vàng và giá Tinh Thạch là **giá giữ chỗ để test**: chưa có số đo thu nhập vàng/giờ thật (P15 đo; xem §9). Shop Tinh Thạch mở từ menu (không cần NPC) là đề xuất, chờ owner chốt (§16). Validator: mỗi `item` tồn tại, có `shop` hoặc `crystal_shop` trong `sources` đúng loại tiền; `sell_price < giá mua thấp nhất` ở mọi quầy vàng (chống mua-bán lãi).
+[đề xuất] Quầy theo NPC như trên (D35). Chia/nhân EXP chỉ bán bằng Tinh Thạch (owner chốt 26/11; trước đó đề xuất 300 vàng đã bỏ). Giá Tinh Thạch (`exp_share_30` = 8) là **giá giữ chỗ để test**: chưa có số đo thu nhập vàng/giờ thật (P15 đo; xem §9). Shop Tinh Thạch mở từ menu (không cần NPC) là đề xuất, chờ owner chốt (§16). Validator: mỗi `item` tồn tại, có `shop` hoặc `crystal_shop` trong `sources` đúng loại tiền; `sell_price < giá mua thấp nhất` ở mọi quầy vàng (chống mua-bán lãi).
 
 ### 5.3. Bảng rơi — `data/drops/drops.json` (mới)
 
@@ -554,7 +554,7 @@ Với đường cong hiện tại (cấp L cần `L × 25` EXP) và D33 không g
 
 | Mục | Thiết kế | Bản triển khai | Lý do |
 |---|---|---|---|
-| O1–O6 | Câu hỏi mở | Áp mặc định: shop Tinh Thạch mở từ menu; trainer không nhân EXP; có bán chia EXP 30 phút bằng vàng ở Phòng thú cưng (300 vàng); bản vẽ thần thú 4★ không rơi; các con số đề xuất; tên tiếng Việt: catalog đã có sẵn trong `i18n/vi.json`, không cần đặt lại | Owner duyệt plan, không trả lời O1–O6 |
+| O1–O6 | Câu hỏi mở | Áp mặc định: shop Tinh Thạch mở từ menu; trainer không nhân EXP; (đã đổi 26/11: chia EXP 30 phút chỉ bán bằng Tinh Thạch, không bán vàng); bản vẽ thần thú 4★ không rơi; các con số đề xuất; tên tiếng Việt: catalog đã có sẵn trong `i18n/vi.json`, không cần đặt lại | Owner duyệt plan, không trả lời O1–O6 |
 | `mail.id` | `CHAR(32)` | `VARCHAR(64)` (id thư = `<id nhân vật>_mail_<n>` hoặc `grant_<grant id>`) | Id sinh trong engine theo bộ đếm nhân vật, không cần UUID |
 | Thưởng quest khi túi đầy | P19a từ chối, P19b chuyển thư | Bản cuối: quest hoàn thành, phần dư vào thư `quest_overflow` (khóa `quest:<id>`) | Hai bước đi cùng một lượt phát hành |
 | Lối vào Hòm thư / Tiệm Tinh Thạch | Menu | Trang Túi đồ (nút Hòm thư, Tiệm Tinh Thạch) + menu gốc (nút B); chấm đỏ trên nút Menu và Túi đồ khi có thư | Quạt Menu trên HUD chỉ có 4 icon đã vẽ; thêm icon cần art |

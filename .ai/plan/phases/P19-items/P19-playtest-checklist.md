@@ -38,7 +38,7 @@ cd ../client && npm run dev                        # mở http://localhost:5180
 | 1.1 | Mở Túi đồ | Thấy “x/48 ô”, mỗi vật phẩm có viền màu độ hiếm | |
 | 1.2 | Nói chuyện NPC bán hàng Bìa Rừng | Chỉ bán Bùa phong ấn và Thuốc | |
 | 1.3 | Sang Thương Phố, mở NPC bán hàng | Có thêm Ẩn dược (ether) | |
-| 1.4 | Phòng thú cưng | Bán nguyên liệu dung hợp và Bùa Đồng Tâm 30 phút (300 vàng) | |
+| 1.4 | Phòng thú cưng | Bán nguyên liệu dung hợp (không còn bán Bùa Đồng Tâm bằng vàng) | |
 | 1.5 | Mua 5 Thuốc, rồi bán lại 2 Thuốc ở quầy | Vàng cộng lại khoảng 25% giá mua, số Thuốc giảm đúng | |
 | 1.6 | Bỏ 1 vật phẩm trong túi | Có hỏi xác nhận; bấm Hủy thì không mất | |
 | 1.7 | Thử bán một vật phẩm khóa (mua từ Tiệm Tinh Thạch ở mục 3) | Không có nút bán / bị từ chối | |
@@ -69,7 +69,7 @@ cd apps/game-server
 
 | # | Làm gì | Kỳ vọng | Kết quả |
 |---|---|---|---|
-| 3.1 | Túi đồ → Tiệm Tinh Thạch | 4 món: Bùa Đồng Tâm 120′ (20), Song Tinh Đan (30), Tam Tinh Đan (50), Túi Càn Khôn (40) | |
+| 3.1 | Túi đồ → Tiệm Tinh Thạch | 5 món: Bùa Đồng Tâm 30′ (8), Bùa Đồng Tâm 120′ (20), Song Tinh Đan (30), Tam Tinh Đan (50), Túi Càn Khôn (40) | |
 | 3.2 | Mua Túi Càn Khôn, dùng | Túi thành x/56 ô, Tinh Thạch trừ 40 | |
 | 3.3 | Có 3 pet trong đội (bắt thêm nếu cần), dùng Bùa Đồng Tâm 30′ (nhận từ thư ở 2.3) | Dòng hiệu ứng hiện thời gian còn lại | |
 | 3.4 | Đánh thắng 1 trận | Cả 2 pet dự bị cũng nhận EXP bằng pet chính; nhật ký trận ghi chia EXP | |
