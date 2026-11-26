@@ -42,8 +42,10 @@ Cùng mô phỏng nhưng **chưa nhận đòn tặng** (người mới đánh qu
 |---|---|---|---|
 | R1 | Tiên Chưởng (vai tank) cần ~17 lượt/trận, gấp 3 hai pet kia; trận ≈ 35 s ở ×1 | Pacing | **Hoãn có chủ: P15** (đường cong quái/`pack_scale`, nợ D26). Owner xác nhận khi chơi có thấy dài không |
 | R2 | Phòng thủ khi Tự động đang thắng chỉ kéo dài trận (tank +60% lượt) — đúng dự kiến: Phòng thủ là lệnh tay để hồi MP/chịu đòn, auto không dùng | Thiết kế | **Giữ** (D09); xem lại sau khi owner chơi |
-| R3 | Người mới chọn Sa Hạt mà đánh quái trước khi nhận nhiệm vụ đầu ở Lio thì thua nhiều (38%) vì chỉ có đòn thường vật lý | Onboarding | **Hoãn có chủ: P04** — đề xuất: tặng đòn ngay khi chọn pet ở Triệu Linh Điện, hoặc khóa quái Bìa Rừng tới khi nhận nhiệm vụ. Cần owner chọn |
+| R3 | Người mới chọn Sa Hạt mà đánh quái trước khi nhận nhiệm vụ đầu ở Lio thì thua nhiều (38%) vì chỉ có đòn thường vật lý | Onboarding | **Chỉnh (2026-11-26, owner chọn a)**: tặng đòn đầu ngay khi chọn pet ở Triệu Linh Điện; nhiệm vụ Lio không tặng trùng (commit `c9460b888`) |
 | R4 | Tất cả kết quả thưởng/lên cấp vẫn chỉ ở chat hệ thống, màn trận chỉ hiện Thắng/Thua rồi đóng | Luật UI 2026-11-02 | **Giữ** |
+| R6 | Hiệu ứng trúng đòn chỉ có bảng vẽ cho lửa/nước/đất; phong/quang/ám/vô, hồi, buff, khiên, bắt, gục, chạy dùng CSS tạm | Art/tích hợp | **Chỉnh (2026-11-26)**: bộ batch-07 đã vẽ đủ — cài 12 bảng, chọn theo sự kiện (`fxFor`), commit `6db4bfb52` |
+| R7 | 5 trạng thái (độc, bỏng, chậm, xui, suy nhược) và hồi/khiên chưa có icon, hiện chữ | Art | **Chờ Codex lô 1** ([P02-codex-art-prompt.md](P02-codex-art-prompt.md)); client tự dùng icon khi có |
 | R5 | 26/160 loài có cảnh báo chân (nhảy chân idle/move hoặc lún dưới bóng khi ra đòn) | Art | **Chờ owner duyệt bảng ảnh** (`P02-closure-checklist.md`) |
 
 ## 3. Review cuối phase

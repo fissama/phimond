@@ -16,6 +16,7 @@
 | [P02-verification.md](P02-verification.md) | Bằng chứng test (Go, vitest, Playwright) S01–S03 |
 | [P02-review.md](P02-review.md) | Review gameplay bắt buộc (đầu/giữa/cuối phase) |
 | [P02-closure-checklist.md](P02-closure-checklist.md) | Exit gate từng mục: đạt / chờ owner / nợ |
+| [P02-codex-art-prompt.md](P02-codex-art-prompt.md) | Đề bài Codex: 7 icon trạng thái; căn khung pet nhảy chân/lún bóng |
 | [evidence/](evidence/) | Báo cáo kiểm sprite 160 loài |
 
 ## Chạy lại kiểm tra
