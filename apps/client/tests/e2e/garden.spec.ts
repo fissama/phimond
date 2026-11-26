@@ -59,8 +59,8 @@ test('Menu → Linh Viên ở map bất kỳ, rời vườn về Quảng Trườ
   expect(c.garden?.inside).toBe(true);
   expect(c.garden?.seeds['cr-bac-ha']).toBe(5); // quà lần đầu
   expect(c.map_id).toBe('emerald_forest_main_woods'); // vị trí trên map giữ nguyên khi ở trong vườn
-  // "Chăm vườn" khóa tới cấp vườn 5 (server test TestGardenTendWholeGarden lo phần luật).
-  await expect(page.getByTestId('garden-tend')).toContainText('Cấp 5');
+  // Không có nút "Chăm vườn" (G14: chăm tay từng chậu; tự động sẽ do pet trợ thủ).
+  await expect(page.getByTestId('garden-tend')).toHaveCount(0);
   // Bảng đơn hằng ngày: 3 đơn, chưa đủ hàng thì không giao được.
   await page.getByTestId('garden-orders').click();
   await expect(page.getByTestId('garden-orders-sheet')).toBeVisible();

@@ -306,6 +306,11 @@ func TestGardenTendWholeGarden(t *testing.T) {
 	e, now := gardenEngine(t)
 	r := &e.Data.Garden.Rules
 	c := inGarden(t, e)
+	if r.TendEnabled {
+		t.Fatal("garden.tend phải tắt mặc định (G14)")
+	}
+	mustFail(t, e, c, "garden.tend", map[string]any{"crop_id": "cr-bac-ha"}, "Chưa có công cụ")
+	r.TendEnabled = true // logic giữ lại cho pet trợ thủ sau này
 	mustFail(t, e, c, "garden.tend", map[string]any{"crop_id": "cr-bac-ha"}, "Cần cấp vườn")
 	c.Garden.Level = r.TendUnlockLevel
 	c.Garden.Seeds["cr-bac-ha"] = 3

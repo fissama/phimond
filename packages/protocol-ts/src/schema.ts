@@ -301,6 +301,7 @@ export const GardenRules = z
     moist_max_s: z.number(),
     moist_full_from_s: z.number().optional().default(0),
     tend_unlock_level: z.number().optional().default(5),
+    tend_enabled: z.boolean().optional().default(false),
     pest_yield_cut_pct: z.number().optional().default(0),
     orders: z
       .object({

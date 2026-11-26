@@ -325,6 +325,9 @@ func (e *Engine) harvestCell(c *Character, gd *Garden, cell *GardenCell) (Event,
 // Mỗi sự kiện theo ô có ActorID "cell:<chỉ số 0-based>" để client chạy hiệu ứng đúng chậu.
 func (e *Engine) gardenTend(c *Character, gd *Garden, seedID string, now int64) ([]Event, error) {
 	g := e.Data.Garden
+	if !g.Rules.TendEnabled {
+		return nil, fmt.Errorf("Chưa có công cụ chăm cả vườn")
+	}
 	if gd.Level < g.Rules.TendUnlockLevel {
 		return nil, fmt.Errorf("Cần cấp vườn %d để chăm cả vườn", g.Rules.TendUnlockLevel)
 	}

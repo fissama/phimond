@@ -10,7 +10,7 @@ phần nhìn **không báo trạng thái** (chín/sâu/biển tầng/tầng khó
 |---|---|---|
 | 1.1 | **Cây chín ≥ 1 giờ tự lớn tới chín** sau một lần tưới (lúc gieo). Cây ngắn vẫn cần tưới. Thẻ hạt ghi "(không cần tưới)". | `moist_full_from_s` (balance) → `moistMS` server; `selfWatering` client |
 | 1.2 | **Sâu không làm cây ngừng lớn.** Bắt sâu vẫn được vật phẩm + 50% EXP; để sâu tới lúc thu thì mất 30% sản lượng (tối thiểu 1) và không có vật phẩm. Tưới không còn bị chặn khi có sâu. | `pest_yield_cut_pct`, `harvestCell` |
-| 1.3 | **"Chăm vườn" một chạm** (mở ở cấp vườn 5): mọi tầng đã mở → bắt sâu, thu cây chín, tưới cây khát, gieo lại hạt vừa dùng vào chậu trống. Nút cạnh phải có số việc đang chờ; trước cấp 5 nút hiện "Cấp 5". | `garden.tend`, `gardenTend`; nút `garden-tend` |
+| 1.3 | ~~"Chăm vườn" một chạm~~ — **đã tắt 2026-11-26 (G14):** chăm tay từng cây; logic `garden.tend` giữ sau cờ `tend_enabled=false` cho pet trợ thủ (tốn Tinh Thạch theo giờ) làm sau. | `garden.tend`, `gardenTend`, `rules.tend_enabled` |
 | 1.4 | **Huy hiệu ngoài vườn:** chấm đỏ ở nút Menu + số chậu cần chăm trên nút Linh Viên (tính lại mỗi 15 s). | `useGardenCare` trong `Hud.tsx` |
 | 1.5 | **Bong bóng chín / có sâu** (vẽ tạm bằng canvas + icon có sẵn, to hơn bong bóng khát); bỏ lá cắn dễ nhầm. Thứ tự: sâu > chín > khát = đúng việc một chạm sẽ làm. | `drawBubble` trong `scene.ts` |
 | 1.6 | **Biển tầng to + chữ viền tối** đọc được trên điện thoại; **bảng điều kiện** trên tầng khóa ("Tầng 2 · cấp vườn 8 · 300◈", vàng khi đủ cấp). | `drawTierFront`, `drawLockedTier` |
@@ -28,7 +28,7 @@ Trước đó: lô `garden-e` đạt 10/12, đã cài vào game: 2 bong bóng, 3
 
 Đề bài: [ART-BRIEF-v2.md](ART-BRIEF-v2.md). P0: `bubble-ripe`, `bubble-pest`, 3 biển tầng v2. P1: đáy giếng, rễ khóa tầng +
 bảng treo, 2 dải chuyển vùng, cổng phong ấn lớn. P2: icon Chăm vườn, kit khung UI.
-Code đã cắm sẵn cho mọi asset P0–P1 và `icon-tend`; kit khung UI sẽ cắm khi có đề chi tiết.
+Code đã cắm sẵn cho mọi asset P0–P1 (`icon-tend` đã vẽ nhưng chưa dùng vì nút Chăm vườn tắt); kit khung UI sẽ cắm khi có đề chi tiết.
 
 ## Giai đoạn 3 — gameplay cần chủ dự án chốt trước khi làm
 
@@ -36,7 +36,7 @@ Code đã cắm sẵn cho mọi asset P0–P1 và `icon-tend`; kit khung UI sẽ
 |---|---|---|---|
 | 3.1 | **Nối vườn với linh thú** (lý do để người chơi đánh pet quay lại vườn) | Mỗi họ cây có công dụng: Thảo → hồi máu pet ngoài trận; Quả → EXP pet nhỏ; Hoa → buff kháng hệ 30 phút; Củ/Nấm/Tinh thể → nguyên liệu nâng cấp sau. Ăn từ Kho vườn, không chiếm túi. | Danh sách công dụng + mức số; có cho dùng trong trận không |
 | 3.2 | ✅ **Bảng đơn hàng hằng ngày** — đã làm (G21, G22) theo quyết định 2026-11-06 "thưởng chủ yếu EXP vườn, ít vàng". | 3 đơn/ngày, làm mới 0 giờ giờ VN, đơn sau khó hơn; chưa thưởng hạt hiếm/Tinh Thạch. | Có thêm hạt hiếm hoặc Tinh Thạch vào thưởng không |
-| 3.3 | **Kinh tế đầu game** | Hiện ~45 vàng/giờ/ô khi chăm liên tục (quái: 12 vàng/con). Có "Chăm vườn" thì người cày dễ hơn → giảm giá bán cây Lv1–15 còn 2/3, bù bằng EXP vườn + công dụng ở 3.1. | Giữ hay giảm |
+| 3.3 | **Kinh tế đầu game** | Hiện ~45 vàng/giờ/ô khi chăm liên tục (quái: 12 vàng/con). Đề xuất: giảm giá bán cây Lv1–15 còn 2/3, bù bằng EXP vườn + công dụng ở 3.1 (cân lại khi làm pet trợ thủ). | Giữ hay giảm |
 | 3.4 | **Biến dị có tác động người chơi** | Chậu hạng 3+ cộng ‰ biến dị; Sách ghi biến dị cao nhất đã đạt mỗi cây (huy hiệu ở thẻ sách). | Mức cộng |
 | 3.5 | **Lối về thành miễn phí** (Menu → vườn → Lên mặt đất) | Giữ (G5) hoặc thêm hồi chiêu 5 phút cho lối vào bằng Menu. | Giữ hay chặn |
 

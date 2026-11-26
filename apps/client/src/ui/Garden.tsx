@@ -226,6 +226,7 @@ export function GardenScreen({ world, ch }: { world: GameWorld; ch: Character })
     return ok;
   }
 
+  const tendOn = cat.rules.tend_enabled === true; // tắt (G14): chăm tay; chăm tự động sẽ do pet trợ thủ
   const tendLevel = cat.rules.tend_unlock_level ?? 5;
   const lastSeedOk = (g.seeds[lastSeed] ?? 0) > 0 && !!cat.crops[lastSeed] && cat.crops[lastSeed]!.unlock_level <= g.level;
   const care = useMemo(() => {
@@ -422,16 +423,18 @@ export function GardenScreen({ world, ch }: { world: GameWorld; ch: Character })
           <span>Túi hạt</span>
           {seedsOwned > 0 && <em>{seedsOwned}</em>}
         </button>
-        <button
-          class={`g-side${g.level < tendLevel ? ' locked' : care > 0 ? ' ready' : ''}`}
-          data-testid="garden-tend"
-          title={g.level < tendLevel ? `Mở ở cấp vườn ${tendLevel}` : 'Bắt sâu, thu hoạch, tưới và gieo lại hạt vừa dùng ở mọi tầng'}
-          onClick={() => void tend()}
-        >
-          {OPTIONAL_ART.has('icon-tend') ? <img class="g-icon" src={gardenImg('icon-tend', true).src} width={34} height={34} alt="" /> : <Icon id="tool-watering-can" size={34} />}
-          <span>{g.level < tendLevel ? `Cấp ${tendLevel}` : 'Chăm vườn'}</span>
-          {g.level >= tendLevel && care > 0 && <em>{care}</em>}
-        </button>
+        {tendOn && (
+          <button
+            class={`g-side${g.level < tendLevel ? ' locked' : care > 0 ? ' ready' : ''}`}
+            data-testid="garden-tend"
+            title={g.level < tendLevel ? `Mở ở cấp vườn ${tendLevel}` : 'Bắt sâu, thu hoạch, tưới và gieo lại hạt vừa dùng ở mọi tầng'}
+            onClick={() => void tend()}
+          >
+            {OPTIONAL_ART.has('icon-tend') ? <img class="g-icon" src={gardenImg('icon-tend', true).src} width={34} height={34} alt="" /> : <Icon id="tool-watering-can" size={34} />}
+            <span>{g.level < tendLevel ? `Cấp ${tendLevel}` : 'Chăm vườn'}</span>
+            {g.level >= tendLevel && care > 0 && <em>{care}</em>}
+          </button>
+        )}
         {cat.rules.orders && (
           <button class={`g-side${sheet === 'orders' ? ' on' : ''}${ordersReady > 0 ? ' ready' : ''}`} data-testid="garden-orders" onClick={() => setSheet(sheet === 'orders' ? 'none' : 'orders')}>
             <Icon id="produce-T" size={34} />

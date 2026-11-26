@@ -103,7 +103,10 @@ type GardenRules struct {
 	// MoistFullFromS: cây chín lâu từ ngưỡng này (giây) thì một lần tưới giữ ẩm tới khi chín (0 = tắt).
 	MoistFullFromS int `json:"moist_full_from_s"`
 	// TendUnlockLevel: cấp vườn mở lệnh "chăm cả vườn" (garden.tend).
-	TendUnlockLevel int               `json:"tend_unlock_level"`
+	TendUnlockLevel int `json:"tend_unlock_level"`
+	// TendEnabled: bật lệnh garden.tend cho người chơi. Mặc định tắt (G14): chăm tay từng chậu; chăm tự động sẽ do pet
+	// trợ thủ theo tầng làm và trừ Tinh Thạch theo giờ.
+	TendEnabled bool              `json:"tend_enabled"`
 	Stages          []GardenStage     `json:"stages"`
 	Families        map[string]string `json:"families"`
 	StarterSeeds    map[string]int    `json:"starter_seeds"`

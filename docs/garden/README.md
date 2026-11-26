@@ -7,7 +7,7 @@ Vườn trồng Linh Thảo riêng của mỗi nhân vật: 60 loại cây, 10 k
 - **Vào:** đứng kề giếng ở Điền Trang Lục Dã (ô 21,5) rồi bấm Chọn (hoặc chạm vào giếng), hoặc mở Menu → **Linh Viên** ở bất kỳ đâu ngoài trận đấu. Cần đã có linh thú.
 - **Ra:** nút **Lên mặt đất** (hoặc Esc) → luôn về Quảng Trường Thạch Trụ (15,6). Đăng nhập lại khi đang trong vườn cũng về đó.
 - **Chạm một ô** làm việc hiển nhiên: có sâu (bong bóng đỏ) → bắt sâu; chín (bong bóng vàng) → thu hoạch; khát (bong bóng giọt nước) → tưới; chậu trống → gieo hạt vừa dùng (chưa có thì mở Túi hạt). Chạm ô đang lớn chỉ hiện bảng thông tin (tiến độ, thời gian còn lại, nâng/đổi chậu).
-- **Chăm vườn** (từ cấp vườn 5): một chạm làm hết các việc trên ở mọi tầng, gieo lại hạt vừa dùng vào chậu trống.
+- **Chăm vườn** (một chạm, mọi tầng): đã **tắt** (G14, `tend_enabled=false`). Người chơi chăm tay từng chậu; chăm tự động sẽ do pet trợ thủ theo tầng làm, tốn Tinh Thạch theo giờ.
 - Cây chín từ 1 giờ trở lên chỉ cần tưới lúc gieo. Sâu không làm cây ngừng lớn, nhưng thu khi còn sâu thì mất 30% sản lượng.
 - Ở ngoài vườn, nút Menu có chấm đỏ và nút Linh Viên hiện số chậu cần chăm.
 - **Đơn hàng:** mỗi ngày 3 đơn (làm mới 0 giờ giờ VN), giao nông sản để nhận EXP vườn + ít vàng. Kho "Bán phần dư" tự chừa hàng cho đơn.

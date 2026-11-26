@@ -35,6 +35,7 @@ MOIST_MAX_S = 4 * 3600
 MOIST_FULL_FROM_S = 3600
 # "Chăm cả vườn" (thu + bắt sâu + tưới + gieo lại mọi tầng bằng một chạm) mở từ cấp vườn này.
 TEND_UNLOCK_LEVEL = 5
+TEND_ENABLED = False  # G14: chăm tay; chăm tự động sẽ do pet trợ thủ làm (trả Tinh Thạch theo giờ)
 SLOTS_PER_TIER = 10
 # Tầng: (farm level cần, vàng mở). Tầng 1 mở sẵn; tầng 10 có cổng phong ấn.
 TIERS = [(1, 0), (8, 300), (16, 1_200), (25, 3_000), (35, 6_000), (45, 10_000), (55, 16_000), (65, 24_000),
@@ -148,6 +149,7 @@ def build():
         "moist_max_s": MOIST_MAX_S,
         "moist_full_from_s": MOIST_FULL_FROM_S,
         "tend_unlock_level": TEND_UNLOCK_LEVEL,
+        "tend_enabled": TEND_ENABLED,
         "stages": [{"id": s, "from_pct": p} for s, p in STAGES],
         "families": FAMILIES,
         "starter_seeds": STARTER_SEEDS,
