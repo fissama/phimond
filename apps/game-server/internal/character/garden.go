@@ -515,8 +515,9 @@ func (e *Engine) settle(cell *GardenCell, now int64) {
 func (e *Engine) rollPlant(c *Character, cell *GardenCell, tier int) {
 	r := e.Data.Garden.Rules
 	roll, acc := c.RNG.Int(1000), 0
+	bonus := e.Data.Garden.Pots[cell.Pot].MutationBonusPct // chậu hạng cao tăng tỉ lệ biến dị (G25)
 	for i := len(r.Mutations) - 1; i >= 0; i-- { // hiếm nhất trước
-		acc += r.Mutations[i].ChancePM
+		acc += r.Mutations[i].ChancePM * (100 + bonus) / 100
 		if roll < acc {
 			cell.Mutation = r.Mutations[i].Level
 			break

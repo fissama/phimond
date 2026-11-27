@@ -12,6 +12,10 @@ type GardenOrder struct {
 	Exp   int               `json:"exp"`
 	Gold  int               `json:"gold"`
 	Done  bool              `json:"done,omitempty"`
+	// Seed/SeedQty: hạt thưởng thêm (cây mở mới nhất lúc tạo đơn); Crystals: Tinh Thạch thưởng.
+	Seed     string `json:"seed,omitempty"`
+	SeedQty  int    `json:"seed_qty,omitempty"`
+	Crystals int    `json:"crystals,omitempty"`
 }
 
 // GardenOrderItem: một loại cây và số lượng cần giao.
@@ -67,6 +71,10 @@ func (e *Engine) rollOrders(c *Character, gd *Garden) []GardenOrder {
 			gold += qty * cr.SellPrice
 		}
 		ord.Exp = max(1, exp*o.ExpPct[k]/100)
+		if len(open) > 0 && o.SeedQty[k] > 0 {
+			ord.Seed, ord.SeedQty = open[len(open)-1], o.SeedQty[k]
+		}
+		ord.Crystals = o.Crystals[k]
 		ord.Gold = max(1, gold*o.GoldPct/100)
 		orders = append(orders, ord)
 	}
@@ -100,9 +108,21 @@ func (e *Engine) gardenDeliver(c *Character, gd *Garden, slot int) ([]Event, err
 	}
 	ord.Done = true
 	c.Gold += ord.Gold
+	msg := fmt.Sprintf("Giao đơn xong: +%d EXP vườn, +%d vàng", ord.Exp, ord.Gold)
+	if ord.SeedQty > 0 {
+		gd.Seeds[ord.Seed] = min(gd.Seeds[ord.Seed]+ord.SeedQty, g.Rules.StackMax)
+		msg += fmt.Sprintf(", +%d hạt %s", ord.SeedQty, g.Crops[ord.Seed].Name)
+	}
+	if ord.Crystals > 0 {
+		c.Crystals += ord.Crystals
+		msg += fmt.Sprintf(", +%d Tinh Thạch", ord.Crystals)
+	}
 	ev := []Event{
-		{Type: "garden_order_done", Amount: slot, Message: fmt.Sprintf("Giao đơn xong: +%d EXP vườn, +%d vàng", ord.Exp, ord.Gold)},
+		{Type: "garden_order_done", Amount: slot, Message: msg},
 		currencyEvent("gold", ord.Gold, "garden.order", fmt.Sprint(slot), c.Gold, fmt.Sprintf("Nhận %d vàng", ord.Gold)),
+	}
+	if ord.Crystals > 0 {
+		ev = append(ev, currencyEvent("crystals", ord.Crystals, "garden.order", fmt.Sprint(slot), c.Crystals, fmt.Sprintf("Nhận %d Tinh Thạch", ord.Crystals)))
 	}
 	return append(ev, e.gardenXP(gd, ord.Exp)...), nil
 }

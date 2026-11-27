@@ -20,6 +20,10 @@ func gardenEngine(t *testing.T) (*Engine, *int64) {
 	for i := range e.Data.Garden.Rules.Mutations {
 		e.Data.Garden.Rules.Mutations[i].ChancePM = 0
 	}
+	// Bạc Hà cố định 120 s để các test dưới đây dùng số tròn, không đổi theo cân bằng (cây đầu game chậm hơn: G24).
+	bh := e.Data.Garden.Crops["cr-bac-ha"]
+	bh.GrowS = 120
+	e.Data.Garden.Crops["cr-bac-ha"] = bh
 	return e, &now
 }
 
@@ -379,5 +383,29 @@ func TestGardenPestRarityByTier(t *testing.T) {
 	}
 	if len(seen) < 2 {
 		t.Fatal("tầng 1 phải gặp được cả hai loài sâu thường")
+	}
+}
+
+// Chậu hạng cao tăng tỉ lệ biến dị (G25): hạng 5 gần gấp đôi hạng 1.
+func TestGardenPotMutationBonus(t *testing.T) {
+	e, _ := gardenEngine(t)
+	for i, pm := range []int{60, 18, 4} { // gardenEngine tắt biến dị: bật lại mức thật
+		e.Data.Garden.Rules.Mutations[i].ChancePM = pm
+	}
+	c := inGarden(t, e)
+	count := func(pot string) int {
+		n := 0
+		for i := 0; i < 40000; i++ {
+			cell := GardenCell{Pot: pot, Crop: "cr-bac-ha"}
+			e.rollPlant(c, &cell, 1)
+			if cell.Mutation > 0 {
+				n++
+			}
+		}
+		return n
+	}
+	base, top := count("pot-g1-tho-dao"), count("pot-g5a-dong-co")
+	if base == 0 || float64(top) < 1.6*float64(base) || float64(top) > 2.4*float64(base) {
+		t.Fatalf("hạng 5 phải gấp ~2 lần hạng 1: %d vs %d", top, base)
 	}
 }

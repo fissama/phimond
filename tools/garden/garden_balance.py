@@ -36,10 +36,17 @@ MOIST_FULL_FROM_S = 3600
 # "Chăm cả vườn" (thu + bắt sâu + tưới + gieo lại mọi tầng bằng một chạm) mở từ cấp vườn này.
 TEND_UNLOCK_LEVEL = 5
 TEND_ENABLED = False  # G14: chăm tay; chăm tự động sẽ do pet trợ thủ làm (trả Tinh Thạch theo giờ)
+# Cây đầu game chín chậm hơn (G24, 2026-11-27): giá bán Lv1–15 đều tròn 1 vàng nên không cắt 2/3 giá được; thay vào đó
+# thời gian chín của Lv1 nhân EARLY_GROW_MUL rồi giảm dần về 1× ở cây mở tại cấp EARLY_GROW_UNTIL+1 (vàng + EXP mỗi giờ
+# của cây Lv1 còn 2/3). Đường cong thời gian vẫn tăng đều theo cấp.
+EARLY_GROW_MUL = 1.5
+EARLY_GROW_UNTIL = 15
 SLOTS_PER_TIER = 10
 # Tầng: (farm level cần, vàng mở). Tầng 1 mở sẵn; tầng 10 có cổng phong ấn.
 TIERS = [(1, 0), (8, 300), (16, 1_200), (25, 3_000), (35, 6_000), (45, 10_000), (55, 16_000), (65, 24_000),
          (75, 34_000), (85, 48_000)]
+# Chậu hạng cao tăng tỉ lệ biến dị (G25): chance_pm × (100 + bonus)/100 cho cả 3 mức.
+POT_MUTATION_BONUS_PCT = {1: 0, 2: 0, 3: 25, 4: 50, 5: 100}
 # Chậu: hạng → (rút ngắn %, farm level cần, vàng nâng từ hạng trước, 2 skin)
 POTS = [
     (1, 0, 1, 0, ["pot-g1-tho-dao", "pot-g1b-thung-tre"]),
@@ -81,6 +88,10 @@ ORDER_ITEMS = [1, 2, 3]
 ORDER_HARVESTS = [2, 2, 3]
 ORDER_EXP_PCT = [100, 130, 160]
 ORDER_GOLD_PCT = 60
+# Thưởng thêm (G26): đơn k tặng ORDER_SEED_QTY[k] hạt của cây mở mới nhất (hạt đắt, tiết kiệm vàng) và ORDER_CRYSTALS[k]
+# Tinh Thạch. Chỉ đơn khó nhất có: 3 hạt + 1 Tinh Thạch mỗi ngày. Giá Tinh Thạch chưa chốt (P15), giữ nhỏ.
+ORDER_SEED_QTY = [0, 0, 3]
+ORDER_CRYSTALS = [0, 0, 1]
 # (id, tên, trọng số, tầng thấp nhất, id vật phẩm rơi, tên vật phẩm, giá bán)
 PESTS = [
     ("bug-sau-xanh", "Sâu Xanh", 40, 1, "drop-sau-xanh", "Tơ Sâu Xanh", 2),
@@ -108,7 +119,10 @@ def build():
     n = 60
     for i, (lv, cid, full, fam) in enumerate(roster()):
         t = i / (n - 1)
-        grow = int(round(GROW_S_FIRST * (GROW_S_LAST / GROW_S_FIRST) ** t / 10.0) * 10)
+        grow_f = GROW_S_FIRST * (GROW_S_LAST / GROW_S_FIRST) ** t
+        if lv <= EARLY_GROW_UNTIL:
+            grow_f *= 1 + (EARLY_GROW_MUL - 1) * (EARLY_GROW_UNTIL + 1 - lv) / EARLY_GROW_UNTIL
+        grow = int(round(grow_f / 10.0) * 10)
         profit = PROFIT_FIRST * PROFIT_STEP ** i
         ymin = YIELD_MIN + i // 20
         ymax = ymin + YIELD_SPREAD
@@ -135,7 +149,7 @@ def build():
     for grade, cut, lvl, cost, skins in POTS:
         for s in skins:
             pots.append({"id": s, "name": POT_NAMES[s], "grade": grade, "grow_cut_pct": cut, "unlock_level": lvl,
-                         "upgrade_cost": cost, "atlas": s})
+                         "upgrade_cost": cost, "mutation_bonus_pct": POT_MUTATION_BONUS_PCT[grade], "atlas": s})
     levels = [0] + [round(LEVEL_EXP_BASE * L ** LEVEL_EXP_POW) for L in range(1, MAX_LEVEL)]
     rules = {
         "id": "garden-v2",
@@ -161,7 +175,8 @@ def build():
         "pest_exp_pct": PEST_EXP_PCT,
         "pest_yield_cut_pct": PEST_YIELD_CUT_PCT,
         "orders": {"per_day": ORDERS_PER_DAY, "day_offset_min": ORDER_DAY_OFFSET_MIN, "recent_crops": ORDER_RECENT,
-                   "items": ORDER_ITEMS, "harvests": ORDER_HARVESTS, "exp_pct": ORDER_EXP_PCT, "gold_pct": ORDER_GOLD_PCT},
+                   "items": ORDER_ITEMS, "harvests": ORDER_HARVESTS, "exp_pct": ORDER_EXP_PCT, "gold_pct": ORDER_GOLD_PCT,
+                   "seed_qty": ORDER_SEED_QTY, "crystals": ORDER_CRYSTALS},
         "pests": [{"id": i, "name": n, "weight": w, "min_tier": t, "drop": d, "drop_name": dn, "drop_price": pr}
                   for i, n, w, t, d, dn, pr in PESTS],
         "entrance": ENTRANCE,

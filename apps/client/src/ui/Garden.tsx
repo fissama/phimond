@@ -606,7 +606,8 @@ function SlotPanel(p: {
           </b>
           <small>
             Tầng {p.tier} · Chậu {p.slot} · {pot.name} (hạng {pot.grade}
-            {pot.grow_cut_pct ? `, chín nhanh ${pot.grow_cut_pct}%` : ''})
+            {pot.grow_cut_pct ? `, chín nhanh ${pot.grow_cut_pct}%` : ''}
+            {pot.mutation_bonus_pct ? `, biến dị +${pot.mutation_bonus_pct}%` : ''})
           </small>
           {crop && (
             <>
@@ -840,6 +841,8 @@ function OrdersSheet({ cat, g, now, onClose, onDeliver }: { cat: GardenCatalog; 
               <span class="g-order-reward">
                 +{ord.exp} EXP vườn
                 <small>+{ord.gold} ◈</small>
+                {ord.seed_qty > 0 && ord.seed && <small>+{ord.seed_qty} hạt {cat.crops[ord.seed]?.name}</small>}
+                {ord.crystals > 0 && <small>+{ord.crystals} Tinh Thạch</small>}
               </span>
               {ord.done ? (
                 <span class="g-order-done">✓ Đã giao</span>

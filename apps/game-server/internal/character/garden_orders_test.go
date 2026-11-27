@@ -89,3 +89,28 @@ func TestGardenDeliverOrder(t *testing.T) {
 	}
 	mustFail(t, e, c, "garden.deliver", map[string]any{"slot": 1}, "đã giao")
 }
+
+func TestGardenOrderBonusRewards(t *testing.T) {
+	e, _ := gardenEngine(t)
+	o := e.Data.Garden.Rules.Orders
+	c := inGarden(t, e)
+	gd := c.Garden
+	for k, ord := range gd.Orders {
+		if ord.SeedQty != o.SeedQty[k] || ord.Crystals != o.Crystals[k] || (ord.SeedQty > 0 && ord.Seed != "cr-bac-ha") {
+			t.Fatalf("đơn %d thưởng thêm sai: %+v", k+1, ord)
+		}
+	}
+	if gd.Orders[0].SeedQty != 0 || gd.Orders[0].Crystals != 0 || gd.Orders[2].SeedQty == 0 || gd.Orders[2].Crystals == 0 {
+		t.Fatalf("chỉ đơn khó nhất có hạt + Tinh Thạch: %+v", gd.Orders)
+	}
+	it := gd.Orders[2].Items[0]
+	gd.Produce[it.Crop] = it.Qty
+	seeds, crystals := gd.Seeds["cr-bac-ha"], c.Crystals
+	ev := command(t, e, c, "garden.deliver", map[string]any{"slot": 3})
+	if c.Garden.Seeds["cr-bac-ha"] != seeds+o.SeedQty[2] || c.Crystals != crystals+o.Crystals[2] {
+		t.Fatalf("hạt %d→%d, Tinh Thạch %d→%d", seeds, c.Garden.Seeds["cr-bac-ha"], crystals, c.Crystals)
+	}
+	if !strings.Contains(ev[0].Message, "Tinh Thạch") || !strings.Contains(ev[0].Message, "hạt") {
+		t.Fatalf("thông báo thiếu thưởng thêm: %+v", ev[0])
+	}
+}

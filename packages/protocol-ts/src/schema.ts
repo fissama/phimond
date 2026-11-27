@@ -107,6 +107,9 @@ export const GardenOrder = z
     items: list(z.object({ crop: z.string(), qty: z.number() }).passthrough()),
     exp: z.number(),
     gold: z.number(),
+    seed: z.string().optional(),
+    seed_qty: z.number().optional().default(0),
+    crystals: z.number().optional().default(0),
     done: z.boolean().optional().default(false),
   })
   .passthrough();
@@ -287,7 +290,7 @@ export const GardenCrop = z
   .passthrough();
 export type GardenCrop = z.infer<typeof GardenCrop>;
 export const GardenPot = z
-  .object({ id: z.string(), name: z.string(), grade: z.number(), grow_cut_pct: z.number(), unlock_level: z.number(), upgrade_cost: z.number(), atlas: z.string() })
+  .object({ id: z.string(), name: z.string(), grade: z.number(), grow_cut_pct: z.number(), mutation_bonus_pct: z.number().optional().default(0), unlock_level: z.number(), upgrade_cost: z.number(), atlas: z.string() })
   .passthrough();
 export type GardenPot = z.infer<typeof GardenPot>;
 export const GardenRules = z
@@ -312,6 +315,8 @@ export const GardenRules = z
         harvests: z.array(z.number()),
         exp_pct: z.array(z.number()),
         gold_pct: z.number(),
+        seed_qty: z.array(z.number()).optional(),
+        crystals: z.array(z.number()).optional(),
       })
       .passthrough()
       .optional(),

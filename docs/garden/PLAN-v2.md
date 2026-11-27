@@ -34,10 +34,26 @@ Code đã cắm sẵn cho mọi asset P0–P1 (`icon-tend` đã vẽ nhưng chư
 
 | # | Việc | Đề xuất của Claude | Cần chốt |
 |---|---|---|---|
-| 3.1 | **Nối vườn với linh thú** (lý do để người chơi đánh pet quay lại vườn) | Mỗi họ cây có công dụng: Thảo → hồi máu pet ngoài trận; Quả → EXP pet nhỏ; Hoa → buff kháng hệ 30 phút; Củ/Nấm/Tinh thể → nguyên liệu nâng cấp sau. Ăn từ Kho vườn, không chiếm túi. | Danh sách công dụng + mức số; có cho dùng trong trận không |
+| 3.1 | **Nối vườn với linh thú** (lý do để người chơi đánh pet quay lại vườn) | Mỗi họ cây có công dụng: Thảo → hồi máu pet ngoài trận; Quả → EXP pet nhỏ; Hoa → buff kháng hệ 30 phút; Củ/Nấm/Tinh thể → nguyên liệu nâng cấp sau. Ăn từ Kho vườn, không chiếm túi. | Danh sách công dụng + mức số; có cho dùng trong trận không — **Để sau (2026-11-27):** sẽ có hệ thống cần tới; hiện làm như game độc lập. |
 | 3.2 | ✅ **Bảng đơn hàng hằng ngày** — đã làm (G21, G22) theo quyết định 2026-11-06 "thưởng chủ yếu EXP vườn, ít vàng". | 3 đơn/ngày, làm mới 0 giờ giờ VN, đơn sau khó hơn; chưa thưởng hạt hiếm/Tinh Thạch. | Có thêm hạt hiếm hoặc Tinh Thạch vào thưởng không |
-| 3.3 | **Kinh tế đầu game** | Hiện ~45 vàng/giờ/ô khi chăm liên tục (quái: 12 vàng/con). Đề xuất: giảm giá bán cây Lv1–15 còn 2/3, bù bằng EXP vườn + công dụng ở 3.1 (cân lại khi làm pet trợ thủ). | Giữ hay giảm |
-| 3.4 | **Biến dị có tác động người chơi** | Chậu hạng 3+ cộng ‰ biến dị; Sách ghi biến dị cao nhất đã đạt mỗi cây (huy hiệu ở thẻ sách). | Mức cộng |
-| 3.5 | **Lối về thành miễn phí** (Menu → vườn → Lên mặt đất) | Giữ (G5) hoặc thêm hồi chiêu 5 phút cho lối vào bằng Menu. | Giữ hay chặn |
+| 3.3 | ✅ **Kinh tế đầu game** — đã làm (G24): cây Lv1–15 chín chậm hơn (Lv1 ×1,5, giảm dần), vì giá bán đều 1 vàng không cắt 2/3 được. | Đo lại sau khi chơi thử. | — |
+| 3.4 | ✅ **Biến dị có tác động** — chậu hạng 3/4/5 cộng +25/50/100% tỉ lệ biến dị (G25). Sách ghi biến dị cao nhất chưa làm. | — | — |
+| 3.5 | **Lối về thành miễn phí** (Menu → vườn → Lên mặt đất) | Giữ (G5) hoặc thêm hồi chiêu 5 phút cho lối vào bằng Menu. | Giữ hay chặn — chưa chốt, giữ nguyên (G5). |
 
 Mỗi mục ở giai đoạn 3 cần: số trong `garden_balance.py`, luật server + test, UI, cập nhật DECISIONS.md.
+
+## Giai đoạn 4 — đã duyệt hướng, chưa làm
+
+| # | Việc | Ghi chú |
+|---|---|---|
+| 4.1 | **Hạt rơi từ quái** (G27) | Prompt cho session items: [PROMPT-monster-seeds.md](PROMPT-monster-seeds.md). |
+| 4.2 | **Đơn hàng thưởng hạt/Tinh Thạch** | ✅ làm (G26). |
+| 4.3 | **Thăm vườn bạn bè** (G28) | Thiết kế sơ bộ bên dưới; bị chặn vì chưa có hệ thống bạn bè. |
+
+### 4.3. Thăm vườn bạn bè — thiết kế sơ bộ
+- Vào xem vườn bạn (chỉ đọc cảnh): thấy chậu, cây, chín/khát/sâu.
+- Ba việc, mỗi việc **giới hạn lượt/ngày** (làm mới 0 giờ giờ VN như đơn hàng), đề xuất: **tưới giúp** 10 lượt/ngày (đẩy `MoistUntilMS` như tưới thường, người tưới nhận EXP vườn nhỏ); **bắt sâu giúp** 5 lượt/ngày (người bắt nhận vật phẩm sâu + 50% EXP, chủ vườn không mất sản lượng); **hái trộm** 3 lượt/ngày (chỉ cây chín, lấy 1 nông sản, mỗi chậu bị trộm tối đa 1 lần/vụ, không trộm chậu có chủ đang online).
+- Chủ vườn nhận thư/nhật ký "ai tưới/bắt sâu/trộm" để có phản hồi xã hội, không bị mất quá 1 nông sản/chậu/vụ.
+- Chống lạm dụng: giới hạn theo cặp (không tưới một người quá N lần/ngày), ghi sổ mọi thao tác.
+- Phụ thuộc: hệ thống bạn bè (chưa có), lệnh ghi vào nhân vật khác an toàn (khóa phiên/lưu bền), khóa đua với chủ vườn đang thao tác.
+

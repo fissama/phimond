@@ -5,7 +5,8 @@ import { cellIndex, fmtDuration, msToNextOrders, needMs, needsCare, nextPot, ord
 
 // Dữ liệu thật (data/garden), dựng giống /api/content của server.
 const read = (f: string) => JSON.parse(readFileSync(new URL(`../../../../data/garden/${f}`, import.meta.url), 'utf8'));
-const crops = read('crops.json') as { id: string }[];
+// Bạc Hà cố định 120 s cho các test số tròn (cân bằng thật chậm hơn ở cây đầu game: G24).
+const crops = (read('crops.json') as { id: string; grow_s: number }[]).map((c) => (c.id === 'cr-bac-ha' ? { ...c, grow_s: 120 } : c));
 const pots = read('pots.json') as { id: string; grade: number }[];
 const cat = GardenCatalog.parse({
   rules: read('garden.json'),

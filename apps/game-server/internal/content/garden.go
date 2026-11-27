@@ -32,6 +32,8 @@ type GardenPot struct {
 	Name        string `json:"name"`
 	Grade       int    `json:"grade"`
 	GrowCutPct  int    `json:"grow_cut_pct"`
+	// MutationBonusPct: tăng tỉ lệ biến dị (%, nhân với chance_pm của mọi mức) khi gieo trong chậu này.
+	MutationBonusPct int `json:"mutation_bonus_pct"`
 	UnlockLevel int    `json:"unlock_level"`
 	UpgradeCost int    `json:"upgrade_cost"`
 	Atlas       string `json:"atlas"`
@@ -89,6 +91,9 @@ type GardenOrderRules struct {
 	Harvests     []int `json:"harvests"`
 	ExpPct       []int `json:"exp_pct"`
 	GoldPct      int   `json:"gold_pct"`
+	// SeedQty[k]: số hạt cây mở mới nhất tặng khi giao đơn k; Crystals[k]: Tinh Thạch tặng.
+	SeedQty  []int `json:"seed_qty"`
+	Crystals []int `json:"crystals"`
 }
 
 type GardenRules struct {
@@ -329,11 +334,12 @@ func (g *Garden) MaxGrade() int { return g.maxGrade() }
 
 func validOrders(o GardenOrderRules) bool {
 	if o.PerDay < 1 || o.PerDay > 6 || len(o.Items) != o.PerDay || len(o.Harvests) != o.PerDay || len(o.ExpPct) != o.PerDay ||
+		len(o.SeedQty) != o.PerDay || len(o.Crystals) != o.PerDay ||
 		o.RecentCrops < 1 || o.GoldPct < 0 || o.GoldPct > 100 || o.DayOffsetMin < -720 || o.DayOffsetMin > 840 {
 		return false
 	}
 	for k := 0; k < o.PerDay; k++ {
-		if o.Items[k] < 1 || o.Items[k] > o.RecentCrops || o.Harvests[k] < 1 || o.ExpPct[k] < 0 {
+		if o.Items[k] < 1 || o.Items[k] > o.RecentCrops || o.Harvests[k] < 1 || o.ExpPct[k] < 0 || o.SeedQty[k] < 0 || o.SeedQty[k] > 99 || o.Crystals[k] < 0 || o.Crystals[k] > 20 {
 			return false
 		}
 	}
