@@ -1,6 +1,6 @@
 # P19 — Prompt vẽ icon cho 5 vật phẩm mới
 
-Ngày: 2026-11-18. Trạng thái: **chờ owner đặt vẽ**. Hiện client hiện ô trống cho 5 item này (`tools/p19/check_items.py` báo 5 cảnh báo).
+Ngày: 2026-11-18. Trạng thái: **đã vẽ và đưa vào game 2026-11-27** (`art/src/hd2d/batch-19-p19-items/`, `check_items.py` 0 cảnh báo). Phần dưới giữ làm hồ sơ.
 
 ## Quy cách (giống Batch 09)
 

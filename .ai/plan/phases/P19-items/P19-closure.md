@@ -16,6 +16,6 @@
 | Chưa chạy `sh tools/check.sh` đầy đủ và `npm run e2e` thật trên máy owner (máy không có Go; đã chạy từng phần trong container trên HEAD cũ hơn) | Trước khi push |
 | MySQL 8/Aiven thật, thiết bị thật | Trước khi push / P02 đo iPhone |
 | 4 công cụ cũ (`smoke`, `latency`, `load_gameplay`, `e2e_gameplay_full`) gọi `shop.buy` thiếu `npc_id` (bot phải đi tới NPC); smoke thiếu `terms:true` | Việc nhỏ riêng |
-| 5 icon vật phẩm mới (prompt ở `P19-icon-prompts.md`); đang hiện ô trống | Art |
+| ~~5 icon vật phẩm mới~~ — **xong 2026-11-27** (batch-19-p19-items, `check_items.py` 0 cảnh báo; file `public/ui` ra bản khi push) | — |
 | Giá Tinh Thạch (8/20/30/50/40) là giá giữ chỗ; P15 đo thu nhập để chỉnh | P15 |
 | Trước push: backup MySQL, `crystals<>0` trên prod, migration `004_mail`; push gây release + ngắt người chơi | Owner ra lệnh |
