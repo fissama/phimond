@@ -180,3 +180,28 @@ Same silhouettes per column as the previous gear sheet, clearly more ornate.
 
 Tổng: 20 + 20 + 14 + 20 + 14 + 18 + 12 = **118 icon**. Ưu tiên gửi: **A, B** (đợt E1) → C → D, E → F1, F2 (P14).
 Nhập vào game giống batch-19: mỗi sheet một thư mục `art/src/hd2d/batch-2x-p19e-<tên>/`, cắt ô, `manifest.json`, thêm vào `tools/p01/sync_client_assets.py`.
+
+---
+
+## Kết quả lượt 1 (2026-11-27) và phần vẽ lại
+
+Đã nhận 101 icon (sheet A, B, C, D trừ `enh_1–3`, F1, F2) → `art/src/hd2d/p19e-icons/<id>/final.png`, đã đồng bộ vào `apps/client/public/ui/`.
+
+Cần vẽ lại:
+1. **Sheet E** — cuộn bản vẽ bị **đứt mảng** (thấy đường cắt dọc/ngang trong thân cuộn, hình tộc bị cụt), cuộn nhỏ và dồn góc trên-trái; dải sao ghép vào nằm tách rời cuộn. Lỗi do yêu cầu cũ "để trống góc dưới-phải của ô". Luật mới: cuộn **chiếm gần hết ô**, dải sao **đè lên góc dưới-phải của tờ giấy** (vùng giấy đó để trống, không có nét mực).
+2. **`enh_1`–`enh_3`** (sheet D hàng 4) — đá mài dạng thanh dài trông giống thỏi kim loại `ore_2`/`ore_3` ở 32×32. Đổi dáng.
+
+Prompt vẽ lại (dán sau khối style chung, đính kèm 3 ảnh tham chiếu như cũ + `art/src/hd2d/p19e-icons/sheet-D/final.png` làm tham chiếu 4 cho hàng đá):
+
+```text
+Create exactly 17 icons in 5 columns x 4 rows; leave the last 3 cells empty.
+Icons 1–8: ONE continuous, unbroken half-unrolled parchment blueprint scroll, drawn large so it fills most of the square cell (about 85% of the width), centered, slightly tilted, with a red cord at the rolled end. On the open sheet an ink line drawing of a creature emblem sits in the UPPER-LEFT two-thirds of the paper; the LOWER-RIGHT corner area of the paper stays blank paper with no ink. Same scroll silhouette, size and position in all 8 cells; only the emblem changes. No seams, no cut lines, no tiling.
+1 bp_race_beast: fanged beast head with a paw print. 2 bp_race_bird: bird with spread wings. 3 bp_race_demon: horned demon mask. 4 bp_race_dragon: coiled dragon.
+5 bp_race_insect: beetle. 6 bp_race_plant: flowering vine. 7 bp_race_spirit: floating wisp spirit. 8 bp_race_undead: hooded wrapped figure.
+Icons 9–14: ONLY a round wax seal with a short two-tail ribbon, about 30% of the cell wide, placed so it lands ON the blank lower-right corner of the scroll from icons 1–8 when the two images are stacked (center of the seal at about 72% across and 72% down the cell). Nothing else in the cell.
+9 bp_star_1: grey-silver. 10 bp_star_2: green. 11 bp_star_3: blue. 12 bp_star_4: violet. 13 bp_star_5: antique gold. 14 bp_star_myth: crimson seal with gold ribbon.
+Icons 15–17: enhancement whetstones that must NOT look like metal ingots or bars: each is a rounded oval sharpening stone resting on a small wooden base, with a few drops of water on top.
+15 enh_1: copper-brown stone. 16 enh_2: pale silver-grey stone. 17 enh_3: white platinum stone with a thin gold inlay ring around it.
+```
+
+Tự kiểm: chồng mỗi dải sao (9–14) lên mỗi cuộn (1–8) → dải nằm trọn trên vùng giấy trống, không đè nét mực, không lòi ra ngoài cuộn. Lưu `art/src/hd2d/p19e-icons/sheet-E2/final.png`.
