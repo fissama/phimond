@@ -1,0 +1,2406 @@
+{
+ "approved": true,
+ "route": "Codex image generation (owner-supplied sheets, P19e)",
+ "status": "approved_with_redo",
+ "review": {
+  "by": "claude 2026-11-27 (owner-delegated, xem cỡ thật + 32×32)",
+  "redo": [
+   "sheet-E (cuộn bản vẽ bị đứt mảng, nhỏ lệch góc)",
+   "enh_1..enh_3 (giống thỏi kim loại ore_2/ore_3 ở 32px)"
+  ]
+ },
+ "assets": [
+  {
+   "id": "potion_mid",
+   "category": "icon",
+   "kit": "icons",
+   "file": "potion_mid/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-A/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "potion_high",
+   "category": "icon",
+   "kit": "icons",
+   "file": "potion_high/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-A/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "potion_pct",
+   "category": "icon",
+   "kit": "icons",
+   "file": "potion_pct/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-A/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "potion_full",
+   "category": "icon",
+   "kit": "icons",
+   "file": "potion_full/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-A/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "ether_mid",
+   "category": "icon",
+   "kit": "icons",
+   "file": "ether_mid/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-A/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "ether_high",
+   "category": "icon",
+   "kit": "icons",
+   "file": "ether_high/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-A/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "revive",
+   "category": "icon",
+   "kit": "icons",
+   "file": "revive/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-A/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "cure_dot",
+   "category": "icon",
+   "kit": "icons",
+   "file": "cure_dot/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-A/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "cure_control",
+   "category": "icon",
+   "kit": "icons",
+   "file": "cure_control/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-A/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "cure_all",
+   "category": "icon",
+   "kit": "icons",
+   "file": "cure_all/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-A/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "seal_one_star",
+   "category": "icon",
+   "kit": "icons",
+   "file": "seal_one_star/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-A/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "seal_two_star",
+   "category": "icon",
+   "kit": "icons",
+   "file": "seal_two_star/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-A/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "town_scroll",
+   "category": "icon",
+   "kit": "icons",
+   "file": "town_scroll/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-A/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "teleport_scroll",
+   "category": "icon",
+   "kit": "icons",
+   "file": "teleport_scroll/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-A/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "smoke_bomb",
+   "category": "icon",
+   "kit": "icons",
+   "file": "smoke_bomb/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-A/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gift_box",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gift_box/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-A/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "rename_pet",
+   "category": "icon",
+   "kit": "icons",
+   "file": "rename_pet/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-A/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "rename_char",
+   "category": "icon",
+   "kit": "icons",
+   "file": "rename_char/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-A/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "grade_reroll",
+   "category": "icon",
+   "kit": "icons",
+   "file": "grade_reroll/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-A/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "pet_storage_10",
+   "category": "icon",
+   "kit": "icons",
+   "file": "pet_storage_10/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-A/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "seal_race_beast",
+   "category": "icon",
+   "kit": "icons",
+   "file": "seal_race_beast/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-B/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "seal_race_bird",
+   "category": "icon",
+   "kit": "icons",
+   "file": "seal_race_bird/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-B/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "seal_race_demon",
+   "category": "icon",
+   "kit": "icons",
+   "file": "seal_race_demon/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-B/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "seal_race_dragon",
+   "category": "icon",
+   "kit": "icons",
+   "file": "seal_race_dragon/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-B/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "seal_race_insect",
+   "category": "icon",
+   "kit": "icons",
+   "file": "seal_race_insect/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-B/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "seal_race_plant",
+   "category": "icon",
+   "kit": "icons",
+   "file": "seal_race_plant/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-B/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "seal_race_spirit",
+   "category": "icon",
+   "kit": "icons",
+   "file": "seal_race_spirit/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-B/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "seal_race_undead",
+   "category": "icon",
+   "kit": "icons",
+   "file": "seal_race_undead/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-B/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "seal_spirit",
+   "category": "icon",
+   "kit": "icons",
+   "file": "seal_spirit/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-B/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "synthesis_soul_2",
+   "category": "icon",
+   "kit": "icons",
+   "file": "synthesis_soul_2/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-B/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "synthesis_soul_3",
+   "category": "icon",
+   "kit": "icons",
+   "file": "synthesis_soul_3/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-B/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "synthesis_soul_4",
+   "category": "icon",
+   "kit": "icons",
+   "file": "synthesis_soul_4/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-B/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "synthesis_soul_5",
+   "category": "icon",
+   "kit": "icons",
+   "file": "synthesis_soul_5/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-B/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "synthesis_soul_myth4",
+   "category": "icon",
+   "kit": "icons",
+   "file": "synthesis_soul_myth4/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-B/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "synthesis_soul_myth5",
+   "category": "icon",
+   "kit": "icons",
+   "file": "synthesis_soul_myth5/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-B/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "blessing_leaf_2",
+   "category": "icon",
+   "kit": "icons",
+   "file": "blessing_leaf_2/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-B/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "blessing_leaf_3",
+   "category": "icon",
+   "kit": "icons",
+   "file": "blessing_leaf_3/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-B/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "blessing_leaf_4",
+   "category": "icon",
+   "kit": "icons",
+   "file": "blessing_leaf_4/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-B/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "blessing_leaf_5",
+   "category": "icon",
+   "kit": "icons",
+   "file": "blessing_leaf_5/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-B/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "blessing_leaf_myth",
+   "category": "icon",
+   "kit": "icons",
+   "file": "blessing_leaf_myth/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-B/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "pet_chest_1",
+   "category": "icon",
+   "kit": "icons",
+   "file": "pet_chest_1/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-C/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "pet_chest_2",
+   "category": "icon",
+   "kit": "icons",
+   "file": "pet_chest_2/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-C/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "pet_chest_3",
+   "category": "icon",
+   "kit": "icons",
+   "file": "pet_chest_3/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-C/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "pet_chest_4",
+   "category": "icon",
+   "kit": "icons",
+   "file": "pet_chest_4/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-C/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "guild_license",
+   "category": "icon",
+   "kit": "icons",
+   "file": "guild_license/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-C/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "guild_expand",
+   "category": "icon",
+   "kit": "icons",
+   "file": "guild_expand/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-C/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "guild_emblem",
+   "category": "icon",
+   "kit": "icons",
+   "file": "guild_emblem/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-C/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "guild_rename",
+   "category": "icon",
+   "kit": "icons",
+   "file": "guild_rename/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-C/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "guild_summon",
+   "category": "icon",
+   "kit": "icons",
+   "file": "guild_summon/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-C/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "skill_forget",
+   "category": "icon",
+   "kit": "icons",
+   "file": "skill_forget/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-C/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "skill_forget_safe",
+   "category": "icon",
+   "kit": "icons",
+   "file": "skill_forget_safe/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-C/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "enhance_guard",
+   "category": "icon",
+   "kit": "icons",
+   "file": "enhance_guard/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-C/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gold_charm",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gold_charm/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-C/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "luck_charm",
+   "category": "icon",
+   "kit": "icons",
+   "file": "luck_charm/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-C/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "ore_1",
+   "category": "icon",
+   "kit": "icons",
+   "file": "ore_1/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-D/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "ore_2",
+   "category": "icon",
+   "kit": "icons",
+   "file": "ore_2/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-D/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "ore_3",
+   "category": "icon",
+   "kit": "icons",
+   "file": "ore_3/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-D/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "ore_4",
+   "category": "icon",
+   "kit": "icons",
+   "file": "ore_4/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-D/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "ore_5",
+   "category": "icon",
+   "kit": "icons",
+   "file": "ore_5/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-D/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "hide_1",
+   "category": "icon",
+   "kit": "icons",
+   "file": "hide_1/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-D/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "hide_2",
+   "category": "icon",
+   "kit": "icons",
+   "file": "hide_2/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-D/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "hide_3",
+   "category": "icon",
+   "kit": "icons",
+   "file": "hide_3/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-D/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "hide_4",
+   "category": "icon",
+   "kit": "icons",
+   "file": "hide_4/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-D/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "hide_5",
+   "category": "icon",
+   "kit": "icons",
+   "file": "hide_5/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-D/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "essence_1",
+   "category": "icon",
+   "kit": "icons",
+   "file": "essence_1/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-D/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "essence_2",
+   "category": "icon",
+   "kit": "icons",
+   "file": "essence_2/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-D/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "essence_3",
+   "category": "icon",
+   "kit": "icons",
+   "file": "essence_3/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-D/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "essence_4",
+   "category": "icon",
+   "kit": "icons",
+   "file": "essence_4/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-D/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "essence_5",
+   "category": "icon",
+   "kit": "icons",
+   "file": "essence_5/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-D/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "enh_1",
+   "category": "icon",
+   "kit": "icons",
+   "file": "enh_1/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-D/final.png"
+   ],
+   "approved": false,
+   "status": "redo",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "enh_2",
+   "category": "icon",
+   "kit": "icons",
+   "file": "enh_2/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-D/final.png"
+   ],
+   "approved": false,
+   "status": "redo",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "enh_3",
+   "category": "icon",
+   "kit": "icons",
+   "file": "enh_3/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-D/final.png"
+   ],
+   "approved": false,
+   "status": "redo",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "enh_4",
+   "category": "icon",
+   "kit": "icons",
+   "file": "enh_4/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-D/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "enh_5",
+   "category": "icon",
+   "kit": "icons",
+   "file": "enh_5/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-D/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_weapon_1",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_weapon_1/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F1/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_armor_1",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_armor_1/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F1/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_boots_1",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_boots_1/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F1/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_ring_1",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_ring_1/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F1/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_necklace_1",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_necklace_1/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F1/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_amulet_1",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_amulet_1/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F1/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_weapon_2",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_weapon_2/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F1/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_armor_2",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_armor_2/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F1/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_boots_2",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_boots_2/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F1/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_ring_2",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_ring_2/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F1/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_necklace_2",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_necklace_2/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F1/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_amulet_2",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_amulet_2/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F1/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_weapon_3",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_weapon_3/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F1/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_armor_3",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_armor_3/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F1/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_boots_3",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_boots_3/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F1/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_ring_3",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_ring_3/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F1/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_necklace_3",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_necklace_3/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F1/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_amulet_3",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_amulet_3/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F1/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_weapon_4",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_weapon_4/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F2/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_armor_4",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_armor_4/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F2/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_boots_4",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_boots_4/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F2/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_ring_4",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_ring_4/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F2/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_necklace_4",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_necklace_4/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F2/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_amulet_4",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_amulet_4/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F2/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_weapon_5",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_weapon_5/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F2/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_armor_5",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_armor_5/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F2/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_boots_5",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_boots_5/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F2/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_ring_5",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_ring_5/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F2/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_necklace_5",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_necklace_5/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F2/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "gear_amulet_5",
+   "category": "icon",
+   "kit": "icons",
+   "file": "gear_amulet_5/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-F2/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  }
+ ]
+}

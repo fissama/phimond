@@ -236,7 +236,7 @@ def main():
         shutil.rmtree(ui_out)
     ui_out.mkdir(parents=True)
     ui: dict[str, dict] = {}
-    for batch in ["batch-06-octopath", "batch-07-octopath", "batch-08-octopath", "batch-09-octopath", "batch-10-octopath", "batch-19-p19-items"]:
+    for batch in ["batch-06-octopath", "batch-07-octopath", "batch-08-octopath", "batch-09-octopath", "batch-10-octopath", "batch-19-p19-items", "p19e-icons"]:
         for i in manifest_items(batch):
             if not i.get("approved") or i.get("category") not in ("ui_sprite", "ui_9slice", "icon", "font"):
                 continue
