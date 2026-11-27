@@ -200,3 +200,21 @@ Không đề xuất: hương xua/dẫn quái (quái hiện trên bản đồ, ng
 | **E4 (P14)** | Trang bị: mô hình `Gear`, 4 ô, rèn, cường hoá, phân giải, tháo/lắp, thư trả đồ, UI so sánh | phase P14 riêng, cần design + mô phỏng ngân sách |
 
 E1 làm được ngay sau khi chốt Q1–Q2; E3/E4 cần chốt Q3–Q6.
+
+## 9. Quyết định owner 2026-11-27 (D36) — thay các đề xuất tương ứng ở trên
+
+| # | Quyết định |
+|---|---|
+| D36-1 | "8 hệ" = **8 tộc**. Bản vẽ: 8 hình cuộn theo tộc + dải màu sao ghép trong client (phương án B) |
+| D36-2 | "(bạc)/(vàng)" là **màu đá cường hoá**: đá bạc cho đồ 1–3★ (mua vàng), ngọc vàng cho đồ 4–5★ (Tinh Thạch + rơi mật thất). Không thêm tiền mới |
+| D36-3 | Đồ N★ chỉ mặc cho pet **đúng N★**. Bù lại: phân giải trả ~60% nguyên liệu; rèn đồ bậc cao cùng ô được chuyển một phần cấp cường hoá |
+| D36-4 | Cường hoá thất bại **tụt cấp, không mất đồ**: +1–+5 không tụt; từ +6 trượt tụt 1 cấp, không dưới +5; cộng tỉ lệ sau mỗi lần trượt. Bùa Bảo Hộ Cường Hoá (Tinh Thạch) chặn tụt 1 lần |
+| D36-5 | Nguyên liệu rèn 4–5★: **Tinh Thạch** hoặc farm mật thất/bí cảnh (Mật Thất Cổ Thành, Mật Thất Thế Thụ, các Mật Tầng). Không bán bằng vàng. Lượng nguyên liệu mỗi món ≈ ⅔ bảng §5.4 (vì 6 ô) |
+| D36-6 | **6 ô trang bị:** Vũ khí (công) · Giáp (thủ) · Giày (tốc) · Nhẫn (chí mạng/chính xác) · Dây chuyền (HP/MP) · Bùa hộ mệnh (kháng trạng thái). Trần tổng giữ ~27% ở 5★ +10, chia 6 món |
+| D36-7 | Phù Linh Ấn (×1,5) và 8 Phù Tộc (×2) chỉ cho quái **≤ 3★**, bán **Tinh Thạch** (1 / 2 💎 mỗi cái, có gói 10). Phù Phong Ấn/Nhất Tinh/Nhị Tinh vẫn bán vàng |
+| D36-8 | Nguyên liệu dung hợp **theo bậc**: Hồn Hợp Thành và Lá Chúc Phúc mỗi loại 7 bậc (1★–5★, thần thú 4★, thần thú 5★). 1–4★ mua vàng (30/80/200/500 và 25/70/180/450); 5★ 10/8 💎, thần thú 4★ 15/12 💎, thần thú 5★ 25/20 💎. Id cũ `synthesis_soul`/`blessing_leaf` giữ làm bậc 1★. Luật dung hợp dùng bậc thuộc P16/P20 |
+| D36-9 | Shop Tinh Thạch thêm: Rương Linh Thú 1–4★ (3/8/20/50 💎, 4★ giới hạn 1/ngày, hiện tỉ lệ, không thần thú); bang hội (Bang Hội Lệnh 100 💎 hoặc 50.000 vàng, Lệnh Mở Rộng Bang, Ấn Đổi Huy Hiệu, Thẻ Đổi Tên Bang, Phù Triệu Tập — chờ P08); Phù Truyền Tống, Thẻ Đổi Tên Nhân Vật, Chuồng Mở Rộng; Đá Tẩy Tư Chất, Sách Quên Kỹ Năng Bảo Toàn; Bùa Bảo Hộ Cường Hoá; Kim Tiền Phù (+50% vàng 60′), Phúc Duyên Phù (+50% rơi bản vẽ/nguyên liệu 60′, không gồm hạt vườn); trang trí không tăng sức mạnh |
+| D36-10 | **Bỏ Đan Ấp Nhanh**: ấp trứng nở ngay, không chờ |
+| D36-11 | Owner "tạm ổn" với nguồn Tinh Thạch đều đặn (nhiệm vụ ngày 2, tuần 10, mốc cấp, thành tựu sưu tập, xếp hạng đấu trường tuần) — **sửa D29**, vẫn không rơi từ quái, không đổi từ vàng. Con số chốt ở P15 |
+
+Prompt vẽ icon: `P19e-icon-prompts.md`.
