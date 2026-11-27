@@ -33,9 +33,9 @@ số file hoặc số atlas. ID phase giữ nguyên, thứ tự theo master plan
 | P16 breeding | Chưa có closure; fusion/reinforcement/egg/hatch/restoration |
 | P04 onboarding | Chưa có closure; quest và core loop |
 | P05 solo alpha | Chưa nghiệm thu M1; polish/HD-2D/web/device/playtest |
-| P06 shared world | Chưa nghiệm thu 50 CCU |
-| P07 party/PvP | Chưa nghiệm thu M2 |
-| P08 economy | Nhánh M3 tùy chọn; chưa có closure |
+| P06 shared world | Chưa nghiệm thu 50 CCU. Thêm 2026-11-27: danh sách bạn bè (tối đa 50, kết bạn hai chiều) + cơ chế ghi an toàn vào nhân vật khác; vườn dùng để thăm/tưới/trộm. |
+| P07 party/PvP | Chưa nghiệm thu M2. Thêm 2026-11-27: mời bạn vào party/PvP từ danh sách bạn. |
+| P08 economy | Nhánh M3 tùy chọn; chưa có closure. Thêm 2026-11-27: bang hội cơ bản (endgame bang để sau phát hành). |
 | P17 campaign | Chưa có closure |
 | P09 release | Chưa nghiệm thu M4 |
 | P18 side stories | Sau baseline phát hành; chưa có closure |

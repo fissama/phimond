@@ -219,12 +219,18 @@ hiệu năng hoặc nghiệm thu HD-2D. Không quy đổi160/160art thành100%to
 | 13 | P16 | Farm, dung hợp/cường hoá theo công thức, ấp/nở | P01, P03, P10, P12, P15, P20 | Breeding loop |
 | 14 | P04 | Onboarding, quest và cân bằng core loop | P01, P02, P03, P15, P16, P20 | Full solo loop |
 | 15 | P05 | HD-2D polish, HUD/UX, đóng gói desktop/mobile web và solo playtest | P04; tích hợp P10–P16, P19, P20 | **M1: Solo alpha** |
-| 16 | P06 | Shared world, social nền tảng và 50 CCU | P01, P05, P12, P16 | Online world alpha |
-| 17 | P07 | Party tối đa 3 người và PvP 3 pet mỗi bên | P02, P03, P06, P13, P19 | **M2: Co-op/PvP cơ bản**, đã chọn |
-| 18 | P08 | Economy liên người chơi và meta theo nhánh | P03, P06, P14, P16, P19, P20; ranking cần P07 | **M3: Extended MMO**, tùy chọn |
+| 16 | P06 | Shared world, social nền tảng (danh sách bạn bè) và 50 CCU | P01, P05, P12, P16 | Online world alpha |
+| 17 | P07 | Party tối đa 3 người (mời từ danh sách bạn) và PvP 3 pet mỗi bên | P02, P03, P06, P13, P19 | **M2: Co-op/PvP cơ bản**, đã chọn |
+| 18 | P08 | Economy liên người chơi, bang hội cơ bản và meta theo nhánh | P03, P06, P14, P16, P19, P20; ranking cần P07 | **M3: Extended MMO**, tùy chọn |
 | 19 | P17 | Một cốt truyện chính xuyên các map | P04, P05, P06, P07; P08 nếu thuộc release | Main campaign |
 | 20 | P09 | Kiểm định build có truyện chính và vận hành | P05, P06, P07, P17 + nhánh release đã chọn | **M4: Release candidate** |
 | 21 | P18 | Truyện phụ và mở rộng thế giới | P17, baseline phát hành P09 | Content expansion |
+
+**Social — bạn bè và bang hội (owner chốt 2026-11-27, không thêm phase/ID mới):**
+- **P06 — bạn bè:** danh sách bạn tối đa **50 người**; kết bạn **hai chiều** (một bên mời, bên kia đồng ý); chặn; online/offline; chat bạn. P06 cũng phải có **cơ chế ghi an toàn vào nhân vật khác** (khóa phiên, lưu bền, chống đua với chủ nhân vật đang thao tác), là nền cho thăm vườn của bạn, thư, giao dịch và bang.
+- **P07:** mời bạn vào party; mời bạn đấu PvP từ danh sách bạn.
+- **P08 (nhánh tùy chọn M3):** bang hội cơ bản (tạo/mời/rời/chức vụ/chat bang, gói `internal/guild`, wire `guild.*` §50). Endgame bang (kho bang, vườn bang, chiến bang) để sau bản phát hành, theo §38.
+- **Vườn Căn Mạch Linh Viên** dùng bạn bè từ P06: tưới giúp, bắt sâu giúp, hái trộm có giới hạn lượt/ngày. Hái trộm là cơ chế game: **chủ vườn không thể tắt**; chỉ trộm được cây đã chín mà chủ chưa thu. Chi tiết: [docs/garden/PLAN-v2.md](../../docs/garden/PLAN-v2.md) §4.3, G28.
 
 P19 đặt trước combat/trang bị/training để chốt item dùng và EXP share. P20 dùng nền item, hệ pet và nguồn vùng đã thiết kế, đặt trước P03/P16 để có flow học công thức trước dung hợp. Bản vẽ/hình pet và asset đích phải được đối chiếu từ P20, không đợi P05 mới phát hiện không thể nâng sao.
 

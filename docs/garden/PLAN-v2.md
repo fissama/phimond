@@ -50,10 +50,11 @@ Mỗi mục ở giai đoạn 3 cần: số trong `garden_balance.py`, luật ser
 | 4.2 | **Đơn hàng thưởng hạt/Tinh Thạch** | ✅ làm (G26). |
 | 4.3 | **Thăm vườn bạn bè** (G28) | Thiết kế sơ bộ bên dưới; bị chặn vì chưa có hệ thống bạn bè. |
 
-### 4.3. Thăm vườn bạn bè — thiết kế sơ bộ
+### 4.3. Thăm vườn bạn bè — thiết kế sơ bộ (chốt hướng 2026-11-27)
+- Điều kiện: là bạn của nhau (tối đa 50 bạn, kết bạn hai chiều, theo master plan P06).
 - Vào xem vườn bạn (chỉ đọc cảnh): thấy chậu, cây, chín/khát/sâu.
-- Ba việc, mỗi việc **giới hạn lượt/ngày** (làm mới 0 giờ giờ VN như đơn hàng), đề xuất: **tưới giúp** 10 lượt/ngày (đẩy `MoistUntilMS` như tưới thường, người tưới nhận EXP vườn nhỏ); **bắt sâu giúp** 5 lượt/ngày (người bắt nhận vật phẩm sâu + 50% EXP, chủ vườn không mất sản lượng); **hái trộm** 3 lượt/ngày (chỉ cây chín, lấy 1 nông sản, mỗi chậu bị trộm tối đa 1 lần/vụ, không trộm chậu có chủ đang online).
-- Chủ vườn nhận thư/nhật ký "ai tưới/bắt sâu/trộm" để có phản hồi xã hội, không bị mất quá 1 nông sản/chậu/vụ.
-- Chống lạm dụng: giới hạn theo cặp (không tưới một người quá N lần/ngày), ghi sổ mọi thao tác.
-- Phụ thuộc: hệ thống bạn bè (chưa có), lệnh ghi vào nhân vật khác an toàn (khóa phiên/lưu bền), khóa đua với chủ vườn đang thao tác.
-
+- Ba việc, mỗi việc **giới hạn lượt/ngày** (làm mới 0 giờ giờ VN như đơn hàng), đề xuất: **tưới giúp** 10 lượt/ngày (đẩy `MoistUntilMS` như tưới thường, người tưới nhận EXP vườn nhỏ); **bắt sâu giúp** 5 lượt/ngày (người bắt nhận vật phẩm sâu + 50% EXP, chủ vườn không mất sản lượng); **hái trộm** 3 lượt/ngày.
+- **Hái trộm là cơ chế game, chủ vườn không tắt được.** Chỉ trộm được cây **đã chín mà chủ chưa thu**. Đề xuất giới hạn để chủ không mất quá nhiều: lấy 1 nông sản mỗi lần, mỗi chậu bị trộm tối đa 1 lần mỗi vụ (chốt số khi làm).
+- Chủ vườn nhận thư/nhật ký "ai tưới/bắt sâu/trộm" để có phản hồi xã hội.
+- Chống lạm dụng: giới hạn theo cặp (không tưới/trộm một người quá N lần/ngày), ghi sổ mọi thao tác.
+- Phụ thuộc (đã ghi master plan P06): danh sách bạn bè, lệnh ghi vào nhân vật khác an toàn (khóa phiên, lưu bền), khóa đua với chủ vườn đang thao tác.
