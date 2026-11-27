@@ -1,5 +1,6 @@
 # P02 — Checklist đóng phase
 
+- **Đã đóng 2026-11-27 → xem [P02-closure.md](P02-closure.md).** Bảng dưới giữ làm lịch sử.
 - **Cập nhật:** 2026-11-26 (R3 đã sửa: tặng đòn khi chọn pet; cài đủ hiệu ứng trận; đề bài Codex ở [P02-codex-art-prompt.md](P02-codex-art-prompt.md)). **Kết luận hiện tại: CHƯA ĐÓNG ĐƯỢC.** Phần code và test tự động đã xong; còn những mục chỉ owner làm được và phụ thuộc P19.
 
 ## 1. Exit gate (master spec §6 P02)

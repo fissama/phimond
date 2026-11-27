@@ -25,7 +25,7 @@ số file hoặc số atlas. ID phase giữ nguyên, thứ tự theo master plan
 | P12 world | **ĐÓNG 2026-10-17** (owner exit review). Stage 2 đóng 2026-10-14; Stage 3 đóng 2026-10-16 (Three.js, ADR-0001; iPhone high ~60 FPS); Stage 4 và 5 đóng 2026-10-17 (validate.py 17/17, 12 mục hoãn có chủ, R05 tạm duyệt, R06 chỉ đo iPhone high). Chi tiết: `phases/P12-world/P12-closure-checklist.md` |
 | P01 world slice | **ĐÓNG CÓ NỢ 2026-11-13** (owner chốt). v1.0.0 golive 2026-11-05, v1.1.0 (Đợt B1, 11 map) tag 2026-11-10; đo hiệu năng và test thiết bị thật chuyển thành nợ N07–N13; Bãi biển là cập nhật nội dung sau. Chi tiết: `phases/P01-world/P01-closure.md` |
 | P19 items | **Đã đóng 2026-11-26** (test tự động + đối kháng; owner miễn chơi thử tay). Commit cục bộ, **chưa push**. Chuyển tiếp: check.sh/e2e đầy đủ trên máy owner, sửa 4 tool cũ, 5 icon, giá Tinh Thạch (P15). [Closure](phases/P19-items/P19-closure.md) · [design](phases/P19-items/P19-design.md) · [review](phases/P19-items/P19-review.md) |
-| P02 PvE | **OPEN — code S01–S03 xong 2026-11-22**, test tự động qua (Go, vitest 57, e2e 24). Chờ owner: chơi thử, duyệt bảng ảnh 160 loài (26 cảnh báo), đo iPhone; (P19 đã đóng 26/11). [Checklist](phases/P02-pve/P02-closure-checklist.md) |
+| P02 PvE | **ĐÓNG 2026-11-27** ([closure](phases/P02-pve/P02-closure.md)): S01–S03 + tặng đòn khi chọn pet + 12 FX + 7 icon trạng thái + căn chân 5 loài; Go/vitest 60/e2e 24 đạt. Owner miễn chơi thử tay/đo iPhone (chuyển P05/N09). **Chưa push** |
 | P14 equipment | Chưa có closure; trang bị và ngân sách sức mạnh |
 | P15 training | Chưa có closure; EXP, level vùng, pacing |
 | P20 recipe | Chưa có closure; công thức theo species và nguồn học (P13 đề xuất 28 recipe candidate; 17 recipe APK chỉ là bằng chứng) |
