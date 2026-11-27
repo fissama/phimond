@@ -205,3 +205,9 @@ Icons 15–17: enhancement whetstones that must NOT look like metal ingots or ba
 ```
 
 Tự kiểm: chồng mỗi dải sao (9–14) lên mỗi cuộn (1–8) → dải nằm trọn trên vùng giấy trống, không đè nét mực, không lòi ra ngoài cuộn. Lưu `art/src/hd2d/p19e-icons/sheet-E2/final.png`.
+
+## Kết quả lượt 2 (2026-11-27)
+
+Sheet E2: nhận **8 cuộn bản vẽ** (`bp_race_*`) và **3 đá mài** (`enh_1`–`enh_3`). Tổng đã vào game: **112 icon**.
+
+Dải sao `bp_star_*` **không dùng**: để không đè nét mực, Codex thu dải còn 24 px (~9% ô), ở 32×32 chỉ còn ~3 px, không đọc được màu. Thay bằng màu độ hiếm của ô túi (đã có sẵn): bản vẽ có độ hiếm = sao loài, nên ô túi tự tô màu theo sao. Đúng yêu cầu owner "icon theo 8 tộc, màu theo cấp sao" mà không cần ghép lớp. Ảnh dải sao giữ trong `art/` (status `unused`) nếu sau này cần.

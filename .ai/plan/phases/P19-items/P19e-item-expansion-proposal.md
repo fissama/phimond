@@ -205,7 +205,7 @@ E1 làm được ngay sau khi chốt Q1–Q2; E3/E4 cần chốt Q3–Q6.
 
 | # | Quyết định |
 |---|---|
-| D36-1 | "8 hệ" = **8 tộc**. Bản vẽ: 8 hình cuộn theo tộc + dải màu sao ghép trong client (phương án B) |
+| D36-1 | "8 hệ" = **8 tộc**. Bản vẽ: 8 hình cuộn theo tộc; màu theo sao lấy từ **màu độ hiếm của ô túi** (đổi 27/11 sau khi thử: dải sao ghép quá nhỏ ở 32×32) |
 | D36-2 | "(bạc)/(vàng)" là **màu đá cường hoá**: đá bạc cho đồ 1–3★ (mua vàng), ngọc vàng cho đồ 4–5★ (Tinh Thạch + rơi mật thất). Không thêm tiền mới |
 | D36-3 | Đồ N★ chỉ mặc cho pet **đúng N★**. Bù lại: phân giải trả ~60% nguyên liệu; rèn đồ bậc cao cùng ô được chuyển một phần cấp cường hoá |
 | D36-4 | Cường hoá thất bại **tụt cấp, không mất đồ**: +1–+5 không tụt; từ +6 trượt tụt 1 cấp, không dưới +5; cộng tỉ lệ sau mỗi lần trượt. Bùa Bảo Hộ Cường Hoá (Tinh Thạch) chặn tụt 1 lần |
