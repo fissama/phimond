@@ -25,6 +25,10 @@ D01–D10 ([P02-scope.md](P02-scope.md) §4.1). 2026-11-27: bỏ qua chơi thử
 | R08 Low/Medium/High, đo mobile | Cơ chế đạt (ngừng vẽ 3D trong trận ở mọi mức). Đo iPhone: owner miễn → nợ N09 |
 | Review gameplay đầu/giữa/cuối | Giữa phase: có (mô phỏng + e2e, [P02-review.md](P02-review.md) §2). Đầu/cuối bằng người chơi: owner miễn |
 
+## Định hướng sau đóng (owner 2026-11-27)
+
+Tóm tắt luật trận hiện hành và quyết định C1–C6 (độ khó qua cấp map + boss/map đặc biệt ở P15; quái thường giữ đơn giản để farm; party 3 người mỗi người 1 pet và kỹ năng đồng đội ở P07; Phòng thủ chỉ cho đánh tay): [combat-overview.md](../../../design/combat-overview.md).
+
 ## Chuyển tiếp (không chặn đóng)
 
 | Việc | Nơi xử lý |
