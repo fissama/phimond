@@ -1,13 +1,11 @@
 {
  "approved": true,
  "route": "Codex image generation (owner-supplied sheets, P19e)",
- "status": "approved_with_redo",
+ "status": "approved",
  "review": {
   "by": "claude 2026-11-27 (owner-delegated, xem cỡ thật + 32×32)",
-  "redo": [
-   "sheet-E (cuộn bản vẽ bị đứt mảng, nhỏ lệch góc)",
-   "enh_1..enh_3 (giống thỏi kim loại ore_2/ore_3 ở 32px)"
-  ]
+  "redo": [],
+  "note": "sheet E (lượt 1) bị loại; E2 nhận 8 cuộn + 3 đá mài. Dải sao bp_star_* không dùng: ô túi đã tô màu độ hiếm, dải 24 px không đọc được ở 32×32."
  },
  "assets": [
   {
@@ -1614,10 +1612,10 @@
    "slice": null,
    "frames": 1,
    "source_refs": [
-    "art/src/hd2d/p19e-icons/sheet-D/final.png"
+    "art/src/hd2d/p19e-icons/sheet-E2/final.png"
    ],
-   "approved": false,
-   "status": "redo",
+   "approved": true,
+   "status": "approved",
    "mechanical_status": "pass"
   },
   {
@@ -1637,10 +1635,10 @@
    "slice": null,
    "frames": 1,
    "source_refs": [
-    "art/src/hd2d/p19e-icons/sheet-D/final.png"
+    "art/src/hd2d/p19e-icons/sheet-E2/final.png"
    ],
-   "approved": false,
-   "status": "redo",
+   "approved": true,
+   "status": "approved",
    "mechanical_status": "pass"
   },
   {
@@ -1660,10 +1658,10 @@
    "slice": null,
    "frames": 1,
    "source_refs": [
-    "art/src/hd2d/p19e-icons/sheet-D/final.png"
+    "art/src/hd2d/p19e-icons/sheet-E2/final.png"
    ],
-   "approved": false,
-   "status": "redo",
+   "approved": true,
+   "status": "approved",
    "mechanical_status": "pass"
   },
   {
@@ -2400,6 +2398,328 @@
    ],
    "approved": true,
    "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "bp_race_beast",
+   "category": "icon",
+   "kit": "icons",
+   "file": "bp_race_beast/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-E2/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "bp_race_bird",
+   "category": "icon",
+   "kit": "icons",
+   "file": "bp_race_bird/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-E2/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "bp_race_demon",
+   "category": "icon",
+   "kit": "icons",
+   "file": "bp_race_demon/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-E2/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "bp_race_dragon",
+   "category": "icon",
+   "kit": "icons",
+   "file": "bp_race_dragon/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-E2/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "bp_race_insect",
+   "category": "icon",
+   "kit": "icons",
+   "file": "bp_race_insect/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-E2/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "bp_race_plant",
+   "category": "icon",
+   "kit": "icons",
+   "file": "bp_race_plant/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-E2/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "bp_race_spirit",
+   "category": "icon",
+   "kit": "icons",
+   "file": "bp_race_spirit/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-E2/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "bp_race_undead",
+   "category": "icon",
+   "kit": "icons",
+   "file": "bp_race_undead/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-E2/final.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "bp_star_1",
+   "category": "icon",
+   "kit": "icons",
+   "file": "bp_star_1/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-E2/final.png"
+   ],
+   "approved": false,
+   "status": "unused",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "bp_star_2",
+   "category": "icon",
+   "kit": "icons",
+   "file": "bp_star_2/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-E2/final.png"
+   ],
+   "approved": false,
+   "status": "unused",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "bp_star_3",
+   "category": "icon",
+   "kit": "icons",
+   "file": "bp_star_3/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-E2/final.png"
+   ],
+   "approved": false,
+   "status": "unused",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "bp_star_4",
+   "category": "icon",
+   "kit": "icons",
+   "file": "bp_star_4/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-E2/final.png"
+   ],
+   "approved": false,
+   "status": "unused",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "bp_star_5",
+   "category": "icon",
+   "kit": "icons",
+   "file": "bp_star_5/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-E2/final.png"
+   ],
+   "approved": false,
+   "status": "unused",
+   "mechanical_status": "pass"
+  },
+  {
+   "id": "bp_star_myth",
+   "category": "icon",
+   "kit": "icons",
+   "file": "bp_star_myth/final.png",
+   "px": [
+    256,
+    256
+   ],
+   "frame_px": [
+    256,
+    256
+   ],
+   "pivot": "center",
+   "slice": null,
+   "frames": 1,
+   "source_refs": [
+    "art/src/hd2d/p19e-icons/sheet-E2/final.png"
+   ],
+   "approved": false,
+   "status": "unused",
    "mechanical_status": "pass"
   }
  ]
