@@ -178,7 +178,7 @@ Các finding trên là review kỹ thuật; không sửa production code trong l
 
 ## 5. Roadmap và phụ thuộc
 
-### Tiến độ đã xác nhận —2026-10-12 (P10art cập nhật2026-10-21)
+### Tiến độ đã xác nhận — cập nhật 2026-11-27 (P02 đóng)
 
 Bảng tiến độ dự án: [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md).
 
@@ -189,7 +189,12 @@ Bảng tiến độ dự án: [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md).
 | P10 redraw — phạm vi art riêng | **CLOSED160/160 (100%art)**, chủ dự án duyệt2026-10-21 | [160-art closure](phases/P10-pet-model/P10-redraw-closure-160-20261021.md); gồm **56/56** pet4★–5★ |
 | Tích hợp atlas đã duyệt | Chưa nghiệm thu runtime | Routing theo species ID/hash, pivot/scale theo tier, playback và kiểm chứng battle ở P01/P02/P03/P05 |
 | P11 stats | Design CLOSED2026-10-12; catalog v2, layout gate PASS; runtime chưa kích hoạt | [P11 closure](phases/P11-stats/P11-closure.md); P13/P15/P16/P19 triển khai và kiểm chứng tiếp |
-| P12 world | Phase tiếp theo theo dependency; chưa có closure trong workspace | World graph/map/NPC/farm, dùng hướng HD-2D đã chốt |
+| P12 world | Đã đóng 2026-10-17 | [P12 closure checklist](phases/P12-world/P12-closure-checklist.md); 12 mục hoãn có phase sở hữu |
+| P13 skills | Design đã đóng 2026-10-20 | [P13 closure](phases/P13-skills/P13-closure.md); áp vào runtime từ v1.0.0 |
+| P01 world slice | **Đóng có nợ 2026-11-13** | [P01 closure](phases/P01-world/P01-closure.md); v1.0.0/v1.1.0 đã phát hành; nợ N07–N16 (đo hiệu năng, thiết bị thật, QA) |
+| P19 items | **Đã đóng 2026-11-26** | [P19 closure](phases/P19-items/P19-closure.md); test tự động + đối kháng; owner miễn chơi thử tay; **chưa push** |
+| P02 PvE | **Đã đóng 2026-11-27** | [P02 closure](phases/P02-pve/P02-closure.md); Phòng thủ, Hòa 50 lượt, thưởng theo cấp + hệ số đàn, 18 FX, icon trạng thái, kiểm sprite 160 loài; owner miễn chơi thử tay/đo iPhone (→ P05/N09); **chưa push**. Luật trận hiện hành + định hướng C1–C6: [combat-overview](../design/combat-overview.md) |
+| Phase kế tiếp | P14 trang bị (phụ thuộc P11, P13, P19, P02 đã đủ) | P19e đang mở rộng vật phẩm/trang bị (D36) làm đầu vào cho P14 |
 
 160atlas art được chọn khóa đường dẫn/SHA-256 trong
 [owner-atlas-selection-160.json](phases/P10-pet-model/redraw-kit/owner-atlas-selection-160.json). Historical152snapshot giữ nguyên.0147 cần profile contact-origin/scale đã duyệt; closureART-I01–06 giữ các gate runtime.
@@ -421,6 +426,8 @@ Không dùng phần nghiên cứu nguồn làm bằng chứng rằng mọi đề
 
 ### P02 — PvE auto: một pet đấu ba quái
 
+> **Trạng thái 2026-11-27: ĐÓNG** — [P02-closure.md](phases/P02-pve/P02-closure.md). Quyết định D01–D10 ở [P02-scope.md](phases/P02-pve/P02-scope.md) §4.1 (Phòng thủ −50%/+10% MP, thua khi pet đầu gục, Tự động nhớ sang trận sau, trần 50 lượt, thưởng theo cấp quái × hệ số đàn 1,0/1,3/1,6, đổi mục tiêu tự động, tặng đòn đầu khi chọn pet). Định hướng sau đóng C1–C6 (quái thường giữ đơn giản để farm; độ khó qua cấp map + boss/map đặc biệt ở P15; party 3 người mỗi người 1 pet ở P07): [combat-overview.md](../design/combat-overview.md).
+
 **Outcome:** Chạm quái vào trận PvE auto với pet đầu danh sách đối đầu 3 quái; đọc rõ từng actor/target, kết quả và trạng thái auto.
 
 - **P02-R01:** Command→skill/item→target→submit→resolution→next turn/result có state rõ; back/cancel/disabled/busy không gửi lệnh thừa. Auto PvE có chỉ báo, xử lý target chết và MP/item không đủ; quyền dừng/chuyển lệnh tay/capture cần chốt trong spec, không tự mở auto farm offline.
@@ -435,7 +442,7 @@ Không dùng phần nghiên cứu nguồn làm bằng chứng rằng mọi đề
 
 **Exit gate:** Chạm quái→auto pet đầu vs 3 quái, xử lý target đã chết/bị bắt và điều kiện kết thúc; chơi bằng UI thật đủ bốn kết quả; xem rõ hit/miss/heal/status trên wire thật; test duplicate request, stale turn, disconnect trước/sau ack và finishing blow. Không còn bug hướng/pivot ở bộ pet alpha.
 
-- **P02-R07:** Người chơi mang tối đa 3 pet, pet đầu ra trận solo; encounter sinh 3 quái với identity riêng, server quyết định loài/level theo map. Single/group target, chết/bắt/chạy và kết thúc trận phải xử lý nhiều quái; chọn loài/bố trí/đổi pet giữa trận là decision của phase, không tự bật cả 3 pet người chơi. Kế hoạch giữ/resume battle 1v1 cũ phải rõ.
+- **P02-R07:** Người chơi mang tối đa 3 pet, pet đầu ra trận solo; encounter sinh 2–3 quái **cùng loài, cùng cấp** (40%/60%), mỗi quái là một đơn vị A/B/C riêng; quái khác loài chỉ cho boss/sự kiện (P02-D01, owner 2026-11-18); server quyết định loài/level theo map. Single/group target, chết/bắt/chạy và kết thúc trận phải xử lý nhiều quái; chọn loài/bố trí/đổi pet giữa trận là decision của phase, không tự bật cả 3 pet người chơi. Kế hoạch giữ/resume battle 1v1 cũ phải rõ.
 
 - **P02-R08:** Combat trong cảnh HD-2D ở cả Low/Medium/High: đủ vùng lấy nét cho actor/target, rõ HP/status/hit/capture/result; chỉ giảm chi tiết phụ. Đo VFX trên mobile web và kiểm tra đổi cấu hình không làm sai playback hoặc gửi lệnh thừa; là phần bắt buộc của exit gate P02.
 
