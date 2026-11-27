@@ -164,6 +164,7 @@ Giữ dạng map `id → item`; mọi trường cũ giữ nguyên, trường m�
 ```
 
 - `chance_ppm`: phần triệu (số nguyên, tránh sai số float). Tất cả tỉ lệ bản vẽ **để 0** tới khi P20 chốt; P19 chỉ ship khung + test bằng bảng giả.
+- **Entry hạt vườn (G27, đã làm 2026-11-27):** `{ "garden_seed": {"window": 3}, "chance_ppm": 20000, "qty": [1,1], "foe_level_min": .., "foe_level_max": .. }` + khóa cấp bảng `garden_seed_max_per_battle` (2). Không dùng `item`/`rolls` ở entry này. Chi tiết ở `data/drops/README.md`.
 - `rolls`: `per_defeated_foe` (mỗi quái bị hạ quay một lần) hoặc `per_battle`.
 - Điều kiện tùy chọn: `foe_species`, `foe_level_min/max`, `result` (`win` mặc định; `capture` có/không rơi — [đề xuất] quái bị bắt **không** quay rơi, chỉ quái bị hạ).
 - Validator **chặn cứng** (server không khởi động): item trong bảng rơi không có `drop` trong `sources`; bất kỳ `blueprint` có `star = 5` hoặc `special = true`; bất kỳ entry cấp Tinh Thạch; item kind `exp_share/exp_boost/expansion/special_material/reroll/utility`.
@@ -265,7 +266,7 @@ Vì cả trận nằm trong state và lượt cuối là một giao dịch duy n
 | Rừng Sâu Lục Bảo (Lv5–10) | bản vẽ 1★ (có thể 2★) của loài ở map | như trên |
 | Map chưa mở (sa mạc, biển, Lv40+…) | bản vẽ 2★–4★, hạt/sâu, phòng bí mật: cường hoá trang bị 4★/5★ | Nội dung theo P15/P16/P14/P20 |
 
-Hạt giống/sâu (P16) cắm vào `garden_*` cùng engine khi P16 có catalog.
+**Hạt vườn (G27, 2026-11-27):** cả hai map có quái rơi hạt Căn Mạch Linh Viên 2%/quái, cấp cây ∈ [cấp quái−3, cấp quái], tối đa 2 hạt/trận, vào thẳng Kho hạt (không chiếm túi). Sâu vườn do vườn tự quản (bắt sâu), không rơi từ quái.
 
 ### 8.3. Chống khai thác drop
 
