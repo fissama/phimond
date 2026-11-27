@@ -50,47 +50,47 @@ Không copy vào apps/client/public, không sửa ui.json.
 
 ---
 
-## Lô 2 — Chỉnh khung pet bị nhảy chân / lún dưới bóng
+## Lô 2 — Căn chân 5 loài lún dưới bóng khi ra đòn
 
-**Chỉ gửi sau khi owner xem 8 bảng ảnh** (`Claude outputs/p02/sprites/sheet-01…08.png`) và gạch bớt những loài owner thấy *ổn* (ví dụ loài bay/lơ lửng nhún là chủ ý). Danh sách mặc định lấy từ `evidence/sprite-check-20261122.md`.
+**Claude đã duyệt 26 loài có cảnh báo (2026-11-27, theo uỷ quyền owner)** trên ảnh `Claude outputs/p02/sprites/review-26-part1.png`, `review-26-part2.png`:
 
-**Dán nguyên khối dưới đây cho Codex (sửa danh sách nếu owner gạch bớt):**
+- **Chấp nhận, không sửa (21 loài):** nhún/nhảy là chủ ý của động tác — loài bay/lơ lửng/nảy (0010 cá xương bơi, 0013 Ma Ảnh, 0042 Tiểu Ma Long, 0096 Nữ Yêu Minh Ưng, 0132 Sách Ma Pháp, 0152 Chim Ái Thần, 0021 Xương Rồng, 0024 Tinh Tinh Xanh, 0034 Bí Đỏ, 0135 Thằng Hề Hộp, 0011 Kẻ Đồ Tể), bước đi có nhịp nâng chân (0002, 0009, 0041, 0049), lệch ≤ 10 px nguồn (≈ 5 px trên màn: 0029, 0074, 0083, 0113), hoặc thứ thấp hơn bóng là hiệu ứng lửa/bụi chứ không phải chân (0153 khung 3, 0156 khung 3).
+- **Sửa (5 loài):** loài đứng trên đất, thân/chân tụt rõ dưới bóng khi đánh: 0012, 0026, 0028, 0044, 0045.
+
+**Dán nguyên khối dưới đây cho Codex:**
 
 ```text
-Việc: căn lại vị trí khung trong atlas pet đã duyệt để chân không nhảy khi đứng/đi và không lún dưới bóng khi ra đòn.
-Đây là CĂN KHUNG, KHÔNG vẽ lại: không đổi hình, màu, tư thế, tỷ lệ, số khung, thứ tự khung.
+Việc: căn lại vị trí khung trong atlas pet đã duyệt để chân không lún dưới bóng khi ra đòn.
+Đây là CĂN KHUNG, KHÔNG vẽ lại: không đổi hình, màu, tư thế, tỷ lệ, số khung, thứ tự khung, không dời ngang.
 
-Nguồn: đường dẫn candidate_path của từng loài trong
-.ai/plan/phases/P10-pet-model/redraw-kit/owner-atlas-selection-160.json (atlas 4 cột × 5 hàng, ô 281×281,
-hàng idle/move/attack/cast/down, mặt quay trái). Đối chiếu sha256 trước khi sửa.
+Nguồn: candidate_path của từng loài trong
+.ai/plan/phases/P10-pet-model/redraw-kit/owner-atlas-selection-160.json (atlas 1124×1405 = 4 cột × 5 hàng ô 281×281,
+hàng 0 idle, 1 move, 2 attack, 3 cast, 4 down; mặt quay trái). Đối chiếu sha256 trước khi sửa.
 
-Cách đo (giống client và tools/p02/check_battle_sprites.py): chân của một khung = khoảng trống dưới điểm alpha>40 thấp nhất
-trong ô. Điểm neo = chân thấp nhất của hàng idle (footPad). Bóng trong trận nằm đúng điểm neo.
+Cách đo (giống client và tools/p02/check_battle_sprites.py): chân của một khung = số px trống dưới điểm alpha>40
+thấp nhất trong ô. Điểm neo = chân NHỎ NHẤT của 4 khung hàng idle. Bóng trong trận nằm đúng điểm neo.
 
-Nhóm A — chân lún dưới bóng khi ra đòn (hàng attack/cast có chân thấp hơn điểm neo > 8 px):
-species_0011 (attack), 0012 (attack), 0026 (attack, cast), 0028 (attack), 0029 (cast), 0044 (attack),
-0045 (attack, cast), 0074 (cast), 0083 (cast), 0096 (cast), 0113 (cast), 0153 (attack), 0156 (cast).
-→ Dời nguyên khối khung đó LÊN theo trục dọc cho tới khi chân nằm đúng điểm neo (±2 px). Không dời ngang.
-   Nếu dời làm thân chạm mép trên ô: báo lại, KHÔNG thu nhỏ.
+Sửa đúng các hàng sau (dời nguyên khung LÊN theo trục dọc, số nguyên px, tới khi chân bằng điểm neo ±2 px;
+khung nào chân đã cao hơn điểm neo thì giữ nguyên):
+- species_0012 Xác Chết Nửa Người: hàng attack
+- species_0026 Gỗ Quỷ: hàng attack, hàng cast
+- species_0028 Thủy Linh: hàng attack
+- species_0044 Rồng Vuốt Xương: hàng attack
+- species_0045 Nham Long: hàng attack, hàng cast
+Nếu dời làm thân chạm mép trên ô thì dừng ở mức sát mép và ghi vào align.json, KHÔNG thu nhỏ.
+Giữ alpha đúng như nguồn, không resample, không làm mịn, không đụng các hàng khác.
 
-Nhóm B — chân nhảy trong hàng lặp idle/move (> 10 px giữa các khung):
-species_0002 (idle), 0009 (idle, move), 0010 (idle, move), 0011 (move), 0013 (move), 0021 (idle, move),
-0024 (idle, move), 0034 (idle), 0041 (idle, move), 0042 (idle), 0044 (move), 0045 (move), 0049 (idle),
-0096 (idle), 0132 (idle, move), 0135 (move), 0152 (move).
-→ Với loài đứng trên đất: dời từng khung theo trục dọc để chân các khung trong hàng lệch nhau ≤ 4 px
-   (lấy khung chân thấp nhất làm chuẩn). Với loài BAY/LƠ LỬNG (thân không chạm đất trong mọi khung, ví dụ sách, hồn,
-   dơi, chim đang bay): KHÔNG sửa, ghi lý do vào qa.json.
-
-Ràng buộc: giữ ô 281×281, kích thước atlas 1124×1405, alpha nhị phân như nguồn; chỉ tịnh tiến nguyên khung bằng số
-nguyên pixel; không resample, không làm mịn.
-
-Nộp cho mỗi loài: art/pets/redraws/batches/20261126-p02-align/<species_id>/attempt-01/
-- packed.png (atlas đã căn),
-- align.json {"source":..., "source_sha256":..., "shifts":{"idle":[dy,dy,dy,dy], "move":[...], ...}, "skipped_reason": "..."},
-- before-after.png (dải 20 khung trước/sau, kẻ đường neo đỏ).
-Sau khi xong chạy:
-  python3 tools/p02/check_battle_sprites.py --selection <file json tạm trỏ tới các packed.png mới> --out "Claude outputs/p02/sprites-align"
-và đính kèm kết quả. KHÔNG sửa owner-atlas-selection-160.json, KHÔNG xuất webp runtime.
+Nộp cho mỗi loài: art/pets/redraws/batches/20261127-p02-align/<species_id>/attempt-01/
+- packed.png (atlas đã căn, 1124×1405),
+- align.json {"source":"...","source_sha256":"...","anchor_px":n,"shifts":{"attack":[dy,dy,dy,dy],"cast":[...]},"notes":"..."}
+  (dy âm = dời lên),
+- before-after.png (hàng đã sửa, trước trên / sau dưới, kẻ đường neo đỏ).
+Kiểm lại: tạo file tạm art/pets/redraws/batches/20261127-p02-align/selection.json dạng
+{"species":{"species_0012":{"candidate_path":"art/pets/redraws/batches/20261127-p02-align/species_0012/attempt-01/packed.png","name":"..."}, ...}}
+rồi chạy
+  python3 tools/p02/check_battle_sprites.py --selection art/pets/redraws/batches/20261127-p02-align/selection.json --out "Claude outputs/p02/sprites-align"
+và báo kết quả (5 loài phải không còn cờ sink). Commit riêng gói art này.
+KHÔNG sửa owner-atlas-selection-160.json, KHÔNG xuất webp vào apps/client/public/pets.
 ```
 
-**Sau khi owner duyệt lô 2:** Claude cập nhật `owner-atlas-selection-160.json` (đường dẫn + sha256 mới), xuất lại webp cho các loài đang có trong runtime (`tools/build-web-assets/build_assets.py`), chạy lại kiểm sprite.
+**Sau khi nhận:** Claude duyệt, cập nhật `owner-atlas-selection-160.json` (đường dẫn + sha256 mới) cho 5 loài, xuất lại webp nếu loài có trong runtime, chạy lại kiểm sprite.
