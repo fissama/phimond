@@ -222,9 +222,10 @@ button:disabled { opacity: 0.45; cursor: default; }
 .battle .dmg img { height: 64px; }
 .float { position: absolute; font-weight: 800; font-size: 26px; color: #fff; text-shadow: 0 2px 4px #000; animation: rise 1s forwards; pointer-events: none; }
 .float.heal { color: #9be89a; }
-/* P02: trạng thái trên bảng đơn vị — icon 16 px, chưa có icon thì chữ nhỏ. */
+/* P02: trạng thái trên bảng đơn vị — icon 22 px, chưa có icon thì chữ nhỏ. */
 .battle .st { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; }
-.battle .st .st-ico { width: 16px; height: 16px; image-rendering: pixelated; }
+.battle .st .st-ico { width: 22px; height: 22px; image-rendering: pixelated; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.85)); }
+.battle .st .st-ico-n { display: inline-flex; align-items: center; gap: 1px; font-size: 11px; color: #bfe4ff; text-shadow: 0 1px 2px #000; }
 .battle .st .st-txt + .st-txt::before { content: '· '; opacity: 0.6; }
 .battle .unit-bars .st { justify-content: center; }
 /* P02-S02: chữ nổi không phải số máu (Hụt, trạng thái, buff, khiên, Phòng thủ). Nhỏ hơn số sát thương, màu theo loại. */

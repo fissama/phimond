@@ -302,7 +302,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
         )}
         <MiniBar kind="hp" v={u.hp} max={u.max_hp} label="HP" />
         <MiniBar kind="mp" v={u.mp} max={u.max_mp} label="MP" />
-        {(u.statuses.length > 0 || u.buffs.length > 0 || (u.shield?.amount ?? 0) > 0) && (
+        {(u.statuses.length > 0 || u.buffs.length > 0 || (u.shield?.amount ?? 0) > 0 || Boolean((u as unknown as { regen?: unknown }).regen)) && (
           <div class="st">
             {/* Trạng thái có icon đã vẽ thì hiện icon (tên ở tooltip), chưa có icon thì hiện chữ (P02, 2026-11-26). */}
             {u.statuses.map((s) => {
@@ -310,9 +310,20 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
               const icon = iconFor(STATUS_ICON[s.id] ?? `status_${s.id}`);
               return icon ? <img key={s.id} class="st-ico" src={icon} alt={name} title={`${name} · còn ${s.remaining} lượt`} /> : <span key={s.id} class="st-txt" title={`còn ${s.remaining} lượt`}>{name}</span>;
             })}
+            {(u.shield?.amount ?? 0) > 0 &&
+              (iconFor('status_shield') ? (
+                <span class="st-ico-n" title={`Khiên hấp thụ ${u.shield!.amount}`}>
+                  <img class="st-ico" src={iconFor('status_shield')!} alt="Khiên" />
+                  {u.shield!.amount}
+                </span>
+              ) : (
+                <span class="st-txt">Khiên {u.shield!.amount}</span>
+              ))}
+            {(u as unknown as { regen?: { heal: number } | null }).regen && iconFor('status_regen') && (
+              <img class="st-ico" src={iconFor('status_regen')!} alt="Hồi sinh lực" title={`Hồi ${(u as unknown as { regen: { heal: number } }).regen.heal} HP mỗi vòng`} />
+            )}
             {[
               ...u.buffs.map((b) => `${STAT_VI[b.stat] ?? b.stat} ${b.amount_bp > 0 ? '+' : ''}${Math.round(b.amount_bp / 100)}%`),
-              ...((u.shield?.amount ?? 0) > 0 ? [`Khiên ${u.shield!.amount}`] : []),
             ].map((t) => (
               <span key={t} class="st-txt">{t}</span>
             ))}
