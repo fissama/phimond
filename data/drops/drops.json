@@ -1,5 +1,20 @@
 {
-  "tables": {},
-  "maps": {},
+  "garden_seed_max_per_battle": 2,
+  "tables": {
+    "seeds_bia_rung": {
+      "entries": [
+        { "garden_seed": { "window": 3 }, "chance_ppm": 20000, "qty": [1, 1], "foe_level_min": 1, "foe_level_max": 5 }
+      ]
+    },
+    "seeds_rung_sau": {
+      "entries": [
+        { "garden_seed": { "window": 3 }, "chance_ppm": 20000, "qty": [1, 1], "foe_level_min": 5, "foe_level_max": 10 }
+      ]
+    }
+  },
+  "maps": {
+    "emerald_forest_main_woods": ["seeds_bia_rung"],
+    "emerald_forest_deep_woods": ["seeds_rung_sau"]
+  },
   "species": {}
 }

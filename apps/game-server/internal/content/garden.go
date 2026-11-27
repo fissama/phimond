@@ -142,6 +142,35 @@ type Garden struct {
 	potOrder   []string
 }
 
+// SeedCrops trả id cây hạt có thể rơi từ quái cấp level: unlock_level trong [level−window, level], theo thứ tự cây.
+// Cửa sổ rỗng thì dùng cây gần nhất bên dưới (không bao giờ vượt cấp quái); không có cây nào ≤ level thì rỗng.
+func (g *Garden) SeedCrops(level, window int) []string {
+	if g == nil || level < 1 {
+		return nil
+	}
+	var in []string
+	best, bestLv := "", 0
+	for _, id := range g.CropOrder {
+		lv := g.Crops[id].UnlockLevel
+		if lv > level {
+			continue
+		}
+		if lv >= level-window {
+			in = append(in, id)
+		}
+		if lv > bestLv {
+			best, bestLv = id, lv
+		}
+	}
+	if len(in) > 0 {
+		return in
+	}
+	if best != "" {
+		return []string{best}
+	}
+	return nil
+}
+
 // PestByDrop trả loài sâu có vật phẩm rơi id.
 func (g *Garden) PestByDrop(drop string) (GardenPest, bool) {
 	for _, p := range g.Rules.Pests {

@@ -7,12 +7,21 @@ import "fmt"
 
 // DropEntry: một khả năng rơi. ChancePPM: phần triệu (số nguyên). Qty: [min, max].
 type DropEntry struct {
-	Item        string   `json:"item"`
-	ChancePPM   int      `json:"chance_ppm"`
-	Qty         [2]int   `json:"qty"`
-	FoeSpecies  []string `json:"foe_species,omitempty"`
-	FoeLevelMin int      `json:"foe_level_min,omitempty"`
-	FoeLevelMax int      `json:"foe_level_max,omitempty"`
+	// Item: vật phẩm rơi vào túi. Để trống khi là entry hạt vườn (GardenSeed).
+	Item string `json:"item,omitempty"`
+	// GardenSeed: entry hạt giống Căn Mạch Linh Viên (G27): chọn đều một cây có unlock_level trong
+	// [cấp quái − Window, cấp quái]; hạt vào thẳng kho hạt của vườn, không chiếm túi.
+	GardenSeed  *GardenSeedDrop `json:"garden_seed,omitempty"`
+	ChancePPM   int             `json:"chance_ppm"`
+	Qty         [2]int          `json:"qty"`
+	FoeSpecies  []string        `json:"foe_species,omitempty"`
+	FoeLevelMin int             `json:"foe_level_min,omitempty"`
+	FoeLevelMax int             `json:"foe_level_max,omitempty"`
+}
+
+// GardenSeedDrop: tham số entry hạt vườn. Window ≥ 0 là số cấp thấp hơn cấp quái vẫn được rơi.
+type GardenSeedDrop struct {
+	Window int `json:"window"`
 }
 
 // DropTable: các entry, quay cho mỗi quái bị hạ.
@@ -25,6 +34,8 @@ type Drops struct {
 	Tables  map[string]DropTable `json:"tables"`
 	Maps    map[string][]string  `json:"maps"`
 	Species map[string][]string  `json:"species"`
+	// GardenSeedMax: trần số hạt vườn rơi trong một trận (bắt buộc ≥ 1 khi có entry garden_seed).
+	GardenSeedMax int `json:"garden_seed_max_per_battle,omitempty"`
 }
 
 // Kind không bao giờ được rơi từ quái.
@@ -33,19 +44,25 @@ var undroppableKinds = []string{"heal", "mp", "capture", "breeding", "blessing",
 func (c *Catalog) validateDrops() error {
 	for tid, t := range c.Drops.Tables {
 		for i, en := range t.Entries {
-			it, ok := c.Items[en.Item]
 			where := fmt.Sprintf("bảng rơi %s[%d]", tid, i)
-			if !ok {
-				return fmt.Errorf("%s: vật phẩm %q không có", where, en.Item)
-			}
-			if !it.HasSource("drop") || contains(undroppableKinds, it.Kind) {
-				return fmt.Errorf("%s: %s không được rơi từ quái", where, en.Item)
-			}
-			if it.IsHighBlueprint() {
-				return fmt.Errorf("%s: bản vẽ 5★/thần thú không được rơi từ quái (D23/D30)", where)
-			}
 			if en.ChancePPM < 0 || en.ChancePPM > 1_000_000 || en.Qty[0] < 1 || en.Qty[1] < en.Qty[0] {
 				return fmt.Errorf("%s: tỉ lệ/số lượng không hợp lệ", where)
+			}
+			if en.GardenSeed != nil {
+				if err := c.validateSeedDrop(where, en); err != nil {
+					return err
+				}
+			} else {
+				it, ok := c.Items[en.Item]
+				if !ok {
+					return fmt.Errorf("%s: vật phẩm %q không có", where, en.Item)
+				}
+				if !it.HasSource("drop") || contains(undroppableKinds, it.Kind) {
+					return fmt.Errorf("%s: %s không được rơi từ quái", where, en.Item)
+				}
+				if it.IsHighBlueprint() {
+					return fmt.Errorf("%s: bản vẽ 5★/thần thú không được rơi từ quái (D23/D30)", where)
+				}
 			}
 			for _, s := range en.FoeSpecies {
 				if _, ok := c.Species[s]; !ok {
@@ -72,6 +89,31 @@ func (c *Catalog) validateDrops() error {
 			if _, ok := c.Drops.Tables[id]; !ok {
 				return fmt.Errorf("bảng rơi: loài %s trỏ bảng lạ %q", s, id)
 			}
+		}
+	}
+	return nil
+}
+
+// validateSeedDrop kiểm entry hạt vườn: window, khoảng cấp quái hữu hạn, mọi cấp trong khoảng đều có cây, có trần mỗi trận.
+func (c *Catalog) validateSeedDrop(where string, en DropEntry) error {
+	if en.Item != "" {
+		return fmt.Errorf("%s: entry garden_seed không được kèm item", where)
+	}
+	if c.Garden == nil {
+		return fmt.Errorf("%s: có hạt vườn nhưng data/garden chưa có", where)
+	}
+	if en.GardenSeed.Window < 0 || en.GardenSeed.Window > 100 {
+		return fmt.Errorf("%s: garden_seed.window phải trong 0–100", where)
+	}
+	if en.FoeLevelMin < 1 || en.FoeLevelMax < en.FoeLevelMin {
+		return fmt.Errorf("%s: garden_seed cần foe_level_min ≥ 1 và foe_level_max ≥ foe_level_min", where)
+	}
+	if c.Drops.GardenSeedMax < 1 {
+		return fmt.Errorf("%s: thiếu garden_seed_max_per_battle (≥ 1)", where)
+	}
+	for l := en.FoeLevelMin; l <= en.FoeLevelMax; l++ {
+		if len(c.Garden.SeedCrops(l, en.GardenSeed.Window)) == 0 {
+			return fmt.Errorf("%s: quái cấp %d không có cây vườn nào để rơi", where, l)
 		}
 	}
 	return nil

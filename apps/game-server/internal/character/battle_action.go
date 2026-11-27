@@ -245,7 +245,8 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 			for _, x := range fx {
 				emit(x)
 			}
-			if drops := e.rollDrops(c, b, foes); len(drops) > 0 {
+			drops, seeds := e.rollDrops(c, b, foes)
+			if len(drops) > 0 {
 				emit(event("item_gain", e.itemList(drops)))
 				got, err := e.deliverItems(c, drops, mail.KindOverflow, "", "")
 				if err != nil {
@@ -254,6 +255,9 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 				for _, x := range got {
 					emit(x)
 				}
+			}
+			for _, x := range e.applySeedDrops(c, seeds) {
+				emit(x)
 			}
 			if b.Result == "win" {
 				e.progress(c, "battle_win", enemy.SpeciesID)

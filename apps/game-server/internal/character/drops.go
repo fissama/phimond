@@ -1,15 +1,22 @@
 package character
 
-import "phimond/server/internal/battle"
+import (
+	"fmt"
+
+	"phimond/server/internal/battle"
+)
 
 // rollDrops quay bảng rơi cho mỗi quái bị hạ (HP ≤ 0) bằng RNG của trận (đã lưu, không lộ ra client),
 // nên gửi lại lượt cuối hay ngắt mạng không quay lại được. Đấu trường và quái bị bắt không rơi.
-func (e *Engine) rollDrops(c *Character, b *Battle, foes []*battle.Unit) map[string]int {
+// Trả đồ vào túi (item → số lượng) và hạt vườn (crop → số lượng, đã tính trần mỗi trận; xem applySeedDrops).
+func (e *Engine) rollDrops(c *Character, b *Battle, foes []*battle.Unit) (map[string]int, map[string]int) {
 	if b.Arena {
-		return nil
+		return nil, nil
 	}
 	d := e.Data.Drops
 	out := map[string]int{}
+	seeds := map[string]int{}
+	seedTotal := 0
 	for _, u := range foes {
 		if u.HP > 0 {
 			continue
@@ -25,6 +32,9 @@ func (e *Engine) rollDrops(c *Character, b *Battle, foes []*battle.Unit) map[str
 					(en.FoeLevelMin > 0 && level < en.FoeLevelMin) || (en.FoeLevelMax > 0 && level > en.FoeLevelMax) {
 					continue
 				}
+				if en.GardenSeed != nil && b.Result == "capture" {
+					continue
+				}
 				if b.RNG.Int(1_000_000) >= en.ChancePPM {
 					continue
 				}
@@ -32,12 +42,53 @@ func (e *Engine) rollDrops(c *Character, b *Battle, foes []*battle.Unit) map[str
 				if en.Qty[1] > en.Qty[0] {
 					n += b.RNG.Int(en.Qty[1] - en.Qty[0] + 1)
 				}
-				out[en.Item] += n
+				if en.GardenSeed == nil {
+					out[en.Item] += n
+					continue
+				}
+				// Hạt vườn: luôn quay đủ RNG để dòng RNG của trận không phụ thuộc vào việc đã có vườn hay chưa.
+				crops := e.Data.Garden.SeedCrops(level, en.GardenSeed.Window)
+				if len(crops) == 0 {
+					continue
+				}
+				crop := crops[b.RNG.Int(len(crops))]
+				if c.Garden == nil || seedTotal >= d.GardenSeedMax {
+					continue
+				}
+				n = min(n, d.GardenSeedMax-seedTotal)
+				seeds[crop] += n
+				seedTotal += n
 			}
 		}
 	}
 	if len(out) == 0 {
+		out = nil
+	}
+	if len(seeds) == 0 {
+		seeds = nil
+	}
+	return out, seeds
+}
+
+// applySeedDrops cộng hạt rơi thẳng vào kho hạt của vườn (không qua túi, không gửi thư); kho đầy thì cắt ở stack_max.
+func (e *Engine) applySeedDrops(c *Character, seeds map[string]int) []Event {
+	g := e.Data.Garden
+	if c.Garden == nil || g == nil || len(seeds) == 0 {
 		return nil
 	}
-	return out
+	c.Garden.normalize()
+	var ev []Event
+	for _, id := range sortedKeys(seeds) {
+		cr, ok := g.Crops[id]
+		if !ok {
+			continue
+		}
+		n := min(seeds[id], g.Rules.StackMax-c.Garden.Seeds[id])
+		if n < 1 {
+			continue
+		}
+		c.Garden.Seeds[id] += n
+		ev = append(ev, event("item_gain", fmt.Sprintf("Hạt %s ×%d", cr.Name, n)))
+	}
+	return ev
 }
