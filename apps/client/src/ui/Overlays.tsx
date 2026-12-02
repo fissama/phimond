@@ -269,7 +269,7 @@ function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
           const canDrop = it ? it.discardable !== false : true;
           return (
             <div class={`item rarity-${rarity}`} key={id} data-testid={`bag-${id}`}>
-              <span class="slot">{iconFor(id) && <img class="icon" src={iconFor(id)!} alt="" />}</span>
+              <span class="slot">{itemIcon(world, id) && <img class="icon" src={itemIcon(world, id)!} alt="" />}</span>
               <div class="grow">
                 <b>{it ? world.content.itemName(id) : 'Vật phẩm cũ'}</b> <span class="muted">×{n}</span>
                 <span class={`rarity-tag r${rarity}`}>{RARITY_VI[rarity] ?? ''}</span>
@@ -326,6 +326,9 @@ function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
   );
 }
 
+/** Icon vật phẩm: theo trường icon của catalog (160 bản vẽ dùng chung 8 icon tộc), rồi theo id. */
+const itemIcon = (world: GameWorld, id: string) => iconFor((itemDef(world, id) as { icon?: string } | undefined)?.icon ?? id) ?? iconFor(id);
+
 const effectLabel = (kind: string, m: number) =>
   kind === 'exp_share' ? 'Chia EXP' : kind === 'exp_boost' ? `Nhân ${m} EXP` : kind === 'gold_boost' ? `Thêm ${m - 100}% vàng` : kind === 'drop_boost' ? `Thêm ${m - 100}% rơi đồ` : kind;
 
@@ -356,7 +359,7 @@ function CrystalShop({ world, ch }: { world: GameWorld; ch: Character }) {
         {stock.length === 0 && <p class="muted">Tiệm chưa mở.</p>}
         {stock.map(({ item, price, daily_limit }) => (
           <div class={`item rarity-${itemDef(world, item)?.rarity ?? 1}`} key={item}>
-            {iconFor(item) && <img class="icon" src={iconFor(item)!} alt="" />}
+            {itemIcon(world, item) && <img class="icon" src={itemIcon(world, item)!} alt="" />}
             <div class="grow">
               {world.content.itemName(item)}
               <div class="muted">
@@ -722,7 +725,7 @@ function Shop({ world, ch, npcId }: { world: GameWorld; ch: Character; npcId: st
       {mode === 'buy' &&
         stock.map(({ item, price }) => (
           <div class="item" key={item}>
-            {iconFor(item) && <img class="icon" src={iconFor(item)!} alt="" />}
+            {itemIcon(world, item) && <img class="icon" src={itemIcon(world, item)!} alt="" />}
             <div class="grow">
               {world.content.itemName(item)}
               <div class="muted">
@@ -744,7 +747,7 @@ function Shop({ world, ch, npcId }: { world: GameWorld; ch: Character; npcId: st
           const sp = itemDef(world, id)?.sell_price ?? 0;
           return (
             <div class="item" key={id}>
-              {iconFor(id) && <img class="icon" src={iconFor(id)!} alt="" />}
+              {itemIcon(world, id) && <img class="icon" src={itemIcon(world, id)!} alt="" />}
               <div class="grow">
                 {world.content.itemName(id)} <span class="muted">×{n}</span>
                 <div class="muted">Bán lại {sp} vàng/món</div>

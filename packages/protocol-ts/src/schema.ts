@@ -281,6 +281,8 @@ export const ItemDef = z
     sell_price: z.number().optional().default(0),
     discardable: z.boolean().optional().default(true),
     use: z.object({ contexts: list(z.string()), effect: z.object({ type: z.string() }).passthrough() }).passthrough().nullable().optional().default(null),
+    /** P19e: icon dùng chung (bản vẽ theo tộc); trống = id. */
+    icon: z.string().optional(),
     /** P19e: phù bắt theo sao/tộc (multiplier_pct 100 = ×1). */
     capture: z.object({ multiplier_pct: z.number(), max_star: z.number().optional(), only_star: z.number().optional(), race: z.string().optional() }).passthrough().nullable().optional().default(null),
   })
