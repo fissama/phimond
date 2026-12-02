@@ -248,3 +248,7 @@ Prompt vẽ icon: `P19e-icon-prompts.md`.
 **Kiểm chứng (container, MariaDB 10.11):** `go test -race ./...` đạt (gồm bộ MySQL/WebSocket); 10 test mới `e1_items_test.go`; client typecheck + 61 vitest + build đạt; Playwright chơi thử 13 bước đạt (nút Dùng theo trạng thái, Hộp Quà, Rương 3★, Kim Tiền Phù, từ chối Phù Hồi Thành người mới, menu chọn phù khóa phù sai tộc, thuốc giải khóa khi không có trạng thái, hồi sinh không có trong trận, Rương 4★ 1/ngày, túi 390×844 không tràn, nhật ký tiếng Việt). **Chưa** chạy `sh tools/check.sh`/`npm run e2e` trên máy owner, chưa MySQL 8/Aiven.
 
 **Còn lại:** E2 (160 bản vẽ), E3 (nguyên liệu rèn + đá cường hoá), E4 = phase P14 (trang bị).
+
+## 11. Đợt E2, E3 — đã làm 2026-12-02
+
+Xem `P19e-closure.md`. Bản vẽ và nguyên liệu/đá ở trong catalog với tỉ lệ rơi 0; dùng được khi P20/P14 mở.
