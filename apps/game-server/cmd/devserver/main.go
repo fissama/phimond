@@ -56,7 +56,13 @@ func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 	log.Println("DEVSERVER: kho dữ liệu trong bộ nhớ, không dùng cho sản xuất")
-	if err = transport.Run(ctx, transport.New(devstore.New(), character.NewEngine(catalog)), addr); err != nil {
+	store := devstore.New()
+	// Chỉ dev/e2e: GAME_DEV_GRANT_ADDR mở cổng riêng nhận POST /grant {character_id, gold, crystals, items} và gửi
+	// một thư quản trị (test nhận thư như người chơi). Không có trong server thật.
+	if g := os.Getenv("GAME_DEV_GRANT_ADDR"); g != "" {
+		go serveGrant(g, store)
+	}
+	if err = transport.Run(ctx, transport.New(store, character.NewEngine(catalog)), addr); err != nil {
 		log.Fatal(err)
 	}
 }
