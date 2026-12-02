@@ -10,6 +10,11 @@ import (
 // nên gửi lại lượt cuối hay ngắt mạng không quay lại được. Đấu trường và quái bị bắt không rơi.
 // Trả đồ vào túi (item → số lượng) và hạt vườn (crop → số lượng, đã tính trần mỗi trận; xem applySeedDrops).
 func (e *Engine) rollDrops(c *Character, b *Battle, foes []*battle.Unit) (map[string]int, map[string]int) {
+	return e.rollDropsBoost(c, b, foes, 100)
+}
+
+// rollDropsBoost: như rollDrops, tỉ lệ đồ rơi (trừ hạt vườn) nhân dropPct/100 (Phúc Duyên Phù), trần 100%.
+func (e *Engine) rollDropsBoost(c *Character, b *Battle, foes []*battle.Unit, dropPct int) (map[string]int, map[string]int) {
 	if b.Arena {
 		return nil, nil
 	}
@@ -35,7 +40,11 @@ func (e *Engine) rollDrops(c *Character, b *Battle, foes []*battle.Unit) (map[st
 				if en.GardenSeed != nil && b.Result == "capture" {
 					continue
 				}
-				if b.RNG.Int(1_000_000) >= en.ChancePPM {
+				chance := en.ChancePPM
+				if en.GardenSeed == nil && dropPct > 100 {
+					chance = min(1_000_000, chance*dropPct/100)
+				}
+				if b.RNG.Int(1_000_000) >= chance {
 					continue
 				}
 				n := en.Qty[0]

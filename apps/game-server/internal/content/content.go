@@ -238,6 +238,8 @@ type Item struct {
 	Use         *ItemUse `json:"use,omitempty"`
 	Sources     []string `json:"sources,omitempty"`
 	Ref         *ItemRef `json:"ref,omitempty"`
+	// Capture: luật phù bắt (P19e); chỉ cho kind capture.
+	Capture *CaptureSpec `json:"capture,omitempty"`
 }
 type Recipe struct {
 	ID             string `json:"id"`

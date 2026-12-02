@@ -58,12 +58,28 @@ func (e *Engine) shopNear(c *Character, npcID string) (content.NPC, content.Shop
 }
 
 func stockPrice(s content.Shop, id string) (int, bool) {
+	en, ok := stockEntry(s, id)
+	return en.Price, ok
+}
+
+func stockEntry(s content.Shop, id string) (content.ShopEntry, bool) {
 	for _, en := range s.Stock {
 		if en.Item == id {
-			return en.Price, true
+			return en, true
 		}
 	}
-	return 0, false
+	return content.ShopEntry{}, false
+}
+
+// checkDaily: món có giới hạn ngày (P19e) — từ chối nếu mua vượt phần còn lại hôm nay.
+func (e *Engine) checkDaily(c *Character, en content.ShopEntry, it content.Item, qty int) error {
+	if left := e.dailyLeft(c, en); left >= 0 && qty > left {
+		if left == 0 {
+			return fmt.Errorf("Hôm nay đã mua đủ %s (tối đa %d mỗi ngày)", it.Name, en.DailyLimit)
+		}
+		return fmt.Errorf("Hôm nay chỉ còn mua được %d %s", left, it.Name)
+	}
+	return nil
 }
 
 // shopBuy: mua ở quầy NPC (vàng). Kiểm còn ô trước khi trừ tiền; thiếu ô thì từ chối cả lệnh.
@@ -79,9 +95,13 @@ func (e *Engine) shopBuy(c *Character, d Intent) ([]Event, error) {
 	if !ok || d.Quantity < 1 || d.Quantity > 99 {
 		return nil, fmt.Errorf("Vật phẩm hoặc số lượng không hợp lệ")
 	}
-	price, ok := stockPrice(s, it.ID)
+	en, ok := stockEntry(s, it.ID)
 	if !ok {
 		return nil, fmt.Errorf("NPC này không bán %s", it.Name)
+	}
+	price := en.Price
+	if err := e.checkDaily(c, en, it, d.Quantity); err != nil {
+		return nil, err
 	}
 	cost := price * d.Quantity
 	if c.Gold < cost {
@@ -91,6 +111,9 @@ func (e *Engine) shopBuy(c *Character, d Intent) ([]Event, error) {
 		return nil, errBagFull(need)
 	}
 	c.Gold -= cost
+	if en.DailyLimit > 0 {
+		e.addDaily(c, it.ID, d.Quantity)
+	}
 	inventory.Add(c.Inventory, map[string]int{it.ID: d.Quantity})
 	return []Event{event("item_gain", fmt.Sprintf("%s ×%d", it.Name, d.Quantity)), currencyEvent("gold", -cost, "shop.buy", it.ID, c.Gold, fmt.Sprintf("Spent %d gold", cost))}, nil
 }
@@ -105,9 +128,13 @@ func (e *Engine) crystalBuy(c *Character, d Intent) ([]Event, error) {
 	if !ok || d.Quantity < 1 || d.Quantity > 99 {
 		return nil, fmt.Errorf("Vật phẩm hoặc số lượng không hợp lệ")
 	}
-	price, ok := stockPrice(s, it.ID)
+	en, ok := stockEntry(s, it.ID)
 	if !ok {
 		return nil, fmt.Errorf("Quầy Tinh Thạch không bán %s", it.Name)
+	}
+	price := en.Price
+	if err := e.checkDaily(c, en, it, d.Quantity); err != nil {
+		return nil, err
 	}
 	cost := price * d.Quantity
 	if c.Crystals < cost {
@@ -117,6 +144,9 @@ func (e *Engine) crystalBuy(c *Character, d Intent) ([]Event, error) {
 		return nil, errBagFull(need)
 	}
 	c.Crystals -= cost
+	if en.DailyLimit > 0 {
+		e.addDaily(c, it.ID, d.Quantity)
+	}
 	inventory.Add(c.Inventory, map[string]int{it.ID: d.Quantity})
 	return []Event{event("item_gain", fmt.Sprintf("%s ×%d", it.Name, d.Quantity)), currencyEvent("crystals", -cost, "shop.crystal", it.ID, c.Crystals, fmt.Sprintf("Đã dùng %d Tinh Thạch", cost))}, nil
 }

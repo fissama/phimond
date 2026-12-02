@@ -96,11 +96,16 @@ func (e *Engine) breed(c *Character, d Intent) ([]Event, error) {
 // the given HP / trainer level, factoring in status bonus and star penalty.
 // Moved verbatim from internal/game/breeding.go.
 func (e *Engine) CaptureChance(p *pet.Pet, hp, maxHP, trainerLevel int) float64 {
+	return e.CaptureChanceWith(p, hp, maxHP, trainerLevel, 1)
+}
+
+// CaptureChanceWith: như CaptureChance, nhân thêm hệ số của phù (P19e) trước khi áp trần.
+func (e *Engine) CaptureChanceWith(p *pet.Pet, hp, maxHP, trainerLevel int, mult float64) float64 {
 	if hp <= 0 || maxHP <= 0 || !e.Data.Species[p.SpeciesID].Catchable {
 		return 0
 	}
 	r := e.Data.Rules
 	base := e.Data.Species[p.SpeciesID].CaptureRate
 	level := math.Min(1.2, math.Max(.4, 1+float64(trainerLevel-p.Level)*.02))
-	return math.Min(r.CaptureCap, base*(1+(1-float64(hp)/float64(maxHP))*r.CaptureHPScale)*level/float64(p.Star))
+	return math.Min(r.CaptureCap, base*(1+(1-float64(hp)/float64(maxHP))*r.CaptureHPScale)*level/float64(p.Star)*mult)
 }

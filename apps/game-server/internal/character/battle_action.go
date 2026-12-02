@@ -36,6 +36,7 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 		}
 	}
 	item := content.Item{}
+	seal := content.Item{}
 	var skill content.Skill
 	rank := 1
 	switch d.Choice {
@@ -71,20 +72,24 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 			return nil, battleErr("invalid_target", "Kỹ năng không có mục tiêu phù hợp")
 		}
 	case "capture":
-		if b.Arena || !e.Data.Species[enemy.SpeciesID].Catchable {
-			return nil, battleErr("cannot_capture", "Không thể bắt mục tiêu này")
-		}
 		if chosen != nil && chosen.Side == "enemy" {
 			enemy = chosen
 		}
-		if c.Inventory["capture_seal"] < 1 {
-			return nil, battleErr("no_seal", "Hết Phù Ấn")
+		if b.Arena || !e.Data.Species[enemy.SpeciesID].Catchable {
+			return nil, battleErr("cannot_capture", "Không thể bắt mục tiêu này")
+		}
+		var err error
+		if seal, err = e.captureSeal(c, d.ItemID, enemy.Pet); err != nil {
+			return nil, err
 		}
 	case "item":
 		var ok bool
 		item, ok = e.Data.Items[d.ItemID]
-		if !ok || (item.Kind != "heal" && item.Kind != "mp") || c.Inventory[item.ID] < 1 {
+		if !ok || c.Inventory[item.ID] < 1 {
 			return nil, battleErr("item_unavailable", "Không có vật phẩm dùng được")
+		}
+		if err := e.battleItemUsable(item, player); err != nil {
+			return nil, err
 		}
 	case "flee", "defend":
 	default:
@@ -151,12 +156,16 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 		}
 		switch d.Choice {
 		case "capture":
-			c.Inventory["capture_seal"]--
-			chance := e.CaptureChance(enemy.Pet, enemy.HP, enemy.MaxHP, c.Level)
+			c.Inventory[seal.ID]--
+			chance := e.CaptureChanceWith(enemy.Pet, enemy.HP, enemy.MaxHP, c.Level, sealMultiplier(seal))
 			if len(enemy.Statuses) > 0 {
 				chance = math.Min(e.Data.Rules.CaptureCap, chance+e.Data.Rules.CaptureStatusBonus)
 			}
-			emit(event("item_spend", "Used one binding seal"))
+			if seal.ID == "capture_seal" {
+				emit(event("item_spend", "Used one binding seal"))
+			} else {
+				emit(event("item_spend", "Used "+seal.Name))
+			}
 			if b.RNG.Float() < chance {
 				p := enemy.Pet
 				// Bắt được: tạo hồ sơ tăng trưởng mới theo xác suất P11, thưởng kế thừa 0, không có kỹ năng.
@@ -177,11 +186,7 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 			}
 		case "item":
 			c.Inventory[item.ID]--
-			if item.Kind == "heal" {
-				u.HP = min(u.MaxHP, u.HP+item.Power)
-			} else {
-				u.MP = min(u.MaxMP, u.MP+item.Power)
-			}
+			e.applyBattleItem(item, u)
 			emit(event("item_spend", "Used "+item.Name))
 		case "flee":
 			b.Result = "flee"
@@ -225,6 +230,9 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 		b.Phase = "FINISHED"
 		if b.Result == "win" || b.Result == "capture" {
 			xp, gold := e.battleReward(foes)
+			// P19e: Kim Tiền Phù / Phúc Duyên Phù — đọc trước khi battleExpBonus dọn hiệu ứng đã hết.
+			gold = gold * e.boostPct(c, EffectGoldBoost, b.StartedMS) / 100
+			dropPct := e.boostPct(c, EffectDropBoost, b.StartedMS)
 			// P19c: nhân EXP áp cho mọi pet nhận EXP; chia EXP: 2 pet dự bị nhận 100% (D33), trainer và vàng không nhân.
 			share, mult, fx := e.battleExpBonus(c, b.StartedMS)
 			e.petXP(p, xp*mult)
@@ -245,7 +253,7 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 			for _, x := range fx {
 				emit(x)
 			}
-			drops, seeds := e.rollDrops(c, b, foes)
+			drops, seeds := e.rollDropsBoost(c, b, foes, dropPct)
 			if len(drops) > 0 {
 				emit(event("item_gain", e.itemList(drops)))
 				got, err := e.deliverItems(c, drops, mail.KindOverflow, "", "")

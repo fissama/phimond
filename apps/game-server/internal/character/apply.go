@@ -243,32 +243,7 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 	case "item.discard":
 		return e.itemDiscard(c, d)
 	case "item.use":
-		// Dùng thuốc ngoài trận cho linh thú (mặc định linh thú đang theo).
-		it, ok := e.Data.Items[d.ItemID]
-		if ok && it.Kind != "heal" && it.Kind != "mp" {
-			return e.useEffectItem(c, it)
-		}
-		if !ok || c.Inventory[it.ID] < 1 {
-			return nil, fmt.Errorf("Không dùng được vật phẩm này")
-		}
-		id := d.PetID
-		if id == "" {
-			id = c.ActivePetID
-		}
-		p, err := findPet(c, id)
-		if err != nil {
-			return nil, err
-		}
-		if (it.Kind == "heal" && p.HP >= p.MaxHP) || (it.Kind == "mp" && p.MP >= p.MaxMP) {
-			return nil, fmt.Errorf("%s đang đầy", p.Name)
-		}
-		c.Inventory[it.ID]--
-		if it.Kind == "heal" {
-			p.HP = min(p.MaxHP, p.HP+it.Power)
-		} else {
-			p.MP = min(p.MaxMP, p.MP+it.Power)
-		}
-		return []Event{event("item_spend", "Used "+it.Name)}, nil
+		return e.itemUse(c, d)
 	case "quest.accept":
 		if err := e.near(c, "quest"); err != nil {
 			return nil, err

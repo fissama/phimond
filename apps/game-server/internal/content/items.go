@@ -10,7 +10,7 @@ import (
 
 // Kind cũ giữ nguyên chuỗi (client đang kiểm heal/mp).
 var itemKinds = []string{
-	"heal", "mp", "capture", "breeding", "blessing",
+	"heal", "mp", "cure", "revive", "capture", "breeding", "blessing",
 	"special_material", "reroll", "blueprint", "exp_share", "exp_boost",
 	"expansion", "utility", "equip_enhance", "garden_seed", "garden_bug", "quest",
 }
@@ -23,15 +23,49 @@ const (
 	BindingTradable = "tradable_p08" // P08 quyết có mở giao dịch hay không
 )
 
-// ItemEffect mô tả tác dụng khi dùng. Type: heal_hp, restore_mp, timed_exp_share, timed_exp_boost,
-// expand_bag, expand_pet_storage, learn_blueprint, utility.
+// ItemEffect mô tả tác dụng khi dùng (xem effectTypes).
 type ItemEffect struct {
 	Type       string `json:"type"`
 	Amount     int    `json:"amount,omitempty"`
 	DurationMS int64  `json:"duration_ms,omitempty"`
 	Multiplier int    `json:"multiplier,omitempty"`
 	Slots      int    `json:"slots,omitempty"`
+	// P19e: hồi theo % tối đa (cộng thêm Amount nếu có); Cure: nhóm trạng thái xấu được gỡ
+	// (control, restraint, debuff, dot); Star: sao pet của Rương Linh Thú; Contents/Gold: đồ trong Hộp Quà.
+	Pct      int            `json:"pct,omitempty"`
+	Cure     []string       `json:"cure,omitempty"`
+	Star     int            `json:"star,omitempty"`
+	Contents map[string]int `json:"contents,omitempty"`
+	Gold     int            `json:"gold,omitempty"`
 }
+
+// CaptureSpec: luật của một loại phù bắt (P19e, D36-7). Không khai báo = phù thường ×1, mọi sao.
+// MultiplierPct nhân tỉ lệ bắt (100 = ×1). MaxStar/OnlyStar/Race giới hạn quái dùng được.
+type CaptureSpec struct {
+	MultiplierPct int    `json:"multiplier_pct"`
+	MaxStar       int    `json:"max_star,omitempty"`
+	OnlyStar      int    `json:"only_star,omitempty"`
+	Race          string `json:"race,omitempty"`
+}
+
+// Allows báo phù có dùng được cho quái (sao, tộc) không.
+func (cs *CaptureSpec) Allows(star int, race string) bool {
+	if cs == nil {
+		return true
+	}
+	return (cs.MaxStar == 0 || star <= cs.MaxStar) && (cs.OnlyStar == 0 || star == cs.OnlyStar) && (cs.Race == "" || race == cs.Race)
+}
+
+// effectTypes: tác dụng hợp lệ và ngữ cảnh được phép.
+var effectTypes = map[string][]string{
+	"heal_hp": {"field", "battle"}, "restore_mp": {"field", "battle"}, "cure": {"battle"}, "revive": {"field"},
+	"timed_exp_share": {"field"}, "timed_exp_boost": {"field"}, "timed_gold_boost": {"field"}, "timed_drop_boost": {"field"},
+	"expand_bag": {"field"}, "expand_pet_storage": {"field"}, "learn_blueprint": {"field"},
+	"return_town": {"field"}, "teleport": {"field"}, "open_box": {"field"}, "pet_chest": {"field"}, "utility": {"field"},
+}
+
+// cureKinds: nhóm trạng thái xấu có thể gỡ (khớp statuses.json kind).
+var cureKinds = []string{"control", "restraint", "debuff", "dot"}
 
 // ItemUse: nơi dùng được (field, battle) và tác dụng.
 type ItemUse struct {
@@ -56,6 +90,8 @@ type kindDefault struct {
 var kindDefaults = map[string]kindDefault{
 	"heal":             {99, BindingTradable, []string{"shop", "quest", "event", "admin"}},
 	"mp":               {99, BindingTradable, []string{"shop", "quest", "event", "admin"}},
+	"cure":             {99, BindingTradable, []string{"shop", "quest", "event", "admin"}},
+	"revive":           {99, BindingTradable, []string{"shop", "quest", "event", "admin"}},
 	"capture":          {99, BindingTradable, []string{"shop", "quest", "event", "admin"}},
 	"breeding":         {999, BindingTradable, []string{"shop", "quest", "event", "admin"}},
 	"blessing":         {999, BindingTradable, []string{"shop", "quest", "event", "admin"}},
@@ -76,6 +112,8 @@ var kindDefaults = map[string]kindDefault{
 type ShopEntry struct {
 	Item  string `json:"item"`
 	Price int    `json:"price"`
+	// DailyLimit: số lượng tối đa một nhân vật mua mỗi ngày (giờ Việt Nam); 0 = không giới hạn.
+	DailyLimit int `json:"daily_limit,omitempty"`
 }
 
 // Shop: quầy của một NPC (khóa = id NPC) hoặc quầy Tinh Thạch (khóa "crystal", mở từ menu).
@@ -211,7 +249,7 @@ func (c *Catalog) validateItems() error {
 		seen := map[string]bool{}
 		for _, e := range s.Stock {
 			it, ok := c.Items[e.Item]
-			if !ok || e.Price < 1 || seen[e.Item] {
+			if !ok || e.Price < 1 || e.DailyLimit < 0 || seen[e.Item] {
 				return fmt.Errorf("shop %s: món %q không hợp lệ", sid, e.Item)
 			}
 			seen[e.Item] = true
@@ -273,10 +311,23 @@ func (c *Catalog) validateItems() error {
 			return fmt.Errorf("item %s: đồ có nguồn shop Tinh Thạch phải khóa", id)
 		}
 		if u := it.Use; u != nil {
-			for _, ctx := range u.Contexts {
-				if ctx != "field" && ctx != "battle" {
-					return fmt.Errorf("item %s: ngữ cảnh dùng lạ %q", id, ctx)
+			if err := c.validateUse(id, it); err != nil {
+				return err
+			}
+		}
+		if it.Capture != nil {
+			cs := it.Capture
+			if it.Kind != "capture" || cs.MultiplierPct < 100 || cs.MultiplierPct > 500 || cs.MaxStar < 0 || cs.MaxStar > 5 || cs.OnlyStar < 0 || cs.OnlyStar > 5 {
+				return fmt.Errorf("item %s: phù bắt không hợp lệ", id)
+			}
+			if cs.Race != "" {
+				if _, ok := c.Races[cs.Race]; !ok {
+					return fmt.Errorf("item %s: tộc lạ %q", id, cs.Race)
 				}
+			}
+			// Không phù nào tăng tỉ lệ bắt 5★ (giữ D23 "5★ không cày quái").
+			if cs.MultiplierPct > 100 && !(cs.MaxStar >= 1 && cs.MaxStar <= 4) && !(cs.OnlyStar >= 1 && cs.OnlyStar <= 4) {
+				return fmt.Errorf("item %s: phù tăng tỉ lệ phải giới hạn quái ≤ 4★", id)
 			}
 		}
 	}
@@ -284,4 +335,77 @@ func (c *Catalog) validateItems() error {
 		return fmt.Errorf("rules: bag_slots_base/bag_slots_max không hợp lệ")
 	}
 	return nil
+}
+
+// validateUse kiểm tác dụng P19/P19e: ngữ cảnh khớp loại tác dụng, số liệu trong khoảng, tham chiếu tồn tại.
+func (c *Catalog) validateUse(id string, it Item) error {
+	u := it.Use
+	allowed, ok := effectTypes[u.Effect.Type]
+	if !ok {
+		return fmt.Errorf("item %s: tác dụng lạ %q", id, u.Effect.Type)
+	}
+	if len(u.Contexts) == 0 {
+		return fmt.Errorf("item %s: thiếu ngữ cảnh dùng", id)
+	}
+	for _, ctx := range u.Contexts {
+		if !contains(allowed, ctx) {
+			return fmt.Errorf("item %s: %s không dùng được ở ngữ cảnh %q", id, u.Effect.Type, ctx)
+		}
+	}
+	fx := u.Effect
+	if fx.Pct < 0 || fx.Pct > 100 || fx.Amount < 0 {
+		return fmt.Errorf("item %s: lượng hồi không hợp lệ", id)
+	}
+	for _, k := range fx.Cure {
+		if !contains(cureKinds, k) {
+			return fmt.Errorf("item %s: nhóm trạng thái lạ %q", id, k)
+		}
+	}
+	switch fx.Type {
+	case "heal_hp", "restore_mp":
+		if fx.Amount == 0 && fx.Pct == 0 {
+			return fmt.Errorf("item %s: thiếu lượng hồi", id)
+		}
+	case "cure":
+		if len(fx.Cure) == 0 {
+			return fmt.Errorf("item %s: thuốc giải thiếu nhóm trạng thái", id)
+		}
+	case "revive":
+		if fx.Pct < 1 {
+			return fmt.Errorf("item %s: hồi sinh cần pct ≥ 1", id)
+		}
+	case "timed_gold_boost", "timed_drop_boost":
+		if fx.DurationMS <= 0 || fx.Multiplier <= 100 || fx.Multiplier > 300 {
+			return fmt.Errorf("item %s: bùa thời gian cần duration_ms > 0 và multiplier (phần trăm) 101–300", id)
+		}
+	case "pet_chest":
+		if fx.Star < 1 || fx.Star > 4 {
+			return fmt.Errorf("item %s: Rương Linh Thú chỉ 1★–4★", id)
+		}
+		if len(c.ChestSpecies(fx.Star)) == 0 {
+			return fmt.Errorf("item %s: không có loài %d★ nào để mở ra", id, fx.Star)
+		}
+	case "open_box":
+		if len(fx.Contents) == 0 && fx.Gold <= 0 {
+			return fmt.Errorf("item %s: hộp quà rỗng", id)
+		}
+		for iid, n := range fx.Contents {
+			if _, ok := c.Items[iid]; !ok || n < 1 || iid == id {
+				return fmt.Errorf("item %s: đồ trong hộp %q không hợp lệ", id, iid)
+			}
+		}
+	}
+	return nil
+}
+
+// ChestSpecies: loài Rương Linh Thú có thể mở ra — loài thường (không thần thú), bắt được, đúng sao; theo thứ tự id.
+func (c *Catalog) ChestSpecies(star int) []string {
+	var out []string
+	for id, sp := range c.Species {
+		if sp.Star == star && sp.Class != "special" && sp.Catchable {
+			out = append(out, id)
+		}
+	}
+	sort.Strings(out)
+	return out
 }

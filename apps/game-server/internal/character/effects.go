@@ -71,7 +71,7 @@ func (c *Character) settleEffects(stopAt, startAt int64, online bool) (expired [
 		}
 	}
 	for i := range c.Effects {
-		if c.Effects[i].Kind == EffectExpShare || i == top {
+		if c.Effects[i].Kind != EffectExpBoost || i == top {
 			c.Effects[i].RunningSinceMS = startAt
 		}
 	}
@@ -79,10 +79,30 @@ func (c *Character) settleEffects(stopAt, startAt int64, online bool) (expired [
 }
 
 func effectName(t TimedEffect) string {
-	if t.Kind == EffectExpBoost {
+	switch t.Kind {
+	case EffectExpBoost:
 		return fmt.Sprintf("Nhân %d EXP", t.Multiplier)
+	case EffectGoldBoost:
+		return fmt.Sprintf("Thêm %d%% vàng", t.Multiplier-100)
+	case EffectDropBoost:
+		return fmt.Sprintf("Thêm %d%% tỉ lệ rơi đồ", t.Multiplier-100)
 	}
 	return "Chia EXP"
+}
+
+// boostPct: phần trăm của hiệu ứng kind áp cho trận bắt đầu lúc startedMS (100 = không có).
+// Giống battleExpBonus: trận bắt đầu khi hiệu ứng còn chạy vẫn được tính dù kết thúc sau khi hết giờ.
+func (e *Engine) boostPct(c *Character, kind string, startedMS int64) int {
+	pct, now := 100, e.nowMS()
+	for _, t := range c.Effects {
+		if t.Kind != kind || t.RunningSinceMS == 0 {
+			continue
+		}
+		if t.remainingAt(now) > 0 || (startedMS > 0 && t.endsAt() > startedMS) {
+			pct = max(pct, t.Multiplier)
+		}
+	}
+	return pct
 }
 
 func expiredEvents(list []TimedEffect) []Event {

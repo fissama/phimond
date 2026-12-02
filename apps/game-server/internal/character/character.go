@@ -103,6 +103,8 @@ type Character struct {
 	Events    []Event        `json:"last_events,omitempty"`
 	// Visited là các map đã từng vào (P01: cổng Rừng Sâu đổi đích sau lần đầu tới Hoàng Môn).
 	Visited []string `json:"visited,omitempty"`
+	// ShopDaily: số lượng đã mua hôm nay của món có giới hạn ngày (P19e, Rương Linh Thú 4★).
+	ShopDaily *DailyBuys `json:"shop_daily,omitempty"`
 	// SpawnHidden: điểm quái đang ẩn sau trận → thời điểm hiện lại (Unix ms). Quái riêng từng người (P01-R05).
 	SpawnHidden map[string]int64 `json:"spawn_hidden,omitempty"`
 	// BagSlots: số ô túi đã mở rộng (P19); 0 = mặc định rules.bag_slots_base. Túi vẫn là Inventory map[string]int.
