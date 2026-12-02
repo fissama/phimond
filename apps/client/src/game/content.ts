@@ -109,6 +109,17 @@ export const ROLE_NOT_OPEN = new Set(['guild', 'exchange', 'warehouse', 'mailbox
 
 const num = (s: string, i = 0) => Number((s.match(/\d+/g) ?? [])[i] ?? 0);
 
+/** "Tên ×N, Tên khác ×M" → tên tiếng Việt kèm số lượng; số lượng lấy sau dấu ×, không lấy số trong tên (4★, 30 phút). */
+export function itemGainText(msg: string): string {
+  return msg
+    .split(', ')
+    .map((part) => {
+      const m = /^(.*) ×(\d+)$/.exec(part);
+      return m ? `${viName(m[1]!)} ×${m[2]}` : viName(part);
+    })
+    .join(', ');
+}
+
 /** Thông điệp sự kiện tiếng Việt cho log/trận đấu. `unitName` tra tên theo id đơn vị trận. */
 export function eventText(e: BattleEvent, unitName: (id?: string) => string = () => ''): string {
   const a = unitName(e.actor_id);
@@ -183,7 +194,7 @@ export function eventText(e: BattleEvent, unitName: (id?: string) => string = ()
       if (e.type === 'currency_spend') return /Spent/.test(e.message) ? `Tiêu ${num(e.message)} vàng` : 'Đã trả phí';
       return /Earned/.test(e.message) ? `Nhận ${num(e.message)} vàng và ${num(e.message, 1)} EXP${/\(shared\)/.test(e.message) ? ' · chia EXP cả đội' : ''}` : `Nhận ${num(e.message)} vàng`;
     case 'item_gain':
-      return /Quest supplies/.test(e.message) ? 'Nhận vật phẩm thưởng' : `Nhận ${viName(e.message.replace(/ ×\d+$/, ''))} ×${num(e.message)}`;
+      return /Quest supplies/.test(e.message) ? 'Nhận vật phẩm thưởng' : `Nhận ${itemGainText(e.message)}`;
     case 'pet_heal':
       return 'Linh thú đã hồi phục';
     case 'pet_learn':

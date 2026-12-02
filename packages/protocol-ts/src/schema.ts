@@ -281,6 +281,8 @@ export const ItemDef = z
     sell_price: z.number().optional().default(0),
     discardable: z.boolean().optional().default(true),
     use: z.object({ contexts: list(z.string()), effect: z.object({ type: z.string() }).passthrough() }).passthrough().nullable().optional().default(null),
+    /** P19e: phù bắt theo sao/tộc (multiplier_pct 100 = ×1). */
+    capture: z.object({ multiplier_pct: z.number(), max_star: z.number().optional(), only_star: z.number().optional(), race: z.string().optional() }).passthrough().nullable().optional().default(null),
   })
   .passthrough();
 export type ItemDef = z.infer<typeof ItemDef>;
@@ -344,7 +346,7 @@ export const Catalog = z
     npcs: rec(Npc),
     items: rec(ItemDef),
     /** P19: quầy theo NPC (khóa = id NPC) và quầy Tinh Thạch ("crystal"). */
-    shops: rec(z.object({ currency: z.string(), where: z.string().optional(), stock: list(z.object({ item: z.string(), price: z.number() })) }).passthrough()),
+    shops: rec(z.object({ currency: z.string(), where: z.string().optional(), stock: list(z.object({ item: z.string(), price: z.number(), daily_limit: z.number().optional() }).passthrough()) }).passthrough()),
     recipes: rec(z.object({ id: z.string(), name: z.string() }).passthrough()),
     quests: rec(z.object({ id: z.string(), name: z.string() }).passthrough()),
     /** Căn Mạch Linh Viên; thiếu = server chưa có vườn. */

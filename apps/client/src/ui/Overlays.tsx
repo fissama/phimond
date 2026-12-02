@@ -234,17 +234,23 @@ const RARITY_VI = ['', 'Thường', 'Khá', 'Hiếm', 'Quý', 'Huyền thoại']
 
 function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
   const [confirm, setConfirm] = useState<string | null>(null);
+  const [tp, setTp] = useState<string | null>(null);
   const items = Object.entries(ch.inventory).filter(([, n]) => n > 0);
   const pet = ch.pets.find((p) => p.id === ch.active_pet_id);
+  const fxType = (id: string) => String(itemDef(world, id)?.use?.effect?.type ?? '');
+  // Nút Dùng theo loại tác dụng (server vẫn kiểm lại). null = không có nút (đồ chỉ dùng trong trận, nguyên liệu…).
   const usable = (id: string) => {
     const it = itemDef(world, id);
-    if (!it) return null;
-    if (it.kind === 'heal') return !pet ? null : pet.hp < pet.max_hp ? '' : 'HP đầy';
-    if (it.kind === 'mp') return !pet ? null : pet.mp < pet.max_mp ? '' : 'MP đầy';
-    // P19: chia/nhân EXP, mở rộng túi… — server quyết định được dùng hay không.
-    if (it.use?.contexts?.includes('field') && ['timed_exp_share', 'timed_exp_boost', 'expand_bag'].includes(String(it.use.effect.type))) return '';
-    return null;
+    if (!it || !it.use?.contexts?.includes('field')) return null;
+    const t = fxType(id);
+    if (t === 'heal_hp') return !pet ? null : pet.hp < pet.max_hp ? '' : 'HP đầy';
+    if (t === 'restore_mp') return !pet ? null : pet.mp < pet.max_mp ? '' : 'MP đầy';
+    if (t === 'revive') return !pet ? null : pet.hp <= 0 ? '' : 'Chưa gục';
+    if (t === 'expand_pet_storage' || t === 'learn_blueprint') return null;
+    return '';
   };
+  // P19e: Phù Truyền Tống — chọn nơi đã từng đến (trừ map hiện tại và sảnh triệu hồi chỉ vào một lần).
+  const places = ((ch as unknown as { visited?: string[] }).visited ?? []).filter((m) => m !== ch.map_id && world.content.map(m) && world.content.map(m)?.kind !== 'transit_once');
   const bag = ch.bag ?? { used: 0, max: 48 };
   return (
     <>
@@ -271,9 +277,24 @@ function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
                 {it?.binding === 'bound' && <div class="muted">Khóa: không giao dịch được.</div>}
               </div>
               {u !== null && (
-                <button class="btn small" data-testid={`use-${id}`} disabled={u !== ''} title={u || undefined} onClick={() => void world.intent('item.use', { item_id: id })}>
-                  {u || 'Dùng'}
+                <button
+                  class="btn small"
+                  data-testid={`use-${id}`}
+                  disabled={u !== '' || (fxType(id) === 'teleport' && places.length === 0)}
+                  title={u || undefined}
+                  onClick={() => (fxType(id) === 'teleport' ? setTp(tp === id ? null : id) : void world.intent('item.use', { item_id: id }))}
+                >
+                  {u || (fxType(id) === 'teleport' ? (places.length === 0 ? 'Chưa có nơi' : 'Chọn nơi') : 'Dùng')}
                 </button>
+              )}
+              {tp === id && (
+                <div class="row wrap" data-testid="teleport-places">
+                  {places.map((m) => (
+                    <button key={m} class="btn small" data-testid={`teleport-${m}`} onClick={() => (setTp(null), void world.intent('item.use', { item_id: id, map_id: m }))}>
+                      {world.content.mapName(m)}
+                    </button>
+                  ))}
+                </div>
               )}
               {canDrop &&
                 (confirm === id ? (
@@ -305,6 +326,9 @@ function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
   );
 }
 
+const effectLabel = (kind: string, m: number) =>
+  kind === 'exp_share' ? 'Chia EXP' : kind === 'exp_boost' ? `Nhân ${m} EXP` : kind === 'gold_boost' ? `Thêm ${m - 100}% vàng` : kind === 'drop_boost' ? `Thêm ${m - 100}% rơi đồ` : kind;
+
 /** P19c: hiệu ứng chia/nhân EXP đang có (phút còn lại; đứng yên khi offline hoặc khi bị mức nhân cao hơn che). */
 function EffectsLine({ ch }: { ch: Character }) {
   const fx = ch.effects ?? [];
@@ -312,7 +336,7 @@ function EffectsLine({ ch }: { ch: Character }) {
   return (
     <p class="muted" data-testid="effects">
       {fx
-        .map((f) => `${f.kind === 'exp_share' ? 'Chia EXP' : `Nhân ${f.multiplier} EXP`}: còn ${Math.ceil(f.remaining_ms / 60000)} phút${f.running ? '' : ' (tạm dừng)'}`)
+        .map((f) => `${effectLabel(f.kind, f.multiplier)}: còn ${Math.ceil(f.remaining_ms / 60000)} phút${f.running ? '' : ' (tạm dừng)'}`)
         .join(' · ')}
     </p>
   );
@@ -320,7 +344,7 @@ function EffectsLine({ ch }: { ch: Character }) {
 
 /** P19c: quầy Tinh Thạch (mở từ menu, không cần NPC). Tinh Thạch chỉ có từ event, admin, mốc. */
 function CrystalShop({ world, ch }: { world: GameWorld; ch: Character }) {
-  const shops = (world.content.cat as unknown as { shops?: Record<string, { stock: { item: string; price: number }[] }> }).shops ?? {};
+  const shops = (world.content.cat as unknown as { shops?: Record<string, { stock: { item: string; price: number; daily_limit?: number }[] }> }).shops ?? {};
   const stock = shops.crystal?.stock ?? [];
   return (
     <>
@@ -330,13 +354,14 @@ function CrystalShop({ world, ch }: { world: GameWorld; ch: Character }) {
       </p>
       <div class="list">
         {stock.length === 0 && <p class="muted">Tiệm chưa mở.</p>}
-        {stock.map(({ item, price }) => (
+        {stock.map(({ item, price, daily_limit }) => (
           <div class={`item rarity-${itemDef(world, item)?.rarity ?? 1}`} key={item}>
             {iconFor(item) && <img class="icon" src={iconFor(item)!} alt="" />}
             <div class="grow">
               {world.content.itemName(item)}
               <div class="muted">
                 {price} Tinh Thạch · đang có {ch.inventory[item] ?? 0}
+                {daily_limit ? ` · tối đa ${daily_limit}/ngày` : ''}
               </div>
               <div class="muted">{itemDesc(world, item)}</div>
             </div>

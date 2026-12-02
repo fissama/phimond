@@ -61,9 +61,9 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
   // Chữ nổi không phải số máu: Hụt, trạng thái, buff, khiên, Phòng thủ, MP (P02-S02).
   const [labels, setLabels] = useState<{ id: number; unit: string; text: string; tone: string }[]>([]);
   const [floats, setFloats] = useState<{ id: number; unit: string; text: string; heal: boolean }[]>([]);
-  const [menu, setMenu] = useState<'skill' | 'item' | null>(null);
+  const [menu, setMenu] = useState<'skill' | 'item' | 'seal' | null>(null);
   // Chế độ chọn mục tiêu (khi còn ≥2 quái sống): hành động chờ xác nhận bằng cách chạm vào quái.
-  const [pending, setPending] = useState<{ choice: Choice; extra: { skill_id?: string } } | null>(null);
+  const [pending, setPending] = useState<{ choice: Choice; extra: { skill_id?: string; item_id?: string } } | null>(null);
   const [aim, setAim] = useState<string | null>(null);
   // Tự động (PvE): bật thì mỗi lượt tự gửi 'auto' tới khi tắt hoặc hết trận; chạm lại để dừng và về lệnh tay.
   // P02-D04: nhớ lựa chọn sang trận sau (theo trình duyệt); vẫn phải tự chạm quái, không có auto farm.
@@ -258,7 +258,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
   actRef.current = act;
   // Hành động nhắm 1 mục tiêu: một quái sống → gửi thẳng; nhiều quái → vào chế độ chọn (mặc định mục tiêu lần trước).
   const aimed = aim && aliveFoes.some((u) => u.id === aim) ? aim : aliveFoes[0]?.id;
-  const begin = (choice: Choice, extra: { skill_id?: string } = {}) => {
+  const begin = (choice: Choice, extra: { skill_id?: string; item_id?: string } = {}) => {
     if (aliveFoes.length <= 1) return void act(choice, { ...extra, target_id: aliveFoes[0]?.id });
     setMenu(null);
     setMore(false);
@@ -271,9 +271,12 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
   };
   const bgKey = ch.map_id.includes('deep') ? 'deep_forest' : ch.map_id.includes('gate') ? 'gate' : ch.map_id.startsWith('city') ? 'city' : ch.map_id.includes('hall') ? 'hall' : 'forest';
   const lvOf = (u: typeof foe) => (u as unknown as { level?: number } | undefined)?.level;
-  const seals = ch.inventory['capture_seal'] ?? 0;
+  const cat = world.content.cat;
+  // P19e: mọi loại phù bắt đang có (Phù Phong Ấn, Nhất/Nhị Tinh, Linh Ấn, Phù Tộc).
+  const sealList = Object.entries(ch.inventory).filter(([id, n]) => n > 0 && cat.items[id]?.kind === 'capture');
+  const seals = sealList.reduce((a, [, n]) => a + n, 0);
   const skills = (pet?.skills ?? []).filter((s) => s !== 'attack');
-  const consumables = Object.entries(ch.inventory).filter(([id, n]) => n > 0 && /potion|ether/.test(id));
+  const consumables = Object.entries(ch.inventory).filter(([id, n]) => n > 0 && (cat.items[id]?.use?.contexts ?? []).includes('battle'));
   // P02-R04: lý do không dùng được hiện ngay trên nút, khớp kiểm tra của server (MP, hồi chiêu, trói/câm lặng, cần đồng đội).
   const myStatus = new Set((me?.statuses ?? []).map((x) => x.id));
   const skillBlock = (sk: { target?: string; channel?: string } | undefined, mp: number, cd: number): string => {
@@ -283,6 +286,25 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
     if (sk?.channel === 'magic' && myStatus.has('silence')) return 'đang bị câm lặng';
     if (sk?.target === 'ally_other' || sk?.target === 'ally_fainted') return 'cần đồng đội';
     return '';
+  };
+  // Vật phẩm trong trận: thuốc giải chỉ bấm được khi pet đang có trạng thái thuộc nhóm nó gỡ.
+  const itemWhy = (id: string): string => {
+    const fx = cat.items[id]?.use?.effect as { type?: string; cure?: string[] } | undefined;
+    if (fx?.type !== 'cure') return '';
+    const kinds = new Set(fx.cure ?? []);
+    return [...myStatus].some((s) => kinds.has(String((cat.statuses[s] as unknown as { kind?: string } | undefined)?.kind))) ? '' : 'không có trạng thái cần giải';
+  };
+  // Phù dùng được cho ít nhất một quái còn sống (sao/tộc), khớp kiểm tra của server.
+  const sealWhy = (id: string): string => {
+    const cs = cat.items[id]?.capture as { max_star?: number; only_star?: number; race?: string } | null | undefined;
+    if (!cs) return '';
+    const ok = aliveFoes.some((u) => {
+      const sp = cat.species[u.species_id] as unknown as { star?: number; race?: string } | undefined;
+      const star = sp?.star ?? 0;
+      return (!cs.max_star || star <= cs.max_star) && (!cs.only_star || star === cs.only_star) && (!cs.race || sp?.race === cs.race);
+    });
+    if (ok) return '';
+    return cs.only_star ? `chỉ quái ${cs.only_star}★` : cs.race ? 'sai tộc' : `chỉ quái ≤ ${cs.max_star}★`;
   };
   // Bắt: hết Phù, hoặc loài không bắt được (đấu trường, loài cấm bắt).
   const catchable = aliveFoes.some((u) => (world.content.cat.species[u.species_id] as unknown as { catchable?: boolean } | undefined)?.catchable !== false);
@@ -515,11 +537,25 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
                     );
                   })}
                 {menu === 'item' &&
-                  consumables.map(([id, n]) => (
-                    <button key={id} class="btn" disabled={busy} onClick={() => void act('item', { item_id: id })}>
-                      {world.content.itemName(id)} ×{n}
-                    </button>
-                  ))}
+                  consumables.map(([id, n]) => {
+                    const why = itemWhy(id);
+                    return (
+                      <button key={id} class="btn" data-testid={`bitem-${id}`} disabled={busy || why !== ''} title={cat.items[id]?.description ?? ''} onClick={() => void act('item', { item_id: id })}>
+                        {world.content.itemName(id)} ×{n}
+                        {why ? <em class="why"> · {why}</em> : null}
+                      </button>
+                    );
+                  })}
+                {menu === 'seal' &&
+                  sealList.map(([id, n]) => {
+                    const why = sealWhy(id);
+                    return (
+                      <button key={id} class="btn" data-testid={`seal-${id}`} disabled={busy || why !== ''} title={cat.items[id]?.description ?? ''} onClick={() => (setMenu(null), begin('capture', { item_id: id }))}>
+                        {world.content.itemName(id)} ×{n}
+                        {why ? <em class="why"> · {why}</em> : null}
+                      </button>
+                    );
+                  })}
                 {menu === null && more && (
                   <>
                     {round('item', 'Vật phẩm', 'icon_inventory', busy || consumables.length === 0, 'Trống', () => (setMore(false), setMenu('item')))}
@@ -540,7 +576,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
               {round('attack', 'Tấn công', 'icon_attack', busy || myStatus.has('bind'), myStatus.has('bind') ? 'Bị trói' : '', () => begin('attack'))}
               {skills.length > 0 && round('skill', 'Kỹ năng', 'icon_magic', busy, '', () => (setMore(false), setMenu('skill')))}
               {round('defend', 'Phòng thủ', 'icon_defend', busy, '', () => void act('defend'))}
-              {round('capture', `Bắt (${seals})`, 'capture_seal', busy || seals === 0 || !catchable, seals === 0 ? 'Hết Phù' : !catchable ? 'Không bắt được' : '', () => begin('capture'))}
+              {round('capture', `Bắt (${seals})`, 'capture_seal', busy || seals === 0 || !catchable, seals === 0 ? 'Hết Phù' : !catchable ? 'Không bắt được' : '', () => (sealList.length === 1 ? begin('capture', { item_id: sealList[0]![0] }) : (setMore(false), setMenu('seal'))))}
               {round('flee', 'Chạy', 'icon_run', busy, '', () => void act('flee'))}
               <button class={`bbtn more ${more ? 'on' : ''}`} aria-label="Thêm" data-testid="act-more" onClick={() => (setMenu(null), setMore(!more))}>
                 <b>⋯</b>

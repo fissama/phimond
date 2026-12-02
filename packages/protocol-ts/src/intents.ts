@@ -26,7 +26,7 @@ export interface IntentMap {
   'pet.strengthen': { pet_id: string; donor_id: string };
   'pet.heal': Record<string, never>;
   /** v1.0.0: dùng thuốc ngoài trận (mặc định linh thú đang theo). */
-  'item.use': { item_id: string; pet_id?: string };
+  'item.use': { item_id: string; pet_id?: string; map_id?: string };
   'breeding.synthesize': { parent_a: string; parent_b: string; recipe_id: string; blessing: 0 | 1 };
   'recipe.learn': { recipe_id: string };
   'quest.accept': { quest_id: string };
