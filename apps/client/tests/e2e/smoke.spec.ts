@@ -40,6 +40,29 @@ async function chooseStarter(p: Page, index = 1): Promise<void> {
   await act(p, { kind: 'pedestal', index });
   await p.getByTestId('starter-confirm').click({ timeout: 15_000 });
   await expect.poll(async () => (await pos(p)).map, { timeout: 15_000 }).toBe('emerald_forest_main_woods');
+  // mapId đổi ngay khi bắt đầu tải map; lệnh đi ra lúc còn tải sẽ bị bỏ. Chờ tải xong và nhân vật đứng yên.
+  await expect(p.getByTestId('loading')).toHaveCount(0, { timeout: 20_000 });
+  await expect.poll(async () => (await pos(p)).settled, { timeout: 10_000 }).toBe(true);
+}
+
+/** Ra lệnh đi tới quái/NPC tới khi thấy `done` hiện. Lệnh có thể bị bỏ (map vừa tải, đường bị chặn tạm): đứng yên thì ra lệnh lại. */
+async function actUntil(p: Page, a: unknown, done: ReturnType<Page['getByTestId']>, timeout = 20_000): Promise<void> {
+  const end = Date.now() + timeout;
+  await act(p, a);
+  let last = '';
+  let still = 0;
+  while (Date.now() < end) {
+    await p.waitForTimeout(250);
+    if (await done.count()) return;
+    const k = JSON.stringify(await pos(p));
+    still = k === last ? still + 1 : 0;
+    last = k;
+    if (still >= 8 && (await pos(p)).settled && !(await done.count())) {
+      still = 0;
+      await act(p, a);
+    }
+  }
+  await expect(done).toBeVisible({ timeout: 1_000 });
 }
 
 /** Đi tới ô (hoặc tới khi sang map khác). Gặp quái dọc đường thì chạy trốn rồi đi tiếp. */
@@ -106,8 +129,8 @@ test('chạm quái → trận → chạy → quái ẩn tới khi hồi', async 
     const w = (window as unknown as { __phimond: { world: { content: { map(id: string): { wild_spawns: { id: string }[] } } } } }).__phimond.world;
     return w.content.map('emerald_forest_main_woods').wild_spawns[0]!.id;
   });
-  await act(page, { kind: 'spawn', id: spawn });
-  await expect(page.getByTestId('battle')).toBeVisible({ timeout: 20_000 });
+  await actUntil(page, { kind: 'spawn', id: spawn }, page.getByTestId('battle'));
+  await expect(page.getByTestId('battle')).toBeVisible();
   await expect(page.getByTestId('battle-enemy').first()).toBeVisible();
   await page.getByTestId('act-flee').click();
   await expect(page.getByTestId('battle-result')).toContainText('chạy thoát');
@@ -130,8 +153,8 @@ test('nhiều quái: chọn mục tiêu rồi đánh trúng đúng quái đó', 
     const w = (window as unknown as { __phimond: { world: { content: { map(id: string): { wild_spawns: { id: string }[] } } } } }).__phimond.world;
     return w.content.map('emerald_forest_main_woods').wild_spawns[0]!.id;
   });
-  await act(page, { kind: 'spawn', id: spawn });
-  await expect(page.getByTestId('battle')).toBeVisible({ timeout: 20_000 });
+  await actUntil(page, { kind: 'spawn', id: spawn }, page.getByTestId('battle'));
+  await expect(page.getByTestId('battle')).toBeVisible();
   const n = await page.getByTestId('battle-enemy').count();
   expect(n).toBeGreaterThanOrEqual(2); // encounter hoang: 2–3 quái cùng loài
   expect(n).toBeLessThanOrEqual(3);
@@ -157,7 +180,7 @@ test.describe('vòng chơi đầu (luật thật)', () => {
     test.setTimeout(150_000);
     await register(page);
     await chooseStarter(page);
-    await act(page, { kind: 'npc', id: 'forest_guide' });
+    await actUntil(page, { kind: 'npc', id: 'forest_guide' }, page.getByTestId('npc-close'));
     await expect(page.getByTestId('npc-close')).toBeVisible({ timeout: 15_000 });
     await page.getByTestId('npc-role-quest').click();
     await page.getByTestId('quest-accept-first_battle').click();
@@ -167,14 +190,14 @@ test.describe('vòng chơi đầu (luật thật)', () => {
       const w = (window as unknown as { __phimond: { world: { content: { map(id: string): { wild_spawns: { id: string }[] } } } } }).__phimond.world;
       return w.content.map('emerald_forest_main_woods').wild_spawns[0]!.id;
     });
-    await act(page, { kind: 'spawn', id: spawn });
-    await expect(page.getByTestId('battle')).toBeVisible({ timeout: 20_000 });
+    await actUntil(page, { kind: 'spawn', id: spawn }, page.getByTestId('battle'));
+    await expect(page.getByTestId('battle')).toBeVisible();
     await page.getByTestId('battle-speed').click(); // ×2
     await page.getByTestId('act-auto').click();
     await expect(page.getByTestId('battle-result')).toContainText('Chiến thắng', { timeout: 100_000 });
     await expect(page.getByTestId('battle')).toHaveCount(0, { timeout: 15_000 });
     await expect(page.getByTestId('hud-goal')).toContainText('báo cáo');
-    await act(page, { kind: 'npc', id: 'forest_guide' });
+    await actUntil(page, { kind: 'npc', id: 'forest_guide' }, page.getByTestId('npc-close'));
     await expect(page.getByTestId('npc-close')).toBeVisible({ timeout: 15_000 });
     await page.getByTestId('npc-role-quest').click();
     await page.getByTestId('quest-claim-first_battle').click();
@@ -217,7 +240,7 @@ test('NPC: tới gần, hội thoại, hồi phục; Thương Phố (cửa hàng
   test.setTimeout(240_000);
   await register(page);
   await chooseStarter(page);
-  await act(page, { kind: 'npc', id: 'forest_guide' });
+  await actUntil(page, { kind: 'npc', id: 'forest_guide' }, page.getByTestId('npc-name'));
   await expect(page.getByTestId('npc-name')).toHaveText('Kiểm Lâm Lio', { timeout: 15_000 });
   await page.getByTestId('npc-role-heal').click();
   await page.getByTestId('do-heal').click();
@@ -249,7 +272,7 @@ test('học kỹ năng ở thầy Bìa Rừng, rồi dùng được trong trận
   test.setTimeout(180_000);
   await register(page);
   await chooseStarter(page, 2); // Xích Ưng: đã có Cường kích từ lúc chọn pet, học thêm Giáp hộ thân
-  await act(page, { kind: 'npc', id: 'bia_skill' });
+  await actUntil(page, { kind: 'npc', id: 'bia_skill' }, page.getByTestId('npc-name'));
   await expect(page.getByTestId('npc-name')).toBeVisible({ timeout: 15_000 });
   await page.getByTestId('npc-role-learn').click();
   await expect(page.getByTestId('learn-panel')).toContainText('đã học 1/6');
@@ -311,7 +334,8 @@ test('điều khiển thật: nhấn phím, giữ phím, D-pad, click mặt đ�
   await page.mouse.up();
   expect((await at()).x).toBeGreaterThan(s2.x);
   const before = JSON.stringify(await at());
-  await page.mouse.click(640, 470); // chạm mặt đất dưới nhân vật
+  const vp = page.viewportSize()!;
+  await page.mouse.click(vp.width / 2, Math.round(vp.height * 0.65)); // chạm mặt đất dưới nhân vật (theo khung hình: iPhone hẹp hơn 640 px)
   await expect.poll(async () => JSON.stringify(await pos(page)), { timeout: 8000 }).not.toBe(before);
 });
 
