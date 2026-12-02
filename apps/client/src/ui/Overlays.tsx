@@ -14,6 +14,8 @@ import { sfx } from './sound.ts';
 import { MAX_PARTY, partyOf } from '../game/party.ts';
 import { npcLabel, questHint, questViews, type QuestDef, type QuestView } from '../game/quests.ts';
 import { useSignal } from '@preact/signals';
+import { BagGearActions, Forge, GearCard, PetGear } from './Gear.tsx';
+import { bagGear, gearIconId, gearLabel } from '../game/gear.ts';
 
 type Rules = { heal_cost?: number; learn_cost?: number; appraisal_cost?: number };
 
@@ -31,7 +33,7 @@ export function Overlays({ world, ch }: { world: GameWorld; ch: Character }) {
   const bottom = o.kind === 'npc' && npcTab.value === null;
   return (
     <div class={`scrim ${bottom ? 'bottom' : ''}`} data-testid="overlay" onPointerDown={(e) => !bottom && e.target === e.currentTarget && closeOverlay()}>
-      <div class={`dialog skin-${skin} ${bottom ? 'bottom' : ''} ${o.kind === 'menu' && o.page === 'bag' ? 'wide' : ''}`} role="dialog">
+      <div class={`dialog skin-${skin} ${bottom ? 'bottom' : ''} ${(o.kind === 'menu' && o.page === 'bag') || (o.kind === 'npc' && npcTab.value === 'forge') ? 'wide' : ''}`} role="dialog">
         {!bottom && <button class="btn-close" aria-label="Đóng" data-testid="overlay-close" style={{ position: 'absolute', top: 2, right: 2, zIndex: 2 }} onClick={closeOverlay} />}
         {o.kind === 'menu' && <Menu page={o.page} world={world} ch={ch} />}
         {o.kind === 'npc' && <NpcDialog key={o.npcId} npcId={o.npcId} line={o.line} world={world} ch={ch} onTab={(t) => (npcTab.value = t)} />}
@@ -206,6 +208,13 @@ function PetDetail({ world, ch, p, onBack }: { world: GameWorld; ch: Character; 
   const sp = world.content.cat.species[p.species_id] as unknown as { element?: string; race?: string; archetype?: string } | undefined;
   const x = p as unknown as Record<string, number | Record<string, number> | undefined>;
   const stat = (k: string) => (typeof x[k] === 'number' ? Math.round(x[k] as number) : '—');
+  // P14: phần cộng trang bị (chỉ số vĩnh viễn + phần đồ), giống "186 +12" của P03.
+  const gs = p.gear?.stats ?? {};
+  const plus = (k: string, key: string) => {
+    const base = typeof x[k] === 'number' ? Math.round(x[k] as number) : 0;
+    const d = (gs[key] ?? base) - base;
+    return d > 0 ? <small class="gear-plus"> +{d}</small> : null;
+  };
   const grades = p.grades as Record<string, string> | undefined;
   const grade = (k: string) => (p.appraised && grades?.[k] ? <small class={`grade g-${grades[k]}`}> {grades[k]}</small> : null);
   return (
@@ -240,15 +249,16 @@ function PetDetail({ world, ch, p, onBack }: { world: GameWorld; ch: Character; 
           <div class="pd-stats">
             <StatLine ic="stat_hp" k="HP" v={<>{p.hp}/{p.max_hp}{grade('hp')}</>} />
             <StatLine ic="stat_mp" k="MP" v={<>{p.mp}/{p.max_mp}</>} />
-            <StatLine ic="stat_attack" k="Tấn công" v={<>{stat('attack')}{grade('atk')}</>} />
-            <StatLine ic="stat_magic" k="Phép" v={<>{stat('magic')}{grade('mag')}</>} />
-            <StatLine ic="stat_defense" k="Phòng thủ" v={<>{stat('defense')}{grade('def')}</>} />
-            <StatLine ic="stat_speed" k="Tốc độ" v={<>{stat('speed')}{grade('spd')}</>} />
-            <StatLine ic="stat_resistance" k="Kháng TT" v={<>{stat('status_resistance')}{grade('status_resistance')}</>} />
+            <StatLine ic="stat_attack" k="Tấn công" v={<>{stat('attack')}{plus('attack', 'atk')}{grade('atk')}</>} />
+            <StatLine ic="stat_magic" k="Phép" v={<>{stat('magic')}{plus('magic', 'mag')}{grade('mag')}</>} />
+            <StatLine ic="stat_defense" k="Phòng thủ" v={<>{stat('defense')}{plus('defense', 'def')}{grade('def')}</>} />
+            <StatLine ic="stat_speed" k="Tốc độ" v={<>{stat('speed')}{plus('speed', 'spd')}{grade('spd')}</>} />
+            <StatLine ic="stat_resistance" k="Kháng TT" v={<>{stat('status_resistance')}{plus('status_resistance', 'status_resistance')}{grade('status_resistance')}</>} />
             <StatLine ic="stat_experience" k="EXP" v={p.level >= levelCapOf(world, p) ? 'Tối đa' : `${p.xp ?? 0}/${p.level * 25}`} />
           </div>
         </div>
       </div>
+      <PetGear world={world} ch={ch} p={p} />
       <h3 class="pd-h">Kỹ năng</h3>
       <div class="pd-skills">
         {p.skills.length === 0 && <p class="muted">Chưa học kỹ năng nào (đòn thường luôn dùng được). Học ở NPC dạy kỹ năng.</p>}
@@ -291,6 +301,7 @@ const BAG_TABS: { id: string; label: string; kinds: string[] | null }[] = [
   { id: 'seal', label: 'Phù bắt', kinds: ['capture'] },
   { id: 'mat', label: 'Nguyên liệu', kinds: ['breeding', 'blessing', 'forge_material', 'equip_enhance', 'special_material', 'reroll'] },
   { id: 'bp', label: 'Bản vẽ', kinds: ['blueprint'] },
+  { id: 'gear', label: 'Trang bị', kinds: [] },
   { id: 'etc', label: 'Khác', kinds: [] },
 ];
 const tabOf = (kind: string) => BAG_TABS.find((t) => t.kinds?.includes(kind))?.id ?? 'etc';
@@ -313,6 +324,7 @@ function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
   const [sortBy, setSortBy] = useState<'kind' | 'rarity' | 'name'>(() => (localStorage.getItem('phimond.bag.sort') as 'kind' | 'rarity' | 'name' | null) ?? 'kind');
   const seen = useSeen(ch);
   const hover = typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const [selGear, setSelGear] = useState<string | null>(null);
   const pet = ch.pets.find((p) => p.id === ch.active_pet_id);
   const fxType = (id: string) => String(itemDef(world, id)?.use?.effect?.type ?? '');
   // Nút Dùng theo loại tác dụng (server vẫn kiểm lại). null = không có nút (đồ chỉ dùng trong trận, nguyên liệu…).
@@ -341,11 +353,14 @@ function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
   // Ô: mỗi chồng tối đa stack_limit; một món nhiều chồng thì nhiều ô.
   const cells: { id: string; n: number; first: boolean }[] = [];
   for (const [id, n] of items) {
-    if (tab !== 'all' && tabOf(itemDef(world, id)?.kind ?? '') !== tab) continue;
+    if (tab === 'gear' || (tab !== 'all' && tabOf(itemDef(world, id)?.kind ?? '') !== tab)) continue;
     const st = Math.max(1, itemDef(world, id)?.stack_limit ?? 99);
     for (let left = n, i = 0; left > 0; left -= st, i++) cells.push({ id, n: Math.min(st, left), first: i === 0 });
   }
-  const empty = tab === 'all' ? Math.max(0, bag.max - cells.length) : 0;
+  // P14: trang bị trong túi, mỗi món một ô (sao cao trước, rồi cấp cường hoá).
+  const gearCells = tab === 'all' || tab === 'gear' ? bagGear(ch).sort((a, b) => b.star - a.star || b.plus - a.plus || a.slot.localeCompare(b.slot)) : [];
+  const empty = tab === 'all' ? Math.max(0, bag.max - cells.length - gearCells.length) : 0;
+  const curGear = selGear ? bagGear(ch).find((g) => g.id === selGear) : undefined;
   const locked = tab === 'all' && bag.max < bagCap ? Math.min(8, bagCap - bag.max) : 0;
   const cur = sel && (ch.inventory[sel] ?? 0) > 0 ? sel : (cells[0]?.id ?? null);
   const it = cur ? itemDef(world, cur) : undefined;
@@ -355,6 +370,7 @@ function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
   const canDrop = it ? it.discardable !== false : true;
   const pick = (id: string) => {
     setSel(id);
+    setSelGear(null);
     setConfirm(null);
     setTp(null);
     seen.mark(id);
@@ -394,15 +410,27 @@ function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
           {cells.map((c, i) => (
             <button
               key={`${c.id}-${i}`}
-              class={`bslot r${itemDef(world, c.id)?.rarity ?? 1}${cur === c.id ? ' on' : ''}`}
+              class={`bslot r${itemDef(world, c.id)?.rarity ?? 1}${!curGear && cur === c.id ? ' on' : ''}`}
               data-testid={c.first ? `bag-${c.id}` : undefined}
               title={world.content.itemName(c.id)}
               onClick={() => pick(c.id)}
-              onMouseEnter={hover && confirm === null && tp === null ? () => setSel(c.id) : undefined}
+              onMouseEnter={hover && confirm === null && tp === null && !curGear ? () => setSel(c.id) : undefined}
             >
               {itemIcon(world, c.id) ? <img class="icon" src={itemIcon(world, c.id)!} alt="" /> : <span class="noicon">?</span>}
               {c.first ? <SlotQty n={c.n} /> : c.n > 1 && <span class="qty">{c.n}</span>}
               {c.first && seen.isNew(c.id, ch.inventory[c.id] ?? 0) && <i class="newdot" data-testid={`bag-new-${c.id}`} />}
+            </button>
+          ))}
+          {gearCells.map((g) => (
+            <button
+              key={g.id}
+              class={`bslot r${g.star}${curGear?.id === g.id ? ' on' : ''}`}
+              data-testid={`bag-gear-${g.id}`}
+              title={gearLabel(g)}
+              onClick={() => (setSelGear(g.id), setConfirm(null), setTp(null))}
+            >
+              {iconFor(gearIconId(g.slot, g.star)) ? <img class="icon" src={iconFor(gearIconId(g.slot, g.star))!} alt="" /> : <span class="noicon">?</span>}
+              {g.plus > 0 && <span class="qty">+{g.plus}</span>}
             </button>
           ))}
           {Array.from({ length: empty }, (_, i) => (
@@ -411,10 +439,15 @@ function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
           {Array.from({ length: locked }, (_, i) => (
             <span key={`l${i}`} class="bslot locked" title="Dùng Túi Càn Khôn để mở thêm 8 ô" />
           ))}
-          {cells.length === 0 && tab !== 'all' && <p class="muted bag-none">Không có vật phẩm nhóm này.</p>}
+          {cells.length === 0 && gearCells.length === 0 && tab !== 'all' && <p class="muted bag-none">{tab === 'gear' ? 'Chưa có trang bị trong túi. Rèn ở Thợ Rèn Gorun (Thương Phố).' : 'Không có vật phẩm nhóm này.'}</p>}
         </div>
         <aside class="bag-detail" data-testid="bag-detail">
-          {!cur || !it ? (
+          {curGear ? (
+            <>
+              <GearCard ch={ch} g={curGear} world={world} />
+              <BagGearActions world={world} ch={ch} g={curGear} />
+            </>
+          ) : !cur || !it ? (
             <p class="muted">{items.length === 0 ? 'Túi trống.' : 'Chọn một ô để xem chi tiết.'}</p>
           ) : (
             <>
@@ -629,6 +662,7 @@ function Mailbox({ world, ch }: { world: GameWorld; ch: Character }) {
     if (a.gold) parts.push(`${a.gold} vàng`);
     if (a.crystals) parts.push(`${a.crystals} Tinh Thạch`);
     if (a.pet_ids?.length) parts.push(`${a.pet_ids.length} linh thú chờ về kho`);
+    if (a.equipment_ids?.length) parts.push(`${a.equipment_ids.length} trang bị chờ về túi`);
     for (const g of a.grant_pets ?? []) parts.push(`${world.content.speciesName(g.species_id)} Lv ${g.level}`);
     return parts.join(' · ') || 'Không có đính kèm';
   };
@@ -898,7 +932,7 @@ function Settings() {
 }
 
 // ------------------------------------------------------------------ NPC
-const ROLE_ICON: Record<string, string> = { heal: 'npc_healer', shop: 'npc_shop', learn: 'npc_skill', quest: 'npc_quest', teleport: 'npc_teleport', guild: 'npc_guild', arena_info: 'npc_arena' };
+const ROLE_ICON: Record<string, string> = { forge: 'gear_weapon_3', heal: 'npc_healer', shop: 'npc_shop', learn: 'npc_skill', quest: 'npc_quest', teleport: 'npc_teleport', guild: 'npc_guild', arena_info: 'npc_arena' };
 
 function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: string; world: GameWorld; ch: Character; onTab: (t: string | null) => void }) {
   const n = world.content.cat.npcs[npcId];
@@ -966,6 +1000,7 @@ function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: str
         </div>
       )}
       {tab === 'shop' && <Shop world={world} ch={ch} npcId={npcId} />}
+      {tab === 'forge' && <Forge world={world} ch={ch} />}
       {tab === 'learn' && <Learn world={world} ch={ch} />}
       {tab === 'quest' && <QuestDesk world={world} ch={ch} npcId={npcId} />}
       <div class="row">

@@ -61,6 +61,15 @@ export interface IntentMap {
   'garden.orders': Record<string, never>;
   /** Giao đơn thứ slot (1-based) bằng nông sản trong kho. */
   'garden.deliver': { slot: number };
+  /** P14: mặc trang bị cho linh thú đúng sao (ô đã có món thì món cũ về túi). */
+  'gear.equip': { gear_id: string; pet_id: string };
+  'gear.unequip': { gear_id: string };
+  /** P14 (đứng kề Thợ Rèn): rèn món mới; gear_id = phôi cùng ô kém 1 sao (giữ một phần cấp cường hoá). */
+  'gear.forge': { gear_slot: string; star: number; gear_id?: string };
+  /** P14 (đứng kề Thợ Rèn): cường hoá +1; guard = dùng Bùa Bảo Hộ (chỉ từ +6). */
+  'gear.enhance': { gear_id: string; guard?: boolean };
+  'gear.salvage': { gear_id: string };
+  'gear.discard': { gear_id: string };
   'battle.action': { battle_id: string; turn: number; choice: BattleChoice; skill_id?: string; item_id?: string; target_id?: string };
 }
 export type IntentOp = keyof IntentMap;

@@ -31,7 +31,7 @@ export interface MailItem {
   kind: string;
   title: string;
   body: string;
-  attachments: { items?: Record<string, number>; gold?: number; crystals?: number; pet_ids?: string[]; grant_pets?: { species_id: string; level: number }[] };
+  attachments: { items?: Record<string, number>; gold?: number; crystals?: number; pet_ids?: string[]; equipment_ids?: string[]; grant_pets?: { species_id: string; level: number }[] };
   created_at: string;
   claimed: boolean;
 }

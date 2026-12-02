@@ -82,9 +82,35 @@ export const Pet = z
     mp: z.number().optional().default(0),
     max_hp: z.number().optional().default(0),
     max_mp: z.number().optional().default(0),
+    /** P14: phần cộng trang bị đang mặc; stats = chỉ số đã gồm trang bị (attack… ở trên là chỉ số vĩnh viễn). */
+    gear: z
+      .object({ pct_bp: rec(z.number()), flat_milli: rec(z.number()), crit_pm: z.number().optional().default(0), stats: rec(z.number()) })
+      .passthrough()
+      .nullable()
+      .optional()
+      .default(null),
   })
   .passthrough();
 export type Pet = z.infer<typeof Pet>;
+
+/** P14: một dòng chỉ số trang bị (kind: pct = điểm cơ bản, flat = cộng thẳng, pm = phần nghìn). */
+export const GearLine = z.object({ stat: z.string(), kind: z.string(), value: z.number() }).passthrough();
+export type GearLine = z.infer<typeof GearLine>;
+export const GearItem = z
+  .object({
+    id: z.string(),
+    slot: z.string(),
+    star: z.number(),
+    plus: z.number().optional().default(0),
+    name: z.string().optional().default(''),
+    main: list(GearLine),
+    subs: list(GearLine),
+    pet_id: z.string().optional().default(''),
+    held_by_mail: z.string().optional().default(''),
+    fail_streak: z.number().optional().default(0),
+  })
+  .passthrough();
+export type GearItem = z.infer<typeof GearItem>;
 
 /** Căn Mạch Linh Viên: một ô chậu (thời gian theo đồng hồ server, ms). */
 export const GardenCell = z
@@ -167,6 +193,8 @@ export const Character = z
     effects: list(z.object({ kind: z.string(), multiplier: z.number().optional().default(0), remaining_ms: z.number(), running: z.boolean().optional().default(false) }).passthrough()),
     /** Căn Mạch Linh Viên (null tới lần đầu xuống vườn). */
     garden: GardenState.nullable().optional().default(null),
+    /** P14: mọi trang bị (đang mặc: pet_id; chờ thư: held_by_mail; còn lại nằm trong túi, mỗi món 1 ô). */
+    gear: list(GearItem),
   })
   .passthrough();
 export type Character = z.infer<typeof Character>;
@@ -339,6 +367,41 @@ export const GardenCatalog = z
   .passthrough();
 export type GardenCatalog = z.infer<typeof GardenCatalog>;
 
+/** P14: catalog trang bị (data/gear/gear.json). */
+export const GearAmount = z.object({ pct_bp: z.number().optional().default(0), flat: z.number().optional().default(0), pm: z.number().optional().default(0) }).passthrough();
+export const GearCatalog = z
+  .object({
+    max_plus: z.number(),
+    slots: list(z.object({ id: z.string(), name: z.string(), main: list(z.object({ stat: z.string(), weight: z.number() }).passthrough()) }).passthrough()),
+    stat_kinds: rec(z.string()),
+    stars: list(
+      z
+        .object({
+          star: z.number(),
+          main: GearAmount,
+          subs: z.number(),
+          sub_max: GearAmount,
+          forge: z.object({ gold: z.number(), materials: rec(z.number()) }).passthrough(),
+          enhance: z.object({ stone: z.string(), gold_per_level: z.number() }).passthrough(),
+        })
+        .passthrough(),
+    ),
+    enhance: z
+      .object({
+        per_level_bp: z.number(),
+        levels: list(z.object({ to: z.number(), rate_bp: z.number(), stones: z.number() }).passthrough()),
+        fail_bonus_bp: z.number(),
+        safe_level: z.number(),
+        guard_item: z.string().optional().default(''),
+      })
+      .passthrough(),
+    salvage_pct: z.number(),
+    carry_plus_pct: z.number(),
+    names: rec(list(z.string())),
+  })
+  .passthrough();
+export type GearCatalog = z.infer<typeof GearCatalog>;
+
 export const Catalog = z
   .object({
     species: rec(z.object({ id: z.string(), name: z.string() }).passthrough()),
@@ -353,6 +416,8 @@ export const Catalog = z
     quests: rec(z.object({ id: z.string(), name: z.string() }).passthrough()),
     /** Căn Mạch Linh Viên; thiếu = server chưa có vườn. */
     garden: GardenCatalog.optional(),
+    /** P14: trang bị pet; thiếu = server chưa mở trang bị. */
+    gear: GearCatalog.optional(),
   })
   .passthrough();
 export type Catalog = z.infer<typeof Catalog>;
