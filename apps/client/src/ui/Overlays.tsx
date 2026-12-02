@@ -30,7 +30,7 @@ export function Overlays({ world, ch }: { world: GameWorld; ch: Character }) {
   const bottom = o.kind === 'npc' && npcTab.value === null;
   return (
     <div class={`scrim ${bottom ? 'bottom' : ''}`} data-testid="overlay" onPointerDown={(e) => !bottom && e.target === e.currentTarget && closeOverlay()}>
-      <div class={`dialog skin-${skin} ${bottom ? 'bottom' : ''}`} role="dialog">
+      <div class={`dialog skin-${skin} ${bottom ? 'bottom' : ''} ${o.kind === 'menu' && o.page === 'bag' ? 'wide' : ''}`} role="dialog">
         {!bottom && <button class="btn-close" aria-label="Đóng" data-testid="overlay-close" style={{ position: 'absolute', top: 2, right: 2, zIndex: 2 }} onClick={closeOverlay} />}
         {o.kind === 'menu' && <Menu page={o.page} world={world} ch={ch} />}
         {o.kind === 'npc' && <NpcDialog key={o.npcId} npcId={o.npcId} line={o.line} world={world} ch={ch} onTab={(t) => (npcTab.value = t)} />}
@@ -231,11 +231,37 @@ function PetDetail({ world, ch, p, onBack }: { world: GameWorld; ch: Character; 
 const itemDef = (world: GameWorld, id: string) => world.content.cat.items[id] as ItemDef | undefined;
 const itemDesc = (world: GameWorld, id: string) => itemDef(world, id)?.description ?? ITEM_DESC[id] ?? '';
 const RARITY_VI = ['', 'Thường', 'Khá', 'Hiếm', 'Quý', 'Huyền thoại'];
+const ITEM_KIND_VI: Record<string, string> = {
+  heal: 'Hồi HP', mp: 'Hồi MP', cure: 'Thuốc giải', revive: 'Hồi sinh', capture: 'Phù bắt', breeding: 'Nguyên liệu dung hợp', blessing: 'Nguyên liệu chúc phúc',
+  forge_material: 'Nguyên liệu rèn', equip_enhance: 'Cường hoá trang bị', blueprint: 'Bản vẽ linh thú', exp_share: 'Chia EXP', exp_boost: 'Nhân EXP',
+  expansion: 'Mở rộng', utility: 'Tiện ích', quest: 'Nhiệm vụ',
+};
+/** Nhóm lọc trong túi; thứ tự nhóm cũng là thứ tự xếp ô. */
+const BAG_TABS: { id: string; label: string; kinds: string[] | null }[] = [
+  { id: 'all', label: 'Tất cả', kinds: null },
+  { id: 'use', label: 'Tiêu hao', kinds: ['heal', 'mp', 'cure', 'revive'] },
+  { id: 'seal', label: 'Phù bắt', kinds: ['capture'] },
+  { id: 'mat', label: 'Nguyên liệu', kinds: ['breeding', 'blessing', 'forge_material', 'equip_enhance', 'special_material', 'reroll'] },
+  { id: 'bp', label: 'Bản vẽ', kinds: ['blueprint'] },
+  { id: 'etc', label: 'Khác', kinds: [] },
+];
+const tabOf = (kind: string) => BAG_TABS.find((t) => t.kinds?.includes(kind))?.id ?? 'etc';
 
+/** Tên vật phẩm tô màu theo độ hiếm (thay nhãn chữ bên cạnh). */
+function ItemName({ world, id }: { world: GameWorld; id: string }) {
+  const r = itemDef(world, id)?.rarity ?? 1;
+  return <b class={`rn r${r}`}>{itemDef(world, id) ? world.content.itemName(id) : 'Vật phẩm cũ'}</b>;
+}
+
+/**
+ * Túi đồ dạng lưới ô (kiểu MMO): mỗi ô một chồng, số lượng ở góc, viền và tên theo độ hiếm.
+ * Chồng vượt giới hạn chiếm nhiều ô đúng như server tính "ô túi". Bấm ô → bảng chi tiết + thao tác.
+ */
 function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
+  const [tab, setTab] = useState('all');
+  const [sel, setSel] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<string | null>(null);
   const [tp, setTp] = useState<string | null>(null);
-  const items = Object.entries(ch.inventory).filter(([, n]) => n > 0);
   const pet = ch.pets.find((p) => p.id === ch.active_pet_id);
   const fxType = (id: string) => String(itemDef(world, id)?.use?.effect?.type ?? '');
   // Nút Dùng theo loại tác dụng (server vẫn kiểm lại). null = không có nút (đồ chỉ dùng trong trận, nguyên liệu…).
@@ -252,68 +278,139 @@ function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
   // P19e: Phù Truyền Tống — chọn nơi đã từng đến (trừ map hiện tại và sảnh triệu hồi chỉ vào một lần).
   const places = ((ch as unknown as { visited?: string[] }).visited ?? []).filter((m) => m !== ch.map_id && world.content.map(m) && world.content.map(m)?.kind !== 'transit_once');
   const bag = ch.bag ?? { used: 0, max: 48 };
+  const bagCap = (world.content.cat as unknown as { rules?: { bag_slots_max?: number } }).rules?.bag_slots_max ?? 96;
+  const order = (id: string) => BAG_TABS.findIndex((t) => t.id === tabOf(itemDef(world, id)?.kind ?? ''));
+  const items = Object.entries(ch.inventory)
+    .filter(([, n]) => n > 0)
+    .sort(([a], [b]) => order(a) - order(b) || (itemDef(world, b)?.rarity ?? 1) - (itemDef(world, a)?.rarity ?? 1) || world.content.itemName(a).localeCompare(world.content.itemName(b), 'vi'));
+  // Ô: mỗi chồng tối đa stack_limit; một món nhiều chồng thì nhiều ô.
+  const cells: { id: string; n: number; first: boolean }[] = [];
+  for (const [id, n] of items) {
+    if (tab !== 'all' && tabOf(itemDef(world, id)?.kind ?? '') !== tab) continue;
+    const st = Math.max(1, itemDef(world, id)?.stack_limit ?? 99);
+    for (let left = n, i = 0; left > 0; left -= st, i++) cells.push({ id, n: Math.min(st, left), first: i === 0 });
+  }
+  const empty = tab === 'all' ? Math.max(0, bag.max - cells.length) : 0;
+  const locked = tab === 'all' && bag.max < bagCap ? Math.min(8, bagCap - bag.max) : 0;
+  const cur = sel && (ch.inventory[sel] ?? 0) > 0 ? sel : (cells[0]?.id ?? null);
+  const it = cur ? itemDef(world, cur) : undefined;
+  const r = it?.rarity ?? 1;
+  const n = cur ? (ch.inventory[cur] ?? 0) : 0;
+  const u = cur ? usable(cur) : null;
+  const canDrop = it ? it.discardable !== false : true;
   return (
     <>
-      <h2>Túi đồ</h2>
-      <p class="muted" data-testid="bag-slots">
-        Ô túi: {bag.used}/{bag.max}
-        {bag.used >= bag.max ? ' · túi đầy' : ''}
-      </p>
+      <div class="bag-head">
+        <h2>Túi đồ</h2>
+        <span class={`bag-count${bag.used >= bag.max ? ' full' : ''}`} data-testid="bag-slots">
+          Ô túi: {bag.used}/{bag.max}
+          {bag.used >= bag.max ? ' · túi đầy' : ''}
+        </span>
+      </div>
       <EffectsLine ch={ch} />
-      <div class="list">
-        {items.length === 0 && <p class="muted">Túi trống.</p>}
-        {items.map(([id, n]) => {
-          const u = usable(id);
-          const it = itemDef(world, id);
-          const rarity = it?.rarity ?? 1;
-          const canDrop = it ? it.discardable !== false : true;
-          return (
-            <div class={`item rarity-${rarity}`} key={id} data-testid={`bag-${id}`}>
-              <span class="slot">{itemIcon(world, id) && <img class="icon" src={itemIcon(world, id)!} alt="" />}</span>
-              <div class="grow">
-                <b>{it ? world.content.itemName(id) : 'Vật phẩm cũ'}</b> <span class="muted">×{n}</span>
-                <span class={`rarity-tag r${rarity}`}>{RARITY_VI[rarity] ?? ''}</span>
-                <div class="muted">{it ? itemDesc(world, id) : 'Không còn dùng được ở bản này; có thể bỏ.'}</div>
-                {it?.binding === 'bound' && <div class="muted">Khóa: không giao dịch được.</div>}
+      <div class="bag-tabs" role="tablist">
+        {BAG_TABS.map((t) => (
+          <button key={t.id} role="tab" class={`bag-tab${tab === t.id ? ' on' : ''}`} data-testid={`bag-tab-${t.id}`} onClick={() => setTab(t.id)}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <div class="bag-body">
+        <div class="bag-grid" data-testid="bag-grid">
+          {cells.map((c, i) => (
+            <button
+              key={`${c.id}-${i}`}
+              class={`bslot r${itemDef(world, c.id)?.rarity ?? 1}${cur === c.id ? ' on' : ''}`}
+              data-testid={c.first ? `bag-${c.id}` : undefined}
+              title={world.content.itemName(c.id)}
+              onClick={() => (setSel(c.id), setConfirm(null), setTp(null))}
+            >
+              {itemIcon(world, c.id) ? <img class="icon" src={itemIcon(world, c.id)!} alt="" /> : <span class="noicon">?</span>}
+              {c.n > 1 && <span class="qty">{c.n}</span>}
+            </button>
+          ))}
+          {Array.from({ length: empty }, (_, i) => (
+            <span key={`e${i}`} class="bslot empty" />
+          ))}
+          {Array.from({ length: locked }, (_, i) => (
+            <span key={`l${i}`} class="bslot locked" title="Dùng Túi Càn Khôn để mở thêm 8 ô" />
+          ))}
+          {cells.length === 0 && tab !== 'all' && <p class="muted bag-none">Không có vật phẩm nhóm này.</p>}
+        </div>
+        <aside class="bag-detail" data-testid="bag-detail">
+          {!cur || !it ? (
+            <p class="muted">{items.length === 0 ? 'Túi trống.' : 'Chọn một ô để xem chi tiết.'}</p>
+          ) : (
+            <>
+              <div class="bd-head">
+                <span class={`bslot big r${r}`}>{itemIcon(world, cur) && <img class="icon" src={itemIcon(world, cur)!} alt="" />}</span>
+                <div>
+                  <ItemName world={world} id={cur} />
+                  <div class={`rn r${r} bd-sub`}>
+                    {RARITY_VI[r] ?? ''} · {ITEM_KIND_VI[it.kind] ?? 'Vật phẩm'}
+                  </div>
+                </div>
               </div>
-              {u !== null && (
-                <button
-                  class="btn small"
-                  data-testid={`use-${id}`}
-                  disabled={u !== '' || (fxType(id) === 'teleport' && places.length === 0)}
-                  title={u || undefined}
-                  onClick={() => (fxType(id) === 'teleport' ? setTp(tp === id ? null : id) : void world.intent('item.use', { item_id: id }))}
-                >
-                  {u || (fxType(id) === 'teleport' ? (places.length === 0 ? 'Chưa có nơi' : 'Chọn nơi') : 'Dùng')}
-                </button>
-              )}
-              {tp === id && (
+              <p class="bd-desc">{itemDesc(world, cur)}</p>
+              <div class="bd-meta">
+                <span>Số lượng: {n}</span>
+                {it.binding === 'bound' ? <span class="bound">Khóa · không giao dịch</span> : null}
+                {(it.sell_price ?? 0) > 0 ? <span>Bán NPC: {it.sell_price} vàng</span> : null}
+              </div>
+              <div class="bd-actions">
+                {u !== null && (
+                  <button
+                    class="btn primary"
+                    data-testid={`use-${cur}`}
+                    disabled={u !== '' || (fxType(cur) === 'teleport' && places.length === 0)}
+                    title={u || undefined}
+                    onClick={() => (fxType(cur) === 'teleport' ? setTp(tp === cur ? null : cur) : void world.intent('item.use', { item_id: cur }))}
+                  >
+                    {u || (fxType(cur) === 'teleport' ? (places.length === 0 ? 'Chưa có nơi' : 'Chọn nơi') : 'Dùng')}
+                  </button>
+                )}
+                {canDrop &&
+                  (confirm === cur ? (
+                    <>
+                      {n > 1 && (
+                        <button class="btn" data-testid={`discard-one-${cur}`} onClick={() => (setConfirm(null), void world.intent('item.discard', { item_id: cur, quantity: 1 }))}>
+                          Bỏ 1
+                        </button>
+                      )}
+                      <button class="btn danger" data-testid={`discard-confirm-${cur}`} onClick={() => (setConfirm(null), void world.intent('item.discard', { item_id: cur, quantity: n }))}>
+                        {n > 1 ? `Bỏ hết ${n}` : 'Bỏ thật?'}
+                      </button>
+                      <button class="btn" onClick={() => setConfirm(null)}>
+                        Hủy
+                      </button>
+                    </>
+                  ) : (
+                    <button class="btn" data-testid={`discard-${cur}`} onClick={() => setConfirm(cur)}>
+                      Bỏ
+                    </button>
+                  ))}
+              </div>
+              {tp === cur && (
                 <div class="row wrap" data-testid="teleport-places">
                   {places.map((m) => (
-                    <button key={m} class="btn small" data-testid={`teleport-${m}`} onClick={() => (setTp(null), void world.intent('item.use', { item_id: id, map_id: m }))}>
+                    <button key={m} class="btn small" data-testid={`teleport-${m}`} onClick={() => (setTp(null), void world.intent('item.use', { item_id: cur, map_id: m }))}>
                       {world.content.mapName(m)}
                     </button>
                   ))}
                 </div>
               )}
-              {canDrop &&
-                (confirm === id ? (
-                  <button class="btn small danger" data-testid={`discard-confirm-${id}`} onClick={() => (setConfirm(null), void world.intent('item.discard', { item_id: id, quantity: n }))}>
-                    Bỏ hết?
-                  </button>
-                ) : (
-                  <button class="btn small" data-testid={`discard-${id}`} onClick={() => setConfirm(id)}>
-                    Bỏ
-                  </button>
-                ))}
-            </div>
-          );
-        })}
+            </>
+          )}
+        </aside>
       </div>
-      <p class="muted bag-gold">
-        <i class="coin" /> {ch.gold} vàng · <span data-testid="bag-crystals">{ch.crystals ?? 0} Tinh Thạch</span>
-      </p>
-      <div class="row">
+      <div class="bag-foot">
+        <span class="money">
+          <i class="coin" /> {ch.gold.toLocaleString('vi-VN')}
+        </span>
+        <span class="money" data-testid="bag-crystals">
+          <i class="cry" /> {ch.crystals ?? 0} Tinh Thạch
+        </span>
+        <span class="grow" />
         <button class="btn" data-testid="bag-mail" onClick={() => (overlay.value = { kind: 'menu', page: 'mail' })}>
           Hòm thư{mailUnclaimed.value > 0 ? ` (${mailUnclaimed.value})` : ''}
         </button>
@@ -337,11 +434,13 @@ function EffectsLine({ ch }: { ch: Character }) {
   const fx = ch.effects ?? [];
   if (fx.length === 0) return null;
   return (
-    <p class="muted" data-testid="effects">
-      {fx
-        .map((f) => `${effectLabel(f.kind, f.multiplier)}: còn ${Math.ceil(f.remaining_ms / 60000)} phút${f.running ? '' : ' (tạm dừng)'}`)
-        .join(' · ')}
-    </p>
+    <div class="fx-chips" data-testid="effects">
+      {fx.map((f) => (
+        <span key={f.kind + f.multiplier} class={`fx-chip${f.running ? '' : ' paused'}`}>
+          {`${effectLabel(f.kind, f.multiplier)}: còn ${Math.ceil(f.remaining_ms / 60000)} phút${f.running ? '' : ' (tạm dừng)'}`}
+        </span>
+      ))}
+    </div>
   );
 }
 
@@ -361,7 +460,7 @@ function CrystalShop({ world, ch }: { world: GameWorld; ch: Character }) {
           <div class={`item rarity-${itemDef(world, item)?.rarity ?? 1}`} key={item}>
             {itemIcon(world, item) && <img class="icon" src={itemIcon(world, item)!} alt="" />}
             <div class="grow">
-              {world.content.itemName(item)}
+              <ItemName world={world} id={item} />
               <div class="muted">
                 {price} Tinh Thạch · đang có {ch.inventory[item] ?? 0}
                 {daily_limit ? ` · tối đa ${daily_limit}/ngày` : ''}
@@ -727,7 +826,7 @@ function Shop({ world, ch, npcId }: { world: GameWorld; ch: Character; npcId: st
           <div class="item" key={item}>
             {itemIcon(world, item) && <img class="icon" src={itemIcon(world, item)!} alt="" />}
             <div class="grow">
-              {world.content.itemName(item)}
+              <ItemName world={world} id={item} />
               <div class="muted">
                 {price} vàng · đang có {ch.inventory[item] ?? 0}
               </div>
@@ -749,7 +848,7 @@ function Shop({ world, ch, npcId }: { world: GameWorld; ch: Character; npcId: st
             <div class="item" key={id}>
               {itemIcon(world, id) && <img class="icon" src={itemIcon(world, id)!} alt="" />}
               <div class="grow">
-                {world.content.itemName(id)} <span class="muted">×{n}</span>
+                <ItemName world={world} id={id} /> <span class="muted">×{n}</span>
                 <div class="muted">Bán lại {sp} vàng/món</div>
               </div>
               <button class="btn small" data-testid={`sell-${id}`} onClick={() => void world.intent('item.sell', { item_id: id, quantity: 1, npc_id: npcId })}>
