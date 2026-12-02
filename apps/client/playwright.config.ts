@@ -4,6 +4,8 @@ import { defineConfig, devices } from '@playwright/test';
 // Cổng riêng (8098/5188) để không đụng server/Vite đang mở tay.
 const SERVER_PORT = 8098;
 const WEB_PORT = 5188;
+// P14: cổng cấp đồ thử nghiệm của devserver (chỉ dev/e2e), test gửi thư quà cho nhân vật.
+const GRANT_PORT = 8096;
 // Cặp thứ hai giữ luật encounter thật (2–3 quái) cho test chọn mục tiêu.
 const MULTI_SERVER_PORT = 8097;
 const MULTI_WEB_PORT = 5187;
@@ -34,7 +36,7 @@ export default defineConfig({
     {
       command: DEVSERVER,
       cwd: '../game-server',
-      env: { GAME_ADDR: `127.0.0.1:${SERVER_PORT}`, GAME_DATA_DIR: '../../data', GAME_ENCOUNTER_WEIGHTS: '1', GAME_GARDEN_TIME_SCALE: '12' },
+      env: { GAME_ADDR: `127.0.0.1:${SERVER_PORT}`, GAME_DATA_DIR: '../../data', GAME_ENCOUNTER_WEIGHTS: '1', GAME_GARDEN_TIME_SCALE: '12', GAME_DEV_GRANT_ADDR: `127.0.0.1:${GRANT_PORT}` },
       url: `http://127.0.0.1:${SERVER_PORT}/healthz`,
       timeout: 120_000,
       reuseExistingServer: false,
