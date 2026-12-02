@@ -47,7 +47,8 @@ export function Overlays({ world, ch }: { world: GameWorld; ch: Character }) {
 /** Khung (skin) theo loại bảng — xem PANELS trong skin.ts. */
 function skinFor(o: ReturnType<() => typeof overlay.value>, npcTab: string | null): string {
   if (o.kind === 'menu') return ({ bag: 'bag', pets: 'pets', quests: 'quest', crystal: 'shop', settings: 'settings' } as Record<string, string>)[o.page] ?? 'large';
-  if (o.kind === 'npc') return npcTab === 'shop' ? 'shop' : npcTab === 'learn' ? 'learn' : npcTab ? 'large' : 'dialogue';
+  // P14: Lò rèn dùng quầy gỗ như cửa hàng.
+  if (o.kind === 'npc') return npcTab === 'shop' || npcTab === 'forge' ? 'shop' : npcTab === 'learn' ? 'learn' : npcTab ? 'large' : 'dialogue';
   return 'confirm';
 }
 
