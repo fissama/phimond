@@ -218,3 +218,33 @@ E1 làm được ngay sau khi chốt Q1–Q2; E3/E4 cần chốt Q3–Q6.
 | D36-11 | Owner "tạm ổn" với nguồn Tinh Thạch đều đặn (nhiệm vụ ngày 2, tuần 10, mốc cấp, thành tựu sưu tập, xếp hạng đấu trường tuần) — **sửa D29**, vẫn không rơi từ quái, không đổi từ vàng. Con số chốt ở P15 |
 
 Prompt vẽ icon: `P19e-icon-prompts.md`.
+
+## 10. Đợt E1 — đã làm 2026-12-02
+
+**Có trong game (30 vật phẩm):**
+
+| Nhóm | Vật phẩm | Bán ở |
+|---|---|---|
+| Hồi HP | Cao Linh Chi (+350) · Đan Huyết Ngọc (+800) · Tuyết Liên Đan (50%) · Hoàn Nguyên Đan (100% + trong trận gỡ mọi trạng thái xấu) | Thương Phố (vàng) |
+| Hồi MP | Lộ Thủy Tinh (+80) · Nguyệt Hoa Lộ (50%) | Thương Phố |
+| Hồi sinh | Hoàn Hồn Hương (30% HP, chỉ ngoài trận, chỉ pet đã gục) | Thương Phố |
+| Thuốc giải (chỉ trong trận) | Giải Độc Thảo (độc/bỏng) · Thanh Tâm Hoàn (ngủ/hóa đá/rối/trói/câm) · Bách Giải Tán (tất cả) | Thương Phố; Giải Độc Thảo cả Bìa Rừng |
+| Phù bắt (vàng) | Phù Nhất Tinh (×2,5, chỉ 1★) · Phù Nhị Tinh (×2, ≤ 2★) | Thương Phố; Phù Nhất Tinh cả Bìa Rừng |
+| Phù bắt (Tinh Thạch) | Phù Linh Ấn (×1,5, ≤ 3★, 1 💎) · 8 Phù Tộc (×2, đúng tộc, ≤ 3★, 2 💎) | Tiệm Tinh Thạch |
+| Tiện ích | Phù Hồi Thành (15 vàng) · Phù Truyền Tống (2 💎) · Hộp Quà Sự Kiện (event/admin) | |
+| Tinh Thạch | Rương Linh Thú 1★–4★ (3/8/20/50 💎, 4★ tối đa 1/ngày) · Kim Tiền Phù (+50% vàng 60′, 15 💎) · Phúc Duyên Phù (+50% tỉ lệ rơi đồ trừ hạt vườn 60′, 20 💎) | Tiệm Tinh Thạch |
+
+**Luật đã cài:** dùng sai điều kiện (phù sai sao/tộc, thuốc giải khi không có trạng thái, hồi sinh pet chưa gục, HP/MP đầy, dịch chuyển tới nơi chưa đến) → từ chối, không mất đồ. Không phù nào tăng tỉ lệ bắt 5★ (validator chặn cứng khi khởi động). Rương chỉ ra loài thường bắt được, cấp 1, không thần thú. Kim Tiền/Phúc Duyên tính giờ online, chạy song song với Chia/Nhân EXP. Giới hạn ngày tính theo giờ Việt Nam, lưu ở `shop_daily` (trường mới, save cũ không có vẫn chạy).
+
+**Khác đề xuất ban đầu (có lý do):**
+- **Bỏ Khói Độn:** chạy khỏi trận hiện luôn thành công, vật phẩm không có tác dụng.
+- Phù Hồi Thành chỉ dùng được khi **đã từng tới Quảng Trường**; Phù Truyền Tống chỉ tới **nơi đã từng đến** (trừ Sảnh Triệu Hồi). Người mới chưa qua phần mở đầu thì không nhảy cóc được.
+- Thuốc bậc cao tạm bán ở **Thương Phố** vì chưa có map Lv40+ để đặt trạm; chuyển khi P12 mở map cao.
+- Phù bán **từng cái**, chưa có gói 10.
+- Chưa làm (phụ thuộc phase khác): Hồn Hợp Thành/Lá Chúc Phúc theo bậc (P16/P20), đồ bang hội (P08), Thẻ Đặt Tên/Đổi Tên, Sách Quên Kỹ Năng, Đá Tẩy Tư Chất, Chuồng Mở Rộng (P03/P13/P10). Icon đã có sẵn.
+
+**Sửa kèm:** nhật ký "Nhận …" lấy nhầm số trong tên làm số lượng ("Rương Linh Thú 4★ ×1" hiện "×4", "Bùa Đồng Tâm (30 phút)" hiện "×30") — lỗi có từ P19. Kiểm tra lệnh bắt dùng quái đầu tiên thay vì quái người chơi chọn để xét "bắt được không" — đã sửa theo mục tiêu đã chọn.
+
+**Kiểm chứng (container, MariaDB 10.11):** `go test -race ./...` đạt (gồm bộ MySQL/WebSocket); 10 test mới `e1_items_test.go`; client typecheck + 61 vitest + build đạt; Playwright chơi thử 13 bước đạt (nút Dùng theo trạng thái, Hộp Quà, Rương 3★, Kim Tiền Phù, từ chối Phù Hồi Thành người mới, menu chọn phù khóa phù sai tộc, thuốc giải khóa khi không có trạng thái, hồi sinh không có trong trận, Rương 4★ 1/ngày, túi 390×844 không tràn, nhật ký tiếng Việt). **Chưa** chạy `sh tools/check.sh`/`npm run e2e` trên máy owner, chưa MySQL 8/Aiven.
+
+**Còn lại:** E2 (160 bản vẽ), E3 (nguyên liệu rèn + đá cường hoá), E4 = phase P14 (trang bị).
