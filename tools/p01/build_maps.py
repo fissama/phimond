@@ -420,6 +420,7 @@ def city_market():
         "npcs": [
             {"id": "mk_general", "x": 8, "y": 4, "face": "down"},
             {"id": "mk_trader", "x": 18, "y": 8, "face": "down"},
+            {"id": "mk_smith", "x": 23, "y": 4, "face": "down"},
         ],
         "spawn_zones": [],
         "backdrop": "city-skyline-far",

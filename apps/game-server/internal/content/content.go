@@ -348,6 +348,8 @@ type Catalog struct {
 	Rules   Rules             `json:"rules"`
 	// Garden: Căn Mạch Linh Viên (data/garden); nil nếu chưa có dữ liệu.
 	Garden *Garden `json:"garden,omitempty"`
+	// Gear: trang bị pet (P14, data/gear/gear.json); nil = chưa mở.
+	Gear *Gear `json:"gear,omitempty"`
 	// LegacySpecies ánh xạ id loài trước P11 sang id chuẩn (tùy chọn, chỉ để chuyển save cũ).
 	LegacySpecies map[string]string `json:"-"`
 }
@@ -386,6 +388,9 @@ func LoadFS(root fs.FS) (*Catalog, error) {
 		return nil, err
 	}
 	if err := c.loadGarden(root); err != nil {
+		return nil, err
+	}
+	if err := c.loadGear(root); err != nil {
 		return nil, err
 	}
 	c.normalizeItems()
@@ -580,6 +585,9 @@ func (c *Catalog) validateEffects() error {
 		}
 	}
 	if err := c.validateItems(); err != nil {
+		return err
+	}
+	if err := c.validateGear(); err != nil {
 		return err
 	}
 	if err := c.validateEventsAndMilestones(); err != nil {

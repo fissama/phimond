@@ -2,6 +2,7 @@ package content
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 )
 
@@ -60,8 +61,12 @@ func TestE2E3DropTablesShipAtZero(t *testing.T) {
 					continue
 				}
 				it := c.Items[en.Item]
-				if (it.Kind == "blueprint" || it.Kind == "forge_material") && en.ChancePPM != 0 {
+				// Bản vẽ chưa có công dụng tới P20. Nguyên liệu rèn có công dụng từ P14 (cần catalog trang bị).
+				if (it.Kind == "blueprint" || (it.Kind == "forge_material" && c.Gear == nil)) && en.ChancePPM != 0 {
 					t.Fatalf("%s/%s: %s chưa có công dụng, tỉ lệ phải 0 tới khi P20/P14 mở", mapID, tid, en.Item)
+				}
+				if it.Kind == "forge_material" && it.Ref != nil && it.Ref.Star >= 4 && en.ChancePPM != 0 && !strings.HasPrefix(mapID, "secret_") {
+					t.Fatalf("%s/%s: nguyên liệu %d★ chỉ rơi ở mật thất/bí cảnh", mapID, tid, it.Ref.Star)
 				}
 				if it.IsHighBlueprint() {
 					t.Fatalf("%s: bản vẽ 5★/thần thú trong bảng rơi", en.Item)
