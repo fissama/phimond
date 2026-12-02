@@ -245,7 +245,7 @@ func (f *fight) strike(src, t *battle.Unit, offense *big.Rat, powNum, powDen int
 		f.say("miss", src, t, 0, "The skill missed", "")
 		return 0, false
 	}
-	crit := bern(&f.b.RNG, 50, 1000)
+	crit := bern(&f.b.RNG, 50+critBonus(src), 1000) // 5% gốc + Nhẫn (P14)
 	def := f.e.eff(t, "def")
 	if penPM > 0 {
 		def = new(big.Rat).Mul(def, big.NewRat(int64(1000-penPM), 1000))

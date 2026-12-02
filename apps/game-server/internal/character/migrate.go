@@ -28,6 +28,13 @@ func (e *Engine) MigrateLegacy(c *Character) bool {
 			changed = true
 		}
 	}
+	// P14: phần cộng trang bị trên pet là dữ liệu suy ra; tính lại theo catalog hiện hành khi nạp (sau phần trận:
+	// đổi số trang bị không hủy trận đang dở — ảnh chụp đơn vị trong trận giữ số lúc vào trận).
+	if len(c.Gear) > 0 || e.anyGearBonus(c) {
+		if e.refreshGear(c) {
+			changed = true
+		}
+	}
 	return changed
 }
 

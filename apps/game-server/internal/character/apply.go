@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"phimond/server/internal/mail"
+	"phimond/server/internal/pet"
 )
 
 // Apply uses copy-on-success so a rejected intent cannot consume RNG,
@@ -92,6 +93,9 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 	}
 	if isGardenOp(op) {
 		return e.gardenOp(c, op, d)
+	}
+	if isGearOp(op) {
+		return e.gearOp(c, op, d)
 	}
 	if c.Garden != nil && c.Garden.Inside && gardenBlocked[op] {
 		return nil, errInGarden
@@ -187,7 +191,11 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 			return nil, fmt.Errorf("switch active pet before releasing")
 		}
 		p.Retired = true
-		return []Event{event("pet_release", p.Name+" released; ancestry retained")}, nil
+		gearEv, err := e.stripGear(c, []*pet.Pet{p}, "release:"+p.ID)
+		if err != nil {
+			return nil, err
+		}
+		return append([]Event{event("pet_release", p.Name+" released; ancestry retained")}, gearEv...), nil
 	case "pet.strengthen":
 		if err := e.near(c, "strengthen"); err != nil {
 			return nil, err
@@ -205,7 +213,11 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 		}
 		donor.Retired = true
 		p.Strengthening++
-		return []Event{event("pet_strengthen", p.Name+" inheritance foundation strengthened")}, nil
+		gearEv, err := e.stripGear(c, []*pet.Pet{donor}, "strengthen:"+donor.ID)
+		if err != nil {
+			return nil, err
+		}
+		return append([]Event{event("pet_strengthen", p.Name+" inheritance foundation strengthened")}, gearEv...), nil
 	case "breeding.synthesize":
 		return e.breed(c, d)
 	case "recipe.learn":

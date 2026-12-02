@@ -59,14 +59,14 @@ func (e *Engine) sendMailID(c *Character, d mail.Draft) (id string, ok bool, err
 // deliverItems đưa đồ vào túi; phần không vừa đi vào thư (quest/trả đồ: luôn nhận; đồ rơi: gộp vào thư
 // "Đồ chờ do túi đầy" đang mở). Không có hòm thư thì phần dư làm lệnh bị từ chối (không mất đồ).
 func (e *Engine) deliverItems(c *Character, items map[string]int, kind, key, title string) ([]Event, error) {
-	fits, rest := inventory.Fit(c.Inventory, e.Data.Items, items, e.bagCapacity(c), 0)
+	fits, rest := inventory.Fit(c.Inventory, e.Data.Items, items, e.bagCapacity(c), gearBagSlots(c))
 	if len(rest) > 0 && c.box == nil && kind == mail.KindOverflow {
 		// Đồ rơi khi không có hòm thư (chỉ ở đường chạy không bền, ví dụ test): bỏ phần dư và báo.
 		inventory.Add(c.Inventory, fits)
 		return []Event{event("item_lost", "Túi đầy: "+e.itemList(rest)+" bị bỏ")}, nil
 	}
 	if len(rest) > 0 && c.box == nil {
-		return nil, errBagFull(inventory.Need(c.Inventory, e.Data.Items, items, e.bagCapacity(c), 0))
+		return nil, errBagFull(inventory.Need(c.Inventory, e.Data.Items, items, e.bagCapacity(c), gearBagSlots(c)))
 	}
 	inventory.Add(c.Inventory, fits)
 	if len(rest) == 0 {
@@ -118,10 +118,21 @@ func (e *Engine) itemList(items map[string]int) string {
 // không bao giờ kẹt vĩnh viễn và chấm đỏ không treo mãi.
 func (e *Engine) claimOne(c *Character, r mail.Row) ([]Event, error) {
 	a := r.Attach
-	if len(a.EquipmentIDs) > 0 {
-		return nil, fmt.Errorf("Trang bị chưa mở ở bản này")
-	}
 	var skipped []Event
+	// P14: trang bị chờ thư nằm sẵn trong state (cờ HeldByMail); nhận thư chỉ gỡ cờ, mỗi món cần 1 ô túi.
+	var heldGear []*GearItem
+	for _, id := range a.EquipmentIDs {
+		found := false
+		for _, g := range c.Gear {
+			if g.ID == id && g.HeldByMail == r.ID {
+				heldGear = append(heldGear, g)
+				found = true
+			}
+		}
+		if !found {
+			skipped = append(skipped, event("item_lost", "Trang bị trong thư không còn, bỏ qua"))
+		}
+	}
 	if len(a.Items) > 0 {
 		valid := map[string]int{}
 		gone := map[string]int{}
@@ -157,7 +168,7 @@ func (e *Engine) claimOne(c *Character, r mail.Row) ([]Event, error) {
 			skipped = append(skipped, event("item_lost", "Linh thú trong thư không còn, bỏ qua"))
 		}
 	}
-	if need := inventory.Need(c.Inventory, e.Data.Items, a.Items, e.bagCapacity(c), 0); need > 0 {
+	if need := inventory.Need(c.Inventory, e.Data.Items, a.Items, e.bagCapacity(c), gearBagSlots(c)+len(heldGear)); need > 0 {
 		return nil, errBagFull(need)
 	}
 	ev := append([]Event{event("mail_claim", "Đã nhận thư: "+r.Title)}, skipped...)
@@ -180,6 +191,10 @@ func (e *Engine) claimOne(c *Character, r mail.Row) ([]Event, error) {
 				ev = append(ev, event("pet_return", p.Name+" đã về kho"))
 			}
 		}
+	}
+	for _, g := range heldGear {
+		g.HeldByMail = ""
+		ev = append(ev, event("gear_return", e.gearLabel(g)+" đã về túi"))
 	}
 	for _, g := range a.GrantPets {
 		p := e.NewPet(c, g.SpeciesID, g.Level)

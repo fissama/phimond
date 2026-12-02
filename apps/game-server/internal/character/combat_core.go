@@ -71,8 +71,12 @@ func (e *Engine) modBP(u *battle.Unit, stat string) int {
 
 // eff trả chỉ số hiệu lực dưới dạng hữu tỉ (đơn vị chỉ số): vĩnh viễn × (1 + %). Chặn dưới 0.
 func (e *Engine) eff(u *battle.Unit, stat string) *big.Rat {
-	perm := e.permanentMilli(u.Pet, stat)
-	r := big.NewRat(perm*int64(10000+e.modBP(u, stat)), 10_000_000)
+	// P11 F04: (P + Σgear_flat) × (1 + Σgear_%) rồi × (1 + Σbattle_%); không làm tròn giữa chừng.
+	flat, gpct := gearMods(u.Pet, stat)
+	perm := e.permanentMilli(u.Pet, stat) + flat
+	num := new(big.Int).Mul(big.NewInt(perm), big.NewInt(max(0, 10000+gpct)))
+	num.Mul(num, big.NewInt(int64(10000+e.modBP(u, stat))))
+	r := new(big.Rat).SetFrac(num, big.NewInt(1_000*10_000*10_000))
 	if r.Sign() < 0 {
 		return new(big.Rat)
 	}

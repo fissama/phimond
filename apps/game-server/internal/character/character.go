@@ -116,6 +116,8 @@ type Character struct {
 	LastSeenMS int64         `json:"last_seen_ms,omitempty"`
 	// Garden: Căn Mạch Linh Viên (nil tới lần đầu xuống vườn).
 	Garden *Garden `json:"garden,omitempty"`
+	// Gear: mọi trang bị của nhân vật (P14), mỗi món một bản thể. Món chưa mặc chiếm 1 ô túi.
+	Gear []*GearItem `json:"gear,omitempty"`
 	// box: hòm thư trong giao dịch đang áp (không lưu).
 	box mail.Tx
 }
@@ -177,6 +179,11 @@ type Intent struct {
 	Slot   int    `json:"slot,omitempty"`
 	CropID string `json:"crop_id,omitempty"`
 	PotID  string `json:"pot_id,omitempty"`
+	// P14 trang bị: món, ô (weapon|armor|…), sao, dùng Bùa Bảo Hộ.
+	GearID   string `json:"gear_id,omitempty"`
+	GearSlot string `json:"gear_slot,omitempty"`
+	Star     int    `json:"star,omitempty"`
+	Guard    bool   `json:"guard,omitempty"`
 }
 
 // Engine is the orchestrator over the content catalog. Methods on *Engine

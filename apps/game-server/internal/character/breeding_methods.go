@@ -77,9 +77,15 @@ func (e *Engine) breed(c *Character, d Intent) ([]Event, error) {
 		return nil, fmt.Errorf("insufficient synthesis materials or gold")
 	}
 	child := e.Inherit(c, a, b, r.Result, d.Blessing)
+	var gearEv []Event
 	if r.ConsumeParents {
 		a.Retired = true
 		b.Retired = true
+		// P14-R02: dung hợp tự tháo đồ của bố mẹ về túi, phần thiếu chỗ vào hòm thư.
+		var err error
+		if gearEv, err = e.stripGear(c, []*pet.Pet{a, b}, "breed:"+a.ID+":"+b.ID); err != nil {
+			return nil, err
+		}
 	}
 	c.Gold -= r.GoldCost
 	c.Inventory["synthesis_soul"] -= r.SoulCost
@@ -89,7 +95,7 @@ func (e *Engine) breed(c *Character, d Intent) ([]Event, error) {
 		c.ActivePetID = child.ID
 	}
 	e.progress(c, "pet_breed", child.SpeciesID)
-	return []Event{event("pet_breed", fmt.Sprintf("A generation %d %s was born. Both ancestors remain in the lineage archive.", child.Generation, child.Name)), currencyEvent("gold", -r.GoldCost, "breeding", r.ID, c.Gold, fmt.Sprintf("Spent %d gold", r.GoldCost)), event("item_spend", "Synthesis materials consumed")}, nil
+	return append([]Event{event("pet_breed", fmt.Sprintf("A generation %d %s was born. Both ancestors remain in the lineage archive.", child.Generation, child.Name)), currencyEvent("gold", -r.GoldCost, "breeding", r.ID, c.Gold, fmt.Sprintf("Spent %d gold", r.GoldCost)), event("item_spend", "Synthesis materials consumed")}, gearEv...), nil
 }
 
 // CaptureChance returns the capture success probability for the wild pet at

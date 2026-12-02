@@ -81,6 +81,21 @@ func (e *Engine) permanentMilli(p *pet.Pet, stat string) int64 {
 	return int64(grown(s, p, stat))*1000 + int64(p.Bonus[stat])
 }
 
+// gearMods trả phần cộng trang bị của một chỉ số: flat (1/1000 chỉ số) và % (điểm cơ bản). Pet không mặc gì: 0, 0.
+func gearMods(p *pet.Pet, stat string) (flatMilli, pctBP int64) {
+	if p == nil || p.Gear == nil {
+		return 0, 0
+	}
+	return int64(p.Gear.FlatMilli[stat]), int64(p.Gear.PctBP[stat])
+}
+
+// equippedMilli: chỉ số đã gồm trang bị theo P11 F04, đơn vị 1/1000 (làm tròn xuống một lần):
+// equipped = (P + Σflat) × max(0, 1 + Σ%).
+func (e *Engine) equippedMilli(p *pet.Pet, stat string) int64 {
+	flat, pct := gearMods(p, stat)
+	return (e.permanentMilli(p, stat) + flat) * max(0, 10000+pct) / 10000
+}
+
 // MaxMPFor là MP tối đa theo công thức F04: base + floor(growth × (cấp−1)).
 func maxMPFor(s content.Species, level int) int {
 	return s.MPBase + s.MPGrowthMilli*(max(1, level)-1)/1000
@@ -98,14 +113,22 @@ func (e *Engine) Recalculate(p *pet.Pet) {
 	if p.Grades == nil {
 		p.Grades = uniformGrades("B")
 	}
-	hp := e.permanentMilli(p, "hp") / 1000
+	hp := e.equippedMilli(p, "hp") / 1000
 	p.MaxHP = int(max(1, hp))
-	p.MaxMP = maxMPFor(s, p.Level)
+	_, mpPct := gearMods(p, "mp")
+	p.MaxMP = int(int64(maxMPFor(s, p.Level)) * max(0, 10000+mpPct) / 10000)
 	p.Attack = int(e.permanentMilli(p, "atk") / 1000)
 	p.Magic = int(e.permanentMilli(p, "mag") / 1000)
 	p.Defense = int(e.permanentMilli(p, "def") / 1000)
 	p.Speed = int(e.permanentMilli(p, "spd") / 1000)
 	p.StatusResistance = int(e.permanentMilli(p, "status_resistance") / 1000)
+	if p.Gear != nil {
+		// Chỉ số hiển thị đã gồm trang bị (Attack… ở trên vẫn là chỉ số vĩnh viễn, P03: "186 +12").
+		p.Gear.Stats = map[string]int{"hp": p.MaxHP, "mp": p.MaxMP}
+		for _, k := range []string{"atk", "mag", "def", "spd", "status_resistance"} {
+			p.Gear.Stats[k] = int(e.equippedMilli(p, k) / 1000)
+		}
+	}
 	p.HP = min(p.HP, p.MaxHP)
 	p.MP = min(p.MP, p.MaxMP)
 }

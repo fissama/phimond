@@ -51,6 +51,19 @@ type Pet struct {
 	Defense          int `json:"defense"`
 	Speed            int `json:"speed"`
 	StatusResistance int `json:"status_resistance"`
+	// Gear: phần cộng từ trang bị đang mặc (P14). Suy ra từ trang bị của nhân vật + catalog, tính lại mỗi lần
+	// mặc/tháo/cường hoá/nạp nhân vật; lưu cùng pet để trận đấu (ảnh chụp lúc vào trận) và Recalculate dùng.
+	// Không bao giờ vào kế thừa/dung hợp (P11: no genetic gear transfer).
+	Gear *GearBonus `json:"gear,omitempty"`
+}
+
+// GearBonus: tổng kênh trang bị theo P11 F04. FlatMilli: cộng thẳng (1/1000 chỉ số); PctBP: phần trăm (1/10000);
+// CritPM: cộng tỉ lệ bạo kích (phần nghìn). Stats: chỉ số đã gồm trang bị (phần nguyên) để hiển thị.
+type GearBonus struct {
+	FlatMilli map[string]int `json:"flat_milli,omitempty"`
+	PctBP     map[string]int `json:"pct_bp,omitempty"`
+	CritPM    int            `json:"crit_pm,omitempty"`
+	Stats     map[string]int `json:"stats,omitempty"`
 }
 
 // Rank trả bậc của một kỹ năng đã học (mặc định 1).
