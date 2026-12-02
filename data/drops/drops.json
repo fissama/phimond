@@ -3,18 +3,189 @@
   "tables": {
     "seeds_bia_rung": {
       "entries": [
-        { "garden_seed": { "window": 3 }, "chance_ppm": 20000, "qty": [1, 1], "foe_level_min": 1, "foe_level_max": 5 }
+        {
+          "garden_seed": {
+            "window": 3
+          },
+          "chance_ppm": 20000,
+          "qty": [
+            1,
+            1
+          ],
+          "foe_level_min": 1,
+          "foe_level_max": 5
+        }
       ]
     },
     "seeds_rung_sau": {
       "entries": [
-        { "garden_seed": { "window": 3 }, "chance_ppm": 20000, "qty": [1, 1], "foe_level_min": 5, "foe_level_max": 10 }
+        {
+          "garden_seed": {
+            "window": 3
+          },
+          "chance_ppm": 20000,
+          "qty": [
+            1,
+            1
+          ],
+          "foe_level_min": 5,
+          "foe_level_max": 10
+        }
+      ]
+    },
+    "bp_emerald_forest_deep_woods": {
+      "entries": [
+        {
+          "item": "bp_species_0022",
+          "chance_ppm": 0,
+          "qty": [
+            1,
+            1
+          ],
+          "foe_species": [
+            "species_0022"
+          ]
+        },
+        {
+          "item": "bp_species_0023",
+          "chance_ppm": 0,
+          "qty": [
+            1,
+            1
+          ],
+          "foe_species": [
+            "species_0023"
+          ]
+        },
+        {
+          "item": "bp_species_0074",
+          "chance_ppm": 0,
+          "qty": [
+            1,
+            1
+          ],
+          "foe_species": [
+            "species_0074"
+          ]
+        },
+        {
+          "item": "bp_species_0111",
+          "chance_ppm": 0,
+          "qty": [
+            1,
+            1
+          ],
+          "foe_species": [
+            "species_0111"
+          ]
+        },
+        {
+          "item": "bp_species_0112",
+          "chance_ppm": 0,
+          "qty": [
+            1,
+            1
+          ],
+          "foe_species": [
+            "species_0112"
+          ]
+        }
+      ]
+    },
+    "forge_t1": {
+      "entries": [
+        {
+          "item": "ore_1",
+          "chance_ppm": 0,
+          "qty": [
+            1,
+            1
+          ],
+          "foe_level_min": 1,
+          "foe_level_max": 20
+        },
+        {
+          "item": "hide_1",
+          "chance_ppm": 0,
+          "qty": [
+            1,
+            1
+          ],
+          "foe_level_min": 1,
+          "foe_level_max": 20
+        },
+        {
+          "item": "essence_1",
+          "chance_ppm": 0,
+          "qty": [
+            1,
+            1
+          ],
+          "foe_level_min": 1,
+          "foe_level_max": 20
+        }
+      ]
+    },
+    "bp_emerald_forest_main_woods": {
+      "entries": [
+        {
+          "item": "bp_species_0022",
+          "chance_ppm": 0,
+          "qty": [
+            1,
+            1
+          ],
+          "foe_species": [
+            "species_0022"
+          ]
+        },
+        {
+          "item": "bp_species_0023",
+          "chance_ppm": 0,
+          "qty": [
+            1,
+            1
+          ],
+          "foe_species": [
+            "species_0023"
+          ]
+        },
+        {
+          "item": "bp_species_0111",
+          "chance_ppm": 0,
+          "qty": [
+            1,
+            1
+          ],
+          "foe_species": [
+            "species_0111"
+          ]
+        },
+        {
+          "item": "bp_species_0112",
+          "chance_ppm": 0,
+          "qty": [
+            1,
+            1
+          ],
+          "foe_species": [
+            "species_0112"
+          ]
+        }
       ]
     }
   },
   "maps": {
-    "emerald_forest_main_woods": ["seeds_bia_rung"],
-    "emerald_forest_deep_woods": ["seeds_rung_sau"]
+    "emerald_forest_main_woods": [
+      "seeds_bia_rung",
+      "bp_emerald_forest_main_woods",
+      "forge_t1"
+    ],
+    "emerald_forest_deep_woods": [
+      "seeds_rung_sau",
+      "bp_emerald_forest_deep_woods",
+      "forge_t1"
+    ]
   },
   "species": {}
 }

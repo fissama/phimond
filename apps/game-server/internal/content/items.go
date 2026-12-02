@@ -12,7 +12,7 @@ import (
 var itemKinds = []string{
 	"heal", "mp", "cure", "revive", "capture", "breeding", "blessing",
 	"special_material", "reroll", "blueprint", "exp_share", "exp_boost",
-	"expansion", "utility", "equip_enhance", "garden_seed", "garden_bug", "quest",
+	"expansion", "utility", "equip_enhance", "forge_material", "garden_seed", "garden_bug", "quest",
 }
 
 // Nguồn hợp lệ cho allowlist `sources`.
@@ -103,6 +103,7 @@ var kindDefaults = map[string]kindDefault{
 	"expansion":        {99, BindingBound, []string{"crystal_shop", "event", "admin"}},
 	"utility":          {99, BindingBound, []string{"crystal_shop", "event", "admin"}},
 	"equip_enhance":    {999, BindingBound, []string{"drop", "crystal_shop", "event", "admin"}},
+	"forge_material":   {999, BindingTradable, []string{"drop", "shop", "event", "admin"}},
 	"garden_seed":      {999, BindingTradable, []string{"drop", "shop", "event", "admin"}},
 	"garden_bug":       {999, BindingTradable, []string{"drop", "event", "admin"}},
 	"quest":            {99, BindingBound, []string{"quest"}},
@@ -298,6 +299,19 @@ func (c *Catalog) validateItems() error {
 		}
 		if it.IsHighBlueprint() && (it.HasSource("drop") || it.HasSource("shop") || it.HasSource("quest") || !it.Bound()) {
 			return fmt.Errorf("item %s: bản vẽ 5★/thần thú chỉ từ event/admin/shop Tinh Thạch và phải khóa", id)
+		}
+		// P19e (D36-2, D36-5): nguyên liệu rèn và đá cường hoá theo bậc ref.star 1–5.
+		// Bậc 1–3 mua vàng/rơi; bậc 4–5 chỉ Tinh Thạch hoặc rơi (mật thất), phải khóa, không bán bằng vàng.
+		if it.Kind == "forge_material" || (it.Kind == "equip_enhance" && it.Ref != nil && it.Ref.Star > 0) {
+			if it.Ref == nil || it.Ref.Star < 1 || it.Ref.Star > 5 {
+				return fmt.Errorf("item %s: thiếu ref.star (bậc 1–5)", id)
+			}
+			if it.Ref.Star >= 4 && (it.HasSource("shop") || !it.Bound()) {
+				return fmt.Errorf("item %s: bậc %d★ không bán bằng vàng và phải khóa (D36-5)", id, it.Ref.Star)
+			}
+			if it.Ref.Star <= 3 && it.HasSource("crystal_shop") {
+				return fmt.Errorf("item %s: bậc %d★ không bán bằng Tinh Thạch (D36-2)", id, it.Ref.Star)
+			}
 		}
 		if it.Kind == "blueprint" {
 			if it.Ref == nil || it.Ref.Star < 1 || it.Ref.Star > 5 {
