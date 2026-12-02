@@ -29,7 +29,7 @@ số file hoặc số atlas. ID phase giữ nguyên, thứ tự theo master plan
 | P14 equipment | Chưa có closure; trang bị và ngân sách sức mạnh |
 | P15 training | Chưa có closure; EXP, level vùng, pacing |
 | P20 recipe | Chưa có closure; công thức theo species và nguồn học (P13 đề xuất 28 recipe candidate; 17 recipe APK chỉ là bằng chứng) |
-| P03 pet UI | Chưa có closure; quản lý pet/inventory/appraisal |
+| P03 pet UI | Chưa có closure; quản lý pet/inventory/appraisal. **Gồm bắt buộc UI/UX refresh UXR-0…6 (P03-R07, owner 2026-12-02)** — [plan UXR](phases/UXR-ui-refresh/UXR-review-and-plan-20261202.md) |
 | P16 breeding | Chưa có closure; fusion/reinforcement/egg/hatch/restoration |
 | P04 onboarding | Chưa có closure; quest và core loop |
 | P05 solo alpha | Chưa nghiệm thu M1; polish/HD-2D/web/device/playtest |

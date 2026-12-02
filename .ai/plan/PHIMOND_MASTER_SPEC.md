@@ -509,9 +509,11 @@ Không dùng phần nghiên cứu nguồn làm bằng chứng rằng mọi đề
 
 - **P03-R06:** **Task review gameplay & game design bắt buộc:** Review giá trị của bắt/nuôi/chọn bố mẹ, khả năng hiểu stats/recipe, chi phí và hậu quả tiêu pet. Chơi flow từ quản lý pet đến sử dụng con lai, ghi số bước thừa và quyết định gây nhầm; kiểm tra portrait/sprite/biến thể giữ thiết kế hiện tại. Thực hiện đủ review đầu/trong/cuối phase và lưu report theo mục 2.
 
-**Sprint đề xuất:** S01 pet/schema/inventory UX; S02 training/appraisal + recipe eligibility; S03 chọn bố mẹ/strengthening/lineage; phối hợp P14 về equipment và P16 về storage/trứng. Toàn bộ dung hợp nghiệm thu ở P16.
+- **P03-R07 — UI/UX refresh bắt buộc (owner quyết định 2026-12-02):** Toàn bộ plan UXR ([đánh giá + plan](phases/UXR-ui-refresh/UXR-review-and-plan-20261202.md)) nằm trong P03 và **phải hoàn thành trong P03**, không chuyển phase khác, không đóng P03 khi còn bước UXR dở. Gồm: UXR-0 hệ thống thiết kế + cổng kiểm ảnh chụp 3 cỡ màn; UXR-1 giao diện trận đấu; UXR-2 HUD/bố cục máy tính; UXR-3 túi, tiệm, Tiệm Tinh Thạch, hòm thư; UXR-4 linh thú, nhiệm vụ; UXR-5 phản hồi/chuyển động; UXR-6 lượt điện thoại. Mỗi bước nhận khi có ảnh trước/sau ở 1280×720, 1024×768, 390×844, không tràn ngang/chữ một từ một dòng, vùng chạm ≥ 44 px trên điện thoại, không còn hình CSS phẳng trong màn đó, test cũ vẫn đạt, và owner chấm ≥ 7/10.
 
-**Exit gate:** Qua UI thật bắt pet, xem/appraise chỉ số, học skill, quản lý trang bị/túi/kho và chọn hai bố mẹ; giải thích được điều kiện thiếu theo ruleset đã chọn. Giữ được dữ liệu sau login lại; release/strengthen/retry không mất hoặc nhân pet/tài nguyên ngoài luật. Vòng dung hợp ra trứng và nở con nghiệm thu tại P16; account sạch và pacing toàn vòng nghiệm thu tại P04.
+**Sprint đề xuất:** S00 UXR-0 (nền tảng, làm trước mọi sprint khác); S01 pet/schema/inventory UX + UXR-3, UXR-4; S02 training/appraisal + recipe eligibility + UXR-1, UXR-2; S03 chọn bố mẹ/strengthening/lineage + UXR-5, UXR-6 và chấm lại toàn bộ màn; phối hợp P14 về equipment và P16 về storage/trứng. Toàn bộ dung hợp nghiệm thu ở P16.
+
+**Exit gate:** Qua UI thật bắt pet, xem/appraise chỉ số, học skill, quản lý trang bị/túi/kho và chọn hai bố mẹ; giải thích được điều kiện thiếu theo ruleset đã chọn. **UXR-0…6 hoàn thành theo P03-R07; bản chấm lại kiểu "người chơi khó tính" cho mọi màn đạt ≥ 7/10 và không màn nào dưới 6 (mốc 2026-12-02: trung bình 4,7).** Giữ được dữ liệu sau login lại; release/strengthen/retry không mất hoặc nhân pet/tài nguyên ngoài luật. Vòng dung hợp ra trứng và nở con nghiệm thu tại P16; account sạch và pacing toàn vòng nghiệm thu tại P04.
 
 ### P16 — Trang trại tài khoản, dung hợp và vòng đời trứng
 

@@ -1,6 +1,6 @@
 # UXR — Đánh giá giao diện kiểu "người chơi khó tính" và plan cải thiện
 
-Ngày: 2026-12-02. Trạng thái: **đề xuất, chờ owner chốt** (chưa sửa code ngoài túi đồ dạng lưới đã commit).
+Ngày: 2026-12-02. Trạng thái: **owner duyệt 2026-12-02 — gộp vào P03, bắt buộc hoàn thành trong P03** (P03-R07 trong master spec). Q2–Q4 chốt ở sprint spec S00 của P03.
 Bằng chứng: ảnh chụp thật trong `review-20261202/` (máy tính 1280×720 `pc-*`, điện thoại 390×844 `mb-*`), chụp từ bản repo HEAD `1afa46807` với bộ ảnh `public/` mới nhất.
 
 ## 1. Chấm điểm nhanh (người chơi khó tính, thang 10)
@@ -67,7 +67,7 @@ Bằng chứng: ảnh chụp thật trong `review-20261202/` (máy tính 1280×7
 ### 3.7 Điểm tốt (giữ nguyên hướng)
 Màn đăng nhập; bản đồ HD-2D; sprite pet trong trận; bộ icon vật phẩm; nút pixel 9-slice; minimap; khung chân dung ring + huy hiệu cấp.
 
-## 4. Plan cải thiện (đề xuất phase **UXR — UI refresh**)
+## 4. Plan cải thiện (UXR — thuộc **P03**, P03-R07)
 
 Thứ tự theo "người chơi thấy nhiều nhất trước", mỗi bước có ảnh trước/sau trên 3 cỡ màn.
 
@@ -113,7 +113,7 @@ Một lượt riêng sau mỗi bước trên: bảng toàn màn hình có thanh 
 4. Phông tiêu đề (nếu chưa có) hoặc bảng tên tiêu đề dạng ảnh.
 
 ## 6. Owner cần chốt
-- Q1. Đặt UXR thành phase riêng (trước P14) hay rải vào P03?
+- ~~Q1. Đặt UXR thành phase riêng hay rải vào P03?~~ → **Rải vào P03, bắt buộc hoàn thành trong P03** (owner 2026-12-02).
 - Q2. Máy tính có ẩn tay cầm/nút cảm ứng và dùng bàn phím (WASD, phím 1–6 trong trận, Esc, I mở túi) không?
 - Q3. Bỏ quyết định "một khung cho mọi bảng" (P1) để dùng khung riêng đã duyệt cho từng loại bảng?
 - Q4. Thứ tự: đề xuất UXR-0 → UXR-1 (trận) → UXR-2 (HUD) → UXR-3 → UXR-4 → UXR-5/6.
