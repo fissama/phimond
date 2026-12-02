@@ -1,6 +1,6 @@
 # Phimond — Tiến độ dự án
 
-**Cập nhật:** 2026-11-17 (P19 thiết kế + kế hoạch, chờ owner duyệt).
+**Cập nhật:** 2026-12-02 (P14 code xong, chờ owner chơi thử).
 **Nguồn phạm vi/phụ thuộc:** [Master spec §5](PHIMOND_MASTER_SPEC.md#5-roadmap-và-phụ-thuộc).
 **Điểm vào công việc:** [ACTIVE.md](../ACTIVE.md).
 
@@ -26,7 +26,7 @@ số file hoặc số atlas. ID phase giữ nguyên, thứ tự theo master plan
 | P01 world slice | **ĐÓNG CÓ NỢ 2026-11-13** (owner chốt). v1.0.0 golive 2026-11-05, v1.1.0 (Đợt B1, 11 map) tag 2026-11-10; đo hiệu năng và test thiết bị thật chuyển thành nợ N07–N13; Bãi biển là cập nhật nội dung sau. Chi tiết: `phases/P01-world/P01-closure.md` |
 | P19 items | **Đã đóng 2026-11-26; P19e đóng 2026-12-02** (E1: 30 vật phẩm dùng được; E2: 160 bản vẽ; E3: nguyên liệu rèn + đá cường hoá, tỉ lệ rơi 0 chờ P20/P14). Commit cục bộ, **chưa push**. [Closure P19](phases/P19-items/P19-closure.md) · [Closure P19e](phases/P19-items/P19e-closure.md) |
 | P02 PvE | **ĐÓNG 2026-11-27** ([closure](phases/P02-pve/P02-closure.md)): S01–S03 + tặng đòn khi chọn pet + 12 FX + 7 icon trạng thái + căn chân 5 loài; Go/vitest 60/e2e 24 đạt. Owner miễn chơi thử tay/đo iPhone (chuyển P05/N09). **Chưa push** |
-| P14 equipment | Chưa có closure; trang bị và ngân sách sức mạnh |
+| P14 equipment | **Code xong 2026-12-02, chờ owner chơi thử** (chưa push). 6 ô, rèn/cường hoá/phân giải ở Thợ Rèn Gorun (Thương Phố), mặc theo đúng sao, trả đồ qua thư. Go race + MySQL đạt; vitest đạt; e2e chromium 29/29 đạt (gồm e2e P14). [Design](phases/P14-equipment/P14-design.md) · [handoff](phases/P14-equipment/handoff-20261202.md) |
 | P15 training | Chưa có closure; EXP, level vùng, pacing |
 | P20 recipe | Chưa có closure; công thức theo species và nguồn học (P13 đề xuất 28 recipe candidate; 17 recipe APK chỉ là bằng chứng) |
 | P03 pet UI | Chưa có closure; quản lý pet/inventory/appraisal. **Gồm bắt buộc UI/UX refresh UXR-0…6 (P03-R07, owner 2026-12-02)** — [plan UXR](phases/UXR-ui-refresh/UXR-review-and-plan-20261202.md). UXR-0…6 đã làm xong (commit cục bộ, chưa push), tự chấm TB 7.3/10, không màn < 6 — [chấm lại](phases/UXR-ui-refresh/UXR-closeout-20261203.md); **chờ chủ dự án chấm** để qua cổng P03 |

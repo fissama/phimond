@@ -194,7 +194,8 @@ Bảng tiến độ dự án: [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md).
 | P01 world slice | **Đóng có nợ 2026-11-13** | [P01 closure](phases/P01-world/P01-closure.md); v1.0.0/v1.1.0 đã phát hành; nợ N07–N16 (đo hiệu năng, thiết bị thật, QA) |
 | P19 items | **Đã đóng 2026-11-26** | [P19 closure](phases/P19-items/P19-closure.md); test tự động + đối kháng; owner miễn chơi thử tay; **chưa push** |
 | P02 PvE | **Đã đóng 2026-11-27** | [P02 closure](phases/P02-pve/P02-closure.md); Phòng thủ, Hòa 50 lượt, thưởng theo cấp + hệ số đàn, 18 FX, icon trạng thái, kiểm sprite 160 loài; owner miễn chơi thử tay/đo iPhone (→ P05/N09); **chưa push**. Luật trận hiện hành + định hướng C1–C6: [combat-overview](../design/combat-overview.md) |
-| Phase kế tiếp | P14 trang bị (phụ thuộc P11, P13, P19, P02 đã đủ) | P19e đang mở rộng vật phẩm/trang bị (D36) làm đầu vào cho P14 |
+| P14 equipment | **Code xong 2026-12-02, chờ owner chơi thử** | [P14 design](phases/P14-equipment/P14-design.md) · [handoff](phases/P14-equipment/handoff-20261202.md): 6 ô, rèn ở Thợ Rèn Gorun, cường hoá +10 (tụt từ +6, không vỡ), phân giải, rèn kế thừa, trả đồ qua thư; **chưa push** |
+| Phase kế tiếp | P15 training (sau khi owner duyệt P14) | |
 
 160atlas art được chọn khóa đường dẫn/SHA-256 trong
 [owner-atlas-selection-160.json](phases/P10-pet-model/redraw-kit/owner-atlas-selection-160.json). Historical152snapshot giữ nguyên.0147 cần profile contact-origin/scale đã duyệt; closureART-I01–06 giữ các gate runtime.
@@ -455,7 +456,7 @@ Không dùng phần nghiên cứu nguồn làm bằng chứng rằng mọi đề
 - **P14-R01:** Chốt loại/slot, điều kiện trang bị theo pet, nguồn nhận và ngân sách stat theo P11; scope đã yêu cầu; video có tab trang bị ở 01:58–01:59, nhưng chưa xác minh số slot, loại đồ và công thức bonus gốc.
 - **P14-R02:** Quan hệ với inventory/storage, binding/trade, active/retired pet và lifecycle dung hợp: dung hợp/Pet → Egg tự tháo đồ về túi, phần thiếu chỗ gửi hòm thư player theo P19-R03a. Tách khôi phục bố mẹ không mặc đồ; snapshot không tạo lại trang bị đã trả về túi/thư.
 - **P14-R03:** Hiển thị so sánh trước/sau; persist/reconnect nhất quán; không cộng trùng chỉ số hoặc tạo đồ qua tháo/lắp/retry. Luật kế thừa pet không mặc nhiên kế thừa bonus trang bị.
-- **P14-R04:** Review giá trị build so với sao/level/quality/skill; cân bằng để trang bị không xóa động lực bắt và lai cá thể tốt. Crafting, nâng cấp đồ, set bonus không tự thuộc scope.
+- **P14-R04:** Review giá trị build so với sao/level/quality/skill; cân bằng để trang bị không xóa động lực bắt và lai cá thể tốt. Set bonus không tự thuộc scope. **Đổi scope 2026-11-27 (owner D36):** rèn và cường hoá (tụt cấp từ +6, không vỡ) thuộc P14; 6 ô; đồ N★ chỉ cho pet đúng N★. Thiết kế đã triển khai: [P14-design.md](phases/P14-equipment/P14-design.md).
 
 **Exit gate:** Luật trang bị được chốt và một vòng nhận–lắp–dùng trong trận–tháo–đăng nhập lại kiểm chứng được khi triển khai; có xử lý trang bị của bố mẹ trước dung hợp, không mất/nhân đồ.
 
