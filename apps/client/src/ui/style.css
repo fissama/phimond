@@ -851,12 +851,10 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
 .bag-count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .bag-count.full { color: #ff8a7a; font-weight: 700; }
 .fx-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
-.fx-chip { font-size: 12px; padding: 2px 8px; border-radius: 10px; background: rgba(214, 178, 96, 0.16); border: 1px solid rgba(214, 178, 96, 0.45); color: #f6e3a8; }
+.fx-chip { font-size: 12px; color: #f6e3a8; line-height: 1.6; }
 .fx-chip.paused { opacity: 0.6; }
 .bag-tabs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
-.bag-tab { appearance: none; border: 1px solid rgba(214, 178, 96, 0.35); background: rgba(10, 20, 40, 0.55); color: #e8dcc0; font: inherit; font-size: 13px;
-  padding: 5px 12px; border-radius: 4px; cursor: pointer; min-height: 32px; }
-.bag-tab.on { background: linear-gradient(#e9c873, #b88a3a); color: #2a1d08; font-weight: 700; border-color: #f3d98f; }
+.bag-tab { appearance: none; font: inherit; font-size: 13px; cursor: pointer; }
 .bag-body { display: flex; gap: 12px; align-items: flex-start; }
 .bag-grid { display: grid; grid-template-columns: repeat(8, 52px); gap: 4px; align-content: start; flex: none; }
 .bslot { position: relative; width: 52px; height: 52px; display: grid; place-items: center; padding: 0; cursor: pointer; appearance: none; color: inherit; }
@@ -900,4 +898,29 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
   /* Chi tiết ghim ở đáy khung khi cuộn lưới (kiểu bảng trượt của game di động). */
   .bag-detail { position: sticky; bottom: 0; z-index: 2; min-width: 0; min-height: 0; max-height: 42vh; overflow: auto; flex: none; }
   .bag-tab { padding: 4px 9px; font-size: 12.5px; min-height: 30px; }
+}
+
+/* ================= P03 UXR-0 — hệ thống thiết kế dùng chung =================
+   Thang khoảng cách 4/8/12/16/24, thang chữ 12/14/16/20. Mọi bảng mới dùng các lớp dưới đây,
+   không tự đặt cỡ chữ/khoảng cách riêng. Khung bảng theo loại (skin-bag, skin-shop, skin-pets…). */
+:root { --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --t-xs: 12px; --t-sm: 14px; --t-md: 16px; --t-lg: 20px; }
+/* Khung kim loại/gỗ dày: nội dung lùi vào trong vùng 9-slice. */
+.dialog.skin-shop, .dialog.skin-pets, .dialog.skin-quest, .dialog.skin-learn, .dialog.skin-bag { padding: 34px 40px 28px; }
+.dialog.skin-shop, .dialog.skin-pets, .dialog.skin-quest, .dialog.skin-learn { width: min(720px, 100%); }
+.dialog h2 { font-size: var(--t-lg); letter-spacing: 0.3px; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55); }
+.dialog .btn-close { top: 8px !important; right: 8px !important; }
+.dialog.skin-quest h2, .dialog.skin-learn h2 { color: #5a3a10; text-shadow: none; }
+@media (max-width: 520px) {
+  .dialog.skin-shop, .dialog.skin-pets, .dialog.skin-quest, .dialog.skin-learn, .dialog.skin-bag, .dialog.skin-large, .dialog.skin-settings, .dialog.skin-confirm { padding: 26px 18px 18px; }
+}
+/* UXR-0 sửa lỗi cổng kiểm (điện thoại): thanh lệnh trận vừa 390px, tên/lời NPC không xuống dòng từng chữ, vùng chạm ≥ 44px. */
+.npc-head > div { flex: 1; min-width: 0; }
+@media (max-width: 520px) {
+  .battle .cmds { gap: 2px; padding: 4px 8px 14px; }
+  .battle .bbtn { width: 48px; height: 45px; }
+  .battle .bbtn img { width: 26px; height: 26px; }
+  .battle .bbtn span { font-size: 10px; bottom: -12px; }
+  .npc-head img { width: 64px; height: 64px; }
+  .dialog .btn-close, .btn-close { width: 44px !important; height: 44px !important; }
+  .bag-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }

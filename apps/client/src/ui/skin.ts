@@ -68,6 +68,9 @@ export function installSkin(): void {
     // P19e: túi đồ dạng lưới — ô dùng bộ slot đã duyệt (batch 08), bảng chi tiết dùng khung tooltip.
     `.bslot{${sprite('slot-normal')}}.bslot.on{background-image:url(${uiUrl('slot-selected')})}.bslot.locked{background-image:url(${uiUrl('slot-locked')})}`,
     `.bag-detail{${nine('tooltip', [96, 72, 96, 72], 0.22)}}`,
+    // UXR-0: tab lọc và nhãn hiệu ứng dùng ảnh pixel đã duyệt, không dùng hình CSS phẳng.
+    `.bag-tab{${sprite('tab-normal')}min-width:84px;height:34px;padding:0 10px;color:#f1ead6;}.bag-tab.on{${sprite('tab-selected')}color:#2a1d08;font-weight:700;}`,
+    `.fx-chip{${nine('toast-panel', [84, 51, 84, 51], 0.14)}padding:0 4px;}`,
     `.cry{${sprite('currency-crystal')}display:inline-block;width:12px;height:16px;vertical-align:-3px;margin-right:4px;}`,
     `.coin{${sprite('currency-gold')}display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:3px;}`,
     `.hud-menu .rbtn{${sprite('button-round')}width:58px;height:58px;display:grid;place-items:center;position:relative;}`,

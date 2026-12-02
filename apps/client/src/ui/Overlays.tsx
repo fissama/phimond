@@ -24,8 +24,9 @@ export function Overlays({ world, ch }: { world: GameWorld; ch: Character }) {
     if (o.kind !== 'none') sfx('open');
   }, [o.kind]);
   if (o.kind === 'none') return null;
-  // Một bộ khung cho mọi bảng (đánh giá P1: trước đây 5 kiểu khung khác nhau). Bảng chỉ khác tiêu đề và biểu tượng.
-  const skin = 'dialogue';
+  // P03 UXR-0: mỗi loại bảng dùng đúng khung đã duyệt (túi da, quầy gỗ, bảng pet, sổ nhiệm vụ…); thay quyết định
+  // "một khung cho mọi bảng" của P1. Hội thoại NPC ở đáy vẫn dùng khung hội thoại.
+  const skin = skinFor(o, npcTab.value);
   // Hội thoại NPC mở bằng khung thấp ở đáy (cảnh vẫn nhìn thấy); chọn một dịch vụ thì mở bảng giữa như mọi bảng khác.
   const bottom = o.kind === 'npc' && npcTab.value === null;
   return (
@@ -39,6 +40,13 @@ export function Overlays({ world, ch }: { world: GameWorld; ch: Character }) {
       </div>
     </div>
   );
+}
+
+/** Khung (skin) theo loại bảng — xem PANELS trong skin.ts. */
+function skinFor(o: ReturnType<() => typeof overlay.value>, npcTab: string | null): string {
+  if (o.kind === 'menu') return ({ bag: 'bag', pets: 'pets', quests: 'quest', crystal: 'shop', settings: 'settings' } as Record<string, string>)[o.page] ?? 'large';
+  if (o.kind === 'npc') return npcTab === 'shop' ? 'shop' : npcTab === 'learn' ? 'learn' : npcTab ? 'large' : 'dialogue';
+  return 'confirm';
 }
 
 // ------------------------------------------------------------------ Menu
