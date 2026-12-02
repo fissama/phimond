@@ -44,7 +44,7 @@ export function Hud({ world, ch }: { world: GameWorld; ch: Character }) {
     if (!low && !down) warned.current = false;
   }, [low, down, inBattle]);
   return (
-    <div class={`hud ${compact ? 'compact' : ''} ${inBattle ? 'in-battle' : ''} ${inGarden ? 'in-garden' : ''} ${pet ? '' : 'no-pet'} ${subs.length ? 'has-subs' : ''}`}>
+    <div class={`hud ${compact ? 'compact' : ''} ${inBattle ? 'in-battle' : ''} ${inGarden ? 'in-garden' : ''} ${pet ? '' : 'no-pet'} ${subs.length ? 'has-subs' : ''} ${settings.value.dpad ? '' : 'kb'}`}>
       <div class="hud-status" data-testid="hud-status-panel">
         {/* Trên cùng: tấm người chơi nhỏ (chỉ cấp + tên + EXP, phụ để mở map). */}
         <div class="me-row hud-card">
@@ -82,6 +82,11 @@ export function Hud({ world, ch }: { world: GameWorld; ch: Character }) {
                 <div class="mbars">
                   <MiniBar kind="hp" v={p.hp} max={p.max_hp} label="HP" />
                   <MiniBar kind="mp" v={p.mp} max={p.max_mp} label="MP" />
+                  {i === 0 && (
+                    <span class="mnum" data-testid="hud-pet-hp">
+                      {Math.floor(p.hp)}/{p.max_hp}
+                    </span>
+                  )}
                 </div>
               </button>
             ))}
@@ -126,7 +131,7 @@ export function Hud({ world, ch }: { world: GameWorld; ch: Character }) {
 
       {settings.value.dpad && <DPad world={world} />}
 
-      <div class="hud-actions">
+      <div class="hud-actions" hidden={!settings.value.dpad}>
         <button class="round b" data-testid="btn-back" onClick={() => (overlay.value.kind === 'none' ? (overlay.value = { kind: 'menu', page: 'root' }) : closeOverlay())}>
           Trở về
         </button>

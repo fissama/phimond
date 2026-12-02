@@ -47,7 +47,9 @@ export const PRESETS: Record<Quality, {
 };
 
 const KEY = 'phimond.settings.v1';
-const DEFAULTS: Settings = { quality: 'medium', fps: 60, dpad: true, hud: 'full', time: 'auto', sound: 0.6, music: 0.5 };
+// P03 UXR-2: máy có chuột (máy tính) mặc định tắt tay cầm và nút cảm ứng — điều khiển bằng bàn phím/chuột, nhường chỗ cho cảnh.
+const finePointer = typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;
+const DEFAULTS: Settings = { quality: 'medium', fps: 60, dpad: !finePointer, hud: 'full', time: 'auto', sound: 0.6, music: 0.5 };
 
 function load(): Settings {
   try {
@@ -57,7 +59,7 @@ function load(): Settings {
     return {
       quality: v.quality === 'low' || v.quality === 'high' || v.quality === 'medium' ? v.quality : DEFAULTS.quality,
       fps: v.fps === 30 ? 30 : 60,
-      dpad: v.dpad !== false,
+      dpad: v.dpad === undefined ? DEFAULTS.dpad : v.dpad !== false,
       hud: v.hud === 'compact' ? 'compact' : 'full',
       time: v.time === 'day' || v.time === 'dusk' || v.time === 'night' ? v.time : 'auto',
       sound: typeof v.sound === 'number' && v.sound >= 0 && v.sound <= 1 ? v.sound : DEFAULTS.sound,

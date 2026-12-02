@@ -123,6 +123,10 @@ for (const vp of VIEWPORTS) {
     test.skip(info.project.name !== 'chromium', 'cổng giao diện chạy một trình duyệt, đổi cỡ màn trong test');
     test.setTimeout(240_000);
     await page.setViewportSize({ width: vp.width, height: vp.height });
+    // Máy tính: như người chơi thật dùng chuột (tắt tay cầm); điện thoại: bật.
+    await page.addInitScript((dpad) => {
+      if (!localStorage.getItem('phimond.settings.v1')) localStorage.setItem('phimond.settings.v1', JSON.stringify({ quality: 'low', fps: 60, dpad, hud: 'full', time: 'day' }));
+    }, vp.mobile);
     const issues: Issue[] = [];
     const shot = async (screen: string) => {
       await page.waitForTimeout(400);
