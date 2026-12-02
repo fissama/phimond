@@ -1,0 +1,174 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// P03 UXR-0 — CỔNG KIỂM GIAO DIỆN. Chụp mọi màn chính ở 3 cỡ màn (test-results/ui-gate/) và chặn lỗi:
+//  1) phần tử tràn ngang khỏi màn, 2) chữ xuống dòng từng từ (bảng quá hẹp), 3) [UI_GATE_STRICT=1] nút < 44 px trên điện thoại.
+// Mọi màn mới/sửa trong P03 phải qua cổng này (P03-R07).
+// E2E với server thật (devserver, dữ liệu trong bộ nhớ). Dùng móc __phimond (chỉ có ở bản dev) để ra lệnh
+// đi tới ô/NPC như khi người chơi chạm vào cảnh, rồi kiểm trạng thái server qua HUD.
+
+type Pos = { map: string; x: number; y: number; settled: boolean };
+const pos = (p: Page) =>
+  p.evaluate(() => {
+    const w = (window as unknown as { __phimond: { world: { mover: { mapId: string; cell: { x: number; y: number }; settled: boolean } } } }).__phimond.world;
+    return { map: w.mover.mapId, x: w.mover.cell.x, y: w.mover.cell.y, settled: w.mover.settled } as Pos;
+  });
+const act = (p: Page, a: unknown) => p.evaluate((a) => (window as unknown as { __phimond: { world: { act(a: unknown): void } } }).__phimond.world.act(a), a);
+
+async function register(p: Page): Promise<void> {
+  // Máy chạy test không có GPU (SwiftShader): hậu kỳ HD-2D làm khung hình rất thấp nên thời gian đi bộ lệch.
+  // Mặc định mức Thấp cho test, trừ khi test tự đặt cài đặt (chỉ ghi khi chưa có).
+  await p.addInitScript(() => {
+    if (!localStorage.getItem('phimond.settings.v1')) localStorage.setItem('phimond.settings.v1', JSON.stringify({ quality: 'low', fps: 60, dpad: true, hud: 'full', time: 'day' }));
+  });
+  await p.goto('/');
+  await p.getByTestId('username').fill(`e2e${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`);
+  await p.getByTestId('password').fill('matkhau-e2e-12345');
+  await p.getByTestId('register').click();
+  await p.getByTestId('terms').check();
+  await p.getByTestId('register-submit').click();
+  await createCharacter(p, 'Tester', 'male');
+}
+
+/** Đăng ký xong: màn chọn nhân vật → ô 1 → tạo nhân vật → vào thế giới. */
+async function createCharacter(p: Page, name: string, gender: 'male' | 'female', slot = 1): Promise<void> {
+  await p.getByTestId(`slot-${slot}`).click({ timeout: 20_000 });
+  await p.getByTestId(`gender-${gender}`).click({ timeout: 20_000 });
+  await p.getByTestId('char-name').fill(name);
+  await p.getByTestId('char-create').click();
+  await expect(p.getByTestId('hud-status')).toHaveText('Trực tuyến', { timeout: 20_000 });
+  await expect(p.getByTestId('loading')).toHaveCount(0, { timeout: 20_000 });
+}
+
+async function chooseStarter(p: Page, index = 1): Promise<void> {
+  await act(p, { kind: 'pedestal', index });
+  await p.getByTestId('starter-confirm').click({ timeout: 15_000 });
+  await expect.poll(async () => (await pos(p)).map, { timeout: 15_000 }).toBe('emerald_forest_main_woods');
+  // mapId đổi ngay khi bắt đầu tải map; lệnh đi ra lúc còn tải sẽ bị bỏ. Chờ tải xong và nhân vật đứng yên.
+  await expect(p.getByTestId('loading')).toHaveCount(0, { timeout: 20_000 });
+  await expect.poll(async () => (await pos(p)).settled, { timeout: 10_000 }).toBe(true);
+}
+
+/** Ra lệnh đi tới quái/NPC tới khi thấy `done` hiện. Lệnh có thể bị bỏ (map vừa tải, đường bị chặn tạm): đứng yên thì ra lệnh lại. */
+async function actUntil(p: Page, a: unknown, done: ReturnType<Page['getByTestId']>, timeout = 20_000): Promise<void> {
+  const end = Date.now() + timeout;
+  await act(p, a);
+  let last = '';
+  let still = 0;
+  while (Date.now() < end) {
+    await p.waitForTimeout(250);
+    if (await done.count()) return;
+    const k = JSON.stringify(await pos(p));
+    still = k === last ? still + 1 : 0;
+    last = k;
+    if (still >= 8 && (await pos(p)).settled && !(await done.count())) {
+      still = 0;
+      await act(p, a);
+    }
+  }
+  await expect(done).toBeVisible({ timeout: 1_000 });
+}
+
+
+
+const VIEWPORTS = [
+  { name: 'pc', width: 1280, height: 720, mobile: false },
+  { name: 'tablet', width: 1024, height: 768, mobile: false },
+  { name: 'phone', width: 390, height: 844, mobile: true },
+];
+const STRICT = process.env.UI_GATE_STRICT === '1';
+
+type Issue = { screen: string; kind: string; what: string };
+
+/** Kiểm một màn: trả danh sách lỗi. Chỉ xét phần tử đang hiển thị. */
+async function audit(p: Page, screen: string, mobile: boolean): Promise<Issue[]> {
+  const found = await p.evaluate((mobile) => {
+    const out: { kind: string; what: string }[] = [];
+    const vw = innerWidth;
+    const shown = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none';
+    };
+    const label = (el: Element) => ((el as HTMLElement).dataset.testid ?? el.textContent ?? el.className).toString().trim().replace(/\s+/g, ' ').slice(0, 40);
+    // 1) tràn ngang khỏi màn
+    for (const el of document.querySelectorAll('.dialog button, .dialog .bslot, .dialog h2, .dialog b, .battle button, .hud button')) {
+      if (!shown(el)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.left < -1 || r.right > vw + 1) out.push({ kind: 'tràn ngang', what: label(el) });
+    }
+    // 2) chữ xuống dòng từng từ: đếm dòng chữ thật bằng Range (không dựa vào chiều cao phần tử có thể bị kéo giãn)
+    for (const el of document.querySelectorAll('.dialog p, .dialog b, .dialog h2, .dialog .muted, .battle b')) {
+      if (!shown(el)) continue;
+      const words = (el.textContent ?? '').trim().split(/\s+/).filter(Boolean).length;
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const lines = new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size;
+      if (words >= 3 && lines >= 3 && lines >= words * 0.7) out.push({ kind: 'chữ một từ/dòng', what: label(el) });
+    }
+    // 3) vùng chạm trên điện thoại
+    if (mobile) {
+      for (const el of document.querySelectorAll('.dialog button, .battle button')) {
+        if (!shown(el)) continue;
+        const r = el.getBoundingClientRect();
+        if (r.height < 44 && r.width < 44) out.push({ kind: 'vùng chạm < 44px', what: label(el) });
+      }
+    }
+    return out;
+  }, mobile);
+  return found.map((f) => ({ screen, ...f }));
+}
+
+for (const vp of VIEWPORTS) {
+  test(`cổng giao diện: ${vp.name} ${vp.width}×${vp.height}`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'chromium', 'cổng giao diện chạy một trình duyệt, đổi cỡ màn trong test');
+    test.setTimeout(240_000);
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    const issues: Issue[] = [];
+    const shot = async (screen: string) => {
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: `test-results/ui-gate/${vp.name}-${screen}.png` });
+      issues.push(...(await audit(page, screen, vp.mobile)));
+    };
+    const close = async () => {
+      if (await page.getByTestId('overlay-close').count()) await page.getByTestId('overlay-close').click();
+    };
+    const menu = async (id: string) => {
+      await page.getByTestId('menu-open').click();
+      await page.getByTestId(id).click();
+    };
+    await register(page);
+    await chooseStarter(page);
+    await shot('01-hud');
+    await menu('menu-bag');
+    await shot('02-bag');
+    await close();
+    await menu('menu-pets');
+    await shot('03-pets');
+    await page.locator('[data-testid^="pet-detail-"]').first().click();
+    await shot('04-pet-detail');
+    await close();
+    await menu('menu-quests');
+    await shot('05-quests');
+    await close();
+    await actUntil(page, { kind: 'npc', id: 'bia_shop' }, page.getByTestId('npc-role-shop'));
+    await shot('06-npc-talk');
+    await page.getByTestId('npc-role-shop').click();
+    await shot('07-shop');
+    await close();
+    const spawn = await page.evaluate(() => {
+      const w = (window as unknown as { __phimond: { world: { content: { map(id: string): { wild_spawns: { id: string }[] } } } } }).__phimond.world;
+      return w.content.map('emerald_forest_main_woods').wild_spawns[0]!.id;
+    });
+    await actUntil(page, { kind: 'spawn', id: spawn }, page.getByTestId('battle'));
+    await expect(page.getByTestId('battle-enemy').first()).toBeVisible();
+    await page.waitForTimeout(800);
+    await shot('08-battle');
+    await page.getByTestId('act-skill').click();
+    await shot('09-battle-skill');
+    const report = issues.map((i) => `[${i.screen}] ${i.kind}: ${i.what}`).join('\n');
+    await info.attach('ui-gate.txt', { body: report || 'không có lỗi', contentType: 'text/plain' });
+    console.log(`UI-GATE ${vp.name}\n${report || 'không có lỗi'}`);
+    const hard = issues.filter((i) => STRICT || i.kind !== 'vùng chạm < 44px');
+    expect(hard, report).toEqual([]);
+  });
+}
