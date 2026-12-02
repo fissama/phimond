@@ -200,5 +200,722 @@
         "slots": 8
       }
     }
+  },
+  "potion_mid": {
+    "id": "potion_mid",
+    "name": "Cao Linh Chi",
+    "kind": "heal",
+    "price": 20,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Hồi 350 HP cho linh thú. Dùng được trong và ngoài trận.",
+    "rarity": 1,
+    "use": {
+      "contexts": [
+        "field",
+        "battle"
+      ],
+      "effect": {
+        "type": "heal_hp",
+        "amount": 350
+      }
+    }
+  },
+  "potion_high": {
+    "id": "potion_high",
+    "name": "Đan Huyết Ngọc",
+    "kind": "heal",
+    "price": 60,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Hồi 800 HP cho linh thú. Dùng được trong và ngoài trận.",
+    "rarity": 2,
+    "use": {
+      "contexts": [
+        "field",
+        "battle"
+      ],
+      "effect": {
+        "type": "heal_hp",
+        "amount": 800
+      }
+    }
+  },
+  "potion_pct": {
+    "id": "potion_pct",
+    "name": "Tuyết Liên Đan",
+    "kind": "heal",
+    "price": 150,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Hồi 50% HP tối đa cho linh thú. Dùng được trong và ngoài trận.",
+    "rarity": 2,
+    "use": {
+      "contexts": [
+        "field",
+        "battle"
+      ],
+      "effect": {
+        "type": "heal_hp",
+        "pct": 50
+      }
+    }
+  },
+  "potion_full": {
+    "id": "potion_full",
+    "name": "Hoàn Nguyên Đan",
+    "kind": "heal",
+    "price": 400,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Hồi đầy HP. Trong trận còn gỡ mọi trạng thái xấu.",
+    "rarity": 3,
+    "use": {
+      "contexts": [
+        "field",
+        "battle"
+      ],
+      "effect": {
+        "type": "heal_hp",
+        "pct": 100,
+        "cure": [
+          "control",
+          "restraint",
+          "debuff",
+          "dot"
+        ]
+      }
+    }
+  },
+  "ether_mid": {
+    "id": "ether_mid",
+    "name": "Lộ Thủy Tinh",
+    "kind": "mp",
+    "price": 25,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Hồi 80 MP cho linh thú. Dùng được trong và ngoài trận.",
+    "rarity": 1,
+    "use": {
+      "contexts": [
+        "field",
+        "battle"
+      ],
+      "effect": {
+        "type": "restore_mp",
+        "amount": 80
+      }
+    }
+  },
+  "ether_high": {
+    "id": "ether_high",
+    "name": "Nguyệt Hoa Lộ",
+    "kind": "mp",
+    "price": 90,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Hồi 50% MP tối đa cho linh thú. Dùng được trong và ngoài trận.",
+    "rarity": 2,
+    "use": {
+      "contexts": [
+        "field",
+        "battle"
+      ],
+      "effect": {
+        "type": "restore_mp",
+        "pct": 50
+      }
+    }
+  },
+  "revive": {
+    "id": "revive",
+    "name": "Hoàn Hồn Hương",
+    "kind": "revive",
+    "price": 40,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Ngoài trận: linh thú đã gục sống lại với 30% HP, khỏi phải về thành.",
+    "rarity": 2,
+    "use": {
+      "contexts": [
+        "field"
+      ],
+      "effect": {
+        "type": "revive",
+        "pct": 30
+      }
+    }
+  },
+  "cure_dot": {
+    "id": "cure_dot",
+    "name": "Giải Độc Thảo",
+    "kind": "cure",
+    "price": 8,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Trong trận: gỡ độc và bỏng.",
+    "rarity": 1,
+    "use": {
+      "contexts": [
+        "battle"
+      ],
+      "effect": {
+        "type": "cure",
+        "cure": [
+          "dot"
+        ]
+      }
+    }
+  },
+  "cure_control": {
+    "id": "cure_control",
+    "name": "Thanh Tâm Hoàn",
+    "kind": "cure",
+    "price": 15,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Trong trận: gỡ ngủ, hóa đá, rối loạn, trói và câm lặng.",
+    "rarity": 1,
+    "use": {
+      "contexts": [
+        "battle"
+      ],
+      "effect": {
+        "type": "cure",
+        "cure": [
+          "control",
+          "restraint"
+        ]
+      }
+    }
+  },
+  "cure_all": {
+    "id": "cure_all",
+    "name": "Bách Giải Tán",
+    "kind": "cure",
+    "price": 35,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Trong trận: gỡ mọi trạng thái xấu.",
+    "rarity": 2,
+    "use": {
+      "contexts": [
+        "battle"
+      ],
+      "effect": {
+        "type": "cure",
+        "cure": [
+          "control",
+          "restraint",
+          "debuff",
+          "dot"
+        ]
+      }
+    }
+  },
+  "seal_one_star": {
+    "id": "seal_one_star",
+    "name": "Phù Nhất Tinh",
+    "kind": "capture",
+    "price": 12,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Phù bắt chỉ dùng cho quái 1★, tỉ lệ bắt ×2,5. Bắt hụt vẫn mất phù.",
+    "rarity": 2,
+    "capture": {
+      "multiplier_pct": 250,
+      "only_star": 1
+    }
+  },
+  "seal_two_star": {
+    "id": "seal_two_star",
+    "name": "Phù Nhị Tinh",
+    "kind": "capture",
+    "price": 30,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Phù bắt cho quái tối đa 2★, tỉ lệ bắt ×2. Bắt hụt vẫn mất phù.",
+    "rarity": 2,
+    "capture": {
+      "multiplier_pct": 200,
+      "max_star": 2
+    }
+  },
+  "seal_spirit": {
+    "id": "seal_spirit",
+    "name": "Phù Linh Ấn",
+    "kind": "capture",
+    "price": 0,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Phù bắt cho quái tối đa 3★, tỉ lệ bắt ×1,5. Bắt hụt vẫn mất phù.",
+    "rarity": 3,
+    "capture": {
+      "multiplier_pct": 150,
+      "max_star": 3
+    },
+    "binding": "bound",
+    "sources": [
+      "crystal_shop",
+      "event",
+      "admin"
+    ]
+  },
+  "seal_race_plant": {
+    "id": "seal_race_plant",
+    "name": "Phù Tộc Thực vật",
+    "kind": "capture",
+    "price": 0,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Phù bắt cho quái tộc Thực vật, tối đa 3★, tỉ lệ bắt ×2. Bắt hụt vẫn mất phù.",
+    "rarity": 3,
+    "capture": {
+      "multiplier_pct": 200,
+      "max_star": 3,
+      "race": "plant"
+    },
+    "binding": "bound",
+    "sources": [
+      "crystal_shop",
+      "event",
+      "admin"
+    ]
+  },
+  "seal_race_insect": {
+    "id": "seal_race_insect",
+    "name": "Phù Tộc Côn trùng",
+    "kind": "capture",
+    "price": 0,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Phù bắt cho quái tộc Côn trùng, tối đa 3★, tỉ lệ bắt ×2. Bắt hụt vẫn mất phù.",
+    "rarity": 3,
+    "capture": {
+      "multiplier_pct": 200,
+      "max_star": 3,
+      "race": "insect"
+    },
+    "binding": "bound",
+    "sources": [
+      "crystal_shop",
+      "event",
+      "admin"
+    ]
+  },
+  "seal_race_beast": {
+    "id": "seal_race_beast",
+    "name": "Phù Tộc Thú",
+    "kind": "capture",
+    "price": 0,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Phù bắt cho quái tộc Thú, tối đa 3★, tỉ lệ bắt ×2. Bắt hụt vẫn mất phù.",
+    "rarity": 3,
+    "capture": {
+      "multiplier_pct": 200,
+      "max_star": 3,
+      "race": "beast"
+    },
+    "binding": "bound",
+    "sources": [
+      "crystal_shop",
+      "event",
+      "admin"
+    ]
+  },
+  "seal_race_undead": {
+    "id": "seal_race_undead",
+    "name": "Phù Tộc Bất tử",
+    "kind": "capture",
+    "price": 0,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Phù bắt cho quái tộc Bất tử, tối đa 3★, tỉ lệ bắt ×2. Bắt hụt vẫn mất phù.",
+    "rarity": 3,
+    "capture": {
+      "multiplier_pct": 200,
+      "max_star": 3,
+      "race": "undead"
+    },
+    "binding": "bound",
+    "sources": [
+      "crystal_shop",
+      "event",
+      "admin"
+    ]
+  },
+  "seal_race_dragon": {
+    "id": "seal_race_dragon",
+    "name": "Phù Tộc Rồng",
+    "kind": "capture",
+    "price": 0,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Phù bắt cho quái tộc Rồng, tối đa 3★, tỉ lệ bắt ×2. Bắt hụt vẫn mất phù.",
+    "rarity": 3,
+    "capture": {
+      "multiplier_pct": 200,
+      "max_star": 3,
+      "race": "dragon"
+    },
+    "binding": "bound",
+    "sources": [
+      "crystal_shop",
+      "event",
+      "admin"
+    ]
+  },
+  "seal_race_bird": {
+    "id": "seal_race_bird",
+    "name": "Phù Tộc Phi cầm",
+    "kind": "capture",
+    "price": 0,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Phù bắt cho quái tộc Phi cầm, tối đa 3★, tỉ lệ bắt ×2. Bắt hụt vẫn mất phù.",
+    "rarity": 3,
+    "capture": {
+      "multiplier_pct": 200,
+      "max_star": 3,
+      "race": "bird"
+    },
+    "binding": "bound",
+    "sources": [
+      "crystal_shop",
+      "event",
+      "admin"
+    ]
+  },
+  "seal_race_demon": {
+    "id": "seal_race_demon",
+    "name": "Phù Tộc Ma",
+    "kind": "capture",
+    "price": 0,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Phù bắt cho quái tộc Ma, tối đa 3★, tỉ lệ bắt ×2. Bắt hụt vẫn mất phù.",
+    "rarity": 3,
+    "capture": {
+      "multiplier_pct": 200,
+      "max_star": 3,
+      "race": "demon"
+    },
+    "binding": "bound",
+    "sources": [
+      "crystal_shop",
+      "event",
+      "admin"
+    ]
+  },
+  "seal_race_spirit": {
+    "id": "seal_race_spirit",
+    "name": "Phù Tộc Linh",
+    "kind": "capture",
+    "price": 0,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Phù bắt cho quái tộc Linh, tối đa 3★, tỉ lệ bắt ×2. Bắt hụt vẫn mất phù.",
+    "rarity": 3,
+    "capture": {
+      "multiplier_pct": 200,
+      "max_star": 3,
+      "race": "spirit"
+    },
+    "binding": "bound",
+    "sources": [
+      "crystal_shop",
+      "event",
+      "admin"
+    ]
+  },
+  "town_scroll": {
+    "id": "town_scroll",
+    "name": "Phù Hồi Thành",
+    "kind": "utility",
+    "price": 15,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Ngoài trận: về ngay Quảng Trường.",
+    "rarity": 1,
+    "use": {
+      "contexts": [
+        "field"
+      ],
+      "effect": {
+        "type": "return_town"
+      }
+    },
+    "binding": "tradable_p08",
+    "sources": [
+      "shop",
+      "event",
+      "admin"
+    ]
+  },
+  "teleport_scroll": {
+    "id": "teleport_scroll",
+    "name": "Phù Truyền Tống",
+    "kind": "utility",
+    "price": 0,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Ngoài trận: dịch chuyển tới một nơi đã từng đến.",
+    "rarity": 2,
+    "use": {
+      "contexts": [
+        "field"
+      ],
+      "effect": {
+        "type": "teleport"
+      }
+    },
+    "binding": "bound",
+    "sources": [
+      "crystal_shop",
+      "event",
+      "admin"
+    ]
+  },
+  "gift_box": {
+    "id": "gift_box",
+    "name": "Hộp Quà Sự Kiện",
+    "kind": "utility",
+    "price": 0,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Mở ra: 3 Cao Linh Chi, 2 Lộ Thủy Tinh, 3 Phù Nhất Tinh và 200 vàng.",
+    "rarity": 2,
+    "use": {
+      "contexts": [
+        "field"
+      ],
+      "effect": {
+        "type": "open_box",
+        "contents": {
+          "potion_mid": 3,
+          "ether_mid": 2,
+          "seal_one_star": 3
+        },
+        "gold": 200
+      }
+    },
+    "binding": "bound",
+    "sources": [
+      "event",
+      "admin"
+    ]
+  },
+  "pet_chest_1": {
+    "id": "pet_chest_1",
+    "name": "Rương Linh Thú 1★",
+    "kind": "utility",
+    "price": 0,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Mở ra một linh thú 1★ cấp 1 ngẫu nhiên (loài thường, không có thần thú).",
+    "rarity": 1,
+    "use": {
+      "contexts": [
+        "field"
+      ],
+      "effect": {
+        "type": "pet_chest",
+        "star": 1
+      }
+    },
+    "binding": "bound",
+    "sources": [
+      "crystal_shop",
+      "event",
+      "admin"
+    ]
+  },
+  "pet_chest_2": {
+    "id": "pet_chest_2",
+    "name": "Rương Linh Thú 2★",
+    "kind": "utility",
+    "price": 0,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Mở ra một linh thú 2★ cấp 1 ngẫu nhiên (loài thường, không có thần thú).",
+    "rarity": 2,
+    "use": {
+      "contexts": [
+        "field"
+      ],
+      "effect": {
+        "type": "pet_chest",
+        "star": 2
+      }
+    },
+    "binding": "bound",
+    "sources": [
+      "crystal_shop",
+      "event",
+      "admin"
+    ]
+  },
+  "pet_chest_3": {
+    "id": "pet_chest_3",
+    "name": "Rương Linh Thú 3★",
+    "kind": "utility",
+    "price": 0,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Mở ra một linh thú 3★ cấp 1 ngẫu nhiên (loài thường, không có thần thú).",
+    "rarity": 3,
+    "use": {
+      "contexts": [
+        "field"
+      ],
+      "effect": {
+        "type": "pet_chest",
+        "star": 3
+      }
+    },
+    "binding": "bound",
+    "sources": [
+      "crystal_shop",
+      "event",
+      "admin"
+    ]
+  },
+  "pet_chest_4": {
+    "id": "pet_chest_4",
+    "name": "Rương Linh Thú 4★",
+    "kind": "utility",
+    "price": 0,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Mở ra một linh thú 4★ cấp 1 ngẫu nhiên (loài thường, không có thần thú). Mỗi ngày mua tối đa 1 rương.",
+    "rarity": 4,
+    "use": {
+      "contexts": [
+        "field"
+      ],
+      "effect": {
+        "type": "pet_chest",
+        "star": 4
+      }
+    },
+    "binding": "bound",
+    "sources": [
+      "crystal_shop",
+      "event",
+      "admin"
+    ]
+  },
+  "gold_charm": {
+    "id": "gold_charm",
+    "name": "Kim Tiền Phù",
+    "kind": "utility",
+    "price": 0,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Thêm 50% vàng từ trận thắng trong 60 phút chơi (chỉ tính giờ khi online).",
+    "rarity": 3,
+    "use": {
+      "contexts": [
+        "field"
+      ],
+      "effect": {
+        "type": "timed_gold_boost",
+        "multiplier": 150,
+        "duration_ms": 3600000
+      }
+    },
+    "binding": "bound",
+    "sources": [
+      "crystal_shop",
+      "event",
+      "admin"
+    ]
+  },
+  "luck_charm": {
+    "id": "luck_charm",
+    "name": "Phúc Duyên Phù",
+    "kind": "utility",
+    "price": 0,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P19e (D36); giá/tỉ lệ là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Thêm 50% tỉ lệ rơi đồ (trừ hạt vườn) trong 60 phút chơi (chỉ tính giờ khi online).",
+    "rarity": 3,
+    "use": {
+      "contexts": [
+        "field"
+      ],
+      "effect": {
+        "type": "timed_drop_boost",
+        "multiplier": 150,
+        "duration_ms": 3600000
+      }
+    },
+    "binding": "bound",
+    "sources": [
+      "crystal_shop",
+      "event",
+      "admin"
+    ]
   }
 }
