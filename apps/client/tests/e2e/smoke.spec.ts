@@ -217,6 +217,7 @@ test('menu: chi tiết linh thú và dùng thuốc ngoài trận', async ({ page
   await page.getByTestId('overlay-close').click();
   await page.getByTestId('menu-open').click();
   await page.getByTestId('menu-bag').click();
+  await page.getByTestId('bag-potion').click(); // túi dạng lưới: chọn ô để hiện nút Dùng
   await expect(page.getByTestId('use-potion')).toBeDisabled(); // máu đầy
 });
 
