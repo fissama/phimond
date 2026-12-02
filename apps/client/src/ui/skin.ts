@@ -87,7 +87,9 @@ export function installSkin(): void {
     `.round{border:0;color:#fff3cf;text-shadow:0 1px 2px #000;font-weight:800;}`,
     `.round.a{${sprite('confirm-normal')}width:96px;height:90px;}.round.a:active{${sprite('confirm-pressed')}}`,
     `.round.b{${sprite('back-normal')}width:78px;height:72px;font-size:13px;}.round.b:active{${sprite('back-pressed')}}`,
-    `.battle .log{${nine('chat-panel-light', [100, 80, 100, 80], 0.26)}}`,
+    // UXR-1: nhật ký trận dùng khung chat tối (khung sáng xanh cũ chói, lạc tông cảnh); khung trạng thái pet mình dùng bảng tên trận.
+    `.battle .log{${nine('chat-panel', [100, 80, 100, 80], 0.2)}}`,
+    `.battle .my-status{${nine('battle_nameplate', [72, 72, 72, 60], 0.3)}}`,
     `.chat .body{${nine('chat-panel', [100, 80, 100, 80], 0.26)}}`,
     `.chat .tabs button{${sprite('chat-tab-normal')}color:#e9e1c8;}`,
     `.chat .tabs button.on{${sprite('chat-tab-selected')}color:#fff;}`,

@@ -924,3 +924,27 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
   .dialog .btn-close, .btn-close { width: 44px !important; height: 44px !important; }
   .bag-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
+
+/* ================= P03 UXR-1 — trận đấu ================= */
+.battle .unit-bars .nm { align-items: center; }
+.battle .unit-bars .nm .el { width: 16px; height: 16px; image-rendering: pixelated; }
+.battle .unit-bars .nm .stars { font-style: normal; font-size: 10px; color: #ffd36a; letter-spacing: -1px; }
+/* Khung trạng thái pet mình (góc trên trái): chân dung, tên, HP/MP có số. */
+.battle .my-status { position: absolute; left: 12px; top: 12px; z-index: 4; display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 6px; color: #fff3cf; }
+.battle .my-status .ms-body { display: grid; gap: 2px; min-width: 170px; }
+.battle .my-status b { font-size: var(--t-sm); text-shadow: 0 1px 2px #000; }
+/* Menu kỹ năng: thẻ có icon, tên, MP. */
+.battle .cmdsub .btn[data-testid^="skill-"] { display: flex; align-items: center; gap: 8px; text-align: left; min-height: 48px; padding: 0 12px 0 8px; }
+.battle .cmdsub .sk-ico { width: 32px; height: 32px; image-rendering: pixelated; flex: none; }
+.battle .cmdsub .sk-txt { display: grid; line-height: 1.2; }
+.battle .cmdsub .sk-txt b { font-size: var(--t-sm); }
+.battle .cmdsub .sk-txt small { font-size: var(--t-xs); color: #bcd6ff; }
+/* Nhật ký trận: chữ sáng trên nền tối, gọn 3 dòng. */
+.battle .log { color: #e9e1c8; font-weight: 500; text-shadow: 0 1px 2px #000; height: 66px; padding: 4px 22px; }
+.battle .log div { opacity: 0.75; }
+.battle .log div:last-child { color: #fff3cf; font-weight: 700; opacity: 1; }
+@media (max-width: 520px) {
+  .battle .my-status { left: 6px; top: 6px; padding: 2px 8px 2px 4px; gap: 6px; }
+  .battle .my-status .ring { width: 48px; height: 48px; }
+  .battle .my-status .ms-body { min-width: 0; width: 118px; }
+}

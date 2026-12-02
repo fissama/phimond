@@ -3,9 +3,9 @@ import type { Battle as BattleT, BattleEvent, Character } from '@phimond/protoco
 import type { GameWorld } from '../game/world.ts';
 import { eventText, viName } from '../game/content.ts';
 import { session } from '../state/app.ts';
-import { PetAnimated } from './PetArt.tsx';
+import { PetAnimated, PetPortrait } from './PetArt.tsx';
 import { petArt, petAtlas } from '../render/assets.ts';
-import { MiniBar } from './Hud.tsx';
+import { FrameBar, MiniBar } from './Hud.tsx';
 import { battleResultOpen, pushLog } from '../state/ui.ts';
 import { damageGlyphs, iconFor, uiUrl } from './skin.ts';
 import { sfx } from './sound.ts';
@@ -309,17 +309,21 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
   // Bắt: hết Phù, hoặc loài không bắt được (đấu trường, loài cấm bắt).
   const catchable = aliveFoes.some((u) => (world.content.cat.species[u.species_id] as unknown as { catchable?: boolean } | undefined)?.catchable !== false);
 
-  // Dưới chân mỗi con chỉ có 2 vạch (đỏ máu, xanh mana) cho gọn; tên + cấp chỉ hiện khi đang nhắm/di chuột vào mục tiêu.
+  // P03 UXR-1: dưới chân luôn có tên + cấp (+ icon hệ và sao với quái) để người chơi đọc trận không cần rê chuột.
   const unitPlate = (u: typeof foe, side: 'player' | 'enemy', showName: boolean) => {
     if (!u) return null;
     const cur = side === 'player' ? ch.pets.find((p) => p.id === u.id) : undefined;
     const lv = side === 'player' ? cur?.level : lvOf(u);
+    const sp = cat.species[u.species_id] as unknown as { element?: string; star?: number } | undefined;
+    const elIcon = side === 'enemy' && sp?.element ? iconFor(`element_${sp.element}`) : null;
     return (
       <div class={`unit-bars ${side === 'player' ? 'mine' : ''}`} data-testid={side === 'player' ? 'battle-player' : 'battle-enemy'}>
         {showName && (
           <div class="nm">
+            {elIcon && <img class="el" src={elIcon} alt="" />}
             <b>{labelOf(view.units, u.id)}</b>
             {lv ? <em>Lv {lv}</em> : null}
+            {side === 'enemy' && sp?.star ? <i class="stars">{'★'.repeat(sp.star)}</i> : null}
           </div>
         )}
         <MiniBar kind="hp" v={u.hp} max={u.max_hp} label="HP" />
@@ -433,7 +437,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
             ))}
         </div>
         <div class="plate-anchor under" style={{ top: '100%', marginTop: 2, width: Math.max(60, Math.round(bodyW * 0.95)) }}>
-          {unitPlate(u, side, targetable)}
+          {unitPlate(u, side, side === 'enemy' || targetable)}
         </div>
       </div>
     );
@@ -530,9 +534,17 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
                         disabled={busy || why !== ''}
                         onClick={() => (aimed1 ? begin('skill', { skill_id: id }) : void act('skill', { skill_id: id }))}
                       >
-                        {sk?.name ?? id}
-                        {rank > 1 ? ` ${'★'.repeat(rank - 1)}` : ''} · {mp} MP{selfNote}
-                        {why ? <em class="why"> · {why}</em> : null}
+                        {iconFor(`skill_${id}`) && <img class="sk-ico" src={iconFor(`skill_${id}`)!} alt="" />}
+                        <span class="sk-txt">
+                          <b>
+                            {sk?.name ?? id}
+                            {rank > 1 ? ` ${'★'.repeat(rank - 1)}` : ''}
+                          </b>
+                          <small>
+                            {mp} MP{selfNote}
+                            {why ? ` · ${why}` : ''}
+                          </small>
+                        </span>
                       </button>
                     );
                   })}
@@ -556,11 +568,6 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
                       </button>
                     );
                   })}
-                {menu === null && more && (
-                  <>
-                    {round('item', 'Vật phẩm', 'icon_inventory', busy || consumables.length === 0, 'Trống', () => (setMore(false), setMenu('item')))}
-                  </>
-                )}
                 {menu !== null && (
                   <button class="btn" onClick={() => setMenu(null)}>
                     Trở về
@@ -578,14 +585,24 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
               {round('defend', 'Phòng thủ', 'icon_defend', busy, '', () => void act('defend'))}
               {round('capture', `Bắt (${seals})`, 'capture_seal', busy || seals === 0 || !catchable, seals === 0 ? 'Hết Phù' : !catchable ? 'Không bắt được' : '', () => (sealList.length === 1 ? begin('capture', { item_id: sealList[0]![0] }) : (setMore(false), setMenu('seal'))))}
               {round('flee', 'Chạy', 'icon_run', busy, '', () => void act('flee'))}
-              <button class={`bbtn more ${more ? 'on' : ''}`} aria-label="Thêm" data-testid="act-more" onClick={() => (setMenu(null), setMore(!more))}>
-                <b>⋯</b>
-                <span>Thêm</span>
-              </button>
+              {round('item', 'Vật phẩm', 'icon_inventory', busy || consumables.length === 0, 'Trống', () => (setMore(false), setMenu(menu === 'item' ? null : 'item')))}
             </div>
           </div>
         )}
       </div>
+      {lead && (
+        <div class="my-status" data-testid="battle-my-status">
+          <div class="ring">
+            <PetPortrait species={lead.species_id} size={51} bust />
+            <div class="badge">{pet?.level ?? lvOf(lead) ?? ''}</div>
+          </div>
+          <div class="ms-body">
+            <b>{labelOf(view.units, lead.id)}</b>
+            <FrameBar kind="hp" row={0} v={lead.hp} max={lead.max_hp} label="HP" slim />
+            <FrameBar kind="mp" row={1} v={lead.mp} max={lead.max_mp} label="MP" slim />
+          </div>
+        </div>
+      )}
       <div class="bottom">
         <div class="log" ref={logRef} data-testid="battle-log">
           {lines.slice(-3).map((l, i) => (
