@@ -173,6 +173,8 @@ export function installSkin(): void {
     // Trận đấu cũng dùng bộ chung: nhật ký = khung chat, trạng thái pet mình = khung cụm HUD.
     `.battle .log{${uk('uk-chat-frame', 10, 8)}}`,
     `.battle .my-status{${uk('uk-unit-frame', 10)}}`,
+    `.battle .torder{${uk('uk-unit-frame', 10)}}`,
+    `.to-unit{${ukSprite('uk-ring-s')}}`,
     `.qcheck{${ukSprite('uk-check-off')}}.qcheck.on{background-image:url(${uiUrl('uk-check-on')})}`,
     `.qbadge.new{${ukSprite('uk-badge-quest-new')}}.qbadge.done{${ukSprite('uk-badge-quest-done')}}.qbadge.active{${ukSprite('uk-badge-quest-active')}}.newdot{${ukSprite('uk-badge-new')}}`,
   );

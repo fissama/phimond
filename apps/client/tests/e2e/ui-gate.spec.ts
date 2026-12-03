@@ -232,6 +232,9 @@ for (const vp of VIEWPORTS) {
     await actUntil(page, { kind: 'spawn', id: spawn }, page.getByTestId('battle'));
     await expect(page.getByTestId('battle-enemy').first()).toBeVisible();
     await page.waitForTimeout(800);
+    // P03-UK: thanh thứ tự lượt do server gửi (≥ 2 đơn vị còn sống).
+    await expect(page.getByTestId('turn-order-0')).toBeVisible();
+    await expect(page.getByTestId('turn-order-1')).toBeVisible();
     await shot('08-battle');
     if (vp.mobile) await page.getByTestId('act-skill').click();
     else await page.keyboard.press('Digit2'); // UXR-2: phím 2 = Kỹ năng

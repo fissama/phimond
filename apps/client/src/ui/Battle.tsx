@@ -508,6 +508,21 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
         <div class="turn" style={{ backgroundImage: `url(${uiUrl('battle_turn_banner')})` }}>
           <b>{finished ? 'Kết thúc' : `Lượt ${view.turn}`}</b>
         </div>
+        {/* P03-UK: thanh thứ tự lượt — server gửi thứ tự vòng sắp tới (SPD hiệu dụng, hòa thì hạng ẩn). */}
+        {!finished && !playing && (view.order?.length ?? 0) > 1 && (
+          <div class="torder" data-testid="turn-order" aria-label="Thứ tự ra tay vòng này">
+            {view.order!.map((id, k) => {
+              const u = view.units.find((x) => x.id === id);
+              if (!u || u.hp <= 0) return null;
+              return (
+                <div key={id} class={`to-unit ${u.side}`} title={`${k + 1}. ${labelOf(view.units, u.id)}`} data-testid={`turn-order-${k}`}>
+                  <PetPortrait species={u.species_id} size={30} bust />
+                  <i>{k + 1}</i>
+                </div>
+              );
+            })}
+          </div>
+        )}
         <div class={`stage ${foes.length > 1 ? 'multi' : ''}`}>
           {foes.map((u, i) => fighter(u, 'enemy', i, foes.length))}
           {allies.map((u, i) => fighter(u, 'player', i, allies.length))}

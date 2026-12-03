@@ -1318,3 +1318,17 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
 }
 .label-npc[data-role='forge'] span { color: #ffb070; }
 .gear-slot { border-radius: 0 !important; background: none !important; }
+
+/* --- P03-UK: thanh thứ tự lượt trong trận --- */
+.battle .torder { position: absolute; left: 50%; top: calc(58px + var(--safe-t)); transform: translateX(-50%); z-index: 110; display: flex; align-items: center; gap: 6px; padding: 0 4px; pointer-events: auto; }
+.to-unit { position: relative; width: 40px; height: 40px; display: grid; place-items: center; flex: none; }
+.to-unit .portrait { border-radius: 50%; border: 0 !important; }
+.to-unit.enemy { filter: drop-shadow(0 0 3px rgba(255, 80, 60, 0.9)); }
+.to-unit.player { filter: drop-shadow(0 0 3px rgba(120, 220, 255, 0.9)); }
+.to-unit i { position: absolute; right: -4px; bottom: -4px; min-width: 16px; height: 16px; display: grid; place-items: center; font-style: normal; font-size: 10.5px; font-weight: 800; line-height: 1; color: #2a1d08; background: linear-gradient(#ffe7a8, #d6a94a); border: 1px solid #6b4a12; border-radius: 3px; }
+.to-unit.enemy i { color: #fff; background: linear-gradient(#e0574a, #9e2b25); border-color: #4a1210; }
+.to-unit + .to-unit::before { content: '›'; position: absolute; left: -9px; top: 50%; transform: translateY(-55%); color: #ffe7a8; font-weight: 900; font-size: 14px; text-shadow: 0 1px 1px #000; }
+@media (max-width: 520px) {
+  .battle .torder { left: auto; right: 8px; transform: none; top: calc(50px + var(--safe-t)); gap: 4px; }
+  .to-unit { width: 34px; height: 34px; }
+}
