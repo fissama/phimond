@@ -1074,3 +1074,54 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
 .qmax { white-space: nowrap; }
 @media (max-width: 760px) { .trade { flex-wrap: nowrap; } .trade .bag-detail { min-width: 0; flex: none; } }
 .qty-row { flex-wrap: wrap; }
+
+/* P03 UXR-2: gợi ý phím số trên nút trận (chỉ chế độ bàn phím) */
+.battle .cmds { counter-reset: bk; }
+.battle .cmds .bbtn:not(.auto) { counter-increment: bk; position: relative; }
+.battle.kb .cmds .bbtn:not(.auto)::after { content: counter(bk); position: absolute; top: -2px; right: -2px; min-width: 16px; height: 16px; padding: 0 3px; display: grid; place-items: center; font-size: 11px; font-weight: 800; line-height: 1; color: #2a1d08; background: linear-gradient(#ffe7a8, #d6a94a); border: 1px solid #6b4a12; border-radius: 3px; pointer-events: none; }
+.battle .cmdsub { counter-reset: sk; }
+.battle .cmdsub .btn { counter-increment: sk; position: relative; }
+.battle.kb .cmdsub .btn::after { content: counter(sk); position: absolute; top: 2px; right: 4px; font-size: 10px; font-weight: 800; color: #ffe7a8; opacity: .8; pointer-events: none; }
+.hud-goal { background: none; border-radius: 0; box-shadow: none; padding: 0 4px; cursor: pointer; pointer-events: auto; }
+.hud-goal:hover { filter: brightness(1.12); }
+.battle .speed { height: 34px; min-width: 52px; padding: 0 4px; }
+.battle .speed.on { color: #5eeaff; filter: drop-shadow(0 0 6px rgba(94, 234, 255, 0.7)); box-shadow: none; }
+.battle.kb .cmdsub .btn::after { top: -7px; right: -5px; min-width: 15px; height: 15px; display: grid; place-items: center; font-size: 10px; color: #2a1d08; opacity: 1; background: linear-gradient(#ffe7a8, #d6a94a); border: 1px solid #6b4a12; border-radius: 3px; }
+
+/* ================= P03 UXR-5 — phản hồi & chuyển động ================= */
+.scrim { animation: scrimin 0.14s ease-out; }
+.scrim > * { animation: panelin 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+@keyframes scrimin { from { background: rgba(5, 8, 14, 0); } }
+@keyframes panelin { from { transform: translateY(10px) scale(0.97); opacity: 0; } }
+.bslot { transition: filter 0.08s, transform 0.08s; }
+.bslot:not(.empty):not(.locked):hover { filter: brightness(1.18); }
+.bslot:not(.empty):not(.locked):active { transform: scale(0.94); }
+.bslot.on { animation: slotsel 0.18s ease-out; }
+@keyframes slotsel { from { transform: scale(0.9); } }
+.tab, .bag-tab, .qrow, .btn { transition: filter 0.08s, transform 0.06s; }
+.tab:hover:not(:disabled), .bag-tab:hover, .qrow:hover, .btn:hover:not(:disabled) { filter: brightness(1.12); }
+.tab:active:not(:disabled), .bag-tab:active, .qrow:active, .btn:active:not(:disabled) { transform: translateY(1px); }
+.wallet { position: relative; }
+.wallet b.tick { animation: tick 0.35s ease-out; }
+@keyframes tick { 30% { transform: scale(1.25); color: #fff; } }
+.wfloat { position: absolute; right: 0; top: -4px; font-style: normal; font-weight: 800; font-size: 14px; pointer-events: none; text-shadow: 0 1px 1px #000, 0 0 3px #000; animation: wfloat 0.9s ease-out forwards; }
+.wfloat.up { color: #8fe38f; } .wfloat.down { color: #ff9a8a; }
+@keyframes wfloat { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-22px); opacity: 0; } }
+.qty.bump { animation: bump 0.4s ease-out; }
+@keyframes bump { 35% { transform: scale(1.5); color: #8fe38f; } }
+@media (prefers-reduced-motion: reduce) {
+  .scrim, .scrim > *, .bslot.on, .wallet b.tick, .wfloat, .qty.bump { animation: none; }
+}
+
+/* ================= P03 UXR-6 — điện thoại: vùng chạm ≥ 44 px ================= */
+@media (max-width: 760px) {
+  .dpad { transform: scale(0.92); }
+  .chat.min .tabs button:not(.fold) { display: none; }
+  .chat.min .tabs { justify-content: flex-end; }
+  .chat .tabs button { height: 40px; flex-basis: 84px; }
+  .chat .tabs .fold { flex: 0 0 44px; }
+  .bag-tab, .dialog .seg .tab { min-height: 40px; height: 40px; }
+  .battle .speed { height: 44px; min-width: 52px; }
+  .qctl .qbtn { width: 40px; left: auto; }
+  .qctl .qbtn.minus { left: 3px; } .qctl .qbtn.plus { right: 3px; }
+}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Character, ItemDef, Pet } from '@phimond/protocol';
 import type { GameWorld } from '../game/world.ts';
 import { currentMap } from '../game/world.ts';
@@ -374,7 +374,7 @@ function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
               onClick={() => (setSel(c.id), setConfirm(null), setTp(null))}
             >
               {itemIcon(world, c.id) ? <img class="icon" src={itemIcon(world, c.id)!} alt="" /> : <span class="noicon">?</span>}
-              {c.n > 1 && <span class="qty">{c.n}</span>}
+              {c.first ? <SlotQty n={c.n} /> : c.n > 1 && <span class="qty">{c.n}</span>}
             </button>
           ))}
           {Array.from({ length: empty }, (_, i) => (
@@ -498,15 +498,11 @@ function CrystalShop({ world, ch }: { world: GameWorld; ch: Character }) {
   const daily = (ch as unknown as { shop_daily?: { day?: string; count?: Record<string, number> } }).shop_daily;
   // Ngày theo giờ Việt Nam (khớp server); khác ngày thì bộ đếm cũ không còn tính.
   const today = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
-  const cry = iconFor('currency-crystal');
   return (
     <>
       <div class="bag-head">
         <h2>Tiệm Tinh Thạch</h2>
-        <span class="wallet" data-testid="crystal-balance">
-          {cry && <img src={cry} alt="" />}
-          <b>{ch.crystals ?? 0}</b> Tinh Thạch
-        </span>
+        <Wallet v={ch.crystals ?? 0} icon="currency-crystal" suffix="Tinh Thạch" testId="crystal-balance" />
       </div>
       <p class="muted crystal-note">Tinh Thạch nhận từ sự kiện, quà và các mốc; không đổi từ vàng. Đồ mua ở đây bị khóa (không bán, không giao dịch).</p>
       <TradeGrid
@@ -939,7 +935,6 @@ function Shop({ world, ch, npcId }: { world: GameWorld; ch: Character; npcId: st
     const it = itemDef(world, id);
     return n > 0 && it && it.binding !== 'bound' && (it.sell_price ?? 0) > 0;
   });
-  const gold = iconFor('currency-gold');
   return (
     <div class="list" data-testid="shop-panel">
       <div class="seg">
@@ -949,10 +944,7 @@ function Shop({ world, ch, npcId }: { world: GameWorld; ch: Character; npcId: st
         <button class={`tab ${mode === 'sell' ? 'on' : ''}`} data-testid="shop-mode-sell" onClick={() => setMode('sell')}>
           Bán
         </button>
-        <span class="wallet">
-          {gold && <img src={gold} alt="" />}
-          <b>{ch.gold}</b>
-        </span>
+        <Wallet v={ch.gold} icon="currency-gold" testId="shop-gold" />
         <span class="muted">Ô túi {ch.bag?.used ?? 0}/{ch.bag?.max ?? 48}</span>
       </div>
       {mode === 'buy' ? (
@@ -1060,6 +1052,47 @@ function TradeGrid({ world, entries, cur: curName, wallet, verb, testPrefix, onD
       )}
     </div>
   );
+}
+
+/** P03 UXR-5: chênh lệch gần nhất của một số (vàng, Tinh Thạch, số lượng) để hiện số bay/nháy. */
+function useDelta(v: number): { d: number; k: number } {
+  const prev = useRef(v);
+  const [st, setSt] = useState({ d: 0, k: 0 });
+  useEffect(() => {
+    if (v !== prev.current) {
+      const d = v - prev.current;
+      prev.current = v;
+      setSt((o) => ({ d, k: o.k + 1 }));
+      const t = setTimeout(() => setSt((o) => ({ ...o, d: 0 })), 900);
+      return () => clearTimeout(t);
+    }
+    return undefined;
+  }, [v]);
+  return st;
+}
+
+/** Ví (vàng/Tinh Thạch) có số bay +/- khi thay đổi. */
+function Wallet({ v, icon, suffix, testId }: { v: number; icon: string; suffix?: string; testId?: string }) {
+  const { d, k } = useDelta(v);
+  const src = iconFor(icon);
+  return (
+    <span class="wallet" data-testid={testId}>
+      {src && <img src={src} alt="" />}
+      <b key={k} class={d ? 'tick' : ''}>{v}</b>
+      {suffix ? ` ${suffix}` : null}
+      {d !== 0 && (
+        <i key={`f${k}`} class={`wfloat ${d > 0 ? 'up' : 'down'}`}>
+          {d > 0 ? `+${d}` : d}
+        </i>
+      )}
+    </span>
+  );
+}
+
+/** Ô túi: nháy khi số lượng đổi. */
+function SlotQty({ n }: { n: number }) {
+  const { d, k } = useDelta(n);
+  return n > 1 || d ? <span key={k} class={`qty${d ? ' bump' : ''}`}>{n}</span> : null;
 }
 
 /** Cấp tối đa theo Sao (P11: 60/70/80/90/100). */
