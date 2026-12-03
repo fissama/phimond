@@ -159,6 +159,12 @@ for (const vp of VIEWPORTS) {
     }
     await menu('menu-bag');
     await shot('02-bag');
+    await page.getByTestId('bag-crystal').click();
+    await expect(page.getByTestId('crystal-balance')).toBeVisible();
+    await shot('10-crystal');
+    await page.getByTestId('overlay-back').click();
+    await page.getByTestId('bag-mail').click();
+    await shot('11-mail');
     await close();
     await menu('menu-pets');
     await shot('03-pets');

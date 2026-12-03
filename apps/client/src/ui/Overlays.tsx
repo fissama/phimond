@@ -1037,16 +1037,18 @@ function TradeGrid({ world, entries, cur: curName, wallet, verb, testPrefix, onD
               Tối đa
             </button>
           </div>
-          <div class="trade-total">
-            <span>Tổng</span>
-            {coin && <img src={coin} alt="" />}
-            <b class={buying && wallet < total ? 'short' : ''}>{total}</b>
-            <span class="muted">/ có {wallet}</span>
-          </div>
-          <div class="bd-actions">
-            <button class="btn primary" disabled={!can} data-testid={`${testPrefix}-${e.id}`} onClick={() => onDo(e.id, q)}>
-              {verb} {q > 1 ? `×${q}` : ''}
-            </button>
+          <div class="trade-foot">
+            <div class="trade-total">
+              <span>Tổng</span>
+              {coin && <img src={coin} alt="" />}
+              <b class={buying && wallet < total ? 'short' : ''}>{total}</b>
+              <span class="muted">/ có {wallet}</span>
+            </div>
+            <div class="bd-actions">
+              <button class="btn primary" disabled={!can} data-testid={`${testPrefix}-${e.id}`} onClick={() => onDo(e.id, q)}>
+                {verb} {q > 1 ? `×${q}` : ''}
+              </button>
+            </div>
           </div>
         </aside>
       )}

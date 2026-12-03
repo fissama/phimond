@@ -1031,6 +1031,7 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
 }
 
 /* P03 UXR-3: lưới mua/bán */
+.seg > .muted { white-space: nowrap; font-size: 12px; }
 .seg .wallet, .bag-head .wallet { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; font-weight: 700; color: #f6e3a8; font-variant-numeric: tabular-nums; }
 .wallet img { width: 22px; height: 22px; image-rendering: pixelated; }
 .bag-head .wallet { margin-left: 0; font-size: 14px; }
@@ -1038,7 +1039,7 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
 .trade { flex-wrap: wrap; min-width: 0; }
 .trade .bag-grid { grid-template-columns: repeat(4, 56px); }
 .trade .bag-detail { flex: 1 1 220px; min-width: 220px; }
-.skin-bag .trade .bag-grid, .trade.wide-grid .bag-grid { grid-template-columns: repeat(6, 56px); }
+@media (min-width: 761px) { .trade.wide-grid .bag-grid { grid-template-columns: repeat(5, 52px); } .trade.wide-grid .bslot { width: 52px; height: 52px; } }
 .trade .bslot { width: 56px; height: 56px; }
 .bslot .tprice { position: absolute; left: 3px; right: 3px; bottom: 2px; font-size: 10.5px; font-weight: 800; line-height: 1; color: #ffe29a; text-align: center; text-shadow: 0 1px 1px #000, 0 0 2px #000; pointer-events: none; }
 .qty-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
@@ -1125,3 +1126,9 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
   .qctl .qbtn { width: 40px; left: auto; }
   .qctl .qbtn.minus { left: 3px; } .qctl .qbtn.plus { right: 3px; }
 }
+.trade-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.trade-foot .trade-total { margin-top: 0; }
+.trade-foot .bd-actions { margin: 0; }
+.trade .qty-row { gap: 4px; }
+.trade .qmax { padding: 0 8px; }
+@media (min-width: 761px) { .qctl { width: 140px; height: 49px; } .qctl .qbtn { width: 33px; } .qctl .qfield { left: 38px; right: 38px; } }
