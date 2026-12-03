@@ -957,3 +957,120 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
 .hud.kb .chat { bottom: calc(10px + var(--safe-b)); }
 .hud .mbars .mnum { font-size: 11px; font-weight: 700; color: #fff3cf; text-shadow: 0 1px 2px #000, 0 0 2px #000; line-height: 1; font-variant-numeric: tabular-nums; }
 .hud-status .pet-mini.hud-card.main .mnum { position: absolute; left: 160px; top: 9px; z-index: 2; }
+
+/* P03 UXR-4: chi tiết linh thú — thẻ pixel, hàng danh tính, chỉ số có icon */
+.pet-detail { grid-template-columns: 176px 1fr; gap: 16px; }
+.pd-art { gap: 0; }
+.pd-card { position: relative; width: 176px; height: 241px; background: url(/ui/pet-card.png) center / 100% 100% no-repeat; image-rendering: pixelated; }
+.pd-win { position: absolute; left: 19.8%; top: 20.7%; width: 57.4%; height: 51.4%; display: grid; place-items: center; overflow: hidden; background: radial-gradient(circle at 50% 60%, #2b4a5e 0%, #13222f 75%); }
+.pd-win .portrait { border: 0 !important; border-radius: 0 !important; background-color: transparent !important; }
+.pd-plate { position: absolute; left: 14.2%; top: 77%; width: 68.5%; height: 14%; display: flex; align-items: center; justify-content: center; gap: 6px; color: #ffe7a8; font-size: 16px; text-shadow: 0 1px 1px #000; }
+.pd-plate em { font-style: normal; color: #8fe3a0; font-size: 14px; }
+.pd-main { position: absolute; left: 50%; top: -6px; transform: translateX(-50%); white-space: nowrap; font-size: 12px; font-weight: 700; padding: 1px 8px; color: #2a1d08; background: linear-gradient(#ffe7a8, #d6a94a); border: 1px solid #6b4a12; border-radius: 3px; box-shadow: 0 1px 0 #000; }
+.star-row { image-rendering: pixelated; pointer-events: none; }
+.pd-right { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.pd-id { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; font-size: 14px; color: #e8e2cf; padding-bottom: 6px; border-bottom: 1px solid rgba(214, 178, 96, 0.35); }
+.pd-id span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.pd-id img { width: 22px; height: 22px; image-rendering: pixelated; }
+.pd-id .g-male { color: #8cc8ff; } .pd-id .g-female { color: #ff9ccf; } .pd-id .ok { color: #8fe3a0; }
+.pd-stats { gap: 4px 14px; }
+.pd-stat { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 6px; padding: 3px 6px; border-radius: 4px; background: rgba(10, 16, 24, 0.35); border: 1px solid rgba(214, 178, 96, 0.18); font-size: 14px; }
+.pd-stat img, .pd-stat i { width: 24px; height: 24px; image-rendering: pixelated; }
+.pd-stat em { font-style: normal; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pd-stat b { color: #f4ecd6; white-space: nowrap; }
+.pd-skill { border: 1px solid rgba(214, 178, 96, 0.2); background: rgba(10, 16, 24, 0.35); border-radius: 4px; padding: 6px 10px; }
+@media (max-width: 520px) {
+  .pet-detail { grid-template-columns: 1fr; justify-items: stretch; }
+  .pd-art { justify-items: center; }
+  .pd-stats { grid-template-columns: 1fr 1fr; gap: 4px 6px; }
+  .pd-stat { font-size: 13px; padding: 3px 4px; gap: 4px; grid-template-columns: 20px 1fr auto; }
+  .pd-stat img, .pd-stat i { width: 20px; height: 20px; }
+}
+
+/* P03 UXR-4: thẻ linh thú trong danh sách đội hình */
+.prow { grid-template-columns: 60px 1fr; padding: 8px 10px; border-radius: 4px; background: rgba(10, 16, 24, 0.45); border: 1px solid rgba(214, 178, 96, 0.3); }
+.prow.main { border-color: rgba(255, 214, 120, 0.85); box-shadow: inset 0 0 0 1px rgba(255, 214, 120, 0.25), 0 0 10px rgba(255, 200, 90, 0.18); }
+.prows:first-of-type .prow:first-child { border-color: rgba(255, 214, 120, 0.85); }
+.prim { width: 60px; height: 60px; display: grid; place-items: center; background: url(/ui/portrait-rim.png) center / 100% 100% no-repeat; image-rendering: pixelated; }
+.prim .portrait { width: 42px; height: 42px; border-radius: 50%; border: 0; }
+.pname { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.pname b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.php { height: 6px; background: #1a1410; border: 1px solid #5a4320; border-radius: 1px; overflow: hidden; max-width: 220px; }
+.php i { display: block; height: 100%; background: linear-gradient(#7fe08a, #3a9a4a); }
+.php i.low { background: linear-gradient(#ff8a7a, #c0392b); }
+.party-role { border-radius: 2px; font-weight: 700; padding: 3px 10px; }
+.party-role.main { color: #2a1d08; background: linear-gradient(#ffe7a8, #d6a94a); border: 1px solid #6b4a12; }
+
+/* P03 UXR-4: sổ nhiệm vụ — danh sách + chi tiết */
+.qbook { display: grid; grid-template-columns: minmax(180px, 38%) 1fr; gap: 12px; align-items: start; }
+.qlist { display: grid; gap: 4px; align-content: start; }
+.qrow { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 10px; text-align: left; font: inherit; font-size: 14px; color: #3a2a14; background: transparent; border: 10px solid transparent; border-image: url(/ui/row-normal.png) 35 120 fill / 10px 34px stretch; cursor: pointer; }
+.qrow.on { border-image-source: url(/ui/row-selected.png); font-weight: 700; }
+.qrow img { width: 26px; height: 26px; image-rendering: pixelated; flex: none; }
+.qrow span { flex: 1; min-width: 0; }
+.qrow em { font-style: normal; font-weight: 900; color: #fff; background: #d9822b; border: 1px solid #6b3a0a; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 2px; }
+.qdetail { display: grid; gap: 6px; padding: 2px 4px 2px 16px; border-left: 2px solid rgba(120, 84, 30, 0.35); color: #3a2a14; }
+@media (max-width: 520px) { .qdetail { padding: 10px 2px 0; border-left: 0; border-top: 2px solid rgba(120, 84, 30, 0.35); } }
+.qdetail .muted { color: #6a5434; margin: 0; }
+.qtitle { font-size: 17px; color: #5a3a10; }
+.qsec { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #8a6424; border-bottom: 1px solid rgba(120, 84, 30, 0.35); padding-bottom: 2px; margin-top: 4px; }
+.qdetail .qhint { color: #1f5f7a; font-size: 14px; margin: 0; }
+.qbar { position: relative; height: 16px; background: #2a1d10; border: 1px solid #6b4a12; }
+.qbar i { display: block; height: 100%; background: linear-gradient(#f2d27a, #c8902e); }
+.qbar span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; color: #fff; text-shadow: 0 1px 1px #000; }
+.qdetail .qrw { gap: 6px; }
+.qdetail .qrw span { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; padding: 2px 8px 2px 4px; border-radius: 2px; background: rgba(58, 42, 20, 0.12); color: #3a2a14; border: 1px solid rgba(120, 84, 30, 0.35); }
+.qdetail .qrw img { width: 22px; height: 22px; image-rendering: pixelated; }
+.qdetail .row { margin-top: 6px; }
+.qdone { margin-top: 10px; font-size: 13px; }
+@media (max-width: 520px) { .qbook { grid-template-columns: 1fr; } }
+@media (max-width: 520px) {
+  .pd-card { width: 136px; height: 186px; }
+  .pd-main { top: -8px; }
+  .pmp { display: none; }
+}
+
+/* P03 UXR-3: lưới mua/bán */
+.seg .wallet, .bag-head .wallet { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; font-weight: 700; color: #f6e3a8; font-variant-numeric: tabular-nums; }
+.wallet img { width: 22px; height: 22px; image-rendering: pixelated; }
+.bag-head .wallet { margin-left: 0; font-size: 14px; }
+.crystal-note { font-size: 12.5px; margin: 0 0 8px; }
+.trade { flex-wrap: wrap; min-width: 0; }
+.trade .bag-grid { grid-template-columns: repeat(4, 56px); }
+.trade .bag-detail { flex: 1 1 220px; min-width: 220px; }
+.skin-bag .trade .bag-grid, .trade.wide-grid .bag-grid { grid-template-columns: repeat(6, 56px); }
+.trade .bslot { width: 56px; height: 56px; }
+.bslot .tprice { position: absolute; left: 3px; right: 3px; bottom: 2px; font-size: 10.5px; font-weight: 800; line-height: 1; color: #ffe29a; text-align: center; text-shadow: 0 1px 1px #000, 0 0 2px #000; pointer-events: none; }
+.qty-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.qctl { position: relative; width: 162px; height: 57px; flex: none; background: url(/ui/quantity-field.png) center / 100% 100% no-repeat; image-rendering: pixelated; }
+.qctl .qbtn { position: absolute; top: 6px; bottom: 6px; width: 38px; border-radius: 4px; border: 0; padding: 0; background: transparent; cursor: pointer; }
+.qctl .qbtn.minus { left: 5px; } .qctl .qbtn.plus { right: 5px; }
+.qctl .qbtn:disabled { cursor: default; background: rgba(20, 14, 8, 0.45); }
+.qctl .qbtn:active:not(:disabled) { background: rgba(255, 230, 160, 0.18); }
+.qctl .qfield { position: absolute; left: 44px; right: 44px; top: 0; bottom: 0; display: grid; place-items: center; font-size: 18px; font-weight: 800; color: #3a2a14; font-variant-numeric: tabular-nums; }
+.qmax { min-height: 40px !important; padding: 0 10px; }
+.trade-total { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 14px; }
+.trade-total img { width: 22px; height: 22px; image-rendering: pixelated; }
+.trade-total b { font-size: 18px; color: #ffe29a; font-variant-numeric: tabular-nums; }
+.trade-total b.short { color: #ff8a7a; }
+@media (max-width: 520px) {
+  .trade .bag-grid { grid-template-columns: repeat(auto-fill, 52px); width: 100%; gap: 4px; }
+  .trade .bag-grid .bslot { width: 52px; height: 52px; aspect-ratio: auto; }
+  .trade .bag-grid .bslot .icon { width: 36px; height: 36px; }
+  .trade .bag-detail { position: static; max-height: none; }
+}
+.mail-att { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; }
+.bslot.sm { width: 44px; height: 44px; cursor: default; }
+.bslot.sm .icon { width: 30px; height: 30px; }
+.mail-att .coin { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; color: #ffe29a; }
+.mail-att .coin img { width: 22px; height: 22px; image-rendering: pixelated; }
+.mail-sum { font-size: 12px; }
+/* NPC đang mở chức năng (shop/học/nhiệm vụ): thu gọn đầu bảng để chừa chỗ cho nội dung. */
+.npc-head.compact { align-items: center; }
+.npc-head.compact img { width: 48px; height: 48px; }
+.npc-head.compact h2 { margin: 0; font-size: var(--t-lg); }
+.npc-head.compact p { margin: 2px 0 0; font-size: 13px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.dialog .seg .tab { min-width: 96px; width: auto; padding: 0 16px; white-space: nowrap; }
+.qmax { white-space: nowrap; }
+@media (max-width: 760px) { .trade { flex-wrap: nowrap; } .trade .bag-detail { min-width: 0; flex: none; } }
+.qty-row { flex-wrap: wrap; }

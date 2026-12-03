@@ -1,7 +1,7 @@
 import { petArt, petAtlas, petUrl } from '../render/assets.ts';
 
 /** Ô vuông chân dung linh thú cắt từ atlas nhỏ (khung idle đầu tiên). */
-export function PetPortrait({ species, size = 44, bust = false }: { species: string; size?: number; bust?: boolean }) {
+export function PetPortrait({ species, size = 44, bust = false, pad = 1 }: { species: string; size?: number; bust?: boolean; pad?: number }) {
   const atlas = petAtlas();
   const art = petArt(species);
   if (!atlas || !art) return <div class="portrait" style={{ width: size, height: size }} />;
@@ -11,7 +11,7 @@ export function PetPortrait({ species, size = 44, bust = false }: { species: str
     const w = art.width[0]?.[0] ?? cell * 0.5;
     const h = art.height[0]?.[0] ?? cell * 0.5;
     const feet = art.feet[0]?.[0] ?? 0;
-    const L = Math.min(cell, Math.max(w * 1.02, h * 0.8));
+    const L = Math.min(cell, Math.max(w * 1.02, h * 0.8) * pad);
     const top = Math.max(0, cell - feet - h - L * 0.04);
     const x0 = Math.min(cell - L, Math.max(0, cell / 2 - L / 2));
     const y0 = Math.min(cell - L, top);

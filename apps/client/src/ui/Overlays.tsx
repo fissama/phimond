@@ -83,25 +83,33 @@ function Menu({ page, world, ch }: { page: 'root' | 'pets' | 'bag' | 'quests' | 
   );
 }
 
-function Back({ to = 'root' }: { to?: 'root' }) {
+/** Nút quay về trang trước trong menu (nút X luôn đóng hẳn). */
+function Back({ to, label }: { to: 'bag'; label: string }) {
   return (
     <div class="row">
       <button class="btn" data-testid="overlay-back" onClick={() => (overlay.value = { kind: 'menu', page: to })}>
-        Trở về menu
+        ← {label}
       </button>
     </div>
   );
 }
 
-function PartyRow({ p, children }: { p: Pet; children?: preact.ComponentChildren }) {
+function PartyRow({ p, children, main = false }: { p: Pet; children?: preact.ComponentChildren; main?: boolean }) {
+  const hpPct = p.max_hp > 0 ? Math.max(0, Math.min(100, (p.hp / p.max_hp) * 100)) : 0;
   return (
-    <div class="prow item-flat">
-      <PetPortrait species={p.species_id} bust size={52} />
+    <div class={`prow ${main ? 'main' : ''}`}>
+      <div class="prim">
+        <PetPortrait species={p.species_id} bust size={42} />
+      </div>
       <div class="pinfo">
-        <b>{viName(p.name)}</b>
+        <div class="pname">
+          <b>{viName(p.name)}</b>
+          <StarRow n={p.star ?? 1} size={14} />
+        </div>
         <span class="muted">
-          Lv {p.level} · {'★'.repeat(Math.max(1, p.star ?? 1))} · HP {p.hp}/{p.max_hp} · MP {p.mp}/{p.max_mp}
+          Lv {p.level} · HP {p.hp}/{p.max_hp}<span class="pmp"> · MP {p.mp}/{p.max_mp}</span>
         </span>
+        <div class="php"><i style={{ width: `${hpPct}%` }} class={hpPct < 30 ? 'low' : ''} /></div>
       </div>
       <div class="pact">{children}</div>
     </div>
@@ -137,7 +145,7 @@ function Pets({ world, ch }: { world: GameWorld; ch: Character }) {
           <p class="muted party-note" data-testid="party-note">Chỉ linh thú ở vị trí đầu ra trận. Các con còn lại là dự bị, mang theo nhưng không chiến đấu.</p>
           <div class="prows" data-testid="party-list">
             {party.map((x, i) => (
-              <PartyRow key={x.id} p={x}>
+              <PartyRow key={x.id} p={x} main={i === 0}>
                 <span class={`party-role ${i === 0 ? 'main' : ''}`}>{i === 0 ? 'Ra trận' : 'Dự bị'}</span>
                 <button class="btn small ico" data-testid={`party-up-${x.id}`} disabled={i === 0} aria-label="Đẩy lên" onClick={() => move(i, -1)}>
                   ▲
@@ -169,9 +177,28 @@ function Pets({ world, ch }: { world: GameWorld; ch: Character }) {
           </div>
         </>
       )}
-      <Back />
     </>
   );
+}
+
+/** P03 UXR-4: dòng chỉ số có icon pixel. */
+function StatLine({ ic, k, v }: { ic: string; k: string; v: preact.ComponentChildren }) {
+  const src = iconFor(ic);
+  return (
+    <div class="pd-stat">
+      {src ? <img src={src} alt="" /> : <i />}
+      <em>{k}</em>
+      <b>{v}</b>
+    </div>
+  );
+}
+
+/** Hàng sao bằng sprite (stars_N), rơi về ký tự ★ nếu thiếu ảnh. */
+export function StarRow({ n, size = 22 }: { n: number; size?: number }) {
+  const k = Math.min(5, Math.max(1, n));
+  const src = iconFor(`stars_${k}`);
+  if (!src) return <span class="stars-txt">{'★'.repeat(k)}</span>;
+  return <img class="star-row" src={src} alt={`${k} sao`} style={{ width: size * 4, height: size * 4, margin: `-${size * 1.1}px 0` }} />;
 }
 
 /** Màn chi tiết linh thú: chỉ số, hệ, tộc, kỹ năng, kháng (khi đã giám định). */
@@ -186,27 +213,40 @@ function PetDetail({ world, ch, p, onBack }: { world: GameWorld; ch: Character; 
       <h2>{viName(p.name)}</h2>
       <div class="pet-detail">
         <div class="pd-art">
-          <PetPortrait species={p.species_id} size={112} bust />
-          <div class="pd-tags">
-            <span>Lv {p.level}</span>
-            <span>{'★'.repeat(Math.max(1, p.star ?? 1))}</span>
-            {sp?.element && <span>Hệ {ELEMENT_VI[sp.element] ?? sp.element}</span>}
-            {sp?.race && <span>{RACE_VI[sp.race] ?? sp.race}</span>}
-            {p.gender && <span>{p.gender === 'male' ? '♂ Đực' : p.gender === 'female' ? '♀ Cái' : p.gender}</span>}
-            {(p.strengthening ?? 0) > 0 && <span>Cường hóa +{p.strengthening}</span>}
-            <span>{p.appraised ? 'Đã giám định' : 'Chưa giám định'}</span>
-            {p.id === ch.active_pet_id && <span class="on">Con chính</span>}
+          <div class="pd-card" data-testid="pet-card">
+            <div class="pd-win">
+              <PetPortrait species={p.species_id} size={typeof window !== "undefined" && window.innerWidth <= 520 ? 78 : 104} bust pad={1.25} />
+            </div>
+            <div class="pd-plate">
+              <b>Lv {p.level}</b>
+              {(p.strengthening ?? 0) > 0 && <em>+{p.strengthening}</em>}
+            </div>
+            {p.id === ch.active_pet_id && <span class="pd-main">Con chính</span>}
           </div>
+          <StarRow n={p.star ?? 1} />
         </div>
-        <div class="pd-stats">
-          <div><em>HP</em><b>{p.hp}/{p.max_hp}{grade('hp')}</b></div>
-          <div><em>MP</em><b>{p.mp}/{p.max_mp}</b></div>
-          <div><em>Tấn công</em><b>{stat('attack')}{grade('atk')}</b></div>
-          <div><em>Phép</em><b>{stat('magic')}{grade('mag')}</b></div>
-          <div><em>Phòng thủ</em><b>{stat('defense')}{grade('def')}</b></div>
-          <div><em>Tốc độ</em><b>{stat('speed')}{grade('spd')}</b></div>
-          <div><em>Kháng trạng thái</em><b>{stat('status_resistance')}{grade('status_resistance')}</b></div>
-          <div><em>EXP</em><b>{p.level >= levelCapOf(world, p) ? 'Tối đa' : `${p.xp ?? 0}/${p.level * 25}`}</b></div>
+        <div class="pd-right">
+          <div class="pd-id" data-testid="pet-identity">
+            {sp?.element && (
+              <span>
+                {iconFor(`element_${sp.element}`) && <img src={iconFor(`element_${sp.element}`)!} alt="" />}
+                Hệ {ELEMENT_VI[sp.element] ?? sp.element}
+              </span>
+            )}
+            {sp?.race && <span>{RACE_VI[sp.race] ?? sp.race}</span>}
+            {p.gender && <span class={`g-${p.gender}`}>{p.gender === 'male' ? '♂ Đực' : p.gender === 'female' ? '♀ Cái' : p.gender}</span>}
+            <span class={p.appraised ? 'ok' : 'muted'}>{p.appraised ? '✓ Đã giám định' : 'Chưa giám định'}</span>
+          </div>
+          <div class="pd-stats">
+            <StatLine ic="stat_hp" k="HP" v={<>{p.hp}/{p.max_hp}{grade('hp')}</>} />
+            <StatLine ic="stat_mp" k="MP" v={<>{p.mp}/{p.max_mp}</>} />
+            <StatLine ic="stat_attack" k="Tấn công" v={<>{stat('attack')}{grade('atk')}</>} />
+            <StatLine ic="stat_magic" k="Phép" v={<>{stat('magic')}{grade('mag')}</>} />
+            <StatLine ic="stat_defense" k="Phòng thủ" v={<>{stat('defense')}{grade('def')}</>} />
+            <StatLine ic="stat_speed" k="Tốc độ" v={<>{stat('speed')}{grade('spd')}</>} />
+            <StatLine ic="stat_resistance" k="Kháng TT" v={<>{stat('status_resistance')}{grade('status_resistance')}</>} />
+            <StatLine ic="stat_experience" k="EXP" v={p.level >= levelCapOf(world, p) ? 'Tối đa' : `${p.xp ?? 0}/${p.level * 25}`} />
+          </div>
         </div>
       </div>
       <h3 class="pd-h">Kỹ năng</h3>
@@ -426,7 +466,6 @@ function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
           Tiệm Tinh Thạch
         </button>
       </div>
-      <Back />
     </>
   );
 }
@@ -456,32 +495,34 @@ function EffectsLine({ ch }: { ch: Character }) {
 function CrystalShop({ world, ch }: { world: GameWorld; ch: Character }) {
   const shops = (world.content.cat as unknown as { shops?: Record<string, { stock: { item: string; price: number; daily_limit?: number }[] }> }).shops ?? {};
   const stock = shops.crystal?.stock ?? [];
+  const daily = (ch as unknown as { shop_daily?: { day?: string; count?: Record<string, number> } }).shop_daily;
+  // Ngày theo giờ Việt Nam (khớp server); khác ngày thì bộ đếm cũ không còn tính.
+  const today = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
+  const cry = iconFor('currency-crystal');
   return (
     <>
-      <h2>Tiệm Tinh Thạch</h2>
-      <p class="muted" data-testid="crystal-balance">
-        Bạn có {ch.crystals ?? 0} Tinh Thạch. Tinh Thạch nhận từ sự kiện, quà ban quản trị và các mốc; không đổi từ vàng. Đồ mua ở đây bị khóa (không bán, không giao dịch).
-      </p>
-      <div class="list">
-        {stock.length === 0 && <p class="muted">Tiệm chưa mở.</p>}
-        {stock.map(({ item, price, daily_limit }) => (
-          <div class={`item rarity-${itemDef(world, item)?.rarity ?? 1}`} key={item}>
-            {itemIcon(world, item) && <img class="icon" src={itemIcon(world, item)!} alt="" />}
-            <div class="grow">
-              <ItemName world={world} id={item} />
-              <div class="muted">
-                {price} Tinh Thạch · đang có {ch.inventory[item] ?? 0}
-                {daily_limit ? ` · tối đa ${daily_limit}/ngày` : ''}
-              </div>
-              <div class="muted">{itemDesc(world, item)}</div>
-            </div>
-            <button class="btn small" disabled={(ch.crystals ?? 0) < price} data-testid={`crystal-buy-${item}`} onClick={() => void world.intent('shop.buy', { item_id: item, quantity: 1, npc_id: 'crystal' })}>
-              Mua
-            </button>
-          </div>
-        ))}
+      <div class="bag-head">
+        <h2>Tiệm Tinh Thạch</h2>
+        <span class="wallet" data-testid="crystal-balance">
+          {cry && <img src={cry} alt="" />}
+          <b>{ch.crystals ?? 0}</b> Tinh Thạch
+        </span>
       </div>
-      <Back />
+      <p class="muted crystal-note">Tinh Thạch nhận từ sự kiện, quà và các mốc; không đổi từ vàng. Đồ mua ở đây bị khóa (không bán, không giao dịch).</p>
+      <TradeGrid
+        world={world}
+        entries={stock.map(({ item, price, daily_limit }) => {
+          const used = daily?.day === today ? (daily.count?.[item] ?? 0) : 0;
+          return { id: item, price, have: ch.inventory[item] ?? 0, max: daily_limit ? Math.max(0, daily_limit - used) : undefined, note: daily_limit ? `Tối đa ${daily_limit}/ngày` : undefined };
+        })}
+        cur="crystal"
+        wallet={ch.crystals ?? 0}
+        verb="Mua"
+        testPrefix="crystal-buy"
+        empty="Tiệm chưa mở."
+        onDo={(id, q) => void world.intent('shop.buy', { item_id: id, quantity: q, npc_id: 'crystal' })}
+      />
+      <Back to="bag" label="Túi đồ" />
     </>
   );
 }
@@ -500,6 +541,34 @@ function Mailbox({ world, ch }: { world: GameWorld; ch: Character }) {
       })
       .catch((e: Error) => setErr(e.message));
   useEffect(load, [ch.revision]);
+  // P03 UXR-3: đính kèm hiện bằng ô vật phẩm + biểu tượng tiền, không phải chuỗi chữ.
+  const gold = iconFor('currency-gold');
+  const cry = iconFor('currency-crystal');
+  const attachView = (m: MailItem) => {
+    const a = m.attachments;
+    return (
+      <div class="mail-att">
+        {Object.entries(a.items ?? {}).map(([id, n]) => (
+          <span key={id} class={`bslot sm r${itemDef(world, id)?.rarity ?? 1}`} title={world.content.itemName(id)}>
+            {itemIcon(world, id) ? <img class="icon" src={itemIcon(world, id)!} alt="" /> : <span class="noicon">?</span>}
+            {n > 1 && <span class="qty">{n}</span>}
+          </span>
+        ))}
+        {a.gold ? (
+          <span class="coin">
+            {gold && <img src={gold} alt="" />}
+            {a.gold}
+          </span>
+        ) : null}
+        {a.crystals ? (
+          <span class="coin">
+            {cry && <img src={cry} alt="" />}
+            {a.crystals}
+          </span>
+        ) : null}
+      </div>
+    );
+  };
   const attach = (m: MailItem) => {
     const a = m.attachments;
     const parts = Object.entries(a.items ?? {}).map(([id, n]) => `${world.content.itemName(id)} ×${n}`);
@@ -524,7 +593,8 @@ function Mailbox({ world, ch }: { world: GameWorld; ch: Character }) {
             <div class="grow">
               <b>{m.title}</b>
               {m.body && <div class="muted">{m.body}</div>}
-              <div>{attach(m)}</div>
+              {attachView(m)}
+              <div class="muted mail-sum">{attach(m)}</div>
             </div>
             <button class="btn small" data-testid={`mail-claim-${m.id}`} onClick={() => void world.intent('mail.claim', { mail_id: m.id }).then(load)}>
               Nhận
@@ -538,7 +608,7 @@ function Mailbox({ world, ch }: { world: GameWorld; ch: Character }) {
         )}
         {done.length > 0 && <div class="muted">Đã nhận gần đây: {done.map((m) => m.title).join(' · ')}</div>}
       </div>
-      <Back />
+      <Back to="bag" label="Túi đồ" />
     </>
   );
 }
@@ -548,44 +618,96 @@ function Quests({ world, ch }: { world: GameWorld; ch: Character }) {
   const mine = views.filter((v) => v.s && !v.s.claimed);
   const done = views.filter((v) => v.s?.claimed);
   const next = views.find((v) => v.available);
+  const list = next ? [...mine, next] : mine;
+  const [sel, setSel] = useState<string | null>(null);
+  const cur = list.find((v) => v.q.id === sel) ?? list[0];
+  const map = currentMap.value;
+  // NPC cần gặp: nhiệm vụ chưa nhận → người giao; đã xong → người giao (báo cáo); talk_npc → mục tiêu.
+  const npcId = cur ? (!cur.s || cur.ready ? cur.q.giver : cur.q.kind === 'talk_npc' ? cur.q.target : undefined) : undefined;
+  const npc = npcId ? (world.content.cat.npcs[npcId] as { map_id?: string } | undefined) : undefined;
+  const here = !!npc && !!map && npc.map_id === map.id;
+  const go = () => {
+    if (!npcId) return;
+    closeOverlay();
+    setTimeout(() => world.act({ kind: 'npc', id: npcId }), 30);
+  };
+  const n = cur?.q.count ?? 1;
+  const prog = Math.min(cur?.s?.progress ?? 0, n);
   return (
     <>
       <h2>Nhiệm vụ</h2>
-      <div class="list">
-        {mine.map((v) => (
-          <div class="item quest" key={v.q.id}>
-            <div class="grow">
-              <b>{v.q.name}</b>
-              <div class="muted">{v.q.description}</div>
-              <div class="qhint">{v.ready ? 'Xong — báo cáo ở NPC nhiệm vụ để nhận thưởng' : questHint(v, world.content)}</div>
-              <QuestReward world={world} q={v.q} />
-            </div>
+      {list.length === 0 && <p class="muted">Đã xong mọi nhiệm vụ hiện có.</p>}
+      {cur && (
+        <div class="qbook">
+          <div class="qlist" data-testid="quest-list">
+            {list.map((v) => {
+              const ic = iconFor(v.q.kind === 'daily' ? 'quest_daily' : v.q.requires || v.q.id.startsWith('first') ? 'quest_main' : 'quest_side') ?? iconFor('quest_main');
+              return (
+                <button key={v.q.id} class={`qrow ${v === cur ? 'on' : ''} ${v.ready ? 'ready' : ''}`} data-testid={`quest-row-${v.q.id}`} onClick={() => setSel(v.q.id)}>
+                  {ic && <img src={ic} alt="" />}
+                  <span>{v.s ? v.q.name : `Tiếp theo: ${v.q.name}`}</span>
+                  {v.ready && <em>!</em>}
+                </button>
+              );
+            })}
           </div>
-        ))}
-        {next && (
-          <div class="item quest next" key={next.q.id}>
-            <div class="grow">
-              <b>Tiếp theo: {next.q.name}</b>
-              <div class="muted">Gặp {npcLabel(world.content, next.q.giver) || 'NPC nhiệm vụ'} để nhận.</div>
-            </div>
+          <div class="qdetail" data-testid="quest-detail">
+            <b class="qtitle">{cur.q.name}</b>
+            {cur.q.description && <p class="muted">{cur.q.description}</p>}
+            <div class="qsec">Mục tiêu</div>
+            {cur.s ? (
+              <>
+                <div class="qhint">{cur.ready ? 'Xong — báo cáo ở NPC nhiệm vụ để nhận thưởng' : questHint(cur, world.content)}</div>
+                {n > 1 && (
+                  <div class="qbar">
+                    <i style={{ width: `${(prog / n) * 100}%` }} />
+                    <span>
+                      {prog}/{n}
+                    </span>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div class="qhint">Gặp {npcLabel(world.content, cur.q.giver) || 'NPC nhiệm vụ'} để nhận.</div>
+            )}
+            <div class="qsec">Phần thưởng</div>
+            <QuestReward world={world} q={cur.q} />
+            {npcId && (
+              <div class="row">
+                <button class="btn primary" data-testid="quest-goto" disabled={!here} onClick={go}>
+                  {here ? `Đi tới ${npcLabel(world.content, npcId).replace(/ \(.*\)$/, '')}` : `Ở ${world.content.mapName(npc?.map_id ?? '')}`}
+                </button>
+              </div>
+            )}
           </div>
-        )}
-        {mine.length === 0 && !next && <p class="muted">Đã xong mọi nhiệm vụ hiện có.</p>}
-        {done.length > 0 && <div class="muted">Đã hoàn thành: {done.map((v) => v.q.name).join(' · ')}</div>}
-      </div>
-      <Back />
+        </div>
+      )}
+      {done.length > 0 && <div class="muted qdone">Đã hoàn thành: {done.map((v) => v.q.name).join(' · ')}</div>}
     </>
   );
 }
 
 function QuestReward({ world, q }: { world: GameWorld; q: QuestDef }) {
   const items = Object.entries(q.items ?? {});
+  const gold = iconFor('currency-gold');
+  const xp = iconFor('stat_experience');
   return (
     <div class="qrw">
-      {q.gold ? <span>{q.gold} vàng</span> : null}
-      {q.xp ? <span>{q.xp} EXP</span> : null}
+      {q.gold ? (
+        <span>
+          {gold && <img src={gold} alt="" />}
+          {q.gold} vàng
+        </span>
+      ) : null}
+      {q.xp ? (
+        <span>
+          {xp && <img src={xp} alt="" />}
+          {q.xp} EXP
+        </span>
+      ) : null}
       {items.map(([id, n]) => (
         <span key={id}>
+          {itemIcon(world, id) && <img src={itemIcon(world, id)!} alt="" />}
           {world.content.itemName(id)} ×{n}
         </span>
       ))}
@@ -704,7 +826,6 @@ function Settings() {
         {settingsVolatile.value && <p class="muted">Trình duyệt không cho lưu cài đặt; lựa chọn chỉ giữ tới khi tải lại trang.</p>}
         <AccountSection />
       </div>
-      <Back />
     </>
   );
 }
@@ -748,7 +869,7 @@ function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: str
   }
   return (
     <>
-      <div class="npc-head">
+      <div class={`npc-head${tab ? " compact" : ""}`}>
         {img && <img src={img} alt="" />}
         <div>
           <h2 data-testid="npc-name">{n.name}</h2>
@@ -818,6 +939,7 @@ function Shop({ world, ch, npcId }: { world: GameWorld; ch: Character; npcId: st
     const it = itemDef(world, id);
     return n > 0 && it && it.binding !== 'bound' && (it.sell_price ?? 0) > 0;
   });
+  const gold = iconFor('currency-gold');
   return (
     <div class="list" data-testid="shop-panel">
       <div class="seg">
@@ -827,47 +949,115 @@ function Shop({ world, ch, npcId }: { world: GameWorld; ch: Character; npcId: st
         <button class={`tab ${mode === 'sell' ? 'on' : ''}`} data-testid="shop-mode-sell" onClick={() => setMode('sell')}>
           Bán
         </button>
+        <span class="wallet">
+          {gold && <img src={gold} alt="" />}
+          <b>{ch.gold}</b>
+        </span>
         <span class="muted">Ô túi {ch.bag?.used ?? 0}/{ch.bag?.max ?? 48}</span>
       </div>
-      {mode === 'buy' &&
-        stock.map(({ item, price }) => (
-          <div class="item" key={item}>
-            {itemIcon(world, item) && <img class="icon" src={itemIcon(world, item)!} alt="" />}
-            <div class="grow">
-              <ItemName world={world} id={item} />
-              <div class="muted">
-                {price} vàng · đang có {ch.inventory[item] ?? 0}
+      {mode === 'buy' ? (
+        <TradeGrid
+          key="buy"
+          world={world}
+          entries={stock.map(({ item, price }) => ({ id: item, price, have: ch.inventory[item] ?? 0 }))}
+          cur="gold"
+          wallet={ch.gold}
+          verb="Mua"
+          testPrefix="buy"
+          empty="Tiệm chưa có hàng."
+          onDo={(id, q) => void world.intent('shop.buy', { item_id: id, quantity: q, npc_id: npcId })}
+        />
+      ) : (
+        <TradeGrid
+          key="sell"
+          world={world}
+          entries={sellable.map(([id, n]) => ({ id, price: itemDef(world, id)?.sell_price ?? 0, have: n }))}
+          cur="gold"
+          wallet={ch.gold}
+          verb="Bán"
+          testPrefix="sell"
+          empty="Không có món nào bán được."
+          onDo={(id, q) => void world.intent('item.sell', { item_id: id, quantity: q, npc_id: npcId })}
+        />
+      )}
+    </div>
+  );
+}
+
+/** P03 UXR-3: lưới mua/bán chung (shop NPC, tiệm Tinh Thạch) — ô vật phẩm + bảng chi tiết có chọn số lượng và tổng tiền. */
+type TradeEntry = { id: string; price: number; have: number; note?: string; max?: number };
+function TradeGrid({ world, entries, cur: curName, wallet, verb, testPrefix, onDo, empty }: { world: GameWorld; entries: TradeEntry[]; cur: 'gold' | 'crystal'; wallet: number; verb: 'Mua' | 'Bán'; testPrefix: string; onDo: (id: string, qty: number) => void; empty: string }) {
+  const [sel, setSel] = useState<string | null>(null);
+  const [qty, setQty] = useState(1);
+  const e = entries.find((x) => x.id === sel) ?? entries[0];
+  const unit = curName === 'gold' ? 'vàng' : 'Tinh Thạch';
+  const coin = iconFor(curName === 'gold' ? 'currency-gold' : 'currency-crystal');
+  const buying = verb === 'Mua';
+  // Mua: giới hạn theo ví và giới hạn ngày; bán: theo số đang có.
+  const cap = e ? Math.max(1, Math.min(99, buying ? Math.min(e.max ?? 99, Math.floor(wallet / Math.max(1, e.price)) || 1) : e.have)) : 1;
+  const q = Math.min(qty, cap);
+  const total = e ? e.price * q : 0;
+  const can = !!e && (buying ? wallet >= total && (e.max ?? 1) > 0 : e.have >= q);
+  const it = e ? itemDef(world, e.id) : undefined;
+  const r = it?.rarity ?? 1;
+  const pick = (id: string) => {
+    setSel(id);
+    setQty(1);
+  };
+  return (
+    <div class={`bag-body trade${curName === 'crystal' ? ' wide-grid' : ''}`}>
+      <div class="bag-grid" data-testid={`${testPrefix}-grid`}>
+        {entries.map((x) => (
+          <button key={x.id} class={`bslot r${itemDef(world, x.id)?.rarity ?? 1}${e?.id === x.id ? ' on' : ''}`} data-testid={`${testPrefix}-slot-${x.id}`} title={world.content.itemName(x.id)} onClick={() => pick(x.id)}>
+            {itemIcon(world, x.id) ? <img class="icon" src={itemIcon(world, x.id)!} alt="" /> : <span class="noicon">?</span>}
+            {!buying && x.have > 1 && <span class="qty">{x.have}</span>}
+            {buying && <span class="tprice">{x.price}</span>}
+          </button>
+        ))}
+        {entries.length === 0 && <p class="muted bag-none">{empty}</p>}
+      </div>
+      {e && it && (
+        <aside class="bag-detail" data-testid={`${testPrefix}-detail`}>
+          <div class="bd-head">
+            <span class={`bslot big r${r}`}>{itemIcon(world, e.id) && <img class="icon" src={itemIcon(world, e.id)!} alt="" />}</span>
+            <div>
+              <ItemName world={world} id={e.id} />
+              <div class={`rn r${r} bd-sub`}>
+                {RARITY_VI[r] ?? ''} · {ITEM_KIND_VI[it.kind] ?? 'Vật phẩm'}
               </div>
-              <div class="muted">{itemDesc(world, item)}</div>
             </div>
-            <button class="btn small" disabled={ch.gold < price} data-testid={`buy-${item}`} onClick={() => void world.intent('shop.buy', { item_id: item, quantity: 1, npc_id: npcId })}>
-              Mua 1
-            </button>
-            <button class="btn small" disabled={ch.gold < price * 5} onClick={() => void world.intent('shop.buy', { item_id: item, quantity: 5, npc_id: npcId })}>
-              Mua 5
+          </div>
+          <p class="bd-desc">{itemDesc(world, e.id)}</p>
+          <div class="bd-meta">
+            <span>
+              {buying ? 'Giá' : 'Bán lại'}: {e.price} {unit}/món
+            </span>
+            <span>Đang có: {e.have}</span>
+            {e.note && <span>{e.note}</span>}
+          </div>
+          <div class="qty-row">
+            <div class="qctl">
+              <button class="qbtn minus" aria-label="Bớt" disabled={q <= 1} onClick={() => setQty(Math.max(1, q - 1))} />
+              <span class="qfield" data-testid={`${testPrefix}-qty`}>{q}</span>
+              <button class="qbtn plus" aria-label="Thêm" disabled={q >= cap} onClick={() => setQty(Math.min(cap, q + 1))} />
+            </div>
+            <button class="btn small qmax" disabled={q >= cap} onClick={() => setQty(cap)}>
+              Tối đa
             </button>
           </div>
-        ))}
-      {mode === 'sell' && sellable.length === 0 && <p class="muted">Không có món nào bán được.</p>}
-      {mode === 'sell' &&
-        sellable.map(([id, n]) => {
-          const sp = itemDef(world, id)?.sell_price ?? 0;
-          return (
-            <div class="item" key={id}>
-              {itemIcon(world, id) && <img class="icon" src={itemIcon(world, id)!} alt="" />}
-              <div class="grow">
-                <ItemName world={world} id={id} /> <span class="muted">×{n}</span>
-                <div class="muted">Bán lại {sp} vàng/món</div>
-              </div>
-              <button class="btn small" data-testid={`sell-${id}`} onClick={() => void world.intent('item.sell', { item_id: id, quantity: 1, npc_id: npcId })}>
-                Bán 1
-              </button>
-              <button class="btn small" onClick={() => void world.intent('item.sell', { item_id: id, quantity: n, npc_id: npcId })}>
-                Bán hết
-              </button>
-            </div>
-          );
-        })}
+          <div class="trade-total">
+            <span>Tổng</span>
+            {coin && <img src={coin} alt="" />}
+            <b class={buying && wallet < total ? 'short' : ''}>{total}</b>
+            <span class="muted">/ có {wallet}</span>
+          </div>
+          <div class="bd-actions">
+            <button class="btn primary" disabled={!can} data-testid={`${testPrefix}-${e.id}`} onClick={() => onDo(e.id, q)}>
+              {verb} {q > 1 ? `×${q}` : ''}
+            </button>
+          </div>
+        </aside>
+      )}
     </div>
   );
 }
