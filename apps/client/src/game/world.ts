@@ -2,6 +2,7 @@ import { effect, signal } from '@preact/signals';
 import type { Character, IntentMap, IntentOp, MapDef } from '@phimond/protocol';
 import type { Batch, Session } from '../net/session.ts';
 import { Engine, type Pick } from '../render/engine.ts';
+import { npcDecor } from './quests.ts';
 import { atlasPageUrls, prefetch, hd2dUrl } from '../render/assets.ts';
 import { settings } from '../state/settings.ts';
 import { battleResultOpen, closeOverlay, fatal, loading, mailUnclaimed, overlay, pushLog, toast } from '../state/ui.ts';
@@ -56,6 +57,14 @@ export class GameWorld {
         const s = settings.value;
         this.engine.setFpsCap(s.fps);
         if (s.quality !== this.engine.currentQuality) void this.reloadScene(s.quality);
+      }),
+    );
+    // P03-UK: nhãn NPC trên bản đồ — màu theo vai trò, huy hiệu nhiệm vụ theo tiến độ của nhân vật.
+    this.unsub.push(
+      effect(() => {
+        const c = this.session.character.value;
+        if (!c) return;
+        this.engine.setNpcDecor(npcDecor(c, this.content));
       }),
     );
     // Mở lớp phủ/hiện trận/mất focus → dừng di chuyển ngay (P01-R03).
@@ -481,3 +490,4 @@ export class GameWorld {
     if (ok) closeOverlay();
   }
 }
+

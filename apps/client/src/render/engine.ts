@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { NpcDecor } from '../game/quests.ts';
 import type { MapDef, Npc, WildSpawn } from '@phimond/protocol';
 import { PRESETS, settings, type FpsCap, type Quality } from '../state/settings.ts';
 import { INDOOR, lightAt, type Light } from './daylight.ts';
@@ -36,6 +37,8 @@ const PLAYER_FOLLOW = 24;
  * Renderer world: cảnh HD-2D, camera bám người chơi, NPC/quái/người chơi, chọn đối tượng bằng chạm/click,
  * nhãn tên (DOM), giới hạn FPS và mức đồ họa.
  */
+export type { NpcDecor };
+
 export class Engine {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
@@ -185,7 +188,7 @@ export class Engine {
         root.position.set(n.x + 0.5, 0, n.y + 0.5);
         root.traverse((o) => (o.userData = { ...o.userData, kind: 'npc', id: n.id }));
         this.scene.add(root);
-        this.npcs.set(n.id, { root, sprite, label: this.makeLabel(n.name, 'npc') });
+        this.npcs.set(n.id, { root, sprite, label: this.makeLabel(n.name, 'npc', n.id) });
       }),
     );
 
@@ -436,12 +439,31 @@ export class Engine {
     this.camera.lookAt(this.target);
   }
 
-  private makeLabel(text: string, kind: 'npc'): HTMLDivElement {
+  /** P03-UK: trang trí nhãn NPC — màu theo vai trò, huy hiệu nhiệm vụ (! nhận được, ? báo cáo, ! bạc đang làm). */
+  private decor: Record<string, NpcDecor> = {};
+
+  setNpcDecor(decor: Record<string, NpcDecor>): void {
+    this.decor = decor;
+    for (const [id, n] of this.npcs) if (n.label) this.paintLabel(n.label, id);
+  }
+
+  private paintLabel(d: HTMLDivElement, id: string): void {
+    const x = this.decor[id];
+    d.dataset.role = x?.role ?? '';
+    d.dataset.q = x?.mark ?? '';
+  }
+
+  private makeLabel(text: string, kind: 'npc', id: string): HTMLDivElement {
     const d = document.createElement('div');
-    d.textContent = text;
     d.className = `label label-${kind}`;
-    d.style.cssText =
-      'position:absolute;transform:translate(-50%,-100%);font-size:12px;font-weight:600;color:#fff6dc;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 3px #000;';
+    d.dataset.testid = `npc-label-${id}`;
+    const q = document.createElement('i');
+    q.className = 'lq';
+    const t = document.createElement('span');
+    t.textContent = text;
+    d.append(q, t);
+    d.style.cssText = 'position:absolute;transform:translate(-50%,-100%);';
+    this.paintLabel(d, id);
     this.labels.appendChild(d);
     return d;
   }
@@ -454,12 +476,13 @@ export class Engine {
       if (!n.label) continue;
       v.set(n.root.position.x, 1.75, n.root.position.z).project(this.camera);
       const on = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
-      n.label.style.display = on ? 'block' : 'none';
+      n.label.style.display = on ? '' : 'none';
       if (!on) continue;
       // Tên NPC rõ khi người chơi lại gần, mờ và nhỏ khi ở xa (đỡ rối ở Quảng Trường); không tràn mép màn.
       const d = Math.hypot(n.root.position.x - this.playerRoot.position.x, n.root.position.z - this.playerRoot.position.z);
       const near = d < 4.5;
-      n.label.style.opacity = near ? '1' : d < 8 ? '0.7' : '0.45';
+      // NPC có nhiệm vụ luôn rõ để người chơi tìm thấy từ xa.
+      n.label.style.opacity = near || n.label.dataset.q ? '1' : d < 8 ? '0.7' : '0.45';
       n.label.style.fontSize = near ? '13px' : '11px';
       n.label.style.zIndex = near ? '2' : '1';
       const half = n.label.offsetWidth / 2 + 6;

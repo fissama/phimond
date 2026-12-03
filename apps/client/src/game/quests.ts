@@ -57,3 +57,32 @@ export function questHint(v: QuestView, content: Content): string {
       return `Tiến độ ${prog}`;
   }
 }
+
+/** P03-UK: trang trí nhãn NPC trên bản đồ. */
+export interface NpcDecor {
+  role?: string;
+  mark?: 'new' | 'done' | 'active';
+}
+
+/** Vai trò chính để tô màu tên NPC (ưu tiên chức năng người chơi cần tìm) và huy hiệu nhiệm vụ. */
+const ROLE_ORDER = ['quest', 'shop', 'forge', 'heal', 'learn', 'teleport', 'guild'];
+export function npcDecor(ch: Character, content: Content): Record<string, NpcDecor> {
+  const out: Record<string, NpcDecor> = {};
+  for (const [id, n] of Object.entries(content.cat.npcs as Record<string, { roles?: string[] }>)) {
+    const role = ROLE_ORDER.find((r) => n.roles?.includes(r));
+    if (role) out[id] = { role };
+  }
+  const mark = (id: string | undefined, m: NonNullable<NpcDecor['mark']>) => {
+    if (!id) return;
+    const cur = out[id]?.mark;
+    // ? (báo cáo) quan trọng nhất, rồi ! (nhận mới), rồi ! bạc (đang làm).
+    const rank = { done: 3, new: 2, active: 1 } as const;
+    if (!cur || rank[m] > rank[cur]) out[id] = { ...out[id], mark: m };
+  };
+  for (const v of questViews(ch, content)) {
+    if (v.available) mark(v.q.giver, 'new');
+    else if (v.ready) mark(v.q.giver, 'done');
+    else if (v.s && !v.s.claimed && v.q.kind === 'talk_npc') mark(v.q.target, 'active');
+  }
+  return out;
+}
