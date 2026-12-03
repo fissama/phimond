@@ -26,7 +26,8 @@ async function register(p: Page): Promise<void> {
   await p.getByTestId('register').click();
   await p.getByTestId('terms').check();
   await p.getByTestId('register-submit').click();
-  await createCharacter(p, 'Tester', 'male');
+  // Tên dài tối đa (16 ký tự) để bắt chữ tràn khung HUD.
+  await createCharacter(p, 'Hoàng Thiên Long', 'male');
 }
 
 /** Đăng ký xong: màn chọn nhân vật → ô 1 → tạo nhân vật → vào thế giới. */
@@ -106,6 +107,46 @@ async function audit(p: Page, screen: string, mobile: boolean): Promise<Issue[]>
       const lines = new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size;
       if (words >= 3 && lines >= 3 && lines >= words * 0.7) out.push({ kind: 'chữ một từ/dòng', what: label(el) });
     }
+    // 4) P03-UK: chữ tràn khỏi khung — phần chữ nhìn thấy (đã cắt theo tổ tiên overflow≠visible) phải nằm trong
+    //    vùng trong (trừ viền) của khung pixel gần nhất (phần tử có border-image).
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const seen = new Set<Element>();
+    for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+      const host = t.parentElement;
+      if (!host || !(t.textContent ?? '').trim() || seen.has(host)) continue;
+      if (!host.closest('.hud, .dialog, .battle') || !shown(host) || host.closest('.vh')) continue;
+      // Khung = phần tử có border-image, hoặc nút vẽ bằng ảnh nền (trừ nút tròn/nút trận có nhãn nằm dưới theo thiết kế).
+      const isFrame = (el: Element) => {
+        const cs = getComputedStyle(el);
+        return cs.borderImageSource !== 'none' || (el.tagName === 'BUTTON' && cs.backgroundImage.includes('url(') && !el.matches('.rbtn, .bbtn, .round'));
+      };
+      let frame: Element | null = host;
+      while (frame && !isFrame(frame)) frame = frame.parentElement;
+      if (!frame || !frame.closest('.hud, .dialog, .battle')) continue;
+      const fr = frame.getBoundingClientRect();
+      const fcs = getComputedStyle(frame);
+      const inner = { l: fr.left + parseFloat(fcs.borderLeftWidth) - 1, r: fr.right - parseFloat(fcs.borderRightWidth) + 1, t: fr.top + parseFloat(fcs.borderTopWidth) - 2, b: fr.bottom - parseFloat(fcs.borderBottomWidth) + 2 };
+      const range = document.createRange();
+      range.selectNodeContents(t);
+      for (const rr of range.getClientRects()) {
+        let r = { l: rr.left, r: rr.right, t: rr.top, b: rr.bottom };
+        for (let a: Element | null = host; a && a !== frame; a = a.parentElement) {
+          const cs = getComputedStyle(a);
+          if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') {
+            const ar = a.getBoundingClientRect();
+            r = { l: Math.max(r.l, ar.left), r: Math.min(r.r, ar.right), t: Math.max(r.t, ar.top), b: Math.min(r.b, ar.bottom) };
+          }
+        }
+        if (r.r - r.l < 1 || r.b - r.t < 1) continue;
+        // Khung cuộn (bảng có thanh cuộn): chữ cuộn khuất là bình thường, chỉ xét chiều ngang.
+        const scrolls = frame.scrollHeight > frame.clientHeight + 2;
+        if (r.l < inner.l || r.r > inner.r || (!scrolls && (r.t < inner.t || r.b > inner.b))) {
+          seen.add(host);
+          out.push({ kind: 'chữ tràn khung', what: `${label(host)} ⊄ ${(frame as HTMLElement).className.toString().split(' ')[0]}` });
+          break;
+        }
+      }
+    }
     // 3) vùng chạm trên điện thoại
     if (mobile) {
       for (const el of document.querySelectorAll('.dialog button, .battle button, .hud button')) {
@@ -159,11 +200,13 @@ for (const vp of VIEWPORTS) {
     }
     await menu('menu-bag');
     await shot('02-bag');
-    await page.getByTestId('bag-crystal').click();
+    await close();
+    // P03-UK: Hòm thư và Tiệm Tinh Thạch mở từ menu (không còn nằm trong túi).
+    await menu('fan-crystal');
     await expect(page.getByTestId('crystal-balance')).toBeVisible();
     await shot('10-crystal');
-    await page.getByTestId('overlay-back').click();
-    await page.getByTestId('bag-mail').click();
+    await close();
+    await menu('fan-mail');
     await shot('11-mail');
     await close();
     await menu('menu-pets');
