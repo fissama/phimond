@@ -9,6 +9,7 @@ import { closeOverlay, mailUnclaimed, overlay } from '../state/ui.ts';
 import { session } from '../state/app.ts';
 import type { MailItem } from '../net/session.ts';
 import { PetPortrait } from './PetArt.tsx';
+import { UkBar } from './UkBar.tsx';
 import { iconFor } from './skin.ts';
 import { sfx } from './sound.ts';
 import { MAX_PARTY, partyOf } from '../game/party.ts';
@@ -98,7 +99,6 @@ function Back({ to, label }: { to: 'bag' | 'root'; label: string }) {
 }
 
 function PartyRow({ p, children, main = false }: { p: Pet; children?: preact.ComponentChildren; main?: boolean }) {
-  const hpPct = p.max_hp > 0 ? Math.max(0, Math.min(100, (p.hp / p.max_hp) * 100)) : 0;
   return (
     <div class={`prow ${main ? 'main' : ''}`}>
       <div class="prim">
@@ -112,7 +112,7 @@ function PartyRow({ p, children, main = false }: { p: Pet; children?: preact.Com
         <span class="muted">
           Lv {p.level} · HP {p.hp}/{p.max_hp}<span class="pmp"> · MP {p.mp}/{p.max_mp}</span>
         </span>
-        <div class="php"><i style={{ width: `${hpPct}%` }} class={hpPct < 30 ? 'low' : ''} /></div>
+        <UkBar kind="hp" v={p.hp} max={p.max_hp} label="HP" testId={`prow-hp-${p.id}`} />
       </div>
       <div class="pact">{children}</div>
     </div>

@@ -1252,6 +1252,25 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
 .bag-tab, .dialog .seg .tab { flex: none; }
 @media (max-width: 760px) { .uf.pet.main { min-width: 184px; max-width: 220px; } .uf.me { min-width: 184px; max-width: 220px; } }
 
+/* --- P03-UK: nhãn NPC trên bản đồ — màu theo vai trò, huy hiệu nhiệm vụ trên đầu --- */
+.label-npc { display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 12px; font-weight: 700; color: #fff6dc; white-space: nowrap; text-shadow: 0 1px 2px #000, 0 0 3px #000, 1px 0 #000, -1px 0 #000; }
+.label-npc span { padding: 0 2px; }
+.label-npc[data-role='quest'] span { color: #ffc46b; }
+.label-npc[data-role='shop'] span { color: #ffe29a; }
+.label-npc[data-role='heal'] span { color: #9ff0a8; }
+.label-npc[data-role='learn'] span { color: #9fd3ff; }
+.label-npc[data-role='teleport'] span { color: #d9b3ff; }
+.label-npc[data-role='guild'] span { color: #ffb3a8; }
+.label-npc .lq { display: none; width: 24px; height: 24px; background: center/100% 100% no-repeat; image-rendering: pixelated; filter: drop-shadow(0 1px 1px #000); }
+.label-npc[data-q='new'] .lq { display: block; background-image: url('/ui/uk-badge-quest-new.png'); animation: lqbob 1.1s ease-in-out infinite; }
+.label-npc[data-q='done'] .lq { display: block; background-image: url('/ui/uk-badge-quest-done.png'); animation: lqbob 1.1s ease-in-out infinite; }
+.label-npc[data-q='active'] .lq { display: block; background-image: url('/ui/uk-badge-quest-active.png'); width: 20px; height: 20px; }
+@keyframes lqbob { 50% { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .label-npc .lq { animation: none !important; } }
+.prow { background: none !important; border-radius: 0 !important; box-shadow: none !important; padding: 4px 6px !important; }
+.prow.main { filter: drop-shadow(0 0 5px rgba(255, 200, 90, 0.35)); }
+.prow .ukbar { max-width: 220px; height: 10px; }
+.party-role { border-radius: 0 !important; background: none !important; padding: 0 4px !important; }
 /* ---- P14: trang bị pet — ô đồ ở chi tiết linh thú, thẻ món, bàn rèn ---- */
 .gear-slots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 .gear-slot { appearance: none; border: 1px solid rgba(214, 178, 96, 0.35); background: rgba(10, 20, 40, 0.45); color: inherit; font: inherit; border-radius: 6px;
@@ -1297,3 +1316,5 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
   .forge-enh { flex-direction: column; align-items: stretch; }
   .gear-list { max-height: 30vh; }
 }
+.label-npc[data-role='forge'] span { color: #ffb070; }
+.gear-slot { border-radius: 0 !important; background: none !important; }

@@ -150,7 +150,8 @@ export function installSkin(): void {
     ...[1, 2, 3, 4, 5].map((r) => `.bslot.r${r}:not(.empty):not(.locked):not(.on)::after{content:'';position:absolute;inset:0;${ukSprite(`uk-rim-r${r}`)}pointer-events:none;}`),
     // Bảng chi tiết, tooltip, giếng lõm.
     `.bag-detail,.ui-tip{${uk('uk-tooltip', 10)}color:#f1ecda;}`,
-    `.uk-inset{${uk('uk-inset', 6)}}`,
+    `.uk-inset,.prow,.gear-slot{${uk('uk-inset', 6)}}`,
+    `.party-role{${uk('uk-tab-normal', 14, 10)}color:#e9e1c8;font-size:12.5px;min-height:32px;display:inline-flex;align-items:center;}.party-role.main{${uk('uk-tab-active', 14, 10)}color:#3a2a14;}`,
     `.uk-divider{height:6px;background:url(${uiUrl('uk-divider-h')}) 0 0/64px 6px repeat-x;image-rendering:pixelated;border:0;}`,
     // HUD
     `.uf{${uk('uk-unit-frame', 10)}color:var(--text);}`,
