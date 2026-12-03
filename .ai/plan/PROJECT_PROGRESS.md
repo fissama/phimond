@@ -29,7 +29,7 @@ số file hoặc số atlas. ID phase giữ nguyên, thứ tự theo master plan
 | P14 equipment | **Code xong 2026-12-02, chờ owner chơi thử** (chưa push). 6 ô, rèn/cường hoá/phân giải ở Thợ Rèn Gorun (Thương Phố), mặc theo đúng sao, trả đồ qua thư. Go race + MySQL đạt; vitest đạt; e2e chromium 29/29 đạt (gồm e2e P14). [Design](phases/P14-equipment/P14-design.md) · [handoff](phases/P14-equipment/handoff-20261202.md) |
 | P15 training | Chưa có closure; EXP, level vùng, pacing |
 | P20 recipe | Chưa có closure; công thức theo species và nguồn học (P13 đề xuất 28 recipe candidate; 17 recipe APK chỉ là bằng chứng) |
-| P03 pet UI | Chưa có closure; quản lý pet/inventory/appraisal. **Gồm bắt buộc UI/UX refresh UXR-0…6 (P03-R07, owner 2026-12-02)** — [plan UXR](phases/UXR-ui-refresh/UXR-review-and-plan-20261202.md). UXR-0…6 đã làm xong (commit cục bộ, chưa push), tự chấm TB 7.3/10, không màn < 6 — [chấm lại](phases/UXR-ui-refresh/UXR-closeout-20261203.md); **chờ chủ dự án chấm** để qua cổng P03 |
+| P03 pet UI | Chưa có closure; quản lý pet/inventory/appraisal. **Gồm bắt buộc UI/UX refresh UXR-0…6 (P03-R07, owner 2026-12-02)** — [plan UXR](phases/UXR-ui-refresh/UXR-review-and-plan-20261202.md). UXR-0…6 và bộ khung chung P03-UK (art Codex đã nghiệm thu) đã làm xong (commit cục bộ, chưa push), tự chấm TB 7.9/10, không màn < 7 — [chấm lại](phases/UXR-ui-refresh/UXR-closeout-20261203.md), [nghiệm thu P03-UK](phases/UXR-ui-refresh/UXR-p03uk-acceptance-20261203.md); **chờ chủ dự án chấm** để qua cổng P03 |
 | P16 breeding | Chưa có closure; fusion/reinforcement/egg/hatch/restoration |
 | P04 onboarding | Chưa có closure; quest và core loop |
 | P05 solo alpha | Chưa nghiệm thu M1; polish/HD-2D/web/device/playtest |

@@ -64,3 +64,37 @@ Thêm 4 khung có nền `uk-panel-{leather,parchment,jade,night}`, ghép bằng 
 - `ui-gate` 3 cỡ màn × 11 màn (có chặn tràn chữ, vùng chạm, phím tắt): qua.
 - smoke e2e 15/15: qua.
 - Chưa chạy trên Mac của chủ dự án.
+
+## Đợt 2 (tối 2026-12-03)
+
+- **Nhãn NPC trên bản đồ:**
+  - Tên tô màu theo vai trò: nhiệm vụ cam, tiệm vàng, rèn cam đồng, hồi phục lục, học lam, dịch chuyển tím, bang đỏ nhạt.
+  - Huy hiệu nhiệm vụ trên đầu: ! vàng là nhận được, ? là xong chờ báo cáo, ! bạc là NPC cần gặp khi đang làm.
+  - NPC có huy hiệu luôn hiện rõ dù ở xa.
+  - Logic nằm ở `npcDecor` (game/quests.ts), có unit test; cổng ui-gate kiểm Kiểm Lâm Lio có "!" ngay sau khi chọn pet đầu.
+- **Danh sách linh thú:** mỗi hàng là giếng lõm, thanh HP pixel, nhãn Ra trận/Dự bị dùng tab của bộ.
+- **Ô trang bị P14** (làm song song) cũng dùng giếng lõm. Lò rèn dùng khung "shop" nên tự có nền da.
+- **Đã gộp với P14 (trang bị) commit cùng ngày:** không xung đột logic, chỉ ghép CSS nối đuôi.
+  Kiểm lại toàn bộ trên mã mới nhất:
+  - typecheck, 69 vitest, build: qua;
+  - smoke + gear + ui-gate: 19/19 qua.
+
+### Thanh thứ tự lượt: chưa làm, có lý do
+
+Server xếp lượt theo SPD hiệu dụng (có buff/debuff) cộng hạng ngẫu nhiên ẩn khi hòa (`fight.order()`). Client không có các số này, nên tự đoán sẽ có lúc sai. Muốn làm đúng phải để server gửi kèm thứ tự vòng kế tiếp trong trạng thái trận (thêm trường, không đổi luật). Cần chủ dự án đồng ý vì đụng giao thức và dữ liệu lưu.
+
+### Điểm tự chấm lại (người chơi khó tính)
+
+| Màn | Trước UXR | Sau UXR-6 | Sau P03-UK |
+|---|---|---|---|
+| Đăng nhập | 8 | 8 | 8 |
+| HUD | 5 | 7 | 8 |
+| Trận | 4 | 7 | 7.5 |
+| Túi đồ | 6 | 7.5 | 8 |
+| Tiệm / Tinh Thạch / thư | 4 | 7.5 | 8 |
+| Linh thú | 4 | 7 | 8 |
+| Nhiệm vụ | 4 | 7.5 | 8 |
+| Hộp thoại NPC | — | — | 8 |
+| Điện thoại | 3 | 7 | 7.5 |
+
+Trung bình **7.9**, không màn nào dưới 7. Đạt cổng thoát P03 theo điểm tự chấm; vẫn chờ chủ dự án chấm.
