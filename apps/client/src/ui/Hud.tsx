@@ -45,51 +45,62 @@ export function Hud({ world, ch }: { world: GameWorld; ch: Character }) {
   }, [low, down, inBattle]);
   return (
     <div class={`hud ${compact ? 'compact' : ''} ${inBattle ? 'in-battle' : ''} ${inGarden ? 'in-garden' : ''} ${pet ? '' : 'no-pet'} ${subs.length ? 'has-subs' : ''} ${settings.value.dpad ? '' : 'kb'}`}>
-      <div class="hud-status" data-testid="hud-status-panel">
-        {/* Trên cùng: tấm người chơi nhỏ (chỉ cấp + tên + EXP, phụ để mở map). */}
-        <div class="me-row hud-card">
-          <div class="lvl" title="Cấp nhân vật">
-            <small>Lv</small>
+      <div class="hud-status uk" data-testid="hud-status-panel">
+        {/* P03-UK: cụm nhân vật — khung co giãn theo nội dung (tên dài không tràn). */}
+        <div class="uf me">
+          <div class="uf-lv" title="Cấp nhân vật">
             {ch.level}
           </div>
-          <div class="who" data-testid="hud-name">
+          <div class="nm" data-testid="hud-name" title={ch.name}>
             {ch.name}
-          </div>
-          <div class="xpbar" data-testid="fbar-xp" title={`EXP ${Math.floor(ch.xp)}/${ch.level * XP_PER_LEVEL}`}>
-            <i style={{ width: `${Math.max(0, Math.min(100, (ch.xp / Math.max(1, ch.level * XP_PER_LEVEL)) * 100))}%` }} />
           </div>
           <div class="gold" data-testid="hud-gold">
             <i class="coin" />
             {ch.gold}
             <span class="vh"> · Lv {ch.level}</span>
           </div>
+          <UkBar kind="xp" v={ch.xp} max={ch.level * XP_PER_LEVEL} label="EXP" testId="fbar-xp" />
         </div>
-        {/* Dưới: tối đa 3 linh thú xếp dọc, con chính to hơn; chỉ hình + cấp + 2 vạch máu/mana. Bấm vào để xem chi tiết. */}
+        {/* Linh thú: con chính to (tên + số HP + 2 thanh), con phụ nhỏ. Bấm để xem chi tiết. */}
         {pet && (
           <div class={`pet-stack ${low ? 'danger' : ''} ${down ? 'down' : ''}`} data-testid="hud-pets">
             {[pet, ...subs].map((p, i) => (
               <button
                 key={p.id}
-                class={`pet-mini hud-card ${i === 0 ? 'main' : 'sub'} ${p.hp <= 0 ? 'down' : ''}`}
+                class={`uf pet ${i === 0 ? 'main' : 'sub'} ${p.hp <= 0 ? 'down' : ''}`}
                 data-testid={i === 0 ? 'hud-pet-main' : 'hud-sub-pet'}
                 aria-label={`${viName(p.name)} cấp ${p.level}`}
                 onClick={() => (overlay.value = { kind: 'menu', page: 'pets', pet: p.id })}
               >
-                <div class="ring">
-                  <PetPortrait species={p.species_id} size={i === 0 ? 51 : 39} bust />
-                  <div class="badge" title="Cấp linh thú">{p.level}</div>
+                <div class={`uf-ring ${i === 0 ? 'l' : 's'}`}>
+                  <PetPortrait species={p.species_id} size={i === 0 ? 52 : 32} bust />
+                  <div class="uf-lv" title="Cấp linh thú">
+                    {p.level}
+                  </div>
                 </div>
-                <div class="mbars">
-                  <MiniBar kind="hp" v={p.hp} max={p.max_hp} label="HP" />
-                  <MiniBar kind="mp" v={p.mp} max={p.max_mp} label="MP" />
+                <div class="uf-col">
                   {i === 0 && (
-                    <span class="mnum" data-testid="hud-pet-hp">
-                      {Math.floor(p.hp)}/{p.max_hp}
-                    </span>
+                    <div class="uf-top">
+                      <span class="nm">{viName(p.name)}</span>
+                      <span class="hpn" data-testid="hud-pet-hp">
+                        {Math.floor(p.hp)}/{p.max_hp}
+                      </span>
+                    </div>
                   )}
+                  <UkBar kind="hp" v={p.hp} max={p.max_hp} label="HP" />
+                  <UkBar kind="mp" v={p.mp} max={p.max_mp} label="MP" />
                 </div>
               </button>
             ))}
+          </div>
+        )}
+        {goal && !compact && !inBattle && (
+          <div class="hud-goal" data-testid="hud-goal" role="button" title="Mở sổ nhiệm vụ (J)" onClick={() => (overlay.value = { kind: 'menu', page: 'quests' })}>
+            <b>
+              <i class={`qbadge ${/báo cáo|Xong/.test(goal.detail) ? 'done' : /^Nhận/.test(goal.detail) ? 'new' : 'active'}`} />
+              {goal.title}
+            </b>
+            <span>{goal.detail}</span>
           </div>
         )}
       </div>
@@ -97,12 +108,6 @@ export function Hud({ world, ch }: { world: GameWorld; ch: Character }) {
       {map && (
         <div class="hud-map" data-testid="hud-map">
           {map.name}
-        </div>
-      )}
-      {goal && !compact && !inBattle && (
-        <div class="hud-goal" data-testid="hud-goal" role="button" title="Mở sổ nhiệm vụ (J)" onClick={() => (overlay.value = { kind: 'menu', page: 'quests' })}>
-          <b>{goal.title}</b>
-          <span>{goal.detail}</span>
         </div>
       )}
       {map && !compact && !inBattle && <Minimap world={world} ch={ch} />}
@@ -148,6 +153,16 @@ export function Hud({ world, ch }: { world: GameWorld; ch: Character }) {
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** P03-UK: thanh pixel (rãnh 9-slice + ruột lặp) co giãn theo bề rộng khung. */
+export function UkBar({ kind, v, max, label, testId }: { kind: 'hp' | 'mp' | 'xp'; v: number; max: number; label: string; testId?: string }) {
+  const p = Math.max(0, Math.min(100, (v / Math.max(1, max)) * 100));
+  return (
+    <div class={`ukbar ${kind} ${kind === 'hp' && p < 25 && p > 0 ? 'low' : ''}`} title={`${label} ${Math.floor(v)}/${max}`} data-testid={testId ?? `mini-${kind}`}>
+      <i style={{ width: `${p}%` }} />
     </div>
   );
 }
@@ -259,7 +274,7 @@ function useGardenCare(world: GameWorld, ch: Character): number {
 
 function MenuFan({ garden, gardenCare }: { garden: (() => void) | null; gardenCare: number }) {
   const [open, setOpen] = useState(false);
-  const go = (page: 'pets' | 'bag' | 'quests' | 'settings') => {
+  const go = (page: 'pets' | 'bag' | 'quests' | 'settings' | 'mail' | 'crystal') => {
     setOpen(false);
     overlay.value = { kind: 'menu', page };
   };
@@ -276,7 +291,16 @@ function MenuFan({ garden, gardenCare }: { garden: (() => void) | null; gardenCa
           </button>
           <button class="rbtn bag" data-testid="menu-bag" aria-label="Túi đồ" onClick={() => go('bag')}>
             <span>Túi đồ</span>
+          </button>
+          {/* P03-UK: Hòm thư và Tiệm Tinh Thạch ra thẳng menu (trước nằm lẫn trong túi đồ). */}
+          <button class="rbtn mail" data-testid="fan-mail" aria-label="Hòm thư" onClick={() => go('mail')}>
+            <i class="fan-glyph" aria-hidden="true">✉</i>
+            <span>Hòm thư</span>
             {mailUnclaimed.value > 0 && <i class="mail-dot" />}
+          </button>
+          <button class="rbtn crystal" data-testid="fan-crystal" aria-label="Tiệm Tinh Thạch" onClick={() => go('crystal')}>
+            <i class="fan-glyph cry-ico" aria-hidden="true" />
+            <span>Tinh Thạch</span>
           </button>
           <button class="rbtn quest" data-testid="menu-quests" aria-label="Nhiệm vụ" onClick={() => go('quests')}>
             <span>Nhiệm vụ</span>

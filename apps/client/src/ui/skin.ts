@@ -9,33 +9,37 @@ export const uiUrl = (id: string) => assetUrl(`ui/${id}.png`);
 type Slice = [number, number, number, number]; // trái, trên, phải, dưới (theo manifest)
 
 /** border-image 9-slice; `k` = tỷ lệ hiển thị so với px gốc. */
-function nine(id: string, s: Slice, k: number, fill = true): string {
+function nine(id: string, s: Slice, k: number, fill = true, repeat: 'stretch' | 'repeat' | 'round' = 'stretch'): string {
   const [l, t, r, b] = s;
   const w = (n: number) => `${Math.round(n * k)}px`;
-  return `border-style:solid;border-width:${w(t)} ${w(r)} ${w(b)} ${w(l)};border-image:url(${uiUrl(id)}) ${t} ${r} ${b} ${l} ${fill ? 'fill' : ''} / ${w(t)} ${w(r)} ${w(b)} ${w(l)} stretch;image-rendering:pixelated;background:none;`;
+  return `border-style:solid;border-width:${w(t)} ${w(r)} ${w(b)} ${w(l)};border-image:url(${uiUrl(id)}) ${t} ${r} ${b} ${l} ${fill ? 'fill' : ''} / ${w(t)} ${w(r)} ${w(b)} ${w(l)} ${repeat};image-rendering:pixelated;background:none;`;
 }
+/** P03-UK: bộ khung chung vẽ ×3 (ui_scale 3) — slice ghi theo px logic, ảnh hiển thị đúng 1/3 (khối 3×3 → nét). */
+const uk = (id: string, l: number, t = l, r = l, b = t, fill = true, repeat: 'stretch' | 'repeat' | 'round' = 'stretch') => nine(id, [l * 3, t * 3, r * 3, b * 3], 1 / 3, fill, repeat);
+const ukSprite = (id: string) => `background:url(${uiUrl(id)}) center/100% 100% no-repeat;image-rendering:pixelated;border:0;`;
 const sprite = (id: string) => `background:url(${uiUrl(id)}) center/100% 100% no-repeat;image-rendering:pixelated;border:0;`;
 
-const PANELS: Record<string, [string, Slice, number, string]> = {
-  // lớp CSS: [ảnh, slice, tỷ lệ, màu chữ]
-  dialogue: ['dialogue-panel', [222, 87, 222, 87], 0.22, 'var(--text)'],
-  large: ['panel-large', [64, 64, 64, 64], 0.42, 'var(--text)'],
-  small: ['panel-small', [64, 64, 64, 64], 0.36, 'var(--text)'],
-  settings: ['settings-panel', [64, 64, 64, 64], 0.42, 'var(--text)'],
-  shop: ['npc-shop-panel', [80, 80, 80, 80], 0.4, '#fbe9c8'],
-  quest: ['quest-log-panel', [90, 80, 90, 80], 0.4, '#3a2a14'],
-  bag: ['inventory-panel', [64, 64, 64, 64], 0.42, '#fbe9c8'],
-  pets: ['pet-management-panel', [80, 80, 80, 80], 0.4, '#eaf6e4'],
-  learn: ['skill-learning-panel', [90, 80, 90, 80], 0.4, '#3a2a14'],
-  confirm: ['confirmation-panel', [64, 64, 64, 64], 0.42, 'var(--text)'],
+// P03-UK (2026-12-03): mọi bảng dùng MỘT khung đồng-vàng viền mỏng, chỉ đổi nền (da, giấy dó, ngọc, mực đêm).
+// Thay bộ khung riêng từng bảng của UXR-0 (dày, ô chữ vẽ sẵn → tràn chữ).
+const PANELS: Record<string, [surface: string, color: string]> = {
+  dialogue: ['night', 'var(--text)'],
+  large: ['night', 'var(--text)'],
+  small: ['night', 'var(--text)'],
+  settings: ['night', 'var(--text)'],
+  shop: ['leather', '#f6e9cc'],
+  quest: ['parchment', '#3a2a14'],
+  bag: ['leather', '#f6e9cc'],
+  pets: ['jade', '#eaf6e4'],
+  learn: ['parchment', '#3a2a14'],
+  confirm: ['night', 'var(--text)'],
 };
 
 export function installSkin(): void {
   if (document.getElementById('phimond-skin')) return;
   const css: string[] = [];
-  for (const [cls, [id, s, k, color]] of Object.entries(PANELS)) {
-    css.push(`.skin-${cls}{${nine(id, s, k)}color:${color};}`);
-    if (color !== 'var(--text)') css.push(`.skin-${cls} .muted{color:${color};opacity:.72}.skin-${cls} h2{color:${color}}`);
+  for (const [cls, [surface, color]] of Object.entries(PANELS)) {
+    css.push(`.skin-${cls}{${uk(`uk-panel-${surface}`, 12, 12, 12, 12, true, 'repeat')}color:${color};}`);
+    if (color !== 'var(--text)') css.push(`.skin-${cls} .muted{color:${color};opacity:.72}`);
   }
   css.push(
     // Nút
@@ -115,6 +119,61 @@ export function installSkin(): void {
     `.input{${nine('text-input', [132, 34, 132, 34], 0.3)}color:#f4ecd6;font-size:16px;padding:0 6px;min-height:40px;}`,
     `.loadbar{${nine('loading-bar-frame', [48, 48, 48, 48], 0.25)}width:min(360px,70vw);height:28px;}`,
     `.icon{width:28px;height:28px;image-rendering:pixelated;flex:none;}`,
+    // ================= P03-UK: bộ khung chung (đè các quy tắc cũ phía trên) =================
+    // Tiêu đề bảng: bảng tên mực đêm co giãn theo chữ.
+    `.dialog:not(.bottom)>h2:first-of-type,.dialog:not(.bottom) .bag-head>h2{${uk('uk-panel-title', 28, 10)}display:inline-flex;align-items:center;min-height:36px;padding:0 6px;margin:0 0 10px;color:#ffe7a8;font-size:var(--t-lg);text-shadow:0 1px 1px #000;}`,
+    // Nút: phụ (mặc định), chính, nguy hiểm — 4 trạng thái; cao 40 px (vùng chạm).
+    ...(['secondary', 'primary', 'danger'] as const).map((k) => {
+      // Mọi trạng thái khai báo đủ khung (không chỉ đổi ảnh) để thắng các quy tắc cũ cụ thể hơn.
+      const sel = k === 'secondary' ? '.btn' : `.btn.${k}`;
+      const f = (st: string) => uk(`uk-btn-${k}-${st}`, 14, 10);
+      return [
+        `${sel}{${f('normal')}min-height:40px;padding:0 8px;color:${k === 'danger' ? '#ffc9bd' : '#f4ecd6'};font-weight:${k === 'secondary' ? 600 : 700};text-shadow:0 1px 1px #000;}`,
+        `${sel}:hover:not(:disabled){${f('hover')}filter:none;}`,
+        `${sel}:active:not(:disabled),${sel}.on{${f('pressed')}}`,
+        `${sel}:disabled{${f('disabled')}color:#a9a39a;opacity:1;}`,
+      ].join('');
+    }),
+    `.btn.small{min-height:32px;font-size:13px;}`,
+    `.btn-close{${ukSprite('uk-close-normal')}width:36px;height:36px;flex:none;}.btn-close:hover{background-image:url(${uiUrl('uk-close-hover')})}.btn-close:active{background-image:url(${uiUrl('uk-close-pressed')});transform:none}`,
+    // Tab tự giãn theo chữ.
+    `.tab,.bag-tab{${uk('uk-tab-normal', 14, 10)}min-width:0;width:auto;height:auto;min-height:40px;padding:0 6px;color:#e9e1c8;font-size:14px;white-space:nowrap;}`,
+    `.tab:hover:not(:disabled),.bag-tab:hover{${uk('uk-tab-hover', 14, 10)}filter:none;}`,
+    `.tab.on,.bag-tab.on{${uk('uk-tab-active', 14, 10)}color:#3a2a14;font-weight:700;text-shadow:none;}`,
+    // Hàng danh sách.
+    `.dialog .item,.qrow{${uk('uk-row-normal', 10, 8)}min-height:40px;padding:0 4px;color:#f1ecda;}`,
+    `.qrow:hover,.dialog .item:hover{${uk('uk-row-hover', 10, 8)}filter:none;}`,
+    `.qrow.on{${uk('uk-row-selected', 10, 8)}color:#2a1d08;}`,
+    `.skin-quest .item,.skin-learn .item{${uk('uk-row-normal', 10, 8)}color:#f1ecda}`,
+    // Ô vật phẩm + viền độ hiếm (lớp phủ riêng).
+    `.bslot{${ukSprite('uk-slot')}position:relative;}.bslot:not(.empty):not(.locked):hover{background-image:url(${uiUrl('uk-slot-hover')});filter:none;}.bslot.on{background-image:url(${uiUrl('uk-slot-selected')})}.bslot.locked{background-image:url(${uiUrl('uk-slot-locked')})}.bslot.empty{opacity:.78}`,
+    ...[1, 2, 3, 4, 5].map((r) => `.bslot.r${r}:not(.empty):not(.locked):not(.on)::after{content:'';position:absolute;inset:0;${ukSprite(`uk-rim-r${r}`)}pointer-events:none;}`),
+    // Bảng chi tiết, tooltip, giếng lõm.
+    `.bag-detail,.ui-tip{${uk('uk-tooltip', 10)}color:#f1ecda;}`,
+    `.uk-inset{${uk('uk-inset', 6)}}`,
+    `.uk-divider{height:6px;background:url(${uiUrl('uk-divider-h')}) 0 0/64px 6px repeat-x;image-rendering:pixelated;border:0;}`,
+    // HUD
+    `.uf{${uk('uk-unit-frame', 10)}color:var(--text);}`,
+    `.uf-ring.l{${ukSprite('uk-ring-l')}width:64px;height:64px;}.uf-ring.s{${ukSprite('uk-ring-s')}width:40px;height:40px;}`,
+    `.uf-lv{${ukSprite('uk-level-badge')}}`,
+    `.ukbar{${uk('uk-bar-track', 6, 4)}position:relative;}`,
+    `.ukbar>i{position:absolute;left:0;top:0;bottom:0;background-repeat:repeat-x;background-size:16px 100%;image-rendering:pixelated;transition:width .3s;}`,
+    ...(['hp', 'mp', 'xp'] as const).map((k) => `.ukbar.${k}>i{background-image:url(${uiUrl(`uk-bar-fill-${k}`)})}`),
+    `.hud-map{${uk('uk-mapname-plate', 24, 8)}padding:0 4px;}`,
+    `.hud-minimap{${uk('uk-minimap-frame', 10, 10, 10, 10, false)}}`,
+    `.chat .body{${uk('uk-chat-frame', 10, 8)}}`,
+    `.chat .tabs button{${uk('uk-chat-tab-normal', 12, 8)}color:#e9e1c8;}.chat .tabs button.on{${uk('uk-chat-tab-active', 12, 8)}color:#fff;}`,
+    // Hộp thoại NPC
+    `.dialog.bottom{${uk('uk-dialog-frame', 14)}}`,
+    `.nb-name{${uk('uk-dialog-name', 20, 8)}}`,
+    `.nb-sock{${ukSprite('uk-dialog-portrait')}}`,
+    `.nb-choice{${uk('uk-dialog-choice-normal', 14, 10)}}.nb-choice:hover,.nb-choice:focus-visible{${uk('uk-dialog-choice-hover', 14, 10)}}`,
+    `.nb-line .more{background:url(${uiUrl('uk-dialog-next')}) 0 0/32px 16px no-repeat;image-rendering:pixelated;}`,
+    // Trận đấu cũng dùng bộ chung: nhật ký = khung chat, trạng thái pet mình = khung cụm HUD.
+    `.battle .log{${uk('uk-chat-frame', 10, 8)}}`,
+    `.battle .my-status{${uk('uk-unit-frame', 10)}}`,
+    `.qcheck{${ukSprite('uk-check-off')}}.qcheck.on{background-image:url(${uiUrl('uk-check-on')})}`,
+    `.qbadge.new{${ukSprite('uk-badge-quest-new')}}.qbadge.done{${ukSprite('uk-badge-quest-done')}}.qbadge.active{${ukSprite('uk-badge-quest-active')}}.newdot{${ukSprite('uk-badge-new')}}`,
   );
   const el = document.createElement('style');
   el.id = 'phimond-skin';

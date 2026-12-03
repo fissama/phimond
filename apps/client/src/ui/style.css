@@ -500,9 +500,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 
 /* Hội thoại NPC kiểu Octopath: khung thấp ở đáy, cảnh vẫn nhìn thấy (sẽ thay nền bằng dialogue-frame.png khi GPT giao N08) */
 .scrim.bottom { background: linear-gradient(to top, rgba(4, 7, 14, 0.62), rgba(4, 7, 14, 0) 50%); place-items: end center; padding: 0 10px calc(var(--bar-h, 136px) + 6px); pointer-events: none; }
-.dialog.bottom { pointer-events: auto; width: min(1040px, 100%); max-height: none; overflow: visible; padding: 16px 22px 16px 16px; border-radius: 8px;
-  background: linear-gradient(180deg, rgba(14, 24, 44, 0.94), rgba(6, 11, 24, 0.95)) !important; background-image: linear-gradient(180deg, rgba(14, 24, 44, 0.94), rgba(6, 11, 24, 0.95)) !important;
-  border: 2px solid #8a6d2c !important; box-shadow: inset 0 0 0 1px #e3c06a, inset 0 2px 0 2px rgba(255, 226, 154, 0.18), 0 -6px 26px rgba(0, 0, 0, 0.5); border-image: none !important; position: relative; }
+.dialog.bottom { pointer-events: auto; width: min(1040px, 100%); max-height: none; overflow: visible; position: relative; }
 .dialog.bottom::before, .dialog.bottom::after { content: ''; position: absolute; width: 12px; height: 12px; border: 2px solid #e3c06a; pointer-events: none; }
 .dialog.bottom::before { top: 3px; left: 3px; border-right: 0; border-bottom: 0; }
 .dialog.bottom::after { right: 3px; bottom: 3px; border-left: 0; border-top: 0; }
@@ -1132,3 +1130,124 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
 .trade .qty-row { gap: 4px; }
 .trade .qmax { padding: 0 8px; }
 @media (min-width: 761px) { .qctl { width: 140px; height: 49px; } .qctl .qbtn { width: 33px; } .qctl .qfield { left: 38px; right: 38px; } }
+
+/* ================= P03-UK — bộ khung chung viền mỏng (2026-12-03) =================
+   Khung vẽ trong skin.ts (uk-*). Ở đây chỉ còn bố cục: viền 12 px nên đệm nhỏ, mọi chữ co giãn theo khung. */
+.scrim:not(.bottom) { background: rgba(5, 8, 14, 0.72); }
+.dialog:not(.bottom) { padding: 12px 18px 16px !important; max-height: min(92vh, 680px); border-radius: 0; }
+.dialog.wide { width: min(940px, 100%); }
+.dialog .btn-close { top: -4px !important; right: -4px !important; }
+@media (max-width: 760px) { .dialog:not(.bottom) { padding: 10px 10px 12px !important; max-height: 94vh; } }
+/* Viền độ hiếm: lớp phủ ảnh (skin), bỏ bóng CSS cũ; số lượng nằm trên viền. */
+.bslot::after { box-shadow: none !important; border-radius: 0 !important; }
+.bslot .qty, .bslot .tprice { z-index: 1; font-size: 13px; right: 6px; bottom: 4px; text-shadow: 1px 0 #000, -1px 0 #000, 0 1px #000, 0 -1px #000; }
+.bslot .tprice { left: 4px; right: 4px; font-size: 11.5px; }
+.bslot .newdot { position: absolute; top: 3px; right: 3px; width: 12px; height: 12px; z-index: 1; }
+/* Bảng chi tiết dùng tooltip của bộ, không bo góc CSS. */
+.bag-detail { border-radius: 0; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); }
+
+/* --- HUD: cụm nhân vật + linh thú, khung co giãn theo nội dung --- */
+.hud-status.uk { width: auto; gap: 4px; justify-items: start; }
+.uf { display: grid; gap: 2px; padding: 0 4px; pointer-events: auto; }
+.uf.me { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 8px; min-width: 196px; max-width: 260px; }
+.uf-lv { width: 24px; height: 24px; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #ffe7a8; text-shadow: 0 1px 1px #000; line-height: 1; }
+.uf .nm { font-weight: 700; font-size: 14px; color: #f4ecd6; text-shadow: 0 1px 1px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.uf .gold { display: inline-flex; align-items: center; gap: 3px; font-size: 12.5px; font-weight: 700; color: #ffe29a; white-space: nowrap; }
+.uf.me .ukbar { grid-column: 1 / -1; height: 10px; }
+.ukbar { height: 12px; min-width: 60px; box-sizing: border-box; }
+.uf.pet { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 8px; cursor: pointer; font: inherit; text-align: left; color: inherit; }
+.uf.pet.main { min-width: 196px; max-width: 260px; }
+.uf.pet.sub { min-width: 150px; max-width: 200px; margin-left: 12px; }
+.uf-ring { position: relative; display: grid; place-items: center; flex: none; }
+.uf-ring .portrait { border-radius: 50%; border: 0 !important; }
+.uf-ring .uf-lv { position: absolute; right: -6px; bottom: -6px; width: 22px; height: 22px; font-size: 11px; }
+.uf-col { display: grid; gap: 3px; min-width: 0; }
+.uf-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+.uf-top .hpn { font-size: 12px; font-weight: 700; color: #f4ecd6; text-shadow: 0 1px 1px #000; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.uf.pet.sub .ukbar { height: 10px; }
+.uf.pet.down { filter: grayscale(0.7); }
+.pet-stack.danger .uf.pet.main { filter: drop-shadow(0 0 6px rgba(255, 70, 60, 0.85)); animation: ufdanger 1s ease-in-out infinite alternate; }
+@keyframes ufdanger { to { filter: drop-shadow(0 0 2px rgba(255, 70, 60, 0.4)); } }
+.ukbar.low > i { animation: lowhp 0.9s ease-in-out infinite; }
+@media (max-width: 760px) {
+  .uf.me, .uf.pet.main { min-width: 160px; max-width: 200px; }
+  .uf.me .gold { display: none; }
+  .uf.pet.sub { min-width: 120px; margin-left: 8px; }
+  .uf .nm { font-size: 13px; }
+}
+/* Theo dõi nhiệm vụ: không khung, chữ viền đen trên dải tối mờ dần (kiểu MMO hiện đại). */
+.hud-goal { border: 0 !important; border-image: none !important; background: linear-gradient(90deg, rgba(8, 12, 24, 0.78) 0%, rgba(8, 12, 24, 0.55) 70%, rgba(8, 12, 24, 0) 100%) !important; padding: 6px 28px 6px 10px !important; border-left: 3px solid #c9a24a !important; }
+.hud-goal b { display: flex; align-items: center; gap: 6px; }
+.hud-goal .qbadge { width: 18px; height: 18px; flex: none; }
+
+/* --- Hộp thoại NPC: khung bộ chung, chân dung bán thân --- */
+.dialog.bottom { background: none !important; box-shadow: 0 -6px 26px rgba(0, 0, 0, 0.5) !important; border-radius: 0 !important; padding: 6px 12px 6px 8px !important; }
+.dialog.bottom::before, .dialog.bottom::after { display: none; }
+.npc-bottom { grid-template-columns: 136px minmax(0, 1fr) minmax(160px, 220px); gap: 16px; min-height: 136px; align-items: center; }
+.nb-sock { width: 136px; height: 136px; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background-color: transparent; position: relative; overflow: visible; display: block; }
+.nb-sock::before { content: ''; position: absolute; left: 8px; top: 8px; width: 120px; height: 120px; background: radial-gradient(circle at 50% 35%, #f3e6c4 0%, #d9c497 55%, #a88d5b 100%); z-index: -1; }
+.nb-sock { isolation: isolate; }
+.nb-sock img { position: absolute; left: 8px; top: 8px; width: 120px; height: 120px; margin: 0; object-fit: cover; object-position: center top; filter: none; z-index: -1; }
+.nb-sock img.crop { object-fit: none; width: 120px; height: 120px; image-rendering: pixelated; }
+.nb-main { border-left: 0; padding-left: 0; padding-top: 18px; }
+.nb-name { position: absolute; top: -22px; left: 152px; padding: 0 6px; clip-path: none; background: none; min-height: 32px; display: inline-flex; align-items: center; color: #ffe7a8; font-size: 15px; }
+.nb-choice { background: none; border-radius: 0; min-height: 40px; padding: 0 4px 0 10px; }
+.nb-choice::before { content: none; }
+.nb-line .more { width: 16px; height: 16px; font-size: 0; color: transparent; animation: nbnext 0.7s steps(1) infinite; }
+@keyframes nbnext { 50% { background-position: -16px 0; } }
+@media (max-width: 640px) {
+  .npc-bottom { grid-template-columns: 92px minmax(0, 1fr); gap: 10px; min-height: 0; }
+  .nb-sock { width: 92px; height: 92px; }
+  .nb-sock::before, .nb-sock img { left: 5px; top: 5px; width: 82px; height: 82px; }
+  .nb-name { left: 104px; font-size: 14px; }
+}
+.nb-main { position: static; }
+.dialog.bottom .nb-name { top: -16px; left: 160px; }
+.nb-sock .crop { position: absolute; left: 8px; top: 8px; width: 120px; height: 120px; background-size: 384px 384px; background-repeat: no-repeat; background-position: center calc(6px - var(--ty, 20) * 2px); image-rendering: pixelated; z-index: -1; }
+@media (max-width: 640px) {
+  .dialog.bottom .nb-name { left: 110px; }
+  .nb-sock .crop { left: 5px; top: 5px; width: 82px; height: 82px; background-size: 288px 288px; background-position: center calc(4px - var(--ty, 20) * 1.5px); }
+}
+.hud-status .hud-goal { position: static !important; top: auto !important; left: auto !important; margin-top: 4px; max-width: min(280px, 42vw); pointer-events: auto; }
+.hud-menu .fan-glyph { font-style: normal; font-size: 24px; color: #f6e3a8; text-shadow: 0 1px 2px #000; margin-top: -4px; }
+.hud-menu .fan-glyph.cry-ico { width: 30px; height: 30px; background: url('/ui/currency-crystal.png') center/contain no-repeat; image-rendering: pixelated; }
+.hud-menu .fan { gap: 16px; }
+@media (max-height: 760px) { .hud-menu .fan { gap: 12px; } .hud-menu .fan .rbtn { width: 50px !important; height: 50px !important; } }
+
+/* --- P03-UK: sổ nhiệm vụ --- */
+.qrow { gap: 8px; color: #f1ecda; font-weight: 600; }
+.qrow .qname { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qrow .qprog, .qobj .qprog { font-style: normal; font-size: 12px; font-weight: 700; color: #ffe29a; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.qrow.on .qprog { color: #5a3a10; }
+.qbadge, .qcheck { display: inline-block; width: 18px; height: 18px; flex: none; }
+.qdetail { gap: 8px; }
+.qhead { display: flex; align-items: center; gap: 10px; }
+.qgiver { width: 56px; height: 56px; image-rendering: pixelated; border: 2px solid #c9a24a; background: radial-gradient(circle at 50% 35%, #f3e6c4, #c9b183); flex: none; }
+.qfrom { font-size: 12.5px; color: #6a5434; }
+.qdesc { margin: 0; font-size: 13.5px; line-height: 1.5; color: #4a3820; }
+.qobj { display: flex; align-items: center; gap: 8px; }
+.qobj .qhint { flex: 1; min-width: 0; color: #3a2a14 !important; font-size: 14px; }
+.qobj .qprog { color: #8a6424; }
+.qbar2 { height: 12px; }
+.qrw.slots { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.qrw.slots .qrw-text { flex-basis: 100%; font-size: 12.5px; color: #6a5434; }
+.qrw.slots .bslot.sm { width: 48px; height: 48px; }
+.qrw.slots .bslot.sm .icon { width: 32px; height: 32px; }
+/* Bảng nhiệm vụ trên nền giấy: danh sách dùng hàng tối của bộ để chữ sáng đọc rõ. */
+.skin-quest .qlist { padding: 2px; }
+/* --- P03-UK: túi đồ --- */
+.bag-tabs { align-items: center; }
+.bag-sort { margin-left: auto; }
+.bd-why { margin: 6px 0 0; font-size: 13px; color: #ffb4a3; }
+.bd-actions { margin-top: 8px; }
+
+/* --- P03-UK: font tiêu đề Alegreya SC (SIL OFL, đủ dấu tiếng Việt; public/fonts/alegreya-sc) --- */
+@font-face { font-family: 'Phimond Title'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/alegreya-sc/alegreya-sc-vietnamese-700-normal.woff2') format('woff2'); unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB; }
+@font-face { font-family: 'Phimond Title'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/alegreya-sc/alegreya-sc-latin-ext-700-normal.woff2') format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Phimond Title'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/alegreya-sc/alegreya-sc-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+:root { --font-title: 'Phimond Title', Georgia, serif; }
+.dialog:not(.bottom) > h2:first-of-type, .dialog:not(.bottom) .bag-head > h2, .nb-name, .qtitle, .hud-map, .pd-plate b { font-family: var(--font-title); font-weight: 700; letter-spacing: 0.01em; }
+.dialog:not(.bottom) > h2:first-of-type, .dialog:not(.bottom) .bag-head > h2 { font-size: 21px; }
+.qtitle { font-size: 19px; }
+.bag-tab, .dialog .seg .tab { flex: none; }
+@media (max-width: 760px) { .uf.pet.main { min-width: 184px; max-width: 220px; } .uf.me { min-width: 184px; max-width: 220px; } }

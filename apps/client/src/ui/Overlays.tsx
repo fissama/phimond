@@ -12,7 +12,7 @@ import { PetPortrait } from './PetArt.tsx';
 import { iconFor } from './skin.ts';
 import { sfx } from './sound.ts';
 import { MAX_PARTY, partyOf } from '../game/party.ts';
-import { npcLabel, questHint, questViews, type QuestDef } from '../game/quests.ts';
+import { npcLabel, questHint, questViews, type QuestDef, type QuestView } from '../game/quests.ts';
 import { useSignal } from '@preact/signals';
 
 type Rules = { heal_cost?: number; learn_cost?: number; appraisal_cost?: number };
@@ -84,7 +84,7 @@ function Menu({ page, world, ch }: { page: 'root' | 'pets' | 'bag' | 'quests' | 
 }
 
 /** Nút quay về trang trước trong menu (nút X luôn đóng hẳn). */
-function Back({ to, label }: { to: 'bag'; label: string }) {
+function Back({ to, label }: { to: 'bag' | 'root'; label: string }) {
   return (
     <div class="row">
       <button class="btn" data-testid="overlay-back" onClick={() => (overlay.value = { kind: 'menu', page: to })}>
@@ -310,6 +310,9 @@ function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
   const [sel, setSel] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<string | null>(null);
   const [tp, setTp] = useState<string | null>(null);
+  const [sortBy, setSortBy] = useState<'kind' | 'rarity' | 'name'>(() => (localStorage.getItem('phimond.bag.sort') as 'kind' | 'rarity' | 'name' | null) ?? 'kind');
+  const seen = useSeen(ch);
+  const hover = typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;
   const pet = ch.pets.find((p) => p.id === ch.active_pet_id);
   const fxType = (id: string) => String(itemDef(world, id)?.use?.effect?.type ?? '');
   // Nút Dùng theo loại tác dụng (server vẫn kiểm lại). null = không có nút (đồ chỉ dùng trong trận, nguyên liệu…).
@@ -330,7 +333,11 @@ function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
   const order = (id: string) => BAG_TABS.findIndex((t) => t.id === tabOf(itemDef(world, id)?.kind ?? ''));
   const items = Object.entries(ch.inventory)
     .filter(([, n]) => n > 0)
-    .sort(([a], [b]) => order(a) - order(b) || (itemDef(world, b)?.rarity ?? 1) - (itemDef(world, a)?.rarity ?? 1) || world.content.itemName(a).localeCompare(world.content.itemName(b), 'vi'));
+    .sort(([a], [b]) => {
+      const rar = (itemDef(world, b)?.rarity ?? 1) - (itemDef(world, a)?.rarity ?? 1);
+      const name = world.content.itemName(a).localeCompare(world.content.itemName(b), 'vi');
+      return sortBy === 'rarity' ? rar || order(a) - order(b) || name : sortBy === 'name' ? name : order(a) - order(b) || rar || name;
+    });
   // Ô: mỗi chồng tối đa stack_limit; một món nhiều chồng thì nhiều ô.
   const cells: { id: string; n: number; first: boolean }[] = [];
   for (const [id, n] of items) {
@@ -346,6 +353,22 @@ function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
   const n = cur ? (ch.inventory[cur] ?? 0) : 0;
   const u = cur ? usable(cur) : null;
   const canDrop = it ? it.discardable !== false : true;
+  const pick = (id: string) => {
+    setSel(id);
+    setConfirm(null);
+    setTp(null);
+    seen.mark(id);
+  };
+  const SORT_VI = { kind: 'Loại', rarity: 'Độ hiếm', name: 'Tên' } as const;
+  const nextSort = () => {
+    const k = sortBy === 'kind' ? 'rarity' : sortBy === 'rarity' ? 'name' : 'kind';
+    setSortBy(k);
+    try {
+      localStorage.setItem('phimond.bag.sort', k);
+    } catch {
+      /* trình duyệt chặn lưu: chỉ đổi trong phiên */
+    }
+  };
   return (
     <>
       <div class="bag-head">
@@ -362,6 +385,9 @@ function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
             {t.label}
           </button>
         ))}
+        <button class="btn small bag-sort" data-testid="bag-sort" title="Đổi cách sắp xếp" onClick={nextSort}>
+          ⇅ {SORT_VI[sortBy]}
+        </button>
       </div>
       <div class="bag-body">
         <div class="bag-grid" data-testid="bag-grid">
@@ -371,10 +397,12 @@ function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
               class={`bslot r${itemDef(world, c.id)?.rarity ?? 1}${cur === c.id ? ' on' : ''}`}
               data-testid={c.first ? `bag-${c.id}` : undefined}
               title={world.content.itemName(c.id)}
-              onClick={() => (setSel(c.id), setConfirm(null), setTp(null))}
+              onClick={() => pick(c.id)}
+              onMouseEnter={hover && confirm === null && tp === null ? () => setSel(c.id) : undefined}
             >
               {itemIcon(world, c.id) ? <img class="icon" src={itemIcon(world, c.id)!} alt="" /> : <span class="noicon">?</span>}
               {c.first ? <SlotQty n={c.n} /> : c.n > 1 && <span class="qty">{c.n}</span>}
+              {c.first && seen.isNew(c.id, ch.inventory[c.id] ?? 0) && <i class="newdot" data-testid={`bag-new-${c.id}`} />}
             </button>
           ))}
           {Array.from({ length: empty }, (_, i) => (
@@ -405,6 +433,11 @@ function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
                 {it.binding === 'bound' ? <span class="bound">Khóa · không giao dịch</span> : null}
                 {(it.sell_price ?? 0) > 0 ? <span>Bán NPC: {it.sell_price} vàng</span> : null}
               </div>
+              {u !== null && (u !== '' || (fxType(cur) === 'teleport' && places.length === 0)) && (
+                <p class="bd-why" data-testid="use-why">
+                  Chưa dùng được: {u || 'chưa đến nơi nào khác để dịch chuyển'}.
+                </p>
+              )}
               <div class="bd-actions">
                 {u !== null && (
                   <button
@@ -414,7 +447,7 @@ function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
                     title={u || undefined}
                     onClick={() => (fxType(cur) === 'teleport' ? setTp(tp === cur ? null : cur) : void world.intent('item.use', { item_id: cur }))}
                   >
-                    {u || (fxType(cur) === 'teleport' ? (places.length === 0 ? 'Chưa có nơi' : 'Chọn nơi') : 'Dùng')}
+                    {fxType(cur) === 'teleport' ? 'Chọn nơi' : 'Dùng'}
                   </button>
                 )}
                 {canDrop &&
@@ -433,7 +466,7 @@ function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
                       </button>
                     </>
                   ) : (
-                    <button class="btn" data-testid={`discard-${cur}`} onClick={() => setConfirm(cur)}>
+                    <button class="btn danger" data-testid={`discard-${cur}`} onClick={() => setConfirm(cur)}>
                       Bỏ
                     </button>
                   ))}
@@ -458,16 +491,41 @@ function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
         <span class="money" data-testid="bag-crystals">
           <i class="cry" /> {ch.crystals ?? 0} Tinh Thạch
         </span>
-        <span class="grow" />
-        <button class="btn" data-testid="bag-mail" onClick={() => (overlay.value = { kind: 'menu', page: 'mail' })}>
-          Hòm thư{mailUnclaimed.value > 0 ? ` (${mailUnclaimed.value})` : ''}
-        </button>
-        <button class="btn" data-testid="bag-crystal" onClick={() => (overlay.value = { kind: 'menu', page: 'crystal' })}>
-          Tiệm Tinh Thạch
-        </button>
       </div>
     </>
   );
+}
+
+/** P03-UK: chấm "mới" — nhớ số lượng đã xem của từng món (theo nhân vật, trong trình duyệt).
+ *  Lần đầu mở túi: coi mọi thứ là đã xem. Món tăng số lượng so với lần xem trước → chấm đỏ tới khi chọn ô đó hoặc đóng túi. */
+function useSeen(ch: Character) {
+  const key = `phimond.bag.seen.${ch.id}`;
+  const [seen, setSeen] = useState<Record<string, number>>(() => {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) return JSON.parse(raw) as Record<string, number>;
+    } catch {
+      /* hỏng hoặc bị chặn: coi như mới */
+    }
+    return { ...ch.inventory };
+  });
+  const latest = useRef(ch.inventory);
+  latest.current = ch.inventory;
+  useEffect(
+    () => () => {
+      // Đóng túi: mọi thứ coi như đã xem.
+      try {
+        localStorage.setItem(key, JSON.stringify(latest.current));
+      } catch {
+        /* bị chặn lưu */
+      }
+    },
+    [key],
+  );
+  return {
+    isNew: (id: string, n: number) => n > (seen[id] ?? 0),
+    mark: (id: string) => setSeen((o) => ({ ...o, [id]: ch.inventory[id] ?? 0 })),
+  };
 }
 
 /** Icon vật phẩm: theo trường icon của catalog (160 bản vẽ dùng chung 8 icon tộc), rồi theo id. */
@@ -518,7 +576,7 @@ function CrystalShop({ world, ch }: { world: GameWorld; ch: Character }) {
         empty="Tiệm chưa mở."
         onDo={(id, q) => void world.intent('shop.buy', { item_id: id, quantity: q, npc_id: 'crystal' })}
       />
-      <Back to="bag" label="Túi đồ" />
+      <Back to="root" label="Menu" />
     </>
   );
 }
@@ -604,7 +662,7 @@ function Mailbox({ world, ch }: { world: GameWorld; ch: Character }) {
         )}
         {done.length > 0 && <div class="muted">Đã nhận gần đây: {done.map((m) => m.title).join(' · ')}</div>}
       </div>
-      <Back to="bag" label="Túi đồ" />
+      <Back to="root" label="Menu" />
     </>
   );
 }
@@ -614,12 +672,16 @@ function Quests({ world, ch }: { world: GameWorld; ch: Character }) {
   const mine = views.filter((v) => v.s && !v.s.claimed);
   const done = views.filter((v) => v.s?.claimed);
   const next = views.find((v) => v.available);
-  const list = next ? [...mine, next] : mine;
+  const open = next ? [...mine, next] : mine;
+  // P03-UK: tab theo trạng thái. Dữ liệu hiện chỉ có một chuỗi nhiệm vụ chính nên không tách Chính/Phụ/Hằng ngày.
+  const [tab, setTab] = useState<'open' | 'done'>('open');
+  const list = tab === 'open' ? open : [...done].reverse();
   const [sel, setSel] = useState<string | null>(null);
   const cur = list.find((v) => v.q.id === sel) ?? list[0];
   const map = currentMap.value;
-  // NPC cần gặp: nhiệm vụ chưa nhận → người giao; đã xong → người giao (báo cáo); talk_npc → mục tiêu.
-  const npcId = cur ? (!cur.s || cur.ready ? cur.q.giver : cur.q.kind === 'talk_npc' ? cur.q.target : undefined) : undefined;
+  // NPC cần gặp: chưa nhận → người giao; đã xong → người giao (báo cáo); talk_npc → mục tiêu.
+  const claimed = !!cur?.s?.claimed;
+  const npcId = cur && !claimed ? (!cur.s || cur.ready ? cur.q.giver : cur.q.kind === 'talk_npc' ? cur.q.target : undefined) : undefined;
   const npc = npcId ? (world.content.cat.npcs[npcId] as { map_id?: string } | undefined) : undefined;
   const here = !!npc && !!map && npc.map_id === map.id;
   const go = () => {
@@ -628,43 +690,61 @@ function Quests({ world, ch }: { world: GameWorld; ch: Character }) {
     setTimeout(() => world.act({ kind: 'npc', id: npcId }), 30);
   };
   const n = cur?.q.count ?? 1;
-  const prog = Math.min(cur?.s?.progress ?? 0, n);
+  const prog = claimed ? n : Math.min(cur?.s?.progress ?? 0, n);
+  const state = (v: QuestView) => (v.s?.claimed ? 'claimed' : !v.s ? 'new' : v.ready ? 'done' : 'active');
+  const giver = cur?.q.giver;
+  const giverImg = giver ? iconFor(`bust-${giver}`) : null;
   return (
     <>
       <h2>Nhiệm vụ</h2>
-      {list.length === 0 && <p class="muted">Đã xong mọi nhiệm vụ hiện có.</p>}
+      <div class="bag-tabs" role="tablist">
+        <button role="tab" class={`bag-tab${tab === 'open' ? ' on' : ''}`} data-testid="quest-tab-open" onClick={() => (setTab('open'), setSel(null))}>
+          Đang làm ({open.length})
+        </button>
+        <button role="tab" class={`bag-tab${tab === 'done' ? ' on' : ''}`} data-testid="quest-tab-done" onClick={() => (setTab('done'), setSel(null))}>
+          Đã xong ({done.length})
+        </button>
+      </div>
+      {list.length === 0 && <p class="muted">{tab === 'open' ? 'Đã xong mọi nhiệm vụ hiện có.' : 'Chưa hoàn thành nhiệm vụ nào.'}</p>}
       {cur && (
         <div class="qbook">
           <div class="qlist" data-testid="quest-list">
             {list.map((v) => {
-              const ic = iconFor(v.q.kind === 'daily' ? 'quest_daily' : v.q.requires || v.q.id.startsWith('first') ? 'quest_main' : 'quest_side') ?? iconFor('quest_main');
+              const st = state(v);
               return (
-                <button key={v.q.id} class={`qrow ${v === cur ? 'on' : ''} ${v.ready ? 'ready' : ''}`} data-testid={`quest-row-${v.q.id}`} onClick={() => setSel(v.q.id)}>
-                  {ic && <img src={ic} alt="" />}
-                  <span>{v.s ? v.q.name : `Tiếp theo: ${v.q.name}`}</span>
-                  {v.ready && <em>!</em>}
+                <button key={v.q.id} class={`qrow ${v === cur ? 'on' : ''}`} data-testid={`quest-row-${v.q.id}`} title={v.q.name} onClick={() => setSel(v.q.id)}>
+                  {st === 'claimed' ? <i class="qcheck on" /> : <i class={`qbadge ${st}`} aria-label={st === 'new' ? 'Có thể nhận' : st === 'done' ? 'Xong, chờ báo cáo' : 'Đang làm'} />}
+                  <span class="qname">{v.q.name}</span>
+                  {st === 'active' && (v.q.count ?? 1) > 1 && (
+                    <em class="qprog">
+                      {Math.min(v.s?.progress ?? 0, v.q.count ?? 1)}/{v.q.count}
+                    </em>
+                  )}
                 </button>
               );
             })}
           </div>
           <div class="qdetail" data-testid="quest-detail">
-            <b class="qtitle">{cur.q.name}</b>
-            {cur.q.description && <p class="muted">{cur.q.description}</p>}
+            <div class="qhead">
+              {giverImg && <img class="qgiver" src={giverImg} alt="" />}
+              <div>
+                <b class="qtitle">{cur.q.name}</b>
+                {giver && <div class="qfrom">Người giao: {npcLabel(world.content, giver) || giver}</div>}
+              </div>
+            </div>
+            {cur.q.description && <p class="qdesc">{cur.q.description}</p>}
             <div class="qsec">Mục tiêu</div>
-            {cur.s ? (
-              <>
-                <div class="qhint">{cur.ready ? 'Xong — báo cáo ở NPC nhiệm vụ để nhận thưởng' : questHint(cur, world.content)}</div>
-                {n > 1 && (
-                  <div class="qbar">
-                    <i style={{ width: `${(prog / n) * 100}%` }} />
-                    <span>
-                      {prog}/{n}
-                    </span>
-                  </div>
-                )}
-              </>
-            ) : (
-              <div class="qhint">Gặp {npcLabel(world.content, cur.q.giver) || 'NPC nhiệm vụ'} để nhận.</div>
+            <div class="qobj">
+              <i class={`qcheck${claimed || cur.ready ? ' on' : ''}`} />
+              <span class="qhint">{claimed ? 'Đã hoàn thành' : !cur.s ? `Gặp ${npcLabel(world.content, cur.q.giver) || 'NPC nhiệm vụ'} để nhận` : cur.ready ? 'Xong — báo cáo ở NPC nhiệm vụ để nhận thưởng' : questHint(cur, world.content)}</span>
+              <em class="qprog">
+                {prog}/{n}
+              </em>
+            </div>
+            {n > 1 && !claimed && (
+              <div class="ukbar xp qbar2">
+                <i style={{ width: `${(prog / n) * 100}%` }} />
+              </div>
             )}
             <div class="qsec">Phần thưởng</div>
             <QuestReward world={world} q={cur.q} />
@@ -678,35 +758,26 @@ function Quests({ world, ch }: { world: GameWorld; ch: Character }) {
           </div>
         </div>
       )}
-      {done.length > 0 && <div class="muted qdone">Đã hoàn thành: {done.map((v) => v.q.name).join(' · ')}</div>}
     </>
   );
 }
 
 function QuestReward({ world, q }: { world: GameWorld; q: QuestDef }) {
   const items = Object.entries(q.items ?? {});
-  const gold = iconFor('currency-gold');
-  const xp = iconFor('stat_experience');
+  const slot = (key: string, icon: string | null, qty: number, label: string, r = 1) => (
+    <span key={key} class={`bslot sm r${r}`} title={label}>
+      {icon ? <img class="icon" src={icon} alt="" /> : <span class="noicon">?</span>}
+      <span class="qty">{qty}</span>
+    </span>
+  );
   return (
-    <div class="qrw">
-      {q.gold ? (
-        <span>
-          {gold && <img src={gold} alt="" />}
-          {q.gold} vàng
-        </span>
-      ) : null}
-      {q.xp ? (
-        <span>
-          {xp && <img src={xp} alt="" />}
-          {q.xp} EXP
-        </span>
-      ) : null}
-      {items.map(([id, n]) => (
-        <span key={id}>
-          {itemIcon(world, id) && <img src={itemIcon(world, id)!} alt="" />}
-          {world.content.itemName(id)} ×{n}
-        </span>
-      ))}
+    <div class="qrw slots" data-testid="quest-rewards">
+      {q.gold ? slot('gold', iconFor('currency-gold'), q.gold, `${q.gold} vàng`) : null}
+      {q.xp ? slot('xp', iconFor('stat_experience'), q.xp, `${q.xp} EXP`) : null}
+      {items.map(([id, n]) => slot(id, itemIcon(world, id), n, `${world.content.itemName(id)} ×${n}`, itemDef(world, id)?.rarity ?? 1))}
+      <span class="qrw-text">
+        {[q.gold ? `${q.gold} vàng` : '', q.xp ? `${q.xp} EXP` : '', ...items.map(([id, n]) => `${world.content.itemName(id)} ×${n}`)].filter(Boolean).join(' · ')}
+      </span>
     </div>
   );
 }
@@ -844,7 +915,11 @@ function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: str
   if (tab === null) {
     return (
       <div class="npc-bottom" data-testid="npc-bottom">
-        <div class="nb-portrait"><div class="nb-sock">{img ? <img src={img} alt="" /> : <div class="nb-ph" />}</div></div>
+        <div class="nb-portrait">
+          <div class="nb-sock" data-testid="npc-portrait">
+            {iconFor(`bust-${npcId}`) ? <img src={iconFor(`bust-${npcId}`)!} alt="" data-bust="1" /> : img ? <SpriteBust src={img} /> : <div class="nb-ph" />}
+          </div>
+        </div>
         <div class="nb-main">
           <div class="nb-name" data-testid="npc-name">{n.name}</div>
           <Typed text={line} />
@@ -903,6 +978,32 @@ function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: str
 }
 
 /** Chữ hiện dần; toàn bộ câu luôn nằm trong DOM (phần chưa hiện bị ẩn) để đọc/kiểm thử không phụ thuộc nhịp gõ. Bấm để hiện hết. */
+/** Chưa có chân dung bán thân: cắt nửa trên sprite NPC, phóng ×2 (nearest), canh đầu sát mép trên. */
+function SpriteBust({ src }: { src: string }) {
+  const [top, setTop] = useState<number | null>(null);
+  useEffect(() => {
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const c = document.createElement('canvas');
+        c.width = im.naturalWidth;
+        c.height = im.naturalHeight;
+        const g = c.getContext('2d')!;
+        g.drawImage(im, 0, 0);
+        const d = g.getImageData(0, 0, c.width, c.height).data;
+        let y = 0;
+        outer: for (; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3]! > 16) break outer;
+        setTop(y);
+      } catch {
+        setTop(0);
+      }
+    };
+    im.src = src;
+  }, [src]);
+  // Sprite 192×192 phóng ×2 (điện thoại ×1.5); CSS canh giữa ngang, đầu cách mép trên vài px theo --ty.
+  return <div class="crop" style={{ backgroundImage: `url(${src})`, ['--ty' as string]: top ?? 20 }} />;
+}
+
 function Typed({ text }: { text: string }) {
   const [n, setN] = useState(0);
   useEffect(() => {
