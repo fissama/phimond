@@ -286,6 +286,7 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 	} else {
 		b.Turn++
 		b.Phase = "WAIT_COMMAND"
+		b.Order = f.orderIDs()
 	}
 	return ev, nil
 }

@@ -78,6 +78,7 @@ func (e *Engine) startBattle(c *Character, arena bool, contactSpecies ...string)
 	}
 	seed := c.RNG.Next()
 	b := &Battle{ID: c.id("battle"), Turn: 1, Phase: "WAIT_COMMAND", Units: units, Seed: seed, RNG: RNG{seed}, Arena: arena, Commands: []Intent{}, Events: []Event{}, StartedMS: e.nowMS()}
+	b.Order = (&fight{e: e, b: b, round: b.Turn}).orderIDs()
 	c.Battle = b
 	return []Event{event("battle_start", "Encountered "+first.Name)}, nil
 }

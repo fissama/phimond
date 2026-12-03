@@ -223,6 +223,16 @@ func (f *fight) order() []*battle.Unit {
 	return us
 }
 
+// orderIDs: thứ tự vòng sắp tới dạng ID để gửi client (P03-UK, chỉ hiển thị).
+func (f *fight) orderIDs() []string {
+	us := f.order()
+	ids := make([]string, len(us))
+	for i, u := range us {
+		ids[i] = u.ID
+	}
+	return ids
+}
+
 // consumeControl xử lý khống chế đang chờ trước hành động của u. Trả true nếu hành động bị chiếm (bỏ lượt/hỗn loạn).
 func (f *fight) consumeControl(u *battle.Unit) (blocked bool, confused bool) {
 	for _, id := range []string{"sleep", "petrify"} {

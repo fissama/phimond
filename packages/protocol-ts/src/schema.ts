@@ -48,6 +48,8 @@ export const Battle = z
     phase: z.string(),
     result: z.string().optional().default(''),
     units: list(BattleUnit),
+    /** P03-UK: thứ tự ra tay của vòng sắp tới (ID đơn vị) — server tính đúng như luật, chỉ để hiển thị. Save cũ: rỗng. */
+    order: list(z.string()),
   })
   .passthrough();
 export type Battle = z.infer<typeof Battle>;

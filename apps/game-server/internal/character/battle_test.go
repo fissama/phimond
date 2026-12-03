@@ -2,6 +2,7 @@ package character
 
 import (
 	"encoding/json"
+	"fmt"
 	"math/big"
 	"phimond/server/internal/battle"
 	"phimond/server/internal/content"
@@ -363,6 +364,47 @@ func TestTurnCapEndsInDrawWithoutReward(t *testing.T) {
 		}
 		if !seen {
 			t.Fatal("thiếu event battle_draw")
+		}
+	}
+}
+
+// P03-UK: trận gửi kèm thứ tự vòng sắp tới (chỉ hiển thị), đúng bằng thứ tự luật sẽ dùng.
+func TestBattleExposesNextRoundOrder(t *testing.T) {
+	e := engine(t)
+	c := veteran(e, "t", "Test", 3)
+	command(t, e, c, "world.encounter", nil)
+	b := c.Battle
+	if b == nil || len(b.Order) == 0 {
+		t.Fatal("trận mới phải có thứ tự vòng đầu")
+	}
+	alive := map[string]bool{}
+	for _, u := range b.Units {
+		if u.HP > 0 {
+			alive[u.ID] = true
+		}
+	}
+	if len(b.Order) != len(alive) {
+		t.Fatalf("thứ tự gồm đúng các đơn vị còn sống: %v", b.Order)
+	}
+	for _, id := range b.Order {
+		if !alive[id] {
+			t.Fatalf("id lạ trong thứ tự: %s", id)
+		}
+	}
+	if want := (&fight{e: e, b: b, round: b.Turn}).orderIDs(); fmt.Sprint(want) != fmt.Sprint(b.Order) {
+		t.Fatalf("thứ tự hiển thị %v khác thứ tự luật %v", b.Order, want)
+	}
+	raw, _ := json.Marshal(b)
+	if !strings.Contains(string(raw), `"order":[`) {
+		t.Fatal("JSON trận phải có trường order")
+	}
+	d, _ := json.Marshal(map[string]any{"battle_id": b.ID, "turn": b.Turn, "choice": "defend"})
+	if _, err := e.Apply(c, "battle.action", d); err != nil {
+		t.Fatal(err)
+	}
+	if c.Battle != nil {
+		if want := (&fight{e: e, b: c.Battle, round: c.Battle.Turn}).orderIDs(); fmt.Sprint(want) != fmt.Sprint(c.Battle.Order) {
+			t.Fatalf("sau vòng 1: hiển thị %v khác luật %v", c.Battle.Order, want)
 		}
 	}
 }

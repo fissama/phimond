@@ -143,6 +143,10 @@ type Battle struct {
 	StatusSeq int `json:"status_seq,omitempty"`
 	// StartedMS: lúc bắt đầu trận (P19c: hiệu ứng còn chạy lúc bắt đầu thì vẫn tính khi kết thúc).
 	StartedMS int64 `json:"started_ms,omitempty"`
+	// Order (P03-UK): thứ tự ra tay của vòng sắp tới (ID đơn vị còn sống), đúng như fight.order() sẽ tính khi
+	// người chơi ra lệnh — chỉ để client hiện thanh thứ tự lượt; không dùng cho luật. Save cũ không có trường này:
+	// client ẩn thanh tới vòng sau.
+	Order []string `json:"order,omitempty"`
 }
 
 // Intent is the request payload parsed from a single WebSocket envelope.
