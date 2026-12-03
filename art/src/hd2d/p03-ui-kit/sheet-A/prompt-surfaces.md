@@ -1,0 +1,8 @@
+Draw exactly four square repeating UI material swatches for the Phimond antique pixel-art UI in a perfectly regular 2×2 grid, separated by wide empty transparent gaps. Row 1: warm dark brown understated leather #5A3A22; ivory dó paper #E9DDBF. Row 2: understated muted dark jade #2F5A4E; dark ink navy about #19233B. Each is a flat orthographic fine pixel texture sample. Same lighting everywhere, perfectly even illumination and brightness from left through center through right, top through bottom. No directional light, no gradient, no vignette, no raised rim, no frame, no border, no creases, no large clouds, no drawn edge. Use very fine low-contrast short fibers and micrograin, subtly different for each material. The jade can have only very faint short vein traces. Each plain square is completely opaque inside and designed to tile horizontally and vertically without seams. No text. References 1 and 2 are material only, reference 3 is current UI to depart from.
+
+- `art/src/hd2d/batch-06-octopath/source-hud-contact.png` · SHA-256 `185446f5f5999c616080555a1200e7ee8061184680088f4e85c7c6b8d012bedb`
+- `apps/client/public/ui/tooltip.png` · SHA-256 `609c7bcf13d0d8af100b711f44c497d240ab62c9f7046bb7418cdea42653f221`
+- `apps/client/public/ui/inventory-panel.png` · SHA-256 `f52b15ca5e8fdfcef181dc8d28b6a196731c586b75b5b2df74c33eac84f72e69`
+- `.ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg` · SHA-256 `30202d81a6fd59989aa123c908ed6e9c84a639a53ea1346171047bed10ac6198`
+- `.ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg` · SHA-256 `5643a6f0934c728927d4276643bb38d122501b1766f63e327e440cd90b63c577`
+- `.ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg` · SHA-256 `b611b823a25f9b800ddb83be01ee427801df89f7433fd60a9319e5e1c91e3070`

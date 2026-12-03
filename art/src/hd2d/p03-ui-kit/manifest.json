@@ -1,0 +1,3107 @@
+{
+ "approved": true,
+ "route": "Codex built-in ImageGen; logical raster and 9-slice packaging",
+ "status": "approved",
+ "assets": [
+  {
+   "id": "uk-panel",
+   "logical_body": [
+    96,
+    96
+   ],
+   "slice": [
+    36,
+    36,
+    36,
+    36
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-panel/final.png",
+   "px": [
+    288,
+    288
+   ],
+   "frame_px": [
+    288,
+    288
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-A/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-panel-title",
+   "logical_body": [
+    192,
+    36
+   ],
+   "slice": [
+    84,
+    30,
+    84,
+    30
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-panel-title/final.png",
+   "px": [
+    576,
+    108
+   ],
+   "frame_px": [
+    576,
+    108
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-A/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-surface-leather",
+   "logical_body": [
+    128,
+    128
+   ],
+   "slice": null,
+   "tileable": "xy",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-surface-leather/final.png",
+   "px": [
+    384,
+    384
+   ],
+   "frame_px": [
+    384,
+    384
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-A/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-surface-parchment",
+   "logical_body": [
+    128,
+    128
+   ],
+   "slice": null,
+   "tileable": "xy",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-surface-parchment/final.png",
+   "px": [
+    384,
+    384
+   ],
+   "frame_px": [
+    384,
+    384
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-A/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-surface-jade",
+   "logical_body": [
+    128,
+    128
+   ],
+   "slice": null,
+   "tileable": "xy",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-surface-jade/final.png",
+   "px": [
+    384,
+    384
+   ],
+   "frame_px": [
+    384,
+    384
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-A/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-surface-night",
+   "logical_body": [
+    128,
+    128
+   ],
+   "slice": null,
+   "tileable": "xy",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-surface-night/final.png",
+   "px": [
+    384,
+    384
+   ],
+   "frame_px": [
+    384,
+    384
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-A/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-inset",
+   "logical_body": [
+    48,
+    48
+   ],
+   "slice": [
+    18,
+    18,
+    18,
+    18
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-inset/final.png",
+   "px": [
+    144,
+    144
+   ],
+   "frame_px": [
+    144,
+    144
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-A/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-divider-h",
+   "logical_body": [
+    64,
+    6
+   ],
+   "slice": null,
+   "tileable": "x",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-divider-h/final.png",
+   "px": [
+    192,
+    18
+   ],
+   "frame_px": [
+    192,
+    18
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-A/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-divider-v",
+   "logical_body": [
+    6,
+    64
+   ],
+   "slice": null,
+   "tileable": "y",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-divider-v/final.png",
+   "px": [
+    18,
+    192
+   ],
+   "frame_px": [
+    18,
+    192
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-A/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-tooltip",
+   "logical_body": [
+    64,
+    64
+   ],
+   "slice": [
+    30,
+    30,
+    30,
+    30
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-tooltip/final.png",
+   "px": [
+    192,
+    192
+   ],
+   "frame_px": [
+    192,
+    192
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-A/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-scroll-track",
+   "logical_body": [
+    10,
+    64
+   ],
+   "slice": [
+    0,
+    24,
+    0,
+    24
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-scroll-track/final.png",
+   "px": [
+    30,
+    192
+   ],
+   "frame_px": [
+    30,
+    192
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-A/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-scroll-thumb",
+   "logical_body": [
+    10,
+    32
+   ],
+   "slice": [
+    0,
+    24,
+    0,
+    24
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-scroll-thumb/final.png",
+   "px": [
+    30,
+    96
+   ],
+   "frame_px": [
+    30,
+    96
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-A/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)",
+   "notes": "Đạt; rãnh cầm kéo dài ở cỡ lớn — chỉ dùng cỡ cố định."
+  },
+  {
+   "id": "uk-btn-primary-normal",
+   "logical_body": [
+    96,
+    40
+   ],
+   "slice": [
+    42,
+    30,
+    42,
+    30
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-btn-primary-normal/final.png",
+   "px": [
+    288,
+    120
+   ],
+   "frame_px": [
+    288,
+    120
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-B/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-btn-primary-hover",
+   "logical_body": [
+    96,
+    40
+   ],
+   "slice": [
+    42,
+    30,
+    42,
+    30
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-btn-primary-hover/final.png",
+   "px": [
+    288,
+    120
+   ],
+   "frame_px": [
+    288,
+    120
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-B/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-btn-primary-pressed",
+   "logical_body": [
+    96,
+    40
+   ],
+   "slice": [
+    42,
+    30,
+    42,
+    30
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-btn-primary-pressed/final.png",
+   "px": [
+    288,
+    120
+   ],
+   "frame_px": [
+    288,
+    120
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-B/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-btn-primary-disabled",
+   "logical_body": [
+    96,
+    40
+   ],
+   "slice": [
+    42,
+    30,
+    42,
+    30
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-btn-primary-disabled/final.png",
+   "px": [
+    288,
+    120
+   ],
+   "frame_px": [
+    288,
+    120
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-B/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-btn-secondary-normal",
+   "logical_body": [
+    96,
+    40
+   ],
+   "slice": [
+    42,
+    30,
+    42,
+    30
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-btn-secondary-normal/final.png",
+   "px": [
+    288,
+    120
+   ],
+   "frame_px": [
+    288,
+    120
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-B/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-btn-secondary-hover",
+   "logical_body": [
+    96,
+    40
+   ],
+   "slice": [
+    42,
+    30,
+    42,
+    30
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-btn-secondary-hover/final.png",
+   "px": [
+    288,
+    120
+   ],
+   "frame_px": [
+    288,
+    120
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-B/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-btn-secondary-pressed",
+   "logical_body": [
+    96,
+    40
+   ],
+   "slice": [
+    42,
+    30,
+    42,
+    30
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-btn-secondary-pressed/final.png",
+   "px": [
+    288,
+    120
+   ],
+   "frame_px": [
+    288,
+    120
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-B/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-btn-secondary-disabled",
+   "logical_body": [
+    96,
+    40
+   ],
+   "slice": [
+    42,
+    30,
+    42,
+    30
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-btn-secondary-disabled/final.png",
+   "px": [
+    288,
+    120
+   ],
+   "frame_px": [
+    288,
+    120
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-B/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-btn-danger-normal",
+   "logical_body": [
+    96,
+    40
+   ],
+   "slice": [
+    42,
+    30,
+    42,
+    30
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-btn-danger-normal/final.png",
+   "px": [
+    288,
+    120
+   ],
+   "frame_px": [
+    288,
+    120
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-B/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-btn-danger-hover",
+   "logical_body": [
+    96,
+    40
+   ],
+   "slice": [
+    42,
+    30,
+    42,
+    30
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-btn-danger-hover/final.png",
+   "px": [
+    288,
+    120
+   ],
+   "frame_px": [
+    288,
+    120
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-B/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-btn-danger-pressed",
+   "logical_body": [
+    96,
+    40
+   ],
+   "slice": [
+    42,
+    30,
+    42,
+    30
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-btn-danger-pressed/final.png",
+   "px": [
+    288,
+    120
+   ],
+   "frame_px": [
+    288,
+    120
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-B/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-btn-danger-disabled",
+   "logical_body": [
+    96,
+    40
+   ],
+   "slice": [
+    42,
+    30,
+    42,
+    30
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-btn-danger-disabled/final.png",
+   "px": [
+    288,
+    120
+   ],
+   "frame_px": [
+    288,
+    120
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-B/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-tab-normal",
+   "logical_body": [
+    96,
+    40
+   ],
+   "slice": [
+    42,
+    30,
+    42,
+    30
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-tab-normal/final.png",
+   "px": [
+    288,
+    120
+   ],
+   "frame_px": [
+    288,
+    120
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-B/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-tab-hover",
+   "logical_body": [
+    96,
+    40
+   ],
+   "slice": [
+    42,
+    30,
+    42,
+    30
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-tab-hover/final.png",
+   "px": [
+    288,
+    120
+   ],
+   "frame_px": [
+    288,
+    120
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-B/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-tab-active",
+   "logical_body": [
+    96,
+    40
+   ],
+   "slice": [
+    42,
+    30,
+    42,
+    30
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-tab-active/final.png",
+   "px": [
+    288,
+    120
+   ],
+   "frame_px": [
+    288,
+    120
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-B/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-row-normal",
+   "logical_body": [
+    240,
+    40
+   ],
+   "slice": [
+    30,
+    24,
+    30,
+    24
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-row-normal/final.png",
+   "px": [
+    720,
+    120
+   ],
+   "frame_px": [
+    720,
+    120
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-B/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-row-hover",
+   "logical_body": [
+    240,
+    40
+   ],
+   "slice": [
+    30,
+    24,
+    30,
+    24
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-row-hover/final.png",
+   "px": [
+    720,
+    120
+   ],
+   "frame_px": [
+    720,
+    120
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-B/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-row-selected",
+   "logical_body": [
+    240,
+    40
+   ],
+   "slice": [
+    30,
+    24,
+    30,
+    24
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-row-selected/final.png",
+   "px": [
+    720,
+    120
+   ],
+   "frame_px": [
+    720,
+    120
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-B/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-close-normal",
+   "logical_body": [
+    36,
+    36
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-close-normal/final.png",
+   "px": [
+    108,
+    108
+   ],
+   "frame_px": [
+    108,
+    108
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-B/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-close-hover",
+   "logical_body": [
+    36,
+    36
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-close-hover/final.png",
+   "px": [
+    108,
+    108
+   ],
+   "frame_px": [
+    108,
+    108
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-B/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-close-pressed",
+   "logical_body": [
+    36,
+    36
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-close-pressed/final.png",
+   "px": [
+    108,
+    108
+   ],
+   "frame_px": [
+    108,
+    108
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-B/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-check-off",
+   "logical_body": [
+    18,
+    18
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-check-off/final.png",
+   "px": [
+    54,
+    54
+   ],
+   "frame_px": [
+    54,
+    54
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-B/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-check-on",
+   "logical_body": [
+    18,
+    18
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-check-on/final.png",
+   "px": [
+    54,
+    54
+   ],
+   "frame_px": [
+    54,
+    54
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-B/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-badge-new",
+   "logical_body": [
+    16,
+    16
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-badge-new/final.png",
+   "px": [
+    48,
+    48
+   ],
+   "frame_px": [
+    48,
+    48
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-B/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-badge-quest-new",
+   "logical_body": [
+    18,
+    18
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-badge-quest-new/final.png",
+   "px": [
+    54,
+    54
+   ],
+   "frame_px": [
+    54,
+    54
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-B/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-badge-quest-done",
+   "logical_body": [
+    18,
+    18
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-badge-quest-done/final.png",
+   "px": [
+    54,
+    54
+   ],
+   "frame_px": [
+    54,
+    54
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-B/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-badge-quest-active",
+   "logical_body": [
+    18,
+    18
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-badge-quest-active/final.png",
+   "px": [
+    54,
+    54
+   ],
+   "frame_px": [
+    54,
+    54
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-B/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-slot",
+   "logical_body": [
+    52,
+    52
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-slot/final.png",
+   "px": [
+    156,
+    156
+   ],
+   "frame_px": [
+    156,
+    156
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-C/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-slot-hover",
+   "logical_body": [
+    52,
+    52
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-slot-hover/final.png",
+   "px": [
+    156,
+    156
+   ],
+   "frame_px": [
+    156,
+    156
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-C/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-slot-selected",
+   "logical_body": [
+    52,
+    52
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-slot-selected/final.png",
+   "px": [
+    156,
+    156
+   ],
+   "frame_px": [
+    156,
+    156
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-C/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-slot-locked",
+   "logical_body": [
+    52,
+    52
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-slot-locked/final.png",
+   "px": [
+    156,
+    156
+   ],
+   "frame_px": [
+    156,
+    156
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-C/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-rim-r1",
+   "logical_body": [
+    52,
+    52
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-rim-r1/final.png",
+   "px": [
+    156,
+    156
+   ],
+   "frame_px": [
+    156,
+    156
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-C/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-rim-r2",
+   "logical_body": [
+    52,
+    52
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-rim-r2/final.png",
+   "px": [
+    156,
+    156
+   ],
+   "frame_px": [
+    156,
+    156
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-C/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-rim-r3",
+   "logical_body": [
+    52,
+    52
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-rim-r3/final.png",
+   "px": [
+    156,
+    156
+   ],
+   "frame_px": [
+    156,
+    156
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-C/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)",
+   "notes": "Claude xoá 4 cụm pixel lạc ở cạnh dưới trong (hàng 144–146 px); bản gốc Codex giữ ở candidate-codex.png."
+  },
+  {
+   "id": "uk-rim-r4",
+   "logical_body": [
+    52,
+    52
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-rim-r4/final.png",
+   "px": [
+    156,
+    156
+   ],
+   "frame_px": [
+    156,
+    156
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-C/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-rim-r5",
+   "logical_body": [
+    52,
+    52
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-rim-r5/final.png",
+   "px": [
+    156,
+    156
+   ],
+   "frame_px": [
+    156,
+    156
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-C/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-unit-frame",
+   "logical_body": [
+    160,
+    72
+   ],
+   "slice": [
+    30,
+    30,
+    30,
+    30
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-unit-frame/final.png",
+   "px": [
+    480,
+    216
+   ],
+   "frame_px": [
+    480,
+    216
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-D/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-ring-l",
+   "logical_body": [
+    64,
+    64
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-ring-l/final.png",
+   "px": [
+    192,
+    192
+   ],
+   "frame_px": [
+    192,
+    192
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-D/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-ring-s",
+   "logical_body": [
+    40,
+    40
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-ring-s/final.png",
+   "px": [
+    120,
+    120
+   ],
+   "frame_px": [
+    120,
+    120
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-D/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-level-badge",
+   "logical_body": [
+    24,
+    24
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-level-badge/final.png",
+   "px": [
+    72,
+    72
+   ],
+   "frame_px": [
+    72,
+    72
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-D/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-bar-track",
+   "logical_body": [
+    120,
+    14
+   ],
+   "slice": [
+    18,
+    12,
+    18,
+    12
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-bar-track/final.png",
+   "px": [
+    360,
+    42
+   ],
+   "frame_px": [
+    360,
+    42
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-D/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-bar-fill-hp",
+   "logical_body": [
+    16,
+    8
+   ],
+   "slice": null,
+   "tileable": "x",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-bar-fill-hp/final.png",
+   "px": [
+    48,
+    24
+   ],
+   "frame_px": [
+    48,
+    24
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-D/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-bar-fill-mp",
+   "logical_body": [
+    16,
+    8
+   ],
+   "slice": null,
+   "tileable": "x",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-bar-fill-mp/final.png",
+   "px": [
+    48,
+    24
+   ],
+   "frame_px": [
+    48,
+    24
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-D/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-bar-fill-xp",
+   "logical_body": [
+    16,
+    8
+   ],
+   "slice": null,
+   "tileable": "x",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-bar-fill-xp/final.png",
+   "px": [
+    48,
+    24
+   ],
+   "frame_px": [
+    48,
+    24
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-D/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-mapname-plate",
+   "logical_body": [
+    200,
+    32
+   ],
+   "slice": [
+    72,
+    24,
+    72,
+    24
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-mapname-plate/final.png",
+   "px": [
+    600,
+    96
+   ],
+   "frame_px": [
+    600,
+    96
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-D/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-minimap-frame",
+   "logical_body": [
+    160,
+    120
+   ],
+   "slice": [
+    30,
+    30,
+    30,
+    30
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-minimap-frame/final.png",
+   "px": [
+    480,
+    360
+   ],
+   "frame_px": [
+    480,
+    360
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-D/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-chat-frame",
+   "logical_body": [
+    240,
+    72
+   ],
+   "slice": [
+    30,
+    24,
+    30,
+    24
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-chat-frame/final.png",
+   "px": [
+    720,
+    216
+   ],
+   "frame_px": [
+    720,
+    216
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-D/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-chat-tab-normal",
+   "logical_body": [
+    88,
+    32
+   ],
+   "slice": [
+    36,
+    24,
+    36,
+    24
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-chat-tab-normal/final.png",
+   "px": [
+    264,
+    96
+   ],
+   "frame_px": [
+    264,
+    96
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-D/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-chat-tab-active",
+   "logical_body": [
+    88,
+    32
+   ],
+   "slice": [
+    36,
+    24,
+    36,
+    24
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-chat-tab-active/final.png",
+   "px": [
+    264,
+    96
+   ],
+   "frame_px": [
+    264,
+    96
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-D/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-dialog-frame",
+   "logical_body": [
+    192,
+    112
+   ],
+   "slice": [
+    42,
+    42,
+    42,
+    42
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-dialog-frame/final.png",
+   "px": [
+    576,
+    336
+   ],
+   "frame_px": [
+    576,
+    336
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-E/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-dialog-name",
+   "logical_body": [
+    160,
+    32
+   ],
+   "slice": [
+    60,
+    24,
+    60,
+    24
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-dialog-name/final.png",
+   "px": [
+    480,
+    96
+   ],
+   "frame_px": [
+    480,
+    96
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-E/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-dialog-portrait",
+   "logical_body": [
+    136,
+    136
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-dialog-portrait/final.png",
+   "px": [
+    408,
+    408
+   ],
+   "frame_px": [
+    408,
+    408
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-E/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)",
+   "notes": "Đạt; khung hơi trơn so với bộ (không có góc đồng-vàng), có thể vẽ lại sau."
+  },
+  {
+   "id": "uk-dialog-choice-normal",
+   "logical_body": [
+    200,
+    40
+   ],
+   "slice": [
+    42,
+    30,
+    42,
+    30
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-dialog-choice-normal/final.png",
+   "px": [
+    600,
+    120
+   ],
+   "frame_px": [
+    600,
+    120
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-E/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-dialog-choice-hover",
+   "logical_body": [
+    200,
+    40
+   ],
+   "slice": [
+    42,
+    30,
+    42,
+    30
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-dialog-choice-hover/final.png",
+   "px": [
+    600,
+    120
+   ],
+   "frame_px": [
+    600,
+    120
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-E/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-dialog-next",
+   "logical_body": [
+    16,
+    16
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 2,
+   "category": "ui_sprite",
+   "kit": "p03-ui-kit",
+   "file": "uk-dialog-next/final.png",
+   "px": [
+    96,
+    48
+   ],
+   "frame_px": [
+    48,
+    48
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-E/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "bust-summoner_mira",
+   "logical_body": [
+    128,
+    128
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-npc-bust",
+   "file": "bust-summoner_mira/final.png",
+   "px": [
+    384,
+    384
+   ],
+   "frame_px": [
+    384,
+    384
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-F/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg",
+    "apps/client/public/hd2d/npc-summoner_mira.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "bust-forest_guide",
+   "logical_body": [
+    128,
+    128
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-npc-bust",
+   "file": "bust-forest_guide/final.png",
+   "px": [
+    384,
+    384
+   ],
+   "frame_px": [
+    384,
+    384
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-F/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg",
+    "apps/client/public/hd2d/npc-forest_guide.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "bust-bia_shop",
+   "logical_body": [
+    128,
+    128
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-npc-bust",
+   "file": "bust-bia_shop/final.png",
+   "px": [
+    384,
+    384
+   ],
+   "frame_px": [
+    384,
+    384
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-F/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg",
+    "apps/client/public/hd2d/npc-bia_shop.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "bust-bia_skill",
+   "logical_body": [
+    128,
+    128
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-npc-bust",
+   "file": "bust-bia_skill/final.png",
+   "px": [
+    384,
+    384
+   ],
+   "frame_px": [
+    384,
+    384
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-F/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg",
+    "apps/client/public/hd2d/npc-bia_skill.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "bust-gate_captain",
+   "logical_body": [
+    128,
+    128
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-npc-bust",
+   "file": "bust-gate_captain/final.png",
+   "px": [
+    384,
+    384
+   ],
+   "frame_px": [
+    384,
+    384
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-F/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg",
+    "apps/client/public/hd2d/npc-gate_captain.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "bust-trainer_elin",
+   "logical_body": [
+    128,
+    128
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-npc-bust",
+   "file": "bust-trainer_elin/final.png",
+   "px": [
+    384,
+    384
+   ],
+   "frame_px": [
+    384,
+    384
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-F/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg",
+    "apps/client/public/hd2d/npc-trainer_elin.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "bust-sq_healer",
+   "logical_body": [
+    128,
+    128
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-npc-bust",
+   "file": "bust-sq_healer/final.png",
+   "px": [
+    384,
+    384
+   ],
+   "frame_px": [
+    384,
+    384
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-F/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg",
+    "apps/client/public/hd2d/npc-sq_healer.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "bust-sq_board",
+   "logical_body": [
+    128,
+    128
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-npc-bust",
+   "file": "bust-sq_board/final.png",
+   "px": [
+    384,
+    384
+   ],
+   "frame_px": [
+    384,
+    384
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-F/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg",
+    "apps/client/public/hd2d/npc-sq_board.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "bust-mk_general",
+   "logical_body": [
+    128,
+    128
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-npc-bust",
+   "file": "bust-mk_general/final.png",
+   "px": [
+    384,
+    384
+   ],
+   "frame_px": [
+    384,
+    384
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-F/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg",
+    "apps/client/public/hd2d/npc-mk_general.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "bust-pet_shop",
+   "logical_body": [
+    128,
+    128
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-npc-bust",
+   "file": "bust-pet_shop/final.png",
+   "px": [
+    384,
+    384
+   ],
+   "frame_px": [
+    384,
+    384
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-F/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg",
+    "apps/client/public/hd2d/npc-pet_shop.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "bust-sq_skill",
+   "logical_body": [
+    128,
+    128
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-npc-bust",
+   "file": "bust-sq_skill/final.png",
+   "px": [
+    384,
+    384
+   ],
+   "frame_px": [
+    384,
+    384
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-F/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg",
+    "apps/client/public/hd2d/npc-sq_skill.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "bust-sq_pillar",
+   "logical_body": [
+    128,
+    128
+   ],
+   "slice": null,
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_sprite",
+   "kit": "p03-npc-bust",
+   "file": "bust-sq_pillar/final.png",
+   "px": [
+    384,
+    384
+   ],
+   "frame_px": [
+    384,
+    384
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/sheet-F/final.png",
+    "art/src/hd2d/batch-06-octopath/source-hud-contact.png",
+    "apps/client/public/ui/tooltip.png",
+    "apps/client/public/ui/inventory-panel.png",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-02-bag.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-05-quests.jpg",
+    ".ai/plan/phases/UXR-ui-refresh/review-20261203/pc-01-hud.jpg",
+    "apps/client/public/hd2d/npc-sq_pillar.png"
+   ],
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-panel-leather",
+   "logical_body": [
+    152,
+    152
+   ],
+   "slice": [
+    36,
+    36,
+    36,
+    36
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-panel-leather/final.png",
+   "px": [
+    456,
+    456
+   ],
+   "frame_px": [
+    456,
+    456
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/uk-panel/final.png",
+    "art/src/hd2d/p03-ui-kit/uk-surface-leather/final.png"
+   ],
+   "notes": "Ghép bằng tools/p03/build_ui_kit_panels.py; tâm đúng 1 ô nền để border-image-repeat lặp liền.",
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-panel-parchment",
+   "logical_body": [
+    152,
+    152
+   ],
+   "slice": [
+    36,
+    36,
+    36,
+    36
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-panel-parchment/final.png",
+   "px": [
+    456,
+    456
+   ],
+   "frame_px": [
+    456,
+    456
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/uk-panel/final.png",
+    "art/src/hd2d/p03-ui-kit/uk-surface-parchment/final.png"
+   ],
+   "notes": "Ghép bằng tools/p03/build_ui_kit_panels.py; tâm đúng 1 ô nền để border-image-repeat lặp liền.",
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-panel-jade",
+   "logical_body": [
+    152,
+    152
+   ],
+   "slice": [
+    36,
+    36,
+    36,
+    36
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-panel-jade/final.png",
+   "px": [
+    456,
+    456
+   ],
+   "frame_px": [
+    456,
+    456
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/uk-panel/final.png",
+    "art/src/hd2d/p03-ui-kit/uk-surface-jade/final.png"
+   ],
+   "notes": "Ghép bằng tools/p03/build_ui_kit_panels.py; tâm đúng 1 ô nền để border-image-repeat lặp liền.",
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  },
+  {
+   "id": "uk-panel-night",
+   "logical_body": [
+    152,
+    152
+   ],
+   "slice": [
+    36,
+    36,
+    36,
+    36
+   ],
+   "tileable": "none",
+   "frames": 1,
+   "category": "ui_9slice",
+   "kit": "p03-ui-kit",
+   "file": "uk-panel-night/final.png",
+   "px": [
+    456,
+    456
+   ],
+   "frame_px": [
+    456,
+    456
+   ],
+   "pivot": "center",
+   "ui_scale": 3,
+   "source_refs": [
+    "art/src/hd2d/p03-ui-kit/uk-panel/final.png",
+    "art/src/hd2d/p03-ui-kit/uk-surface-night/final.png"
+   ],
+   "notes": "Ghép bằng tools/p03/build_ui_kit_panels.py; tâm đúng 1 ô nền để border-image-repeat lặp liền.",
+   "approved": true,
+   "status": "approved",
+   "approved_by": "claude 2026-12-03 (owner-delegated)"
+  }
+ ],
+ "review": "Claude nghiệm thu 2026-12-03: 79/79 đạt kiểm máy (khối 3×3, cỡ, slice bội 3, alpha); sửa uk-rim-r3; thêm 4 khung có nền ghép bằng tools/p03/build_ui_kit_panels.py."
+}
