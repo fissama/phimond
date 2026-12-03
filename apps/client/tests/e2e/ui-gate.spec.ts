@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // P03 UXR-0 — CỔNG KIỂM GIAO DIỆN. Chụp mọi màn chính ở 3 cỡ màn (test-results/ui-gate/) và chặn lỗi:
-//  1) phần tử tràn ngang khỏi màn, 2) chữ xuống dòng từng từ (bảng quá hẹp), 3) [UI_GATE_STRICT=1] nút < 44 px trên điện thoại.
+//  1) phần tử tràn ngang khỏi màn, 2) chữ xuống dòng từng từ (bảng quá hẹp), 3) nút < 44 px trên điện thoại (chặt mặc định, UI_GATE_STRICT=0 để nới).
 // Mọi màn mới/sửa trong P03 phải qua cổng này (P03-R07).
 // E2E với server thật (devserver, dữ liệu trong bộ nhớ). Dùng móc __phimond (chỉ có ở bản dev) để ra lệnh
 // đi tới ô/NPC như khi người chơi chạm vào cảnh, rồi kiểm trạng thái server qua HUD.
@@ -75,13 +75,14 @@ const VIEWPORTS = [
   { name: 'tablet', width: 1024, height: 768, mobile: false },
   { name: 'phone', width: 390, height: 844, mobile: true },
 ];
-const STRICT = process.env.UI_GATE_STRICT === '1';
+// UXR-6 xong: kiểm vùng chạm chặt là mặc định; UI_GATE_STRICT=0 để nới khi dò lỗi.
+const STRICT = process.env.UI_GATE_STRICT !== '0';
 
 type Issue = { screen: string; kind: string; what: string };
 
 /** Kiểm một màn: trả danh sách lỗi. Chỉ xét phần tử đang hiển thị. */
 async function audit(p: Page, screen: string, mobile: boolean): Promise<Issue[]> {
-  const found = await p.evaluate((mobile) => {
+  const found = await p.evaluate(({ mobile, strict }) => {
     const out: { kind: string; what: string }[] = [];
     const vw = innerWidth;
     const shown = (el: Element) => {
@@ -107,14 +108,16 @@ async function audit(p: Page, screen: string, mobile: boolean): Promise<Issue[]>
     }
     // 3) vùng chạm trên điện thoại
     if (mobile) {
-      for (const el of document.querySelectorAll('.dialog button, .battle button')) {
+      for (const el of document.querySelectorAll('.dialog button, .battle button, .hud button')) {
         if (!shown(el)) continue;
         const r = el.getBoundingClientRect();
-        if (r.height < 44 && r.width < 44) out.push({ kind: 'vùng chạm < 44px', what: label(el) });
+        // Chuẩn: cạnh ngắn ≥ 40 px và ít nhất một cạnh ≥ 44 px (nút dẹt kiểu tab cao 30 px là quá nhỏ cho ngón tay).
+        const small = strict ? Math.min(r.width, r.height) < 40 || (r.height < 44 && r.width < 44) : r.height < 44 && r.width < 44;
+        if (small) out.push({ kind: 'vùng chạm < 44px', what: `${label(el)} ${Math.round(r.width)}×${Math.round(r.height)}` });
       }
     }
     return out;
-  }, mobile);
+  }, { mobile, strict: STRICT });
   return found.map((f) => ({ screen, ...f }));
 }
 
@@ -143,6 +146,17 @@ for (const vp of VIEWPORTS) {
     await register(page);
     await chooseStarter(page);
     await shot('01-hud');
+    if (!vp.mobile) {
+      // UXR-2: phím tắt — I mở túi, I lần nữa đóng; J sổ nhiệm vụ, Esc đóng.
+      await page.keyboard.press('KeyI');
+      await expect(page.getByTestId('bag-grid')).toBeVisible();
+      await page.keyboard.press('KeyI');
+      await expect(page.getByTestId('bag-grid')).toHaveCount(0);
+      await page.keyboard.press('KeyJ');
+      await expect(page.getByTestId('quest-detail')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.getByTestId('quest-detail')).toHaveCount(0);
+    }
     await menu('menu-bag');
     await shot('02-bag');
     await close();
@@ -167,8 +181,14 @@ for (const vp of VIEWPORTS) {
     await expect(page.getByTestId('battle-enemy').first()).toBeVisible();
     await page.waitForTimeout(800);
     await shot('08-battle');
-    await page.getByTestId('act-skill').click();
+    if (vp.mobile) await page.getByTestId('act-skill').click();
+    else await page.keyboard.press('Digit2'); // UXR-2: phím 2 = Kỹ năng
+    await expect(page.locator('.battle .cmdsub')).toBeVisible();
     await shot('09-battle-skill');
+    if (!vp.mobile) {
+      await page.keyboard.press('Escape');
+      await expect(page.locator('.battle .cmdsub')).toHaveCount(0);
+    }
     const report = issues.map((i) => `[${i.screen}] ${i.kind}: ${i.what}`).join('\n');
     await info.attach('ui-gate.txt', { body: report || 'không có lỗi', contentType: 'text/plain' });
     console.log(`UI-GATE ${vp.name}\n${report || 'không có lỗi'}`);

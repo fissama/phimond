@@ -69,6 +69,8 @@ export function installSkin(): void {
     `.bslot{${sprite('slot-normal')}}.bslot.on{background-image:url(${uiUrl('slot-selected')})}.bslot.locked{background-image:url(${uiUrl('slot-locked')})}`,
     `.bag-detail{${nine('tooltip', [96, 72, 96, 72], 0.22)}}`,
     // UXR-0: tab lọc và nhãn hiệu ứng dùng ảnh pixel đã duyệt, không dùng hình CSS phẳng.
+    // P03 UXR-6: tab chat cũng dùng sprite tab (thay khối bo góc CSS).
+    `.chat .tabs button{${sprite('tab-normal')}border-radius:0;}.chat .tabs button.on{${sprite('tab-selected')}color:#2a1d08;}`,
     `.bag-tab{${sprite('tab-normal')}min-width:84px;height:34px;padding:0 10px;color:#f1ead6;}.bag-tab.on{${sprite('tab-selected')}color:#2a1d08;font-weight:700;}`,
     `.fx-chip{${nine('toast-panel', [84, 51, 84, 51], 0.14)}padding:0 4px;}`,
     `.cry{${sprite('currency-crystal')}display:inline-block;width:12px;height:16px;vertical-align:-3px;margin-right:4px;}`,
@@ -89,6 +91,10 @@ export function installSkin(): void {
     `.round.b{${sprite('back-normal')}width:78px;height:72px;font-size:13px;}.round.b:active{${sprite('back-pressed')}}`,
     // UXR-1: nhật ký trận dùng khung chat tối (khung sáng xanh cũ chói, lạc tông cảnh); khung trạng thái pet mình dùng bảng tên trận.
     `.battle .log{${nine('chat-panel', [100, 80, 100, 80], 0.2)}}`,
+    // P03 UXR-1: nút tốc độ trận bằng khung nút pixel (thay viên thuốc CSS phẳng).
+    `.battle .speed{${nine('button-secondary-normal', [75, 42, 75, 42], 0.2)}border-radius:0;box-shadow:none;}`,
+    // P03 UXR-2: theo dõi nhiệm vụ trong khung pixel (thay khối CSS phẳng).
+    `.hud-goal{${nine('chat-panel', [100, 80, 100, 80], 0.16)}}`,
     `.battle .my-status{${nine('battle_nameplate', [72, 72, 72, 60], 0.3)}}`,
     `.chat .body{${nine('chat-panel', [100, 80, 100, 80], 0.26)}}`,
     `.chat .tabs button{${sprite('chat-tab-normal')}color:#e9e1c8;}`,

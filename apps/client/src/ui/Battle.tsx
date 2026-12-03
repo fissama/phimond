@@ -11,6 +11,7 @@ import { damageGlyphs, iconFor, uiUrl } from './skin.ts';
 import { sfx } from './sound.ts';
 import { playJingle } from './music.ts';
 import { assetUrl } from '../assetUrl.ts';
+import { settings } from '../state/settings.ts';
 import { FX_MS, actingMs, floatLabel, fxFor, planPlayback } from './battlePlayback.ts';
 
 /** Tên hiển thị của đơn vị; quái cùng tên (encounter 2–3 quái giống nhau) có hậu tố A/B/C theo thứ tự đội hình. */
@@ -451,8 +452,37 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
   );
   const sub = menu !== null || more;
 
+  // P03 UXR-2: phím tắt trận trên máy tính — 1–6 lệnh chính (hoặc mục trong bảng con), Esc hủy chọn/đóng bảng con.
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.tagName === 'INPUT' || e.repeat) return;
+      const root = rootRef.current;
+      if (!root) return;
+      if (e.code === 'Escape') {
+        if (pending || menu) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          setPending(null);
+          setMenu(null);
+        }
+        return;
+      }
+      const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
+      if (!m) return;
+      const n = Number(m[1]) - 1;
+      const list = menu ? root.querySelectorAll<HTMLButtonElement>('.cmdsub .btn') : root.querySelectorAll<HTMLButtonElement>('.cmds .bbtn:not(.auto)');
+      const b = list[n];
+      if (b && !b.disabled) {
+        e.preventDefault();
+        b.click();
+      }
+    };
+    window.addEventListener('keydown', key, true);
+    return () => window.removeEventListener('keydown', key, true);
+  }, [menu, pending]);
   return (
-    <div class={`battle ${shake ? 'shake' : ''}`} data-testid="battle">
+    <div ref={rootRef} class={`battle ${shake ? 'shake' : ''} ${settings.value.dpad ? '' : 'kb'}`} data-testid="battle">
       <div class="scene">
         <img class="bg" src={assetUrl(`battle/battle-bg-${bgKey}.png`)} alt="" onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} />
         <div class="vignette" />

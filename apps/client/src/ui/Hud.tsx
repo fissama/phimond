@@ -100,7 +100,7 @@ export function Hud({ world, ch }: { world: GameWorld; ch: Character }) {
         </div>
       )}
       {goal && !compact && !inBattle && (
-        <div class="hud-goal" data-testid="hud-goal">
+        <div class="hud-goal" data-testid="hud-goal" role="button" title="Mở sổ nhiệm vụ (J)" onClick={() => (overlay.value = { kind: 'menu', page: 'quests' })}>
           <b>{goal.title}</b>
           <span>{goal.detail}</span>
         </div>
