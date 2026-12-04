@@ -9,7 +9,7 @@
 - NPC: 5 sprite 80x80.
 Nguồn mặc định lấy từ owner-atlas-selection.json (đường dẫn trong repo).
 """
-import argparse, json, os, shutil
+import argparse, hashlib, json, os, shutil
 import numpy as np
 from PIL import Image
 
@@ -22,12 +22,16 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--atlas-dir', help='thư mục chứa <id>.png (vd 0111.png); mặc định dùng đường dẫn trong owner-atlas-selection.json')
 ap.add_argument('--actors-dir', help='thư mục chứa idle/ run/ và level*_*.png')
 ap.add_argument('--out', default=os.path.join(ROOT, 'art', 'runtime-src'))
+ap.add_argument('--pets-only', action='store_true', help='chỉ xuất atlas linh thú (bỏ người chơi/NPC)')
+ap.add_argument('--species', help='chỉ xuất các loài này (dấu phẩy, hoặc khoảng 1-40 theo thứ tự id) và gộp vào manifest.json đã có')
 a = ap.parse_args()
 
 mapping = json.load(open(os.path.join(HERE, 'legacy-species-map.json')))
 mapping.pop('_note', None)
-sel_path = os.path.join(ROOT, '.ai/plan/phases/P10-pet-model/redraw-kit/owner-atlas-selection.json')
-selection = json.load(open(sel_path))['species'] if os.path.exists(sel_path) else {}
+# P03: đủ 160 loài đã duyệt (owner-atlas-selection-160.json, khóa SHA-256); bản 152 cũ chỉ còn là dự phòng.
+sel_dir = os.path.join(ROOT, '.ai/plan/phases/P10-pet-model/redraw-kit')
+sel_path = next((p for p in (os.path.join(sel_dir, 'owner-atlas-selection-160.json'), os.path.join(sel_dir, 'owner-atlas-selection.json')) if os.path.exists(p)), '')
+selection = json.load(open(sel_path))['species'] if sel_path else {}
 
 def atlas_source(sid):
     if a.atlas_dir:
@@ -38,8 +42,25 @@ out_pets = os.path.join(a.out, 'pets'); os.makedirs(out_pets, exist_ok=True)
 out_act = os.path.join(a.out, 'actors'); os.makedirs(out_act, exist_ok=True)
 
 manifest = {'cell': CELL, 'cols': COLS, 'rows': ROWS, 'rowNames': ROW_NAMES, 'species': {}, 'legacy': {}}
-for sid in sorted({m['species'] for m in mapping.values()}):
-    im = Image.open(atlas_source(sid)).convert('RGBA')
+all_ids = sorted({m['species'] for m in mapping.values()} | set(selection))
+want_ids = all_ids
+if a.species:
+    if '-' in a.species and ',' not in a.species and not a.species.startswith('species_'):
+        lo, hi = (int(x) for x in a.species.split('-'))
+        want_ids = all_ids[lo - 1:hi]
+    else:
+        want_ids = [x.strip() for x in a.species.split(',') if x.strip()]
+    old = os.path.join(out_pets, 'manifest.json')
+    if os.path.exists(old):
+        manifest['species'].update(json.load(open(old)).get('species', {}))
+# Mọi loài đã duyệt (không chỉ loài server cũ): loài nào cũng có thể vào túi người chơi (Rương Linh Thú, thư, bắt).
+for sid in want_ids:
+    src_path = atlas_source(sid)
+    want = selection.get(sid, {}).get('sha256')
+    if want and not a.atlas_dir:  # ảnh đã duyệt bị đổi pixel thì dừng (P10: đổi pixel cần duyệt phiên bản mới)
+        got = hashlib.sha256(open(src_path, 'rb').read()).hexdigest()
+        assert got == want, (sid, 'SHA-256 không khớp bản đã duyệt', got)
+    im = Image.open(src_path).convert('RGBA')
     assert im.size == (CELL * COLS, CELL * ROWS), (sid, im.size)
     arr = np.array(im)
     feet, wid, head = [], [], []
@@ -70,6 +91,9 @@ for sid in sorted({m['species'] for m in mapping.values()}):
 for legacy, m in mapping.items():
     manifest['legacy'][legacy] = dict(species=m['species'], artPending=bool(m.get('art_pending')))
 json.dump(manifest, open(os.path.join(out_pets, 'manifest.json'), 'w'), indent=1)
+if a.pets_only:
+    print('ok', len(manifest['species']), 'species;', sum(os.path.getsize(os.path.join(out_pets, f)) for f in os.listdir(out_pets)) // 1024, 'KB pets')
+    raise SystemExit(0)
 
 # người chơi
 src = a.actors_dir or os.path.join(ROOT, 'art/reference')
