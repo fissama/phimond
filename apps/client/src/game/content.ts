@@ -94,6 +94,7 @@ export const ITEM_DESC: Record<string, string> = {
 
 export const ROLE_LABEL: Record<string, string> = {
   forge: 'Lò rèn',
+  appraise: 'Giám định',
   heal: 'Hồi phục',
   shop: 'Cửa hàng',
   learn: 'Học kỹ năng',

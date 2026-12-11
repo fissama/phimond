@@ -1270,7 +1270,7 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
 .prow { background: none !important; border-radius: 0 !important; box-shadow: none !important; padding: 4px 6px !important; }
 .prow.main { filter: drop-shadow(0 0 5px rgba(255, 200, 90, 0.35)); }
 .prow .ukbar { max-width: 220px; height: 10px; }
-.party-role { border-radius: 0 !important; background: none !important; padding: 0 4px !important; }
+.prow .party-role { border-radius: 0 !important; background: none !important; padding: 0 4px !important; }
 /* ---- P14: trang bị pet — ô đồ ở chi tiết linh thú, thẻ món, bàn rèn ---- */
 .gear-slots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 .gear-slot { appearance: none; border: 1px solid rgba(214, 178, 96, 0.35); background: rgba(10, 20, 40, 0.45); color: inherit; font: inherit; border-radius: 6px;
@@ -1331,4 +1331,81 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
 @media (max-width: 520px) {
   .battle .torder { left: auto; right: 8px; transform: none; top: calc(50px + var(--safe-t)); gap: 4px; }
   .to-unit { width: 34px; height: 34px; }
+}
+
+/* ===== P03 S01b — danh sách + chi tiết linh thú (thẻ đội hình, kho, sân khấu theo hệ) ===== */
+.pets-top { position: absolute; top: 12px; right: 52px; display: flex; gap: 6px; }
+.chip { font-size: 13px; padding: 2px 10px; border-radius: 3px; color: #ffe7a8; background: rgba(10, 16, 24, 0.55); border: 1px solid rgba(214, 178, 96, 0.6); white-space: nowrap; }
+.chip.warn { color: #ffb0a0; border-color: #e0614a; }
+.ptags { display: inline-flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; }
+.ptags span { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.ptags img { width: 18px; height: 18px; image-rendering: pixelated; }
+.ptags .g-male { color: #8cc8ff; } .ptags .g-female { color: #ff9ccf; }
+.pd-id .ptags img { width: 22px; height: 22px; }
+/* Sân khấu theo hệ (CSS tạm tới khi có art pet-stage-<hệ> của Codex). */
+.stage-fire { background: radial-gradient(circle at 50% 70%, #7a3a1c 0%, #2a120a 78%); }
+.stage-water { background: radial-gradient(circle at 50% 70%, #1f5a7a 0%, #0b1d2c 78%); }
+.stage-earth { background: radial-gradient(circle at 50% 70%, #6a5428 0%, #241b0c 78%); }
+.stage-wind { background: radial-gradient(circle at 50% 70%, #2f6e4a 0%, #0e2418 78%); }
+.stage-light { background: radial-gradient(circle at 50% 70%, #8a7a3a 0%, #2c2510 78%); }
+.stage-dark { background: radial-gradient(circle at 50% 70%, #4a2e66 0%, #170d22 78%); }
+.stage-neutral { background: radial-gradient(circle at 50% 70%, #4a5260 0%, #161a20 78%); }
+.pd-win.stage-fire, .pd-win.stage-water, .pd-win.stage-earth, .pd-win.stage-wind, .pd-win.stage-light, .pd-win.stage-dark, .pd-win.stage-neutral { box-shadow: inset 0 -14px 18px -8px rgba(0, 0, 0, 0.7); }
+.pd-win .sprite { image-rendering: pixelated; }
+/* Thẻ đội hình */
+.pcards { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 14px 8px; margin-top: 12px; }
+.pcard { position: relative; display: grid; grid-template-rows: 1fr auto; gap: 6px; padding: 14px 8px 8px; border-radius: 4px; background: rgba(10, 16, 24, 0.45); border: 1px solid rgba(214, 178, 96, 0.4); min-width: 0; }
+.pcard.main { border-color: #e6c46a; box-shadow: 0 0 0 1px rgba(230, 196, 106, 0.35), inset 0 0 18px rgba(230, 196, 106, 0.12); }
+.pcard > .party-role { min-height: 20px !important; position: absolute; z-index: 2; top: -11px; left: 8px; font-size: 11px; line-height: 16px; font-weight: 700; padding: 0 7px; border-radius: 3px; color: #e8e2cf; background: linear-gradient(#5a6472, #343c48); border: 1px solid #1a1f26; }
+.pcard.main > .party-role { color: #2a1d08; background: linear-gradient(#ffe7a8, #d6a94a); border: 1px solid #6b4a12; }
+.pcard-open { all: unset; cursor: pointer; display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; min-width: 0; }
+.pcard-open:focus-visible, .psrow-open:focus-visible { outline: 2px solid #5eeaff; outline-offset: 2px; }
+.pcard-art, .psrow-art { position: relative; display: grid; place-items: center; border: 1px solid rgba(214, 178, 96, 0.55); border-radius: 3px; overflow: hidden; }
+.pcard-art .portrait, .psrow-art .portrait { border: 0 !important; background-color: transparent !important; }
+.pcard-lv { position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-style: normal; font-size: 11px; color: #ffe7a8; background: rgba(0, 0, 0, 0.6); }
+.pcard-info, .psrow-info { display: grid; gap: 3px; min-width: 0; }
+.pcard-info .pname, .psrow-info .pname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #f4ecd6; font-size: 14px; }
+.pcard-sub { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: #d5dcf0; }
+.pcard-sub em { font-style: normal; color: #ffe7a8; }
+.nbar { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 4px; font-size: 11.5px; }
+.nbar em { font-style: normal; color: var(--muted); }
+.nbar b { font-weight: 400; color: #e8e2cf; white-space: nowrap; }
+.nbar .ukbar { min-width: 30px; height: 9px; }
+.pcard-act { display: flex; gap: 4px; justify-content: flex-end; }
+.pcard.empty { place-items: center; align-content: center; text-align: center; border-style: dashed; color: #c8b98f; min-height: 110px; font-size: 13px; }
+/* Kho */
+.pstore { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.psrow { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; padding: 5px 6px; border-radius: 4px; background: rgba(10, 16, 24, 0.35); border: 1px solid rgba(214, 178, 96, 0.25); min-width: 0; }
+.psrow-open { all: unset; cursor: pointer; display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; min-width: 0; }
+/* Chi tiết */
+.pd-stats.graded .pd-stat { grid-template-columns: 24px 1fr auto 22px; }
+.medal { display: inline-grid; place-items: center; width: 20px; height: 20px; font-size: 10.5px; font-weight: 700; border-radius: 50%; color: #1a1408; border: 1px solid rgba(0, 0, 0, 0.6); }
+.medal.none { background: transparent; border-color: rgba(214, 178, 96, 0.25); color: #776c55; }
+.medal.low { background: radial-gradient(circle at 35% 30%, #e0b48a, #8a5a34); }
+.medal.mid { background: radial-gradient(circle at 35% 30%, #d8e6f0, #7c8c9a); }
+.medal.high { background: radial-gradient(circle at 35% 30%, #a8e0ff, #3a6ab0); color: #fff; }
+.medal.perfect { background: radial-gradient(circle at 35% 30%, #fff0a8, #d69a1a); box-shadow: 0 0 6px rgba(240, 180, 41, 0.6); }
+.pd-stats .medal.grade { margin: 0; opacity: 1; }
+.pd-exp .nbar { font-size: 13px; grid-template-columns: 34px 1fr auto; }
+.pd-exp .nbar .ukbar { height: 11px; }
+.pd-hint { margin: 0; font-size: 12.5px; }
+.pd-main.home { color: #e8e2cf; background: linear-gradient(#5a6472, #343c48); border-color: #1a1f26; }
+.pd-skills { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.pd-skill { display: grid; grid-template-columns: 28px 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; }
+.pd-skill .sk-ico { grid-row: 1 / 3; width: 28px; height: 28px; image-rendering: pixelated; }
+.pd-skill b { font-size: 14px; } .pd-skill .muted { font-size: 12px; text-align: left; }
+.sk-rank { color: #8fe3a0; font-weight: 400; }
+.pd-actions { flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.pd-confirm { margin-top: 10px; padding: 8px 10px; border-radius: 4px; background: rgba(10, 16, 24, 0.55); border: 1px solid rgba(214, 178, 96, 0.5); display: grid; gap: 6px; font-size: 13.5px; }
+.pd-confirm.danger { border-color: #e0614a; }
+.pd-confirm p { margin: 0; }
+.pd-confirm label { display: grid; gap: 4px; }
+.pd-confirm input { font: inherit; padding: 6px 8px; min-height: 36px; box-sizing: border-box; background: #0d141c; color: #f4ecd6; border: 1px solid rgba(214, 178, 96, 0.6); border-radius: 3px; }
+@media (max-width: 720px) {
+  .pcards { grid-template-columns: 1fr; }
+  .pcard { padding-top: 12px; gap: 4px; }
+  .pcard.empty { min-height: 0; padding: 12px; grid-template-columns: 1fr; }
+  .pstore { grid-template-columns: 1fr; }
+  .pd-skills { grid-template-columns: 1fr; }
+  .pets-top { position: static; margin: -4px 0 4px; }
 }

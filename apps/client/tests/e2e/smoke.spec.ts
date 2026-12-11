@@ -211,7 +211,7 @@ test('menu: chi tiết linh thú và dùng thuốc ngoài trận', async ({ page
   await page.getByTestId('menu-open').click();
   await page.getByTestId('menu-pets').click();
   await page.locator('[data-testid^="pet-detail-"]').first().click();
-  await expect(page.getByText('Kỹ năng', { exact: true })).toBeVisible();
+  await expect(page.getByText('Kỹ năng (1/6)', { exact: true })).toBeVisible();
   // P02 (owner chọn a, 2026-11-26): chọn pet xong đã có đúng 1 đòn đầu của loài; kỹ năng khác học ở thầy Bìa Rừng.
   await expect(page.locator('.pd-skill')).toHaveCount(1);
   await page.getByTestId('overlay-close').click();
@@ -228,8 +228,9 @@ test('menu: đội hình có 1 con chính, không gỡ được con cuối', asy
   await expect(page.getByTestId('hud-sub-pet')).toHaveCount(0);
   await page.getByTestId('menu-open').click();
   await page.getByTestId('menu-pets').click();
-  const row = page.getByTestId('party-list').locator('.prow');
+  const row = page.getByTestId('party-list').locator('.pcard:not(.empty)');
   await expect(row).toHaveCount(1);
+  await expect(page.getByTestId('pet-storage')).toHaveText('Kho 1/30');
   await expect(row.locator('.party-role')).toHaveText('Ra trận');
   await expect(page.locator('[data-testid^="party-remove-"]')).toBeDisabled();
   await expect(page.locator('[data-testid^="party-up-"]')).toBeDisabled();

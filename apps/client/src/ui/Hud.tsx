@@ -71,6 +71,7 @@ export function Hud({ world, ch }: { world: GameWorld; ch: Character }) {
                 class={`uf pet ${i === 0 ? 'main' : 'sub'} ${p.hp <= 0 ? 'down' : ''}`}
                 data-testid={i === 0 ? 'hud-pet-main' : 'hud-sub-pet'}
                 aria-label={`${viName(p.name)} cấp ${p.level}`}
+                title={`${viName(p.name)} · Lv ${p.level} · HP ${p.hp}/${p.max_hp} · MP ${p.mp}/${p.max_mp}${i === 0 ? ' · Ra trận' : ' · Dự bị'}`}
                 onClick={() => (overlay.value = { kind: 'menu', page: 'pets', pet: p.id })}
               >
                 <div class={`uf-ring ${i === 0 ? 'l' : 's'}`}>

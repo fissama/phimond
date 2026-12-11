@@ -8,7 +8,7 @@ import { PRESETS, settings, settingsVolatile, updateSettings, type Quality } fro
 import { closeOverlay, mailUnclaimed, overlay } from '../state/ui.ts';
 import { session } from '../state/app.ts';
 import type { MailItem } from '../net/session.ts';
-import { PetPortrait } from './PetArt.tsx';
+import { PetAnimated, PetPortrait } from './PetArt.tsx';
 import { UkBar } from './UkBar.tsx';
 import { iconFor } from './skin.ts';
 import { sfx } from './sound.ts';
@@ -98,29 +98,91 @@ function Back({ to, label }: { to: 'bag' | 'root'; label: string }) {
   );
 }
 
-function PartyRow({ p, children, main = false }: { p: Pet; children?: preact.ComponentChildren; main?: boolean }) {
+const GENDER_VI: Record<string, string> = { male: '♂ Đực', female: '♀ Cái' };
+const xpNeed = (p: Pet) => p.level * 25;
+const speciesOf = (world: GameWorld, p: Pet) => world.content.cat.species[p.species_id] as unknown as { element?: string; race?: string; star?: number } | undefined;
+
+/** P03 S01b: icon hệ + tộc + giới tính, gọn trên một dòng (chữ đầy đủ ở tooltip). */
+function PetTags({ world, p, text = false }: { world: GameWorld; p: Pet; text?: boolean }) {
+  const sp = speciesOf(world, p);
+  const el = sp?.element;
+  const race = sp?.race;
+  const elIcon = el ? iconFor(`element_${el}`) : null;
+  const raceIcon = race ? iconFor(`race_${race}`) : null;
   return (
-    <div class={`prow ${main ? 'main' : ''}`}>
-      <div class="prim">
-        <PetPortrait species={p.species_id} bust size={42} />
-      </div>
-      <div class="pinfo">
-        <div class="pname">
-          <b>{viName(p.name)}</b>
-          <StarRow n={p.star ?? 1} size={14} />
-        </div>
-        <span class="muted">
-          Lv {p.level} · HP {p.hp}/{p.max_hp}<span class="pmp"> · MP {p.mp}/{p.max_mp}</span>
+    <span class="ptags">
+      {el && (
+        <span title={`Hệ ${ELEMENT_VI[el] ?? el}`}>
+          {elIcon ? <img src={elIcon} alt="" /> : null}
+          {(text || !elIcon) && `Hệ ${ELEMENT_VI[el] ?? el}`}
         </span>
-        <UkBar kind="hp" v={p.hp} max={p.max_hp} label="HP" testId={`prow-hp-${p.id}`} />
+      )}
+      {race && (
+        <span title={`Tộc ${RACE_VI[race] ?? race}`}>
+          {raceIcon ? <img src={raceIcon} alt="" /> : null}
+          {(text || !raceIcon) && (RACE_VI[race] ?? race)}
+        </span>
+      )}
+      {p.gender && (
+        <span class={`g-${p.gender}`} title={GENDER_VI[p.gender] ?? p.gender}>
+          {text ? GENDER_VI[p.gender] ?? p.gender : p.gender === 'male' ? '♂' : p.gender === 'female' ? '♀' : ''}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** Thanh có nhãn và số (người chơi đọc được ngay, không cần rê chuột). */
+function NumBar({ kind, k, v, max, text, testId }: { kind: 'hp' | 'mp' | 'xp'; k: string; v: number; max: number; text?: string; testId?: string }) {
+  return (
+    <span class="nbar">
+      <em>{k}</em>
+      <UkBar kind={kind} v={v} max={max} label={k} testId={testId} />
+      <b>{text ?? `${Math.floor(v)}/${max}`}</b>
+    </span>
+  );
+}
+
+/** Thẻ đội hình (vị trí 1 lớn hơn, có huy hiệu Ra trận). Bấm thẻ mở chi tiết. */
+function PartyCard({ world, p, i, n, onOpen, onMove, onRemove }: { world: GameWorld; p: Pet; i: number; n: number; onOpen: () => void; onMove: (d: -1 | 1) => void; onRemove: () => void }) {
+  const cap = p.level >= levelCapOf(world, p);
+  return (
+    <div class={`pcard ${i === 0 ? 'main' : ''}`} data-testid={`party-card-${p.id}`}>
+      <span class={`party-role ${i === 0 ? 'main' : ''}`} title={i === 0 ? 'Linh thú ra trận khi gặp quái' : 'Dự bị: mang theo, không ra trận'}>
+        {i === 0 ? 'Ra trận' : 'Dự bị'}
+      </span>
+      <button class="pcard-open" data-testid={`pet-detail-${p.id}`} aria-label={`Chi tiết ${viName(p.name)}`} onClick={onOpen}>
+        <span class={`pcard-art stage-${speciesOf(world, p)?.element ?? 'neutral'}`}>
+          <PetPortrait species={p.species_id} bust size={i === 0 ? 64 : 52} />
+          <em class="pcard-lv">Lv {p.level}</em>
+        </span>
+        <span class="pcard-info">
+          <b class="pname">{viName(p.name)}</b>
+          <span class="pcard-sub">
+            <StarRow n={p.star ?? 1} size={12} />
+            <PetTags world={world} p={p} />
+          </span>
+          <NumBar kind="hp" k="HP" v={p.hp} max={p.max_hp} testId={`prow-hp-${p.id}`} />
+          <NumBar kind="xp" k="EXP" v={cap ? 1 : p.xp ?? 0} max={cap ? 1 : xpNeed(p)} text={cap ? 'Tối đa' : undefined} />
+        </span>
+      </button>
+      <div class="pcard-act">
+        <button class="btn small ico" data-testid={`party-up-${p.id}`} disabled={i === 0} aria-label="Đưa lên trước" title="Đưa lên trước" onClick={() => onMove(-1)}>
+          ▲
+        </button>
+        <button class="btn small ico" data-testid={`party-down-${p.id}`} disabled={i === n - 1} aria-label="Đưa xuống sau" title="Đưa xuống sau" onClick={() => onMove(1)}>
+          ▼
+        </button>
+        <button class="btn small" data-testid={`party-remove-${p.id}`} disabled={n <= 1} title="Cất về kho" onClick={onRemove}>
+          Cất
+        </button>
       </div>
-      <div class="pact">{children}</div>
     </div>
   );
 }
 
 function Pets({ world, ch }: { world: GameWorld; ch: Character }) {
-  const pets = ch.pets.filter((p) => !p.retired);
+  const pets = ch.pets.filter((p) => !p.retired && !(p as { held_by_mail?: string }).held_by_mail);
   const party = partyOf(ch);
   const reserve = pets.filter((p) => !party.includes(p));
   const o = overlay.value;
@@ -133,49 +195,60 @@ function Pets({ world, ch }: { world: GameWorld; ch: Character }) {
     [next[i], next[i + d]] = [next[i + d]!, next[i]!];
     setParty(next);
   };
-  const detail = (x: Pet) => (
-    <button class="btn small" data-testid={`pet-detail-${x.id}`} onClick={() => setSel(x.id)}>
-      Chi tiết
-    </button>
-  );
+  const store = ch.pet_storage;
+  const full = store.max > 0 && store.used >= store.max;
   return (
     <>
-      <h2>Linh thú ({pets.length})</h2>
+      <h2>Linh thú</h2>
+      <div class="pets-top">
+        {store.max > 0 && (
+          <span class={`chip ${full ? 'warn' : ''}`} data-testid="pet-storage" title={full ? 'Kho đầy: không nhận thêm linh thú. Thả bớt hoặc dùng Chuồng Mở Rộng (Tiệm Tinh Thạch).' : 'Số linh thú đang giữ / sức chứa kho'}>
+            Kho {store.used}/{store.max}
+          </span>
+        )}
+      </div>
       {pets.length === 0 && <p class="muted">Bạn chưa có linh thú. Hãy chọn một bệ đá ở Triệu Linh Điện.</p>}
       {party.length > 0 && (
         <>
-          <h3 class="pd-h">Đội hình mang theo ({party.length}/{MAX_PARTY})</h3>
-          <p class="muted party-note" data-testid="party-note">Chỉ linh thú ở vị trí đầu ra trận. Các con còn lại là dự bị, mang theo nhưng không chiến đấu.</p>
-          <div class="prows" data-testid="party-list">
+          <h3 class="pd-h" title="Chỉ con ở vị trí đầu ra trận; con dự bị đi theo nhưng không chiến đấu.">
+            Đội hình {party.length}/{MAX_PARTY}
+          </h3>
+          <div class="pcards" data-testid="party-list">
             {party.map((x, i) => (
-              <PartyRow key={x.id} p={x} main={i === 0}>
-                <span class={`party-role ${i === 0 ? 'main' : ''}`}>{i === 0 ? 'Ra trận' : 'Dự bị'}</span>
-                <button class="btn small ico" data-testid={`party-up-${x.id}`} disabled={i === 0} aria-label="Đẩy lên" onClick={() => move(i, -1)}>
-                  ▲
-                </button>
-                <button class="btn small ico" data-testid={`party-down-${x.id}`} disabled={i === party.length - 1} aria-label="Đẩy xuống" onClick={() => move(i, 1)}>
-                  ▼
-                </button>
-                <button class="btn small" data-testid={`party-remove-${x.id}`} disabled={party.length <= 1} onClick={() => setParty(party.filter((y) => y !== x))}>
-                  Gỡ
-                </button>
-                {detail(x)}
-              </PartyRow>
+              <PartyCard key={x.id} world={world} p={x} i={i} n={party.length} onOpen={() => setSel(x.id)} onMove={(d) => move(i, d)} onRemove={() => setParty(party.filter((y) => y !== x))} />
+            ))}
+            {Array.from({ length: MAX_PARTY - party.length }, (_, k) => (
+              <div key={`e${k}`} class="pcard empty">
+                <span>Vị trí trống</span>
+                <small class="muted">{reserve.length ? 'Chọn "Vào đội" ở kho bên dưới' : 'Bắt thêm linh thú ngoài đồng'}</small>
+              </div>
             ))}
           </div>
         </>
       )}
       {reserve.length > 0 && (
         <>
-          <h3 class="pd-h">Linh thú ở nhà</h3>
-          <div class="prows">
+          <h3 class="pd-h">Trong kho ({reserve.length})</h3>
+          <div class="pstore" data-testid="pet-store">
             {reserve.map((x) => (
-              <PartyRow key={x.id} p={x}>
-                <button class="btn small" data-testid={`party-add-${x.id}`} disabled={party.length >= MAX_PARTY} onClick={() => setParty([...party, x])}>
-                  Thêm vào đội
+              <div key={x.id} class="psrow">
+                <button class="psrow-open" data-testid={`pet-detail-${x.id}`} onClick={() => setSel(x.id)}>
+                  <span class={`psrow-art stage-${speciesOf(world, x)?.element ?? 'neutral'}`}>
+                    <PetPortrait species={x.species_id} bust size={40} />
+                  </span>
+                  <span class="psrow-info">
+                    <b class="pname">{viName(x.name)}</b>
+                    <span class="pcard-sub">
+                      <em>Lv {x.level}</em>
+                      <StarRow n={x.star ?? 1} size={11} />
+                      <PetTags world={world} p={x} />
+                    </span>
+                  </span>
                 </button>
-                {detail(x)}
-              </PartyRow>
+                <button class="btn small" data-testid={`party-add-${x.id}`} disabled={party.length >= MAX_PARTY} title={party.length >= MAX_PARTY ? 'Đội đã đủ 3. Cất bớt một con trước.' : 'Đưa vào đội hình'} onClick={() => setParty([...party, x])}>
+                  Vào đội
+                </button>
+              </div>
             ))}
           </div>
         </>
@@ -185,13 +258,14 @@ function Pets({ world, ch }: { world: GameWorld; ch: Character }) {
 }
 
 /** P03 UXR-4: dòng chỉ số có icon pixel. */
-function StatLine({ ic, k, v }: { ic: string; k: string; v: preact.ComponentChildren }) {
+function StatLine({ ic, k, v, g }: { ic: string; k: string; v: preact.ComponentChildren; g?: preact.ComponentChildren }) {
   const src = iconFor(ic);
   return (
     <div class="pd-stat">
       {src ? <img src={src} alt="" /> : <i />}
       <em>{k}</em>
       <b>{v}</b>
+      {g}
     </div>
   );
 }
@@ -204,9 +278,11 @@ export function StarRow({ n, size = 22 }: { n: number; size?: number }) {
   return <img class="star-row" src={src} alt={`${k} sao`} style={{ width: size * 4, height: size * 4, margin: `-${size * 1.1}px 0` }} />;
 }
 
-/** Màn chi tiết linh thú: chỉ số, hệ, tộc, kỹ năng, kháng (khi đã giám định). */
+const MEDAL_TIER: Record<string, string> = { D: 'low', C: 'low', B: 'mid', A: 'mid', S: 'high', SS: 'high', Perfect: 'perfect' };
+
+/** Màn chi tiết linh thú: sân khấu theo hệ, chỉ số + bậc, kỹ năng, trang bị, thao tác. */
 function PetDetail({ world, ch, p, onBack }: { world: GameWorld; ch: Character; p: Pet; onBack: () => void }) {
-  const sp = world.content.cat.species[p.species_id] as unknown as { element?: string; race?: string; archetype?: string } | undefined;
+  const sp = speciesOf(world, p);
   const x = p as unknown as Record<string, number | Record<string, number> | undefined>;
   const stat = (k: string) => (typeof x[k] === 'number' ? Math.round(x[k] as number) : '—');
   // P14: phần cộng trang bị (chỉ số vĩnh viễn + phần đồ), giống "186 +12" của P03.
@@ -217,69 +293,151 @@ function PetDetail({ world, ch, p, onBack }: { world: GameWorld; ch: Character; 
     return d > 0 ? <small class="gear-plus"> +{d}</small> : null;
   };
   const grades = p.grades as Record<string, string> | undefined;
-  const grade = (k: string) => (p.appraised && grades?.[k] ? <small class={`grade g-${grades[k]}`}> {grades[k]}</small> : null);
+  const grade = (k: string) => {
+    const g = p.appraised ? grades?.[k] : undefined;
+    return g ? (
+      <span class={`medal ${MEDAL_TIER[g] ?? 'low'} grade g-${g}`} title={`Bậc tăng trưởng ${g}`}>
+        {g === 'Perfect' ? 'P' : g}
+      </span>
+    ) : null;
+  };
+  const party = partyOf(ch);
+  const inParty = party.includes(p);
+  const isMain = party[0] === p;
+  const setParty = (list: Pet[]) => void world.intent('pet.party_set', { pet_ids: list.map((y) => y.id) });
+  const [mode, setMode] = useState<'none' | 'rename' | 'release'>('none');
+  const [name, setName] = useState(viName(p.name));
+  const cards = ch.inventory['rename_pet'] ?? 0;
+  const cap = p.level >= levelCapOf(world, p);
+  const small = typeof window !== 'undefined' && window.innerWidth <= 520;
+  const rules = (world.content.cat as unknown as { rules?: Rules }).rules;
+  const elem = sp?.element ?? 'neutral';
   return (
     <>
       <h2>{viName(p.name)}</h2>
       <div class="pet-detail">
         <div class="pd-art">
           <div class="pd-card" data-testid="pet-card">
-            <div class="pd-win">
-              <PetPortrait species={p.species_id} size={typeof window !== "undefined" && window.innerWidth <= 520 ? 78 : 104} bust pad={1.25} />
+            <div class={`pd-win stage-${elem}`}>
+              <PetAnimated species={p.species_id} size={small ? 112 : 150} />
             </div>
             <div class="pd-plate">
               <b>Lv {p.level}</b>
               {(p.strengthening ?? 0) > 0 && <em>+{p.strengthening}</em>}
             </div>
-            {p.id === ch.active_pet_id && <span class="pd-main">Con chính</span>}
+            <span class={`pd-main ${inParty ? '' : 'home'}`} data-testid="pet-role">
+              {isMain ? 'Ra trận' : inParty ? 'Dự bị' : 'Trong kho'}
+            </span>
           </div>
           <StarRow n={p.star ?? 1} />
         </div>
         <div class="pd-right">
           <div class="pd-id" data-testid="pet-identity">
-            {sp?.element && (
-              <span>
-                {iconFor(`element_${sp.element}`) && <img src={iconFor(`element_${sp.element}`)!} alt="" />}
-                Hệ {ELEMENT_VI[sp.element] ?? sp.element}
+            <PetTags world={world} p={p} text />
+            {p.appraised ? (
+              <span class="ok">✓ Đã giám định</span>
+            ) : (
+              <span class="muted" title={`Giám định ở Lão Sư Thuần Linh Haru (Phòng thú cưng) · ${rules?.appraisal_cost ?? 5} vàng`}>
+                Chưa giám định
               </span>
             )}
-            {sp?.race && <span>{RACE_VI[sp.race] ?? sp.race}</span>}
-            {p.gender && <span class={`g-${p.gender}`}>{p.gender === 'male' ? '♂ Đực' : p.gender === 'female' ? '♀ Cái' : p.gender}</span>}
-            <span class={p.appraised ? 'ok' : 'muted'}>{p.appraised ? '✓ Đã giám định' : 'Chưa giám định'}</span>
           </div>
-          <div class="pd-stats">
-            <StatLine ic="stat_hp" k="HP" v={<>{p.hp}/{p.max_hp}{grade('hp')}</>} />
+          <div class={`pd-stats ${p.appraised ? 'graded' : ''}`}>
+            <StatLine ic="stat_hp" k="HP" v={<>{p.hp}/{p.max_hp}</>} g={grade('hp')} />
             <StatLine ic="stat_mp" k="MP" v={<>{p.mp}/{p.max_mp}</>} />
-            <StatLine ic="stat_attack" k="Tấn công" v={<>{stat('attack')}{plus('attack', 'atk')}{grade('atk')}</>} />
-            <StatLine ic="stat_magic" k="Phép" v={<>{stat('magic')}{plus('magic', 'mag')}{grade('mag')}</>} />
-            <StatLine ic="stat_defense" k="Phòng thủ" v={<>{stat('defense')}{plus('defense', 'def')}{grade('def')}</>} />
-            <StatLine ic="stat_speed" k="Tốc độ" v={<>{stat('speed')}{plus('speed', 'spd')}{grade('spd')}</>} />
-            <StatLine ic="stat_resistance" k="Kháng TT" v={<>{stat('status_resistance')}{plus('status_resistance', 'status_resistance')}{grade('status_resistance')}</>} />
-            <StatLine ic="stat_experience" k="EXP" v={p.level >= levelCapOf(world, p) ? 'Tối đa' : `${p.xp ?? 0}/${p.level * 25}`} />
+            <StatLine ic="stat_attack" k="Tấn công" v={<>{stat('attack')}{plus('attack', 'atk')}</>} g={grade('atk')} />
+            <StatLine ic="stat_magic" k="Phép" v={<>{stat('magic')}{plus('magic', 'mag')}</>} g={grade('mag')} />
+            <StatLine ic="stat_defense" k="Phòng thủ" v={<>{stat('defense')}{plus('defense', 'def')}</>} g={grade('def')} />
+            <StatLine ic="stat_speed" k="Tốc độ" v={<>{stat('speed')}{plus('speed', 'spd')}</>} g={grade('spd')} />
+            <StatLine ic="stat_resistance" k="Kháng trạng thái" v={<>{stat('status_resistance')}{plus('status_resistance', 'status_resistance')}</>} g={grade('status_resistance')} />
           </div>
+          <div class="pd-exp" data-testid="pet-exp">
+            <NumBar kind="xp" k="EXP" v={cap ? 1 : p.xp ?? 0} max={cap ? 1 : xpNeed(p)} text={cap ? `Tối đa (Lv ${levelCapOf(world, p)})` : undefined} />
+          </div>
+          {!p.appraised && <p class="muted pd-hint">Bậc tăng trưởng (D → Perfect) còn ẩn. Giám định ở Lão Sư Haru, Phòng thú cưng.</p>}
         </div>
       </div>
       <PetGear world={world} ch={ch} p={p} />
-      <h3 class="pd-h">Kỹ năng</h3>
+      <h3 class="pd-h">Kỹ năng ({p.skills.length}/6)</h3>
       <div class="pd-skills">
-        {p.skills.length === 0 && <p class="muted">Chưa học kỹ năng nào (đòn thường luôn dùng được). Học ở NPC dạy kỹ năng.</p>}
+        {p.skills.length === 0 && <p class="muted">Chưa học kỹ năng nào; đòn thường luôn dùng được. Học ở Thầy Dạy Kỹ Năng.</p>}
         {p.skills.map((id) => {
           const sk = world.content.cat.skills[id] as unknown as SkillDef | undefined;
           const rank = p.skill_ranks?.[id] ?? 1;
+          const ico = iconFor(`skill_${id}`) ?? (sk?.element ? iconFor(`element_${sk.element}`) : null);
           return (
-            <div key={id} class="pd-skill">
+            <div key={id} class="pd-skill" title={sk?.description ?? ''}>
+              {ico ? <img class="sk-ico" src={ico} alt="" /> : <i class="sk-ico" />}
               <b>
-                {sk?.name ?? id} {rank > 1 ? '★'.repeat(rank - 1) : ''}
+                {sk?.name ?? id}
+                {rank > 1 && <small class="sk-rank"> bậc {rank}</small>}
               </b>
-              <span class="muted">{skillLine(sk)}</span>
+              <span class="muted">{skillTag(sk)}</span>
             </div>
           );
         })}
       </div>
-      {!p.appraised && <p class="muted">Chưa giám định: bậc tăng trưởng (D → Perfect) của từng chỉ số còn ẩn.</p>}
-      <div class="row">
+      {mode === 'rename' && (
+        <form
+          class="pd-confirm"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void world.intent('pet.rename', { pet_id: p.id, name }).then(() => setMode('none'));
+          }}
+        >
+          <label>
+            Tên mới (2–16 ký tự) · dùng 1 Thẻ Đặt Tên (còn {cards})
+            <input data-testid="pet-rename-input" maxLength={16} value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} />
+          </label>
+          <div class="row">
+            <button class="btn" type="button" onClick={() => setMode('none')}>
+              Thôi
+            </button>
+            <button class="btn primary" type="submit" data-testid="pet-rename-ok" disabled={name.trim().length < 2}>
+              Đổi tên
+            </button>
+          </div>
+        </form>
+      )}
+      {mode === 'release' && (
+        <div class="pd-confirm danger" data-testid="pet-release-confirm">
+          <p>
+            Thả <b>{viName(p.name)}</b> (Lv {p.level}) về tự nhiên? Không lấy lại được.
+            {ch.gear.some((g) => g.pet_id === p.id) ? ' Trang bị đang mặc sẽ về túi.' : ''}
+          </p>
+          <div class="row">
+            <button class="btn" onClick={() => setMode('none')}>
+              Giữ lại
+            </button>
+            <button class="btn danger" data-testid="pet-release-ok" onClick={() => void world.intent('pet.release', { pet_id: p.id }).then(onBack)}>
+              Thả
+            </button>
+          </div>
+        </div>
+      )}
+      <div class="row pd-actions">
         <button class="btn" data-testid="pet-detail-back" onClick={onBack}>
-          Danh sách linh thú
+          ← Danh sách
+        </button>
+        {!isMain && (
+          <button class="btn" data-testid="pet-set-main" onClick={() => setParty([p, ...party.filter((y) => y !== p)].slice(0, MAX_PARTY))} disabled={!inParty && party.length >= MAX_PARTY} title={!inParty && party.length >= MAX_PARTY ? 'Đội đã đủ 3. Cất bớt một con trước.' : 'Đưa lên vị trí ra trận'}>
+            Cho ra trận
+          </button>
+        )}
+        {inParty ? (
+          <button class="btn" data-testid="pet-party-toggle" disabled={party.length <= 1} onClick={() => setParty(party.filter((y) => y !== p))}>
+            Cất về kho
+          </button>
+        ) : (
+          <button class="btn" data-testid="pet-party-toggle" disabled={party.length >= MAX_PARTY} onClick={() => setParty([...party, p])}>
+            Vào đội
+          </button>
+        )}
+        <button class="btn" data-testid="pet-rename" disabled={cards < 1} title={cards < 1 ? 'Cần Thẻ Đặt Tên (Chủ Tiệm Linh Thú Pomi, Phòng thú cưng)' : 'Đổi tên linh thú'} onClick={() => setMode(mode === 'rename' ? 'none' : 'rename')}>
+          Đổi tên
+        </button>
+        <button class="btn danger" data-testid="pet-release" disabled={inParty} title={inParty ? 'Cất về kho trước khi thả' : 'Thả linh thú'} onClick={() => setMode(mode === 'release' ? 'none' : 'release')}>
+          Thả
         </button>
       </div>
     </>
@@ -933,7 +1091,7 @@ function Settings() {
 }
 
 // ------------------------------------------------------------------ NPC
-const ROLE_ICON: Record<string, string> = { forge: 'gear_weapon_3', heal: 'npc_healer', shop: 'npc_shop', learn: 'npc_skill', quest: 'npc_quest', teleport: 'npc_teleport', guild: 'npc_guild', arena_info: 'npc_arena' };
+const ROLE_ICON: Record<string, string> = { appraise: 'npc_breeding', forge: 'gear_weapon_3', heal: 'npc_healer', shop: 'npc_shop', learn: 'npc_skill', quest: 'npc_quest', teleport: 'npc_teleport', guild: 'npc_guild', arena_info: 'npc_arena' };
 
 function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: string; world: GameWorld; ch: Character; onTab: (t: string | null) => void }) {
   const n = world.content.cat.npcs[npcId];
@@ -1002,6 +1160,7 @@ function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: str
       )}
       {tab === 'shop' && <Shop world={world} ch={ch} npcId={npcId} />}
       {tab === 'forge' && <Forge world={world} ch={ch} />}
+      {tab === 'appraise' && <Appraise world={world} ch={ch} cost={rules.appraisal_cost ?? 5} />}
       {tab === 'learn' && <Learn world={world} ch={ch} />}
       {tab === 'quest' && <QuestDesk world={world} ch={ch} npcId={npcId} />}
       <div class="row">
@@ -1010,6 +1169,39 @@ function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: str
         </button>
       </div>
     </>
+  );
+}
+
+/** P03 S02: giám định ở Lão Sư Haru — lộ bậc tăng trưởng từng chỉ số. */
+function Appraise({ world, ch, cost }: { world: GameWorld; ch: Character; cost: number }) {
+  const todo = ch.pets.filter((p) => !p.retired && !p.appraised && !(p as { held_by_mail?: string }).held_by_mail);
+  return (
+    <div data-testid="appraise-panel">
+      <p class="muted pd-hint">Giám định cho biết bậc tăng trưởng (D → Perfect) của HP, Tấn công, Phép, Phòng thủ, Tốc độ và Kháng trạng thái. Mỗi con {cost} vàng.</p>
+      {todo.length === 0 && <p class="muted">Mọi linh thú của bạn đã được giám định.</p>}
+      <div class="pstore">
+        {todo.map((p) => (
+          <div key={p.id} class="psrow">
+            <span class="psrow-open">
+              <span class={`psrow-art stage-${speciesOf(world, p)?.element ?? 'neutral'}`}>
+                <PetPortrait species={p.species_id} bust size={40} />
+              </span>
+              <span class="psrow-info">
+                <b class="pname">{viName(p.name)}</b>
+                <span class="pcard-sub">
+                  <em>Lv {p.level}</em>
+                  <StarRow n={p.star ?? 1} size={11} />
+                  <PetTags world={world} p={p} />
+                </span>
+              </span>
+            </span>
+            <button class="btn small primary" data-testid={`appraise-${p.id}`} disabled={ch.gold < cost} title={ch.gold < cost ? `Cần ${cost} vàng` : ''} onClick={() => void world.intent('pet.appraise', { pet_id: p.id })}>
+              Giám định · {cost} vàng
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -1251,6 +1443,9 @@ const upgradeInfo = (s: SkillDef | undefined, rank: number) => {
   const base = 20 + 10 * lv;
   return rank === 1 ? { gate: Math.max(20, lv + 15), price: base * 3 } : { gate: Math.max(40, lv + 30), price: base * 6 };
 };
+/** P03: nhãn kỹ năng cho người chơi (không số uy lực nội bộ). */
+const skillTag = (s: SkillDef | undefined) =>
+  `${KIND_VI[s?.kind ?? ''] ?? 'Hiệu ứng'}${s?.element && s.element !== 'neutral' ? ` · ${ELEMENT_VI[s.element] ?? s.element}` : ''} · ${s?.mp ?? 0} MP${s?.cooldown ? ` · hồi ${s.cooldown} lượt` : ''}`;
 const skillLine = (s: SkillDef | undefined) =>
   `${KIND_VI[s?.kind ?? ''] ?? 'Hiệu ứng'}${s?.element && s.element !== 'neutral' ? ` · ${ELEMENT_VI[s.element] ?? s.element}` : ''}${s?.power_pm ? ` · Uy lực ${(s.power_pm / 1000).toFixed(2)}` : ''} · ${s?.mp ?? 0} MP${s?.cooldown ? ` · hồi ${s.cooldown} lượt` : ''}`;
 
