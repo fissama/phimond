@@ -171,6 +171,20 @@ func (e *Engine) claimOne(c *Character, r mail.Row) ([]Event, error) {
 	if need := inventory.Need(c.Inventory, e.Data.Items, a.Items, e.bagCapacity(c), gearBagSlots(c)+len(heldGear)); need > 0 {
 		return nil, errBagFull(need)
 	}
+	// P03: linh thú trong thư (chờ về kho + tặng mới) cần đủ chỗ kho; nhận trọn thư hoặc không.
+	incoming := len(a.GrantPets)
+	for _, id := range a.PetIDs {
+		for _, p := range c.Pets {
+			if p.ID == id && p.HeldByMail == r.ID {
+				incoming++
+			}
+		}
+	}
+	if incoming > 0 {
+		if err := e.petRoom(c, incoming); err != nil {
+			return nil, err
+		}
+	}
 	ev := append([]Event{event("mail_claim", "Đã nhận thư: "+r.Title)}, skipped...)
 	inventory.Add(c.Inventory, a.Items)
 	if len(a.Items) > 0 {

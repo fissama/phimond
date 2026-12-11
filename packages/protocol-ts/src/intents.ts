@@ -23,6 +23,8 @@ export interface IntentMap {
   /** P13: nâng bậc kỹ năng sát thương/hồi phục (bậc 2, rồi 3) tại NPC dạy kỹ năng. */
   'pet.skill_upgrade': { pet_id: string; skill_id: string };
   'pet.release': { pet_id: string };
+  /** P03: đổi tên bằng Thẻ Đặt Tên (2–16 ký tự). */
+  'pet.rename': { pet_id: string; name: string };
   'pet.strengthen': { pet_id: string; donor_id: string };
   'pet.heal': Record<string, never>;
   /** v1.0.0: dùng thuốc ngoài trận (mặc định linh thú đang theo). */

@@ -4089,5 +4089,48 @@
       "event",
       "admin"
     ]
+  },
+  "pet_storage_10": {
+    "id": "pet_storage_10",
+    "name": "Chuồng Mở Rộng",
+    "kind": "expansion",
+    "price": 0,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P03 (owner 2026-12-04); giá là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Mở rộng kho linh thú thêm 10 chỗ (tối đa 100). Dùng ngay khi bấm.",
+    "rarity": 3,
+    "binding": "bound",
+    "sources": [
+      "crystal_shop",
+      "event",
+      "admin",
+      "milestone"
+    ],
+    "use": {
+      "contexts": [
+        "field"
+      ],
+      "effect": {
+        "type": "expand_pet_storage",
+        "slots": 10
+      }
+    }
+  },
+  "rename_pet": {
+    "id": "rename_pet",
+    "name": "Thẻ Đặt Tên",
+    "kind": "utility",
+    "price": 200,
+    "power": 0,
+    "confidence": "reconstructed",
+    "source": "Phimond P03 (owner 2026-12-04); giá là đề xuất, P15 chỉnh",
+    "schema": 2,
+    "description": "Đổi tên một linh thú (2–16 ký tự). Dùng ở màn chi tiết linh thú.",
+    "rarity": 2,
+    "sources": [
+      "shop"
+    ]
   }
 }

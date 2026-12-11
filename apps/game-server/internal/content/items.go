@@ -345,6 +345,9 @@ func (c *Catalog) validateItems() error {
 			}
 		}
 	}
+	if c.Rules.PetStorageBase < 0 || (c.Rules.PetStorageBase > 0 && c.Rules.PetStorageMax < c.Rules.PetStorageBase) {
+		return fmt.Errorf("rules: pet_storage_base/pet_storage_max không hợp lệ")
+	}
 	if c.Rules.BagSlotsBase < 1 || c.Rules.BagSlotsMax < c.Rules.BagSlotsBase {
 		return fmt.Errorf("rules: bag_slots_base/bag_slots_max không hợp lệ")
 	}

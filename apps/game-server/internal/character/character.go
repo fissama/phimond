@@ -116,6 +116,8 @@ type Character struct {
 	LastSeenMS int64         `json:"last_seen_ms,omitempty"`
 	// Garden: Căn Mạch Linh Viên (nil tới lần đầu xuống vườn).
 	Garden *Garden `json:"garden,omitempty"`
+	// PetSlots: số chỗ kho linh thú mở thêm bằng Chuồng Mở Rộng (P03), cộng vào pet_storage_base.
+	PetSlots int `json:"pet_slots,omitempty"`
 	// Gear: mọi trang bị của nhân vật (P14), mỗi món một bản thể. Món chưa mặc chiếm 1 ô túi.
 	Gear []*GearItem `json:"gear,omitempty"`
 	// box: hòm thư trong giao dịch đang áp (không lưu).

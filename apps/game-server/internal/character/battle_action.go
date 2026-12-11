@@ -78,6 +78,10 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 		if b.Arena || !e.Data.Species[enemy.SpeciesID].Catchable {
 			return nil, battleErr("cannot_capture", "Không thể bắt mục tiêu này")
 		}
+		// P03: kho đầy thì chặn trước khi tốn phù.
+		if err := e.petRoom(c, 1); err != nil {
+			return nil, battleErr("pet_storage_full", err.Error())
+		}
 		var err error
 		if seal, err = e.captureSeal(c, d.ItemID, enemy.Pet); err != nil {
 			return nil, err

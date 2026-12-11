@@ -197,6 +197,8 @@ export const Character = z
     garden: GardenState.nullable().optional().default(null),
     /** P14: mọi trang bị (đang mặc: pet_id; chờ thư: held_by_mail; còn lại nằm trong túi, mỗi món 1 ô). */
     gear: list(GearItem),
+    /** P03: kho linh thú (max 0 = không giới hạn). */
+    pet_storage: z.object({ used: z.number(), max: z.number() }).optional().default({ used: 0, max: 0 }),
   })
   .passthrough();
 export type Character = z.infer<typeof Character>;

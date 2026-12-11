@@ -99,6 +99,7 @@ func (e *Engine) Snapshot(c *Character) map[string]any {
 	out["bag"] = map[string]int{"used": e.bagUsed(c), "max": e.bagCapacity(c)}
 	out["effects"] = e.effectsView(c)
 	out["gear"] = e.gearViews(c)
+	out["pet_storage"] = map[string]int{"used": petsStored(c), "max": e.petCapacity(c)}
 	delete(out, "last_seen_ms")
 	if out["visited"] == nil {
 		out["visited"] = []string{}

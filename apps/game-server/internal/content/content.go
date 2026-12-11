@@ -312,6 +312,9 @@ type Rules struct {
 	// P19: túi theo ô (mặc định/tối đa), tỉ lệ bán lại NPC (% giá tham chiếu).
 	BagSlotsBase int `json:"bag_slots_base"`
 	BagSlotsMax  int `json:"bag_slots_max"`
+	// P03: kho linh thú (pet chưa thả, không chờ thư). 0 = không giới hạn (catalog cũ).
+	PetStorageBase int `json:"pet_storage_base"`
+	PetStorageMax  int `json:"pet_storage_max"`
 	SellRatioPct int `json:"sell_ratio_pct"`
 	// MailboxSoftCap: số thư chưa nhận tối đa cho thư không bắt buộc (đồ rơi); thư trả đồ/pet/quà luôn nhận.
 	MailboxSoftCap int `json:"mailbox_soft_cap"`

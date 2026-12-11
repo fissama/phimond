@@ -233,7 +233,13 @@ func (e *Engine) useEffectItem(c *Character, it content.Item) ([]Event, error) {
 		c.BagSlots = min(e.Data.Rules.BagSlotsMax, cur+fx.Slots)
 		msg = fmt.Sprintf("Túi mở rộng lên %d ô", c.BagSlots)
 	case "expand_pet_storage":
-		return nil, fmt.Errorf("Kho linh thú chưa mở ở bản này")
+		r := e.Data.Rules
+		cur := e.petCapacity(c)
+		if r.PetStorageBase == 0 || fx.Slots < 1 || cur >= r.PetStorageMax {
+			return nil, fmt.Errorf("Kho linh thú đã mở rộng tối đa (%d chỗ)", r.PetStorageMax)
+		}
+		c.PetSlots = min(r.PetStorageMax, cur+fx.Slots) - r.PetStorageBase
+		msg = fmt.Sprintf("Kho linh thú mở rộng lên %d chỗ", e.petCapacity(c))
 	case "learn_blueprint":
 		return nil, fmt.Errorf("Học công thức từ bản vẽ chưa mở ở bản này")
 	default:

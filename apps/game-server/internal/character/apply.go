@@ -155,14 +155,14 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 			return nil, err
 		}
 		if p.Appraised {
-			return nil, fmt.Errorf("already appraised")
+			return nil, fmt.Errorf("%s đã được giám định", p.Name)
 		}
 		if c.Gold < e.Data.Rules.AppraisalCost {
-			return nil, fmt.Errorf("insufficient gold")
+			return nil, fmt.Errorf("Không đủ vàng: giám định cần %d vàng", e.Data.Rules.AppraisalCost)
 		}
 		c.Gold -= e.Data.Rules.AppraisalCost
 		p.Appraised = true
-		return []Event{event("pet_appraise", p.Name+" potential revealed"), currencyEvent("gold", -e.Data.Rules.AppraisalCost, "pet.appraise", p.ID, c.Gold, "Appraisal fee paid")}, nil
+		return []Event{event("pet_appraise", p.Name+": đã lộ bậc tăng trưởng"), currencyEvent("gold", -e.Data.Rules.AppraisalCost, "pet.appraise", p.ID, c.Gold, fmt.Sprintf("Trả %d vàng phí giám định", e.Data.Rules.AppraisalCost))}, nil
 	case "pet.activate":
 		p, err := findPet(c, d.PetID)
 		if err != nil {
@@ -177,7 +177,9 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 		if err := e.setParty(c, d.PetIDs); err != nil {
 			return nil, err
 		}
-		return []Event{event("pet_party", "Party updated")}, nil
+		return []Event{event("pet_party", "Đã đổi đội hình")}, nil
+	case "pet.rename":
+		return e.renamePet(c, d)
 	case "pet.learn":
 		return e.learnSkill(c, d)
 	case "pet.skill_upgrade":
@@ -188,14 +190,14 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 			return nil, err
 		}
 		if p.ID == c.ActivePetID {
-			return nil, fmt.Errorf("switch active pet before releasing")
+			return nil, fmt.Errorf("Đổi con ra trận trước khi thả %s", p.Name)
 		}
 		p.Retired = true
 		gearEv, err := e.stripGear(c, []*pet.Pet{p}, "release:"+p.ID)
 		if err != nil {
 			return nil, err
 		}
-		return append([]Event{event("pet_release", p.Name+" released; ancestry retained")}, gearEv...), nil
+		return append([]Event{event("pet_release", p.Name+" đã được thả (phả hệ vẫn lưu)")}, gearEv...), nil
 	case "pet.strengthen":
 		if err := e.near(c, "strengthen"); err != nil {
 			return nil, err

@@ -150,6 +150,9 @@ func (e *Engine) itemUse(c *Character, d Intent) ([]Event, error) {
 		if len(pool) == 0 {
 			return nil, fmt.Errorf("Rương rỗng")
 		}
+		if err := e.petRoom(c, 1); err != nil {
+			return nil, err
+		}
 		sid := pool[c.RNG.Int(len(pool))]
 		p := e.newPet(c, sid, 1, rollGrades(&c.RNG))
 		c.Pets = append(c.Pets, p)
