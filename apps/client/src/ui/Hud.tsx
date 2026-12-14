@@ -10,12 +10,11 @@ import type { Direction } from '../world/coords.ts';
 import { session } from '../state/app.ts';
 import { PetPortrait } from './PetArt.tsx';
 import { UkBar } from './UkBar.tsx';
+import { trainerXPNeed } from '../game/xp.ts';
 import { uiUrl } from './skin.ts';
 import { iconStyle } from '../garden/art.ts';
 import { needsCare, view } from '../garden/model.ts';
 
-/** Cùng công thức server: lên cấp khi XP ≥ cấp × 25 (data/balance/rules.json → xp_per_level). */
-const XP_PER_LEVEL = 25;
 
 /** Bố cục HUD gốc (P01-R09): Lv + pet trái trên, menu phải, D-pad trái dưới, Chọn/Trở về phải dưới, chat 6 tab giữa dưới. */
 export function Hud({ world, ch }: { world: GameWorld; ch: Character }) {
@@ -60,7 +59,7 @@ export function Hud({ world, ch }: { world: GameWorld; ch: Character }) {
             {ch.gold}
             <span class="vh"> · Lv {ch.level}</span>
           </div>
-          <UkBar kind="xp" v={ch.xp} max={ch.level * XP_PER_LEVEL} label="EXP" testId="fbar-xp" />
+          <UkBar kind="xp" v={ch.xp} max={trainerXPNeed(world.content.cat, ch.level)} label="EXP" testId="fbar-xp" />
         </div>
         {/* Linh thú: con chính to (tên + số HP + 2 thanh), con phụ nhỏ. Bấm để xem chi tiết. */}
         {pet && (

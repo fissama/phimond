@@ -121,7 +121,7 @@ export class Engine {
   }
 
   /** Dựng cảnh map mới (giải phóng cảnh cũ). NPC/quái/người chơi được dựng lại theo dữ liệu map. */
-  async loadMap(map: MapDef, npcs: Npc[], playerAsset: string): Promise<void> {
+  async loadMap(map: MapDef, npcs: Npc[], playerAsset: string, spawnLabel?: (s: WildSpawn) => string): Promise<void> {
     this.unloadMap();
     this.map = map;
     const T = THEMES[map.theme] ?? THEMES.forest!;
@@ -192,7 +192,7 @@ export class Engine {
       }),
     );
 
-    await Promise.all(map.wild_spawns.map((s) => this.addSpawn(s, blob, real)));
+    await Promise.all(map.wild_spawns.map((s) => this.addSpawn(s, blob, real, spawnLabel?.(s))));
     await Promise.all(
       map.pedestals.map(async (p) => {
         const display = (p as { display?: string }).display;
@@ -214,7 +214,7 @@ export class Engine {
     textures.trim();
   }
 
-  private async addSpawn(s: WildSpawn, blob: boolean, real: boolean): Promise<void> {
+  private async addSpawn(s: WildSpawn, blob: boolean, real: boolean, text?: string): Promise<void> {
     const sprite = await PetSprite.create(s.species_id, { castShadow: real });
     const root = new THREE.Group();
     root.add(sprite.root);
@@ -226,7 +226,17 @@ export class Engine {
     root.position.set(s.x + 0.5, 0, s.y + 0.5);
     root.traverse((o) => (o.userData = { ...o.userData, kind: 'spawn', id: s.id }));
     this.scene.add(root);
-    this.spawns.set(s.id, { root, sprite, label: null, base: { x: s.x, y: s.y }, t: Math.random() * 10 });
+    // P15-D02: nhãn bãi quái "Loài · Lv N" để người chơi chọn đúng bãi cho cấp pet.
+    let label: HTMLDivElement | null = null;
+    if (text) {
+      label = document.createElement('div');
+      label.className = 'label label-spawn';
+      label.dataset.testid = `spawn-label-${s.id}`;
+      label.textContent = text;
+      label.style.cssText = 'position:absolute;transform:translate(-50%,-100%);';
+      this.labels.appendChild(label);
+    }
+    this.spawns.set(s.id, { root, sprite, label, base: { x: s.x, y: s.y }, t: Math.random() * 10 });
   }
 
   unloadMap(): void {
@@ -472,6 +482,23 @@ export class Engine {
     const w = this.host.clientWidth;
     const h = this.host.clientHeight;
     const v = new THREE.Vector3();
+    for (const sp of this.spawns.values()) {
+      if (!sp.label) continue;
+      v.set(sp.root.position.x, 1.35, sp.root.position.z).project(this.camera);
+      const on = sp.root.visible && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
+      sp.label.style.display = on ? '' : 'none';
+      if (!on) continue;
+      const d = Math.hypot(sp.root.position.x - this.playerRoot.position.x, sp.root.position.z - this.playerRoot.position.z);
+      sp.label.style.opacity = d < 6 ? '1' : '0.75';
+      const topPx = ((1 - v.y) / 2) * h;
+      const leftPx = ((v.x + 1) / 2) * w;
+      if (topPx < 200 && (leftPx < 270 || leftPx > w - 230)) {
+        sp.label.style.display = 'none';
+        continue;
+      }
+      sp.label.style.left = `${leftPx}px`;
+      sp.label.style.top = `${topPx}px`;
+    }
     for (const n of this.npcs.values()) {
       if (!n.label) continue;
       v.set(n.root.position.x, 1.75, n.root.position.z).project(this.camera);

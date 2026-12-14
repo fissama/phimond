@@ -190,6 +190,8 @@ for (const vp of VIEWPORTS) {
     // P03-UK: NPC giao nhiệm vụ đầu có huy hiệu "!" và tên tô màu vai trò ngay trên bản đồ.
     await expect(page.getByTestId('npc-label-forest_guide')).toHaveAttribute('data-q', 'new');
     await expect(page.getByTestId('npc-label-forest_guide')).toHaveAttribute('data-role', 'quest');
+    // P15-D02: mỗi quái hoang có nhãn "Loài · Lv N" theo bãi.
+    await expect(page.locator('[data-testid^="spawn-label-"]').first()).toHaveText(/ · Lv \d+$/);
     if (!vp.mobile) {
       // UXR-2: phím tắt — I mở túi, I lần nữa đóng; J sổ nhiệm vụ, Esc đóng.
       await page.keyboard.press('KeyI');

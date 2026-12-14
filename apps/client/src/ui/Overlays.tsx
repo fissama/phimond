@@ -10,6 +10,7 @@ import { session } from '../state/app.ts';
 import type { MailItem } from '../net/session.ts';
 import { PetAnimated, PetPortrait } from './PetArt.tsx';
 import { UkBar } from './UkBar.tsx';
+import { petXPNeed } from '../game/xp.ts';
 import { iconFor } from './skin.ts';
 import { sfx } from './sound.ts';
 import { MAX_PARTY, partyOf } from '../game/party.ts';
@@ -99,7 +100,6 @@ function Back({ to, label }: { to: 'bag' | 'root'; label: string }) {
 }
 
 const GENDER_VI: Record<string, string> = { male: '♂ Đực', female: '♀ Cái' };
-const xpNeed = (p: Pet) => p.level * 25;
 const speciesOf = (world: GameWorld, p: Pet) => world.content.cat.species[p.species_id] as unknown as { element?: string; race?: string; star?: number } | undefined;
 
 /** P03 S01b: icon hệ + tộc + giới tính, gọn trên một dòng (chữ đầy đủ ở tooltip). */
@@ -163,7 +163,7 @@ function PartyCard({ world, p, i, n, onOpen, onMove, onRemove }: { world: GameWo
             <PetTags world={world} p={p} />
           </span>
           <NumBar kind="hp" k="HP" v={p.hp} max={p.max_hp} testId={`prow-hp-${p.id}`} />
-          <NumBar kind="xp" k="EXP" v={cap ? 1 : p.xp ?? 0} max={cap ? 1 : xpNeed(p)} text={cap ? 'Tối đa' : undefined} />
+          <NumBar kind="xp" k="EXP" v={cap ? 1 : p.xp ?? 0} max={cap ? 1 : petXPNeed(world.content.cat, p.species_id, p.level)} text={cap ? 'Tối đa' : undefined} />
         </span>
       </button>
       <div class="pcard-act">
@@ -352,7 +352,7 @@ function PetDetail({ world, ch, p, onBack }: { world: GameWorld; ch: Character; 
             <StatLine ic="stat_resistance" k="Kháng trạng thái" v={<>{stat('status_resistance')}{plus('status_resistance', 'status_resistance')}</>} g={grade('status_resistance')} />
           </div>
           <div class="pd-exp" data-testid="pet-exp">
-            <NumBar kind="xp" k="EXP" v={cap ? 1 : p.xp ?? 0} max={cap ? 1 : xpNeed(p)} text={cap ? `Tối đa (Lv ${levelCapOf(world, p)})` : undefined} />
+            <NumBar kind="xp" k="EXP" v={cap ? 1 : p.xp ?? 0} max={cap ? 1 : petXPNeed(world.content.cat, p.species_id, p.level)} text={cap ? `Tối đa (Lv ${levelCapOf(world, p)})` : undefined} />
           </div>
           {!p.appraised && <p class="muted pd-hint">Bậc tăng trưởng (D → Perfect) còn ẩn. Giám định ở Lão Sư Haru, Phòng thú cưng.</p>}
         </div>

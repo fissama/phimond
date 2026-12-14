@@ -3,6 +3,7 @@ import type { Character, IntentMap, IntentOp, MapDef } from '@phimond/protocol';
 import type { Batch, Session } from '../net/session.ts';
 import { Engine, type Pick } from '../render/engine.ts';
 import { npcDecor } from './quests.ts';
+import { spawnLabel } from './xp.ts';
 import { atlasPageUrls, prefetch, hd2dUrl } from '../render/assets.ts';
 import { settings } from '../state/settings.ts';
 import { battleResultOpen, closeOverlay, fatal, loading, mailUnclaimed, overlay, pushLog, toast } from '../state/ui.ts';
@@ -167,7 +168,7 @@ export class GameWorld {
     this.loadingMap = map.id;
     loading.value = map.name;
     const t0 = performance.now();
-    await this.engine.loadMap(map, this.content.npcsOn(map.id), this.playerAsset);
+    await this.engine.loadMap(map, this.content.npcsOn(map.id), this.playerAsset, (w) => spawnLabel(this.content.cat, map.id, w.zone, this.content.speciesName(w.species_id)));
     const latest = this.session.character.value ?? ch;
     if (!this.mover) {
       this.mover = new Mover(grid, map.id, { x: latest.x, y: latest.y }, (dir) => this.sendMove(dir));
@@ -199,7 +200,7 @@ export class GameWorld {
     this.engine.setQuality(q);
     if (!map) return;
     loading.value = map.name;
-    await this.engine.loadMap(map, this.content.npcsOn(map.id), this.playerAsset);
+    await this.engine.loadMap(map, this.content.npcsOn(map.id), this.playerAsset, (w) => spawnLabel(this.content.cat, map.id, w.zone, this.content.speciesName(w.species_id)));
     this.refreshSpawns();
     loading.value = null;
   }
