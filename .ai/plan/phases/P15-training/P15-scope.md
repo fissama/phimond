@@ -1,6 +1,30 @@
 # P15 — Level quái theo map và tiến trình luyện pet · Scope S00
 
-Ngày: 2026-12-04. Trạng thái: **ĐÃ BẮT ĐẦU — chờ owner chốt D01–D08** trước khi đụng runtime.
+Ngày: 2026-12-04. Trạng thái: **ĐANG LÀM — S00, S01 xong (2026-12-14); S02–S04 còn lại; chưa đóng.**
+
+## 0. Quyết định đã chốt (2026-12-14)
+
+| ID | Chốt | Nguồn |
+|---|---|---|
+| D01 | Đường cong `need(L)=round(a×L^p)` theo bậc sao: 1★ ≈ A (5.74, 2.2), tăng dần tới thần thú 5★ = B (5.18, 2.4); sao càng cao càng khó lên cấp | Owner |
+| D02 | Mỗi bãi quái cố định **một loài, một cấp**, quái cùng bãi lệch tối đa 2 cấp; cấp nằm trong dải của map. Người chơi farm từng map theo dải cấp của pet | Owner |
+| D03 | Không phạt. Tính **theo từng pet**: lệch ≤1 cấp nhận 100%, mỗi cấp thêm −5%, lệch >20 cấp không có EXP. Pet phụ nhận qua item chia EXP cũng tính theo cấp của chính nó (pet chính lv140 đánh quái lv10 → pet chính 0 EXP, pet phụ lv10 nhận đủ) | Owner |
+| D04 | Trainer dùng đường cong A, nhận EXP gốc của trận, trần 200 | Đề xuất được áp |
+| D05 | Trần cấp pet giữ theo `level_caps` hiện tại | Đề xuất được áp |
+| D06 | Migration `xp_curve` v1: giữ cấp, EXP dư quy đổi theo tỷ lệ | Đề xuất được áp |
+| D07 | Như đề xuất; dải cấp map hiện tại gán theo §0.1, mỗi bãi hiện nhãn "Loài · Lv N" | Owner |
+| D08 | Làm ở S03 dạng thiết kế + data | Đề xuất được áp |
+
+### 0.1 Dải cấp bãi quái hiện có (S01)
+
+- Emerald Forest main woods: bãi 1 `species_0022` Lv1–2; bãi 2 `species_0023` Lv3–4.
+- Emerald Forest deep woods: `species_0074` Lv5–6, `species_0111` Lv7–8, `species_0112` Lv9–10.
+
+### 0.2 S01 — đã làm (commit `ed6e2b43d`, `5de2fa4db`)
+
+- Server: tham số `xp_curve`, `trainer_xp_curve`, `trainer_level_cap`, `xp_level_diff` trong `rules.json`; `SpawnZone.level/spread` và validator bãi (một loài, đúng dải map, lệch ≤2); EXP theo chênh cấp từng pet; migration `xp_curve` v1.
+- Client: thanh EXP trainer/pet theo đường cong server; nhãn bãi quái trên bản đồ.
+- Kiểm chứng: `go vet`, `go test -race ./...` kèm MySQL, vitest 73, vite build, Playwright smoke/ui-gate/battle/gear/pets 26 pass — chạy trên code đã gộp với P03 (HEAD `2c20ce673`).
 Yêu cầu gốc: master spec §P15 (R01–R04, exit gate). Phụ thuộc P12, P02, P19 đã đóng. P14 code xong và chờ đóng cùng P03 (owner 2026-12-04), nên không chặn việc bắt đầu.
 
 ## 1. Mục tiêu phase (nhắc lại)
@@ -122,7 +146,7 @@ Chưa có map để chạy thật. Owner chọn loài quái gác lúc đó (P12 
 
 | Sprint | Nội dung | Chứng minh |
 |---|---|---|
-| **S01** | D01–D04, D06 vào runtime: tham số trong `rules.json`, cấp quái theo pet đầu, hệ số chênh cấp, trainer cap 200, migration EXP | Go test (đường cong, chênh cấp, share + chênh cấp, migration không tụt cấp, không nhân ngoài luật) + MySQL; vitest; e2e |
+| **S01** ✅ xong 2026-12-14 | D01–D04, D06 vào runtime: tham số trong `rules.json`, cấp quái theo pet đầu, hệ số chênh cấp, trainer cap 200, migration EXP | Go test (đường cong, chênh cấp, share + chênh cấp, migration không tụt cấp, không nhân ngoài luật) + MySQL; vitest; e2e |
 | **S02** | Kinh tế và đường phục hồi (R04): vàng/giờ theo cấp so với chi phí thuốc, seal, học skill, dung hợp, ấp; hết tài nguyên hoặc pet gục thì về đâu | Mô phỏng + bảng, review gameplay giữa phase |
 | **S03** | Dải cấp toàn thế giới vào data (50 field + tầng), quái gác/mật thất/đấu trường (D08) | Validator data, mô phỏng tuyến Lv1→199 |
 | **S04** | Đo pacing cuối: e2e từ account sạch tới hai bố mẹ lv20 trong Lv1–10, có/không EXP share; mô phỏng nhiều thế hệ tới 5★; báo cáo review cuối và closure | e2e + báo cáo |
