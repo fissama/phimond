@@ -126,3 +126,32 @@ func TestAppraiseAtHaru(t *testing.T) {
 	}
 	mustRefuse(t, e, c, "pet.appraise", map[string]any{"pet_id": p.ID}, "đã được giám định")
 }
+
+// P03-R04: dung hợp ở Lão Sư Haru; lỗi nói rõ điều kiện thiếu.
+func TestBreedAtHaruExplainsMissingConditions(t *testing.T) {
+	e := engine(t)
+	c := veteran(e, "br", "Lai", 30)
+	h := e.Data.NPCs["pet_master"]
+	c.MapID, c.X, c.Y = h.MapID, h.X, h.Y+1
+	a := e.newPet(c, "species_0111", 30, uniformGrades("B"))
+	b := e.newPet(c, "species_0022", 10, uniformGrades("B"))
+	a.Gender, b.Gender = "female", "female"
+	c.Pets = append(c.Pets, a, b)
+	c.Level = 30
+	args := map[string]any{"parent_a": a.ID, "parent_b": b.ID, "recipe_id": "snail_refinement"}
+	mustRefuse(t, e, c, "breeding.synthesize", args, "Chưa học công thức")
+	c.Recipes = []string{"snail_refinement"}
+	mustRefuse(t, e, c, "breeding.synthesize", map[string]any{"parent_a": b.ID, "parent_b": a.ID, "recipe_id": "snail_refinement"}, "con chính Hoa Loa")
+	mustRefuse(t, e, c, "breeding.synthesize", args, "Lv 20")
+	c.Pets[len(c.Pets)-1].Level = 25
+	mustRefuse(t, e, c, "breeding.synthesize", args, "một đực, một cái")
+	c.Pets[len(c.Pets)-1].Gender = "male"
+	c.Gold = 0
+	mustRefuse(t, e, c, "breeding.synthesize", args, "Thiếu vàng hoặc nguyên liệu")
+	c.Gold, c.Inventory["synthesis_soul"] = 100, 1
+	command(t, e, c, "breeding.synthesize", args)
+	child := c.Pets[len(c.Pets)-1]
+	if child.Generation != 2 || child.SpeciesID != "species_0111" {
+		t.Fatalf("con lai: %+v", child)
+	}
+}

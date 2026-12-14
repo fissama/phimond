@@ -80,6 +80,8 @@ export const Pet = z
     speed: z.number().optional().default(0),
     status_resistance: z.number().optional().default(0),
     parents: list(z.string()),
+    /** Thế hệ (1 = bắt/nhận; con lai = max(bố, mẹ) + 1). */
+    generation: z.number().optional().default(1),
     hp: z.number().optional().default(0),
     mp: z.number().optional().default(0),
     max_hp: z.number().optional().default(0),

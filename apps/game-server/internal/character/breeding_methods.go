@@ -42,7 +42,7 @@ func (e *Engine) breed(c *Character, d Intent) ([]Event, error) {
 	}
 	r, ok := e.Data.Recipes[d.RecipeID]
 	if !ok || !has(c.Recipes, r.ID) {
-		return nil, fmt.Errorf("learn this recipe first")
+		return nil, fmt.Errorf("Chưa học công thức này")
 	}
 	a, err := findPet(c, d.ParentA)
 	if err != nil {
@@ -53,28 +53,28 @@ func (e *Engine) breed(c *Character, d Intent) ([]Event, error) {
 		return nil, err
 	}
 	if a.ID == b.ID {
-		return nil, fmt.Errorf("two distinct parents required")
+		return nil, fmt.Errorf("Cần hai linh thú khác nhau")
 	}
 	if a.SpeciesID != r.ParentA || b.SpeciesID != r.ParentB {
-		return nil, fmt.Errorf("recipe requires ordered main and secondary parents")
+		return nil, fmt.Errorf("Công thức cần con chính %s và con phụ %s", e.Data.Species[r.ParentA].Name, e.Data.Species[r.ParentB].Name)
 	}
 	if a.Level < r.MinLevel || b.Level < r.MinLevel || c.Level < r.MinPlayerLevel {
-		return nil, fmt.Errorf("parents must reach level %d", r.MinLevel)
+		return nil, fmt.Errorf("Cả hai linh thú cần Lv %d, nhân vật cần cấp %d", r.MinLevel, r.MinPlayerLevel)
 	}
 	if r.OppositeGender && a.Gender == b.Gender {
-		return nil, fmt.Errorf("opposite genders required")
+		return nil, fmt.Errorf("Cần một đực, một cái")
 	}
 	if r.SameStar && a.Star != b.Star {
-		return nil, fmt.Errorf("equal stars required")
+		return nil, fmt.Errorf("Hai linh thú cần cùng số sao")
 	}
 	if r.CrossRace && e.Data.Species[a.SpeciesID].Race == e.Data.Species[b.SpeciesID].Race {
-		return nil, fmt.Errorf("different races required")
+		return nil, fmt.Errorf("Hai linh thú cần khác tộc")
 	}
 	if d.Blessing < 0 || d.Blessing > 1 {
-		return nil, fmt.Errorf("invalid blessing")
+		return nil, fmt.Errorf("Lá Chúc Phúc chỉ dùng 0 hoặc 1")
 	}
 	if c.Gold < r.GoldCost || c.Inventory["synthesis_soul"] < r.SoulCost || c.Inventory["blessing_leaf"] < d.Blessing {
-		return nil, fmt.Errorf("insufficient synthesis materials or gold")
+		return nil, fmt.Errorf("Thiếu vàng hoặc nguyên liệu: cần %d vàng, %d Hồn Hợp Thành%s", r.GoldCost, r.SoulCost, map[bool]string{true: ", 1 Lá Chúc Phúc", false: ""}[d.Blessing > 0])
 	}
 	child := e.Inherit(c, a, b, r.Result, d.Blessing)
 	var gearEv []Event
@@ -95,7 +95,7 @@ func (e *Engine) breed(c *Character, d Intent) ([]Event, error) {
 		c.ActivePetID = child.ID
 	}
 	e.progress(c, "pet_breed", child.SpeciesID)
-	return append([]Event{event("pet_breed", fmt.Sprintf("A generation %d %s was born. Both ancestors remain in the lineage archive.", child.Generation, child.Name)), currencyEvent("gold", -r.GoldCost, "breeding", r.ID, c.Gold, fmt.Sprintf("Spent %d gold", r.GoldCost)), event("item_spend", "Synthesis materials consumed")}, gearEv...), nil
+	return append([]Event{event("pet_breed", fmt.Sprintf("%s thế hệ %d ra đời; bố mẹ được lưu trong phả hệ.", child.Name, child.Generation)), currencyEvent("gold", -r.GoldCost, "breeding", r.ID, c.Gold, fmt.Sprintf("Trả %d vàng phí dung hợp", r.GoldCost)), event("item_spend", "Đã dùng nguyên liệu dung hợp")}, gearEv...), nil
 }
 
 // CaptureChance returns the capture success probability for the wild pet at
