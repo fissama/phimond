@@ -18,6 +18,7 @@ import { npcLabel, questHint, questViews, type QuestDef, type QuestView } from '
 import { useSignal } from '@preact/signals';
 import { BagGearActions, Forge, GearCard, PetGear } from './Gear.tsx';
 import { bagGear, gearIconId, gearLabel } from '../game/gear.ts';
+import { childGeneration, lineage, synthChecks, usablePets, type RecipeDef, type SpeciesInfo } from '../game/breeding.ts';
 
 type Rules = { heal_cost?: number; learn_cost?: number; appraisal_cost?: number };
 
@@ -358,6 +359,7 @@ function PetDetail({ world, ch, p, onBack }: { world: GameWorld; ch: Character; 
         </div>
       </div>
       <PetGear world={world} ch={ch} p={p} />
+      <Lineage world={world} ch={ch} p={p} />
       <h3 class="pd-h">Kỹ năng ({p.skills.length}/6)</h3>
       <div class="pd-skills">
         {p.skills.length === 0 && <p class="muted">Chưa học kỹ năng nào; đòn thường luôn dùng được. Học ở Thầy Dạy Kỹ Năng.</p>}
@@ -1091,7 +1093,7 @@ function Settings() {
 }
 
 // ------------------------------------------------------------------ NPC
-const ROLE_ICON: Record<string, string> = { appraise: 'npc_breeding', forge: 'gear_weapon_3', heal: 'npc_healer', shop: 'npc_shop', learn: 'npc_skill', quest: 'npc_quest', teleport: 'npc_teleport', guild: 'npc_guild', arena_info: 'npc_arena' };
+const ROLE_ICON: Record<string, string> = { appraise: 'npc_breeding', breed: 'npc_breeding', forge: 'gear_weapon_3', heal: 'npc_healer', shop: 'npc_shop', learn: 'npc_skill', quest: 'npc_quest', teleport: 'npc_teleport', guild: 'npc_guild', arena_info: 'npc_arena' };
 
 function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: string; world: GameWorld; ch: Character; onTab: (t: string | null) => void }) {
   const n = world.content.cat.npcs[npcId];
@@ -1161,6 +1163,7 @@ function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: str
       {tab === 'shop' && <Shop world={world} ch={ch} npcId={npcId} />}
       {tab === 'forge' && <Forge world={world} ch={ch} />}
       {tab === 'appraise' && <Appraise world={world} ch={ch} cost={rules.appraisal_cost ?? 5} />}
+      {tab === 'breed' && <Breed world={world} ch={ch} />}
       {tab === 'learn' && <Learn world={world} ch={ch} />}
       {tab === 'quest' && <QuestDesk world={world} ch={ch} npcId={npcId} />}
       <div class="row">
@@ -1169,6 +1172,154 @@ function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: str
         </button>
       </div>
     </>
+  );
+}
+
+/** P03-R05: phả hệ — thế hệ, bố mẹ, ông bà (đọc từ chính dữ liệu linh thú, kể cả con đã dung hợp/thả). */
+function Lineage({ world, ch, p }: { world: GameWorld; ch: Character; p: Pet }) {
+  const { parents, grand } = lineage(ch, p);
+  const gen = p.generation ?? 1;
+  const Node = ({ x, role }: { x: Pet | null; role: string }) => (
+    <span class="lin-node">
+      {x ? <PetPortrait species={x.species_id} bust size={32} /> : <i class="lin-empty" />}
+      <span>
+        <small class="muted">{role}</small>
+        <b>{x ? `${viName(x.name)} · Lv ${x.level}` : 'Không rõ'}</b>
+      </span>
+    </span>
+  );
+  void world;
+  return (
+    <>
+      <h3 class="pd-h">Phả hệ · thế hệ {gen}</h3>
+      {parents.length === 0 ? (
+        <p class="muted pd-hint" data-testid="pet-lineage">Thế hệ đầu: bắt ngoài đồng hoặc được tặng, không có bố mẹ.</p>
+      ) : (
+        <div class="lin" data-testid="pet-lineage">
+          <div class="lin-row">
+            <Node x={parents[0] ?? null} role="Con chính" />
+            <Node x={parents[1] ?? null} role="Con phụ" />
+          </div>
+          {grand.some(Boolean) && (
+            <div class="lin-row small">
+              {grand.map((g, i) => (
+                <Node key={i} x={g} role="Ông bà" />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
+/** P03-R04: chuẩn bị dung hợp ở Lão Sư Haru — chọn công thức và bố mẹ, xem từng điều kiện, chi phí, xác nhận tiêu hai linh thú. */
+function Breed({ world, ch }: { world: GameWorld; ch: Character }) {
+  const recipes = world.content.cat.recipes as unknown as Record<string, RecipeDef>;
+  const species = world.content.cat.species as unknown as Record<string, SpeciesInfo>;
+  const known = (ch.recipes ?? []).map((id) => recipes[id]).filter((r): r is RecipeDef => !!r);
+  const [rid, setRid] = useState(known[0]?.id ?? '');
+  const r = known.find((x) => x.id === rid);
+  const pets = usablePets(ch);
+  const [aId, setA] = useState('');
+  const [bId, setB] = useState('');
+  const [bless, setBless] = useState(0);
+  const [confirm, setConfirm] = useState(false);
+  const sp = (id: string) => viName(species[id]?.name ?? id);
+  if (!r)
+    return (
+      <p class="muted" data-testid="breed-panel">
+        Bạn chưa biết công thức dung hợp nào. Công thức học từ vật phẩm công thức (bản sau). Khi biết, đưa hai linh thú đủ điều kiện tới đây.
+      </p>
+    );
+  const candA = pets.filter((p) => p.species_id === r.parent_a);
+  const candB = pets.filter((p) => p.species_id === r.parent_b && p.id !== aId);
+  const a = candA.find((p) => p.id === aId);
+  const b = candB.find((p) => p.id === bId);
+  const checks = synthChecks(r, a, b, ch, species, bless);
+  const ready = checks.every((c) => c.ok);
+  const pick = (list: Pet[], cur: string, set: (v: string) => void, tid: string) => (
+    <select data-testid={tid} value={cur} onChange={(e) => (set((e.target as HTMLSelectElement).value), setConfirm(false))}>
+      <option value="">{list.length ? 'Chọn linh thú…' : 'Không có linh thú phù hợp'}</option>
+      {list.map((p) => (
+        <option key={p.id} value={p.id}>
+          {`${viName(p.name)} · Lv ${p.level} · ${p.gender === 'male' ? 'Đực' : p.gender === 'female' ? 'Cái' : '?'} · ${p.star}★`}
+        </option>
+      ))}
+    </select>
+  );
+  return (
+    <div class="breed" data-testid="breed-panel">
+      <label class="breed-f">
+        Công thức
+        <select data-testid="breed-recipe" value={rid} onChange={(e) => (setRid((e.target as HTMLSelectElement).value), setA(''), setB(''), setConfirm(false))}>
+          {known.map((x) => (
+            <option key={x.id} value={x.id}>{`${sp(x.parent_a)} + ${sp(x.parent_b)} → ${sp(x.result)}`}</option>
+          ))}
+        </select>
+      </label>
+      <div class="breed-pair">
+        <label class="breed-f">
+          Con chính ({sp(r.parent_a)})
+          {pick(candA, aId, setA, 'breed-a')}
+        </label>
+        <label class="breed-f">
+          Con phụ ({sp(r.parent_b)})
+          {pick(candB, bId, setB, 'breed-b')}
+        </label>
+      </div>
+      <div class="breed-result">
+        <PetPortrait species={r.result} bust size={48} />
+        <span>
+          <small class="muted">Kết quả</small>
+          <b>
+            {sp(r.result)} Lv 1{a && b ? ` · thế hệ ${childGeneration(a, b)}` : ''}
+          </b>
+          <small class="muted">Con lai kế thừa một phần chỉ số của bố mẹ, chưa biết kỹ năng.</small>
+        </span>
+      </div>
+      <label class="breed-bless">
+        <input type="checkbox" checked={bless > 0} onChange={(e) => (setBless((e.target as HTMLInputElement).checked ? 1 : 0), setConfirm(false))} /> Thêm 1 Lá Chúc Phúc
+      </label>
+      <ul class="breed-checks" data-testid="breed-checks">
+        {checks.map((c) => (
+          <li key={c.text} class={c.ok ? 'ok' : 'miss'}>
+            {c.ok ? '✓' : '✗'} {c.text}
+          </li>
+        ))}
+      </ul>
+      {confirm && a && b ? (
+        <div class="pd-confirm danger" data-testid="breed-confirm">
+          <p>
+            {r.consume_parents ? (
+              <>
+                <b>{viName(a.name)}</b> và <b>{viName(b.name)}</b> sẽ rời đội và không dùng lại được (vẫn lưu trong phả hệ).
+                {ch.gear.some((g) => g.pet_id === a.id || g.pet_id === b.id) ? ' Trang bị của chúng về túi.' : ''}
+              </>
+            ) : (
+              'Bố mẹ được giữ lại.'
+            )}{' '}
+            Tốn {r.gold_cost} vàng, {r.soul_cost} Hồn Hợp Thành{bless ? ', 1 Lá Chúc Phúc' : ''}.
+          </p>
+          <div class="row">
+            <button class="btn" onClick={() => setConfirm(false)}>
+              Thôi
+            </button>
+            <button
+              class="btn danger"
+              data-testid="breed-ok"
+              onClick={() => void world.intent('breeding.synthesize', { recipe_id: r.id, parent_a: a.id, parent_b: b.id, blessing: bless ? 1 : 0 }).then(() => (setA(''), setB(''), setConfirm(false)))}
+            >
+              Dung hợp
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button class="btn primary" data-testid="breed-go" disabled={!ready} title={ready ? '' : 'Còn điều kiện chưa đủ (dấu ✗)'} onClick={() => setConfirm(true)}>
+          Dung hợp…
+        </button>
+      )}
+    </div>
   );
 }
 

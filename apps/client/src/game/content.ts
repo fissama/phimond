@@ -88,13 +88,14 @@ export const ITEM_DESC: Record<string, string> = {
   capture_seal: 'Dùng trong trận để bắt linh thú hoang. Quái càng yếu máu càng dễ bắt.',
   potion: 'Hồi 120 HP cho linh thú. Dùng được trong và ngoài trận.',
   ether: 'Hồi 30 MP cho linh thú. Dùng được trong và ngoài trận.',
-  synthesis_soul: 'Nguyên liệu tổng hợp thế hệ mới ở Điền Trang (mở ở bản sau).',
-  blessing_leaf: 'Nguyên liệu cường hóa linh thú (mở ở bản sau).',
+  synthesis_soul: 'Nguyên liệu dung hợp linh thú ở Lão Sư Haru (Phòng thú cưng), cần công thức.',
+  blessing_leaf: 'Thêm vào khi dung hợp để con lai kế thừa tốt hơn.',
 };
 
 export const ROLE_LABEL: Record<string, string> = {
   forge: 'Lò rèn',
   appraise: 'Giám định',
+  breed: 'Dung hợp',
   heal: 'Hồi phục',
   shop: 'Cửa hàng',
   learn: 'Học kỹ năng',

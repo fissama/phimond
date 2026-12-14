@@ -1411,3 +1411,21 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
   .pd-skills { grid-template-columns: 1fr; }
   .pets-top { position: static; margin: -4px 0 4px; }
 }
+/* P03 S03 — phả hệ + dung hợp */
+.lin { display: grid; gap: 6px; }
+.lin-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.lin-row.small { grid-template-columns: repeat(4, minmax(0, 1fr)); font-size: 12px; }
+.lin-node { display: grid; grid-template-columns: auto 1fr; gap: 6px; align-items: center; padding: 4px 6px; border-radius: 4px; background: rgba(10, 16, 24, 0.35); border: 1px solid rgba(214, 178, 96, 0.25); min-width: 0; }
+.lin-node > span { display: grid; min-width: 0; }
+.lin-node b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.lin-empty { width: 32px; height: 32px; border: 1px dashed rgba(214, 178, 96, 0.35); border-radius: 3px; }
+.breed { display: grid; gap: 8px; font-size: 13.5px; }
+.breed-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.breed-f { display: grid; gap: 4px; }
+.breed select { font: inherit; min-height: 40px; padding: 4px 6px; background: #0d141c; color: #f4ecd6; border: 1px solid rgba(214, 178, 96, 0.6); border-radius: 3px; min-width: 0; }
+.breed-result { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; padding: 6px; border-radius: 4px; background: rgba(10, 16, 24, 0.45); border: 1px solid rgba(214, 178, 96, 0.4); }
+.breed-result > span { display: grid; }
+.breed-bless { display: flex; align-items: center; gap: 6px; min-height: 40px; }
+.breed-checks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 10px; }
+.breed-checks .ok { color: #8fe3a0; } .breed-checks .miss { color: #ffb0a0; }
+@media (max-width: 720px) { .breed-pair, .breed-checks, .lin-row { grid-template-columns: 1fr; } .lin-row.small { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -13,11 +13,6 @@ type W = {
   };
 };
 const ch = (p: Page) => p.evaluate(() => (window as unknown as W).__phimond.session.character.value);
-const pos = (p: Page) =>
-  p.evaluate(() => {
-    const m = (window as unknown as W).__phimond.world.mover;
-    return { map: m.mapId, x: m.cell.x, y: m.cell.y, settled: m.settled };
-  });
 const act = (p: Page, a: unknown) => p.evaluate((a) => (window as unknown as W).__phimond.world.act(a), a);
 
 async function newPlayer(p: Page): Promise<void> {

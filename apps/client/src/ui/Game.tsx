@@ -30,7 +30,7 @@ export function Game() {
     void w.start();
     const unbindMusic = bindMusic();
     // Móc gỡ lỗi/E2E: chỉ có ở bản dev hoặc khi mở với ?debug.
-    if (import.meta.env.DEV || location.search.includes('debug')) (window as unknown as { __phimond?: unknown }).__phimond = { world: w, session };
+    if (import.meta.env.DEV || location.search.includes('debug')) (window as unknown as { __phimond?: unknown }).__phimond = { world: w, session, overlay };
 
     const held: Direction[] = [];
     const sync = () => w.setHeld(held.at(-1) ?? null);
