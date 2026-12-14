@@ -193,7 +193,7 @@ Bảng tiến độ dự án: [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md).
 | P13 skills | Design đã đóng 2026-10-20 | [P13 closure](phases/P13-skills/P13-closure.md); áp vào runtime từ v1.0.0 |
 | P01 world slice | **Đóng có nợ 2026-11-13** | [P01 closure](phases/P01-world/P01-closure.md); v1.0.0/v1.1.0 đã phát hành; nợ N07–N16 (đo hiệu năng, thiết bị thật, QA) |
 | P19 items | **Đã đóng 2026-11-26** | [P19 closure](phases/P19-items/P19-closure.md); test tự động + đối kháng; owner miễn chơi thử tay; đã lên origin/main 2026-12-02 |
-| P02 PvE | **Đã đóng 2026-11-27** | [P02 closure](phases/P02-pve/P02-closure.md); Phòng thủ, Hòa 50 lượt, thưởng theo cấp + hệ số đàn, 18 FX, icon trạng thái, kiểm sprite 160 loài; owner miễn chơi thử tay/đo iPhone (→ P05/N09); đã lên origin/main 2026-12-02. Luật trận hiện hành + định hướng C1–C6: [combat-overview](../design/combat-overview.md) |
+| P02 PvE | **Đã đóng 2026-11-27** | [P02 closure](phases/P02-pve/P02-closure.md); Phòng thủ, Hòa 50 lượt, thưởng theo cấp + hệ số đàn, 18 FX, icon trạng thái, kiểm sprite 160 loài; owner miễn chơi thử tay/đo iPhone (→ P05/N09); đã lên origin/main 2026-12-02, owner xác nhận đóng 2026-12-14. Luật trận hiện hành + định hướng C1–C6: [combat-overview](../design/combat-overview.md) |
 | P14 equipment | **Code xong 2026-12-02, chờ owner chơi thử** | [P14 design](phases/P14-equipment/P14-design.md) · [handoff](phases/P14-equipment/handoff-20261202.md): 6 ô, rèn ở Thợ Rèn Gorun, cường hoá +10 (tụt từ +6, không vỡ), phân giải, rèn kế thừa, trả đồ qua thư; **chưa push** |
 | Phase kế tiếp | P15 training (sau khi owner duyệt P14) | |
 

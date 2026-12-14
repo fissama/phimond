@@ -1,10 +1,10 @@
 # P02 — PvE auto: một pet đấu ba quái
 
 - **Mở:** 2026-11-18 (owner: "start P02"). **Cập nhật:** 2026-11-22.
-- **Trạng thái:** **ĐÓNG 2026-11-27** — [P02-closure.md](P02-closure.md). Owner miễn chơi thử tay và đo iPhone (chuyển P05/N09). Code chưa push.
+- **Trạng thái:** **ĐÓNG 2026-11-27** — [P02-closure.md](P02-closure.md). Owner miễn chơi thử tay và đo iPhone (chuyển P05/N09). Đã lên `origin/main` 2026-12-02; xác nhận lại 2026-12-14 (không còn việc mở trong phase).
 - **Master spec:** [§6 P02](../../PHIMOND_MASTER_SPEC.md#p02--pve-auto-một-pet-đấu-ba-quái), R01–R08.
 - **Phụ thuộc trước exit:** P01 (đóng có nợ 2026-11-13), P11 (đóng), P13 (đóng), **P19 (chưa đóng)**. P02 không được đóng trước P19.
-- **Về thứ tự code với P19:** code P02 viết trên `main` local đã có sẵn 4 commit P19a–d, nên không chồng sửa; nhưng **push `main` sẽ phát hành cả P19 lẫn P02** (CI tự gắn tag + deploy). Không push khi owner chưa OK.
+- **Về thứ tự code với P19:** code P02 viết trên `main` local đã có sẵn 4 commit P19a–d, nên không chồng sửa; nhưng **push `main` sẽ phát hành cả P19 lẫn P02** (CI tự gắn tag + deploy). Không push khi owner chưa OK. *(Đã push 2026-12-02.)*
 
 ## Tài liệu
 

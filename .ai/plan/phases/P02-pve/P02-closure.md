@@ -1,6 +1,6 @@
 # P02 — Closure (2026-11-27)
 
-**Kết luận: ĐÓNG (đạt ở mức test tự động + duyệt art; owner miễn chơi thử tay và đo iPhone).** Code commit cục bộ, **chưa push/phát hành**.
+**Kết luận: ĐÓNG (đạt ở mức test tự động + duyệt art; owner miễn chơi thử tay và đo iPhone).** Code đã lên `origin/main` 2026-12-02 (owner push sau khi chạy `check.sh` + e2e chromium/webkit/iphone trên Mac; sửa test smoke chập chờn `d2212f3ee`). Owner xác nhận đóng 2026-12-14.
 
 ## Căn cứ
 
@@ -38,4 +38,4 @@ Tóm tắt luật trận hiện hành và quyết định C1–C6 (độ khó qu
 | Trận của Tiên Chưởng ~17 lượt (~35 s ở ×1); số Phòng thủ 50%/10% MP, hệ số đàn 1,0/1,3/1,6, vàng 8 + 2×cấp | P15 cân bằng |
 | E2E `battle.spec.ts` trên WebKit/iPhone | P05 (cùng N11) |
 | Kỹ năng nhắm đồng đội khi đánh một mình (nợ D27) | P07 |
-| Trước push: chạy `sh tools/check.sh` + `npm run e2e` trên máy owner; `main` còn commit `wip(garden)` sẽ ra bản cùng lúc | Owner ra lệnh push |
+| Trước push: chạy `sh tools/check.sh` + `npm run e2e` trên máy owner; `main` còn commit `wip(garden)` sẽ ra bản cùng lúc | **Xong 2026-12-02** — check.sh đạt (cổng art 0 lỗi), e2e smoke sửa chập chờn; push lên origin/main. Tag phát hành `v1.2.0` chưa thấy trên GitHub: kiểm `release-main` riêng (không thuộc P02) |
