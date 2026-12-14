@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
+	"math"
 	"os"
 	"path"
 	"phimond/server/internal/world"
@@ -156,6 +157,10 @@ type SpawnZone struct {
 	Species  []string   `json:"species"`
 	MaxAlive int        `json:"max_alive"`
 	RespawnS int        `json:"respawn_s"`
+	// P15-D02: bãi quái có cấp cố định (một loài, quái trong bãi cấp Level…Level+Spread, Spread ≤ 2).
+	// 0 = bãi cũ chưa gán cấp: cấp quái theo dải map như trước.
+	Level  int `json:"level,omitempty"`
+	Spread int `json:"spread,omitempty"`
 }
 
 type Map struct {
@@ -194,6 +199,39 @@ func (m Map) LevelRange() (int, int) {
 		return m.Level[0], m.Level[1]
 	}
 	return 1, 1
+}
+
+// Zone trả bãi quái theo id (nil nếu không có).
+func (m Map) Zone(id string) *SpawnZone {
+	for i := range m.SpawnZones {
+		if m.SpawnZones[i].ID == id {
+			return &m.SpawnZones[i]
+		}
+	}
+	return nil
+}
+
+// ValidateZones (P15-D02): bãi có cấp phải một loài, cấp nằm trong dải map, chênh trong bãi ≤ 2 cấp, mọi điểm
+// quái của bãi đúng loài đó.
+func (m Map) ValidateZones() error {
+	lo, hi := m.LevelRange()
+	for _, z := range m.SpawnZones {
+		if z.Level == 0 && z.Spread == 0 {
+			continue
+		}
+		if len(z.Species) != 1 {
+			return fmt.Errorf("map %s/%s: bãi có cấp phải đúng một loài", m.ID, z.ID)
+		}
+		if z.Spread < 0 || z.Spread > 2 || z.Level < lo || z.Level+z.Spread > hi {
+			return fmt.Errorf("map %s/%s: cấp %d+%d ngoài dải map %d–%d hoặc chênh > 2", m.ID, z.ID, z.Level, z.Spread, lo, hi)
+		}
+		for _, w := range m.WildSpawns {
+			if w.Zone == z.ID && w.SpeciesID != z.Species[0] {
+				return fmt.Errorf("map %s/%s: điểm %s khác loài của bãi", m.ID, z.ID, w.ID)
+			}
+		}
+	}
+	return nil
 }
 
 // Stable per-map contact positions are shared by the renderer and encounter validation.
@@ -320,7 +358,84 @@ type Rules struct {
 	MailboxSoftCap int `json:"mailbox_soft_cap"`
 	// EffectMaxMS: trần tổng thời gian còn lại của một hiệu ứng chia/nhân EXP (P19c).
 	EffectMaxMS int64 `json:"effect_max_ms"`
+	// P15-D01: EXP lên cấp kế need(L) = round(A × L^P) theo bậc loài: 0–4 = 1★…5★ thường, 5 = 5★ đặc biệt
+	// (4★ đặc biệt dùng bậc của 4★). Rỗng = công thức cũ xp_per_level × L.
+	XPCurve []XPTier `json:"xp_curve"`
+	// TrainerXPCurve: đường cong trainer (P15-D04). Rỗng = như pet bậc 0.
+	TrainerXPCurve *XPTier `json:"trainer_xp_curve,omitempty"`
+	// TrainerLevelCap: cấp trainer tối đa (P15-D05). 0 = cấp tối đa của 5★.
+	TrainerLevelCap int `json:"trainer_level_cap"`
+	// XPLevelDiff (P15-D03): EXP mỗi quái nhân theo chênh cấp quái − pet của từng pet nhận EXP.
+	XPLevelDiff XPLevelDiff `json:"xp_level_diff"`
 	Evidence
+}
+
+// XPTier: tham số đường cong EXP một bậc.
+type XPTier struct {
+	A float64 `json:"a"`
+	P float64 `json:"p"`
+}
+
+// XPLevelDiff: chênh |cấp quái − cấp pet| ≤ FullWithin → 100%; mỗi cấp xa hơn trừ StepPct%; quá ZeroBeyond → 0.
+// Tất cả 0 = không áp (100%).
+type XPLevelDiff struct {
+	FullWithin int `json:"full_within"`
+	StepPct    int `json:"step_pct"`
+	ZeroBeyond int `json:"zero_beyond"`
+}
+
+// XPTierOf: bậc đường cong EXP của một loài (P15-D01).
+func XPTierOf(star int, class string) int {
+	t := max(0, min(4, star-1))
+	if class == "special" && star >= 5 {
+		t = 5
+	}
+	return t
+}
+
+// XPNeed: EXP cần để lên từ cấp L ở bậc tier.
+func (r Rules) XPNeed(tier, level int) int {
+	if len(r.XPCurve) == 0 {
+		return max(1, level*r.XPPerLevel)
+	}
+	t := r.XPCurve[max(0, min(len(r.XPCurve)-1, tier))]
+	return xpNeed(t, level)
+}
+
+// TrainerXPNeed: EXP cần để trainer lên từ cấp L.
+func (r Rules) TrainerXPNeed(level int) int {
+	if r.TrainerXPCurve != nil {
+		return xpNeed(*r.TrainerXPCurve, level)
+	}
+	return r.XPNeed(0, level)
+}
+
+// TrainerCap: cấp trainer tối đa.
+func (r Rules) TrainerCap() int {
+	if r.TrainerLevelCap > 0 {
+		return r.TrainerLevelCap
+	}
+	return r.LevelCap(5)
+}
+
+func xpNeed(t XPTier, level int) int {
+	return max(1, int(math.Round(t.A*math.Pow(float64(max(1, level)), t.P))))
+}
+
+// XPDiffPct: phần trăm EXP theo chênh cấp d = cấp quái − cấp pet (P15-D03).
+func (r Rules) XPDiffPct(d int) int {
+	c := r.XPLevelDiff
+	if c.FullWithin == 0 && c.StepPct == 0 && c.ZeroBeyond == 0 {
+		return 100
+	}
+	ad := max(d, -d)
+	if ad <= c.FullWithin {
+		return 100
+	}
+	if ad > c.ZeroBeyond {
+		return 0
+	}
+	return max(0, 100-c.StepPct*(ad-c.FullWithin))
 }
 
 // LevelCap trả cấp tối đa của một loài theo Sao.
@@ -545,6 +660,17 @@ func (c *Catalog) validateEffects() error {
 	if r.CaptureCap <= 0 || r.CaptureCap > 1 {
 		return fmt.Errorf("invalid balance ranges")
 	}
+	if n := len(r.XPCurve); n != 0 && n != 6 {
+		return fmt.Errorf("rules.xp_curve cần đúng 6 bậc (1★…5★ thường, 5★ đặc biệt), có %d", n)
+	}
+	for i, t := range r.XPCurve {
+		if t.A <= 0 || t.P < 1 || t.P > 4 {
+			return fmt.Errorf("rules.xp_curve[%d] không hợp lệ: a=%v p=%v", i, t.A, t.P)
+		}
+	}
+	if d := r.XPLevelDiff; d.FullWithin < 0 || d.StepPct < 0 || d.ZeroBeyond < d.FullWithin {
+		return fmt.Errorf("rules.xp_level_diff không hợp lệ")
+	}
 	for i := 1; i < len(r.LevelCaps); i++ {
 		if r.LevelCaps[i] < r.LevelCaps[i-1] {
 			return fmt.Errorf("level_caps must not decrease")
@@ -621,6 +747,9 @@ func (c *Catalog) validateMap(id string, m Map) error {
 	g := m.grid
 	if id != m.ID || g == nil {
 		return fmt.Errorf("invalid map %s", id)
+	}
+	if err := m.ValidateZones(); err != nil {
+		return err
 	}
 	if !g.Walkable(m.SpawnDefault.X, m.SpawnDefault.Y) {
 		return fmt.Errorf("map %s: spawn_default bị chặn", id)

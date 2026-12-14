@@ -190,7 +190,7 @@ func (e *Engine) encounter(c *Character, spawnID string) ([]Event, error) {
 		if c.SpawnHidden[s.ID] > e.nowMS() {
 			return nil, errBeastHidden
 		}
-		ev, err := e.startBattle(c, false, s.SpeciesID)
+		ev, err := e.startBattleIn(c, false, s.Zone, s.SpeciesID)
 		if err == nil {
 			c.Battle.SpawnID = s.ID
 		}

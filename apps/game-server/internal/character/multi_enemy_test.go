@@ -104,6 +104,10 @@ func mustJSON(v any) []byte { b, _ := json.Marshal(v); return b }
 func TestChosenTargetDownBeforeTurnRetargets(t *testing.T) {
 	e := engine(t)
 	e.Data.Rules.EncounterWeights = []int{0, 0, 1}
+	// pool: cố định loài quái để kịch bản phản đòn không phụ thuộc bãi quái của map (P15 đổi bãi).
+	m := e.Data.Maps["emerald_forest_main_woods"]
+	m.Spawns = []string{"species_0022"}
+	e.Data.Maps["emerald_forest_main_woods"] = m
 	c := veteran(e, "t", "Test", 1)
 	command(t, e, c, "world.encounter", nil)
 	b := c.Battle

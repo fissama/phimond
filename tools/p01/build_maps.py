@@ -203,9 +203,12 @@ def forest_main():
             {"id": "bia_skill", "x": 12, "y": 9, "face": "up"},
             {"id": "bia_shop", "x": 15, "y": 3, "face": "down"},
         ],
+        # P15-D02/D07: mỗi bãi một loài, một cấp (quái trong bãi chênh ≤ 1 cấp), cấp tăng dần theo hướng đi vào rừng.
         "spawn_zones": [
-            {"id": "z1", "rect": [19, 3, 12, 7], "species": ["species_0111", "species_0022", "species_0023", "species_0112"],
-             "max_alive": 4, "respawn_s": 25},
+            {"id": "z1", "rect": [19, 3, 6, 7], "species": ["species_0022"], "level": 1, "spread": 1,
+             "max_alive": 2, "respawn_s": 25},
+            {"id": "z2", "rect": [25, 3, 6, 7], "species": ["species_0023"], "level": 3, "spread": 1,
+             "max_alive": 2, "respawn_s": 25},
         ],
         "backdrop": "forest-wall-far",
     }
@@ -248,9 +251,10 @@ def forest_deep():
             {"id": "sau_free", "x": 4, "y": 9, "face": "up"},
         ],
         "spawn_zones": [
-            {"id": "z1", "rect": [8, 3, 9, 7], "species": ["species_0023", "species_0112", "species_0074"], "max_alive": 3, "respawn_s": 30},
-            {"id": "z2", "rect": [19, 3, 8, 7], "species": ["species_0074", "species_0112", "species_0022"], "max_alive": 3, "respawn_s": 30},
-            {"id": "z3", "rect": [28, 3, 7, 7], "species": ["species_0111", "species_0023"], "max_alive": 2, "respawn_s": 30},
+            # P15-D02/D07: Lam Lang ở bãi đầu cho nhiệm vụ "wolf_hunt"; bãi sau cấp cao hơn.
+            {"id": "z1", "rect": [8, 3, 9, 7], "species": ["species_0074"], "level": 5, "spread": 1, "max_alive": 3, "respawn_s": 30},
+            {"id": "z2", "rect": [19, 3, 8, 7], "species": ["species_0111"], "level": 7, "spread": 1, "max_alive": 3, "respawn_s": 30},
+            {"id": "z3", "rect": [28, 3, 7, 7], "species": ["species_0112"], "level": 9, "spread": 1, "max_alive": 2, "respawn_s": 30},
         ],
         "backdrop": "forest-wall-far",
     }

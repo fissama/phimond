@@ -6,6 +6,42 @@
  "capture_status_bonus": 0.12,
  "capture_cap": 0.95,
  "xp_per_level": 25,
+ "xp_curve": [
+  {
+   "a": 5.74,
+   "p": 2.2
+  },
+  {
+   "a": 5.628,
+   "p": 2.24
+  },
+  {
+   "a": 5.516,
+   "p": 2.28
+  },
+  {
+   "a": 5.404,
+   "p": 2.32
+  },
+  {
+   "a": 5.292,
+   "p": 2.36
+  },
+  {
+   "a": 5.18,
+   "p": 2.4
+  }
+ ],
+ "trainer_xp_curve": {
+  "a": 5.74,
+  "p": 2.2
+ },
+ "trainer_level_cap": 200,
+ "xp_level_diff": {
+  "full_within": 1,
+  "step_pct": 5,
+  "zero_beyond": 20
+ },
  "battle_xp": 20,
  "battle_gold": 12,
  "battle_gold_base": 8,

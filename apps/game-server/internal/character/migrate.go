@@ -28,6 +28,9 @@ func (e *Engine) MigrateLegacy(c *Character) bool {
 			changed = true
 		}
 	}
+	if e.migrateXPCurve(c) {
+		changed = true
+	}
 	// P14: phần cộng trang bị trên pet là dữ liệu suy ra; tính lại theo catalog hiện hành khi nạp (sau phần trận:
 	// đổi số trang bị không hủy trận đang dở — ảnh chụp đơn vị trong trận giữ số lúc vào trận).
 	if len(c.Gear) > 0 || e.anyGearBonus(c) {
@@ -97,4 +100,30 @@ func (e *Engine) migratePet(p *pet.Pet) bool {
 		p.MP = int(ratioMP * float64(p.MaxMP))
 	}
 	return changed
+}
+
+// XPCurveVersion: phiên bản đường cong EXP hiện hành (P15-D01). Tăng khi đổi tham số xp_curve theo cách cần quy đổi.
+const XPCurveVersion = 1
+
+// migrateXPCurve (P15-D06): nhân vật lưu theo công thức cũ (25 × cấp) giữ nguyên cấp; EXP dư trong cấp quy đổi
+// theo tỉ lệ sang đường cong mới (không ai tụt cấp, không ai được lên cấp nhờ quy đổi). Idempotent nhờ XPCurve.
+func (e *Engine) migrateXPCurve(c *Character) bool {
+	r := e.Data.Rules
+	if len(r.XPCurve) == 0 || c.XPCurve >= XPCurveVersion {
+		return false
+	}
+	old := func(level int) int { return max(1, level*r.XPPerLevel) }
+	conv := func(xp, level, newNeed int) int {
+		if xp <= 0 {
+			return 0
+		}
+		f := min(1, float64(xp)/float64(old(level)))
+		return min(newNeed-1, int(f*float64(newNeed)))
+	}
+	c.XP = conv(c.XP, c.Level, r.TrainerXPNeed(c.Level))
+	for _, p := range c.Pets {
+		p.XP = conv(p.XP, p.Level, r.XPNeed(e.xpTier(p), p.Level))
+	}
+	c.XPCurve = XPCurveVersion
+	return true
 }

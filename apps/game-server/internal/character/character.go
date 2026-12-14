@@ -79,6 +79,8 @@ type Character struct {
 	Draft       bool                   `json:"draft,omitempty"`
 	Level       int                    `json:"level"`
 	XP          int                    `json:"xp"`
+	// XPCurve: phiên bản đường cong EXP mà XP dư trong cấp đang theo (P15-D06). 0 = công thức cũ 25 × cấp.
+	XPCurve int `json:"xp_curve,omitempty"`
 	Gold        int                    `json:"gold"`
 	Crystals    int                    `json:"crystals"`
 	MapID       string                 `json:"map_id"`

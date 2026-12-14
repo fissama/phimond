@@ -239,17 +239,21 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 			dropPct := e.boostPct(c, EffectDropBoost, b.StartedMS)
 			// P19c: nhân EXP áp cho mọi pet nhận EXP; chia EXP: 2 pet dự bị nhận 100% (D33), trainer và vàng không nhân.
 			share, mult, fx := e.battleExpBonus(c, b.StartedMS)
-			e.petXP(p, xp*mult)
+			// P15-D03: mỗi pet nhận EXP theo chênh cấp giữa quái và CHÍNH pet đó (lệch quá xa → 0), nên pet chính cấp
+			// cao kéo pet phụ cấp thấp qua EXP share thì pet phụ hưởng đủ còn pet chính có thể không có EXP.
+			// Trainer nhận EXP gốc (không chênh cấp, không nhân).
+			leadXP := e.battleXPFor(foes, p.Level) * mult
+			e.petXP(p, leadXP)
 			if share && xp > 0 {
 				for _, id := range c.EffectiveParty() {
 					if q, err := findPet(c, id); err == nil && q.ID != p.ID {
-						e.petXP(q, xp*mult)
+						e.petXP(q, e.battleXPFor(foes, q.Level)*mult)
 					}
 				}
 			}
 			e.trainerXP(c, xp)
 			c.Gold += gold
-			msg := fmt.Sprintf("Earned %d gold and %d experience", gold, xp*mult)
+			msg := fmt.Sprintf("Earned %d gold and %d experience", gold, leadXP)
 			if share {
 				msg += " (shared)"
 			}
@@ -348,6 +352,25 @@ func (e *Engine) battleReward(foes []*battle.Unit) (int, int) {
 	}
 	f := r.PackReward[n-1] / float64(n)
 	return int(math.Round(float64(xp) * f)), int(math.Round(float64(gold) * f))
+}
+
+// battleXPFor: EXP trận cho một pet ở cấp level — như battleReward nhưng mỗi quái nhân hệ số chênh cấp
+// rules.XPDiffPct(cấp quái − cấp pet) (P15-D03).
+func (e *Engine) battleXPFor(foes []*battle.Unit, level int) int {
+	r := e.Data.Rules
+	xp := 0.0
+	for _, u := range foes {
+		if u.HP > 0 {
+			continue
+		}
+		lv := max(1, u.Pet.Level)
+		xp += float64(r.BattleXP*lv) * float64(r.XPDiffPct(lv-level)) / 100
+	}
+	n := len(foes)
+	if n > 0 && n <= len(r.PackReward) && r.PackReward[n-1] > 0 {
+		xp *= r.PackReward[n-1] / float64(n)
+	}
+	return int(math.Round(xp))
 }
 
 // autoTurn hành động theo chính sách tự động: kỹ năng phù hợp nhất, không có thì đòn thường vào địch yếu máu nhất.

@@ -64,16 +64,31 @@
    "rect": [
     19,
     3,
-    12,
+    6,
     7
    ],
    "species": [
-    "species_0111",
-    "species_0022",
-    "species_0023",
-    "species_0112"
+    "species_0022"
    ],
-   "max_alive": 4,
+   "level": 1,
+   "spread": 1,
+   "max_alive": 2,
+   "respawn_s": 25
+  },
+  {
+   "id": "z2",
+   "rect": [
+    25,
+    3,
+    6,
+    7
+   ],
+   "species": [
+    "species_0023"
+   ],
+   "level": 3,
+   "spread": 1,
+   "max_alive": 2,
    "respawn_s": 25
   }
  ],
@@ -81,32 +96,32 @@
   {
    "id": "emerald_forest_main_woods:z1:0",
    "zone": "z1",
-   "species_id": "species_0111",
-   "x": 21,
-   "y": 9,
+   "species_id": "species_0022",
+   "x": 22,
+   "y": 7,
    "respawn_s": 25
   },
   {
    "id": "emerald_forest_main_woods:z1:1",
    "zone": "z1",
    "species_id": "species_0022",
-   "x": 26,
-   "y": 3,
+   "x": 20,
+   "y": 4,
    "respawn_s": 25
   },
   {
-   "id": "emerald_forest_main_woods:z1:2",
-   "zone": "z1",
+   "id": "emerald_forest_main_woods:z2:0",
+   "zone": "z2",
    "species_id": "species_0023",
-   "x": 19,
-   "y": 3,
+   "x": 25,
+   "y": 9,
    "respawn_s": 25
   },
   {
-   "id": "emerald_forest_main_woods:z1:3",
-   "zone": "z1",
-   "species_id": "species_0112",
-   "x": 25,
+   "id": "emerald_forest_main_woods:z2:1",
+   "zone": "z2",
+   "species_id": "species_0023",
+   "x": 28,
    "y": 8,
    "respawn_s": 25
   }

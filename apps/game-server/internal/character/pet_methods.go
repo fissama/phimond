@@ -1,6 +1,7 @@
 package character
 
 import (
+	"phimond/server/internal/content"
 	"phimond/server/internal/pet"
 )
 
@@ -26,6 +27,12 @@ func (e *Engine) newPet(c *Character, species string, level int, grades map[stri
 	return p
 }
 
+// xpTier: bậc đường cong EXP của pet theo Sao và loại loài (P15-D01).
+func (e *Engine) xpTier(p *pet.Pet) int {
+	s := e.Data.Species[p.SpeciesID]
+	return content.XPTierOf(s.Star, s.Class)
+}
+
 // petXP cộng XP trận cho pet và lên cấp theo luật catalog, tới cấp tối đa của Sao. Lên cấp không hồi HP/MP
 // (P11 §5): máu hiện tại giữ nguyên rồi bị chặn theo mức tối đa mới.
 func (e *Engine) petXP(p *pet.Pet, xp int) {
@@ -35,8 +42,9 @@ func (e *Engine) petXP(p *pet.Pet, xp int) {
 	}
 	p.XP += xp
 	level := p.Level
-	for p.Level < cap && p.XP >= p.Level*e.Data.Rules.XPPerLevel {
-		p.XP -= p.Level * e.Data.Rules.XPPerLevel
+	tier := e.xpTier(p)
+	for p.Level < cap && p.XP >= e.Data.Rules.XPNeed(tier, p.Level) {
+		p.XP -= e.Data.Rules.XPNeed(tier, p.Level)
 		p.Level++
 	}
 	if p.Level >= cap {

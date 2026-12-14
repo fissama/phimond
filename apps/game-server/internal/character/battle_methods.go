@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"phimond/server/internal/battle"
+	"phimond/server/internal/content"
 	"phimond/server/internal/pet"
 )
 
@@ -20,6 +21,11 @@ const arenaSpecies = "species_0074"
 // startBattle rolls a wild pet (or a fixed arena opponent) and returns the
 // first battle events. Moved verbatim from internal/game/battle.go.
 func (e *Engine) startBattle(c *Character, arena bool, contactSpecies ...string) ([]Event, error) {
+	return e.startBattleIn(c, arena, "", contactSpecies...)
+}
+
+// startBattleIn: như startBattle, contactZone là bãi quái của điểm vừa chạm ("" = gặp ngẫu nhiên kiểu cũ).
+func (e *Engine) startBattleIn(c *Character, arena bool, contactZone string, contactSpecies ...string) ([]Event, error) {
 	p, err := findPet(c, c.ActivePetID)
 	if err != nil {
 		return nil, err
@@ -38,8 +44,13 @@ func (e *Engine) startBattle(c *Character, arena bool, contactSpecies ...string)
 		if len(contactSpecies) > 0 {
 			species = contactSpecies[0]
 		}
-		lo, hi := e.Data.Maps[c.MapID].LevelRange()
+		m := e.Data.Maps[c.MapID]
+		lo, hi := m.LevelRange()
 		level = max(lo, min(hi, c.Level+1-c.RNG.Int(3)))
+		// P15-D02: bãi quái có cấp cố định → quái cấp Level…Level+Spread, không bám trainer hay pet.
+		if z := e.zoneOf(c, contactZone); z != nil && z.Level > 0 {
+			level = z.Level + c.RNG.Int(z.Spread+1)
+		}
 	}
 	// Encounter hoang dã: 1 pet của người chơi đấu 1–3 quái CÙNG LOÀI (trọng số trong rules.encounter_weights, mặc
 	// định 40% hai quái / 60% ba quái); đấu trường luôn 1 đối thủ.
@@ -125,3 +136,11 @@ func firstAlive(us []*battle.Unit) *battle.Unit {
 }
 
 func anyAlive(us []*battle.Unit) bool { return firstAlive(us) != nil }
+
+// zoneOf: bãi quái theo id trên map hiện tại.
+func (e *Engine) zoneOf(c *Character, id string) *content.SpawnZone {
+	if id == "" {
+		return nil
+	}
+	return e.Data.Maps[c.MapID].Zone(id)
+}

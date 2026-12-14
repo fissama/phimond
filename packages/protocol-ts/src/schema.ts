@@ -263,6 +263,11 @@ export const Pillar = z
 export type Pillar = z.infer<typeof Pillar>;
 export const Pedestal = z.object({ index: z.number(), x: z.number(), y: z.number(), starter: z.string(), species: z.string() }).passthrough();
 export type Pedestal = z.infer<typeof Pedestal>;
+/** P15-D02: bãi quái — một loài, cấp cố định level…level+spread (0 = bãi cũ chưa gán cấp). */
+export const SpawnZone = z
+  .object({ id: z.string(), species: list(z.string()), level: z.number().optional().default(0), spread: z.number().optional().default(0) })
+  .passthrough();
+export type SpawnZone = z.infer<typeof SpawnZone>;
 export const MapDef = z
   .object({
     id: z.string(),
@@ -277,6 +282,7 @@ export const MapDef = z
     portals: list(Portal),
     pillar: Pillar.nullable().optional().default(null),
     pedestals: list(Pedestal),
+    spawn_zones: list(SpawnZone),
     wild_spawns: list(WildSpawn),
     spawns: list(z.string()),
     walk: z.string().optional().default(''),
@@ -422,6 +428,17 @@ export const Catalog = z
     garden: GardenCatalog.optional(),
     /** P14: trang bị pet; thiếu = server chưa mở trang bị. */
     gear: GearCatalog.optional(),
+    /** Luật chung (data/balance/rules.json). Client chỉ đọc phần EXP (P15) để hiển thị thanh EXP đúng server. */
+    rules: z
+      .object({
+        xp_per_level: z.number().optional().default(25),
+        xp_curve: list(z.object({ a: z.number(), p: z.number() })),
+        trainer_xp_curve: z.object({ a: z.number(), p: z.number() }).nullable().optional().default(null),
+        trainer_level_cap: z.number().optional().default(0),
+        level_caps: list(z.number()),
+      })
+      .passthrough()
+      .optional(),
   })
   .passthrough();
 export type Catalog = z.infer<typeof Catalog>;

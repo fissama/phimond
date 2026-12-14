@@ -42,9 +42,16 @@ func (e *Engine) progress(c *Character, kind, target string) {
 // trainerXP credits the trainer level, applying level-ups against the
 // catalog rules. Moved verbatim from internal/game/service.go.
 func (e *Engine) trainerXP(c *Character, xp int) {
+	r := e.Data.Rules
+	if c.Level >= r.TrainerCap() {
+		return
+	}
 	c.XP += xp
-	for c.Level < e.Data.Rules.LevelCap(5) && c.XP >= c.Level*e.Data.Rules.XPPerLevel {
-		c.XP -= c.Level * e.Data.Rules.XPPerLevel
+	for c.Level < r.TrainerCap() && c.XP >= r.TrainerXPNeed(c.Level) {
+		c.XP -= r.TrainerXPNeed(c.Level)
 		c.Level++
+	}
+	if c.Level >= r.TrainerCap() {
+		c.XP = 0
 	}
 }

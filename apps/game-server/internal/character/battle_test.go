@@ -265,7 +265,10 @@ func TestBasicAttackWinsAndRewards(t *testing.T) {
 	command(t, e, c, "world.encounter", nil)
 	c.Battle.Units[1].HP = 1
 	gold := c.Gold
-	command(t, e, c, "battle.action", map[string]any{"battle_id": c.Battle.ID, "turn": 1, "choice": "attack"})
+	// Đòn thường có thể hụt (phụ thuộc loài quái và RNG): đánh tới khi hết trận, tối đa vài lượt.
+	for i := 0; i < 6 && c.Battle != nil; i++ {
+		command(t, e, c, "battle.action", map[string]any{"battle_id": c.Battle.ID, "turn": c.Battle.Turn, "choice": "attack"})
+	}
 	if c.Battle != nil || len(c.History) != 1 || c.History[0].Result != "win" || c.Gold <= gold {
 		t.Fatalf("thắng + thưởng: battle=%v history=%d", c.Battle != nil, len(c.History))
 	}

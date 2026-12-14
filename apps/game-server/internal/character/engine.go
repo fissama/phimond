@@ -23,6 +23,9 @@ const StartMap = "summoning_hall_main_hall"
 func (e *Engine) NewCharacter(id, name string, seed uint64) *Character {
 	m := e.Data.Maps[StartMap]
 	c := &Character{ID: id, Name: name, Level: 1, Gold: 100, MapID: StartMap, X: m.SpawnDefault.X, Y: m.SpawnDefault.Y, Inventory: map[string]int{"capture_seal": 10, "potion": 5, "ether": 3, "synthesis_soul": 2}, Quests: map[string]*QuestState{}, Recipes: []string{}, Pets: []*pet.Pet{}, RNG: RNG{seed}, Visited: []string{StartMap}}
+	if len(e.Data.Rules.XPCurve) > 0 {
+		c.XPCurve = XPCurveVersion
+	}
 	return c
 }
 

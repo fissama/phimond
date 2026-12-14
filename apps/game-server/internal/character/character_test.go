@@ -15,6 +15,8 @@ func engine(t *testing.T) *Engine {
 		t.Fatal(err)
 	}
 	c.Rules.EncounterWeights = []int{1} // test cũ giả định encounter 1v1; nhiều quái có test riêng
+	// Test cũ giả định EXP không phụ thuộc chênh cấp; luật P15-D03 có test riêng (p15_test.go).
+	c.Rules.XPLevelDiff = content.XPLevelDiff{}
 	return NewEngine(c)
 }
 func command(t *testing.T, e *Engine, c *Character, op string, d map[string]any) []Event {
@@ -75,7 +77,7 @@ func TestStatFormulaAndGrades(t *testing.T) {
 	// Lên cấp không hồi máu.
 	q := e.newPet(c, "species_0071", 10, uniformGrades("B"))
 	q.HP = 5
-	e.petXP(q, q.Level*e.Data.Rules.XPPerLevel)
+	e.petXP(q, e.Data.Rules.XPNeed(e.xpTier(q), q.Level))
 	if q.Level != 11 || q.HP != 5 {
 		t.Fatalf("level=%d hp=%d (không hồi khi lên cấp)", q.Level, q.HP)
 	}
