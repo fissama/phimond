@@ -1320,18 +1320,28 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
 .gear-slot { border-radius: 0 !important; background: none !important; }
 
 /* --- P03-UK: thanh thứ tự lượt trong trận --- */
-.battle .torder { position: absolute; left: 50%; top: calc(58px + var(--safe-t)); transform: translateX(-50%); z-index: 110; display: flex; align-items: center; gap: 6px; padding: 0 4px; pointer-events: auto; }
-.to-unit { position: relative; width: 40px; height: 40px; display: grid; place-items: center; flex: none; }
-.to-unit .portrait { border-radius: 50%; border: 0 !important; }
-.to-unit.enemy { filter: drop-shadow(0 0 3px rgba(255, 80, 60, 0.9)); }
-.to-unit.player { filter: drop-shadow(0 0 3px rgba(120, 220, 255, 0.9)); }
-.to-unit i { position: absolute; right: -4px; bottom: -4px; min-width: 16px; height: 16px; display: grid; place-items: center; font-style: normal; font-size: 10.5px; font-weight: 800; line-height: 1; color: #2a1d08; background: linear-gradient(#ffe7a8, #d6a94a); border: 1px solid #6b4a12; border-radius: 3px; }
-.to-unit.enemy i { color: #fff; background: linear-gradient(#e0574a, #9e2b25); border-color: #4a1210; }
-.to-unit + .to-unit::before { content: '›'; position: absolute; left: -9px; top: 50%; transform: translateY(-55%); color: #ffe7a8; font-weight: 900; font-size: 14px; text-shadow: 0 1px 1px #000; }
-@media (max-width: 520px) {
-  .battle .torder { left: auto; right: 8px; transform: none; top: calc(50px + var(--safe-t)); gap: 4px; }
-  .to-unit { width: 34px; height: 34px; }
+/* HDP — thanh thứ tự kiểu Octopath: dải tối mờ dần sang phải, viền mảnh sáng trên/dưới, chân dung trong khung vuông
+   tối; phe mình viền xanh nhạt, quái viền đỏ son; con đang ra tay to hơn, viền vàng, có mũi chỉ; đã hành động thì mờ. */
+.battle .torder { position: absolute; left: calc(10px + var(--safe-l)); top: calc(12px + var(--safe-t)); z-index: 110; display: flex; align-items: center; gap: 5px; padding: 5px 44px 5px 10px; pointer-events: auto;
+  background: linear-gradient(90deg, rgba(6, 8, 14, 0.78) 0%, rgba(6, 8, 14, 0.6) 65%, rgba(6, 8, 14, 0) 100%);
+  border-top: 1px solid rgba(255, 238, 200, 0.28); border-bottom: 1px solid rgba(255, 238, 200, 0.28);
+  border-image: linear-gradient(90deg, rgba(255, 238, 200, 0.45), rgba(255, 238, 200, 0)) 1; }
+.to-cap { font-family: 'Phimond Title', serif; font-weight: 700; font-size: 12px; letter-spacing: 0.06em; color: #efe3c4; text-shadow: 0 1px 2px #000; margin-right: 4px; white-space: nowrap; }
+.to-unit { position: relative; width: 34px; height: 34px; display: grid; place-items: center; flex: none; overflow: visible;
+  background: linear-gradient(#232836, #0d1018); border: 1px solid #8fc9e6; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+  transition: width 0.18s, height 0.18s, opacity 0.25s, filter 0.25s, transform 0.18s; }
+.to-unit .portrait { border-radius: 0 !important; border: 0 !important; background-color: transparent !important; box-shadow: none !important; }
+.to-unit.enemy { border-color: #e06a58; }
+.to-unit.cur { width: 46px; height: 46px; border: 2px solid #f2cf72; transform: translateY(-2px); box-shadow: 0 0 10px rgba(242, 207, 114, 0.55), inset 0 0 0 1px rgba(0, 0, 0, 0.6); }
+.to-unit.cur::after { content: ''; position: absolute; left: 50%; top: -8px; transform: translateX(-50%); border: 5px solid transparent; border-top-color: #f2cf72; filter: drop-shadow(0 1px 1px #000); }
+.to-unit.done { opacity: 0.42; filter: grayscale(0.85); }
+@media (max-width: 520px), (max-height: 460px) {
+  .battle .torder { top: calc(6px + var(--safe-t)); gap: 4px; padding-right: 28px; }
+  .to-unit { width: 28px; height: 28px; }
+  .to-unit.cur { width: 38px; height: 38px; }
+  .to-cap { font-size: 11px; }
 }
+@media (prefers-reduced-motion: reduce) { .to-unit { transition: none; } }
 
 /* --- P15: nhãn bãi quái trên bản đồ ("Loài · Lv N") --- */
 .label-spawn { font-size: 11.5px; font-weight: 700; color: #ffd0c4; white-space: nowrap; pointer-events: none; padding: 1px 6px; background: rgba(40, 8, 6, 0.55); border: 1px solid rgba(255, 120, 100, 0.45); border-radius: 2px; text-shadow: 0 1px 1px #000; }

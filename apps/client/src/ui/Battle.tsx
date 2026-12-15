@@ -5,7 +5,7 @@ import { eventText, viName } from '../game/content.ts';
 import { session } from '../state/app.ts';
 import { PetAnimated, PetPortrait } from './PetArt.tsx';
 import { petArt, petAtlas } from '../render/assets.ts';
-import { FrameBar, MiniBar } from './Hud.tsx';
+import { MiniBar } from './Hud.tsx';
 import { battleResultOpen, pushLog } from '../state/ui.ts';
 import { damageGlyphs, iconFor, uiUrl } from './skin.ts';
 import { sfx } from './sound.ts';
@@ -104,6 +104,14 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
   const live = ch.battle;
   if (live) last.current = live;
   const view = live ?? finished?.battle ?? null;
+  // HDP: thanh thứ tự kiểu Octopath. Server gửi thứ tự của vòng SẮP TỚI; khi đang phát một vòng thì giữ thứ tự của
+  // chính vòng đó (bản đang hiện trước khi gói tới), đánh dấu con đang ra tay và các con đã hành động.
+  const shownOrder = useRef<string[]>([]);
+  const [roundOrder, setRoundOrder] = useState<string[] | null>(null);
+  // Các con đã ra tay trong vòng đang phát, theo thứ tự; con cuối là con đang ra tay.
+  const [turnLog, setTurnLog] = useState<string[]>([]);
+  const turnActor = turnLog[turnLog.length - 1] ?? null;
+  if (!playing && view?.order?.length) shownOrder.current = view.order;
 
   useEffect(
     () =>
@@ -112,6 +120,14 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
         if (!battle || b.events.length === 0) return;
         const unitName = (id?: string) => labelOf(battle.units, id);
         const evs = b.events as BattleEvent[];
+        // Thứ tự của chính vòng đang phát lấy từ các sự kiện ra tay trong gói (một gói = một vòng); con chưa ra tay
+        // (bị khống chế, gục giữa vòng) xếp sau theo thứ tự đang hiện.
+        const ACT = new Set(['skill_cast', 'miss', 'action_blocked', 'defend']);
+        const ro: string[] = [];
+        for (const e of evs) if (e.actor_id && ACT.has(e.type) && !ro.includes(e.actor_id)) ro.push(e.actor_id);
+        for (const id of shownOrder.current) if (!ro.includes(id)) ro.push(id);
+        setRoundOrder(ro.length > 1 ? ro : null);
+        setTurnLog([]);
         setPlaying(true);
         const plan = planPlayback(evs, fastRef.current);
         // Gói cuối: server đã xoá `battle` nhưng cảnh phải ở yên tới hết lượt phát; đặt `finished` ngay để không tắt rồi bật lại.
@@ -122,6 +138,10 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
               const t = e.type === 'damage' && e.actor_id && e.actor_id !== e.target_id ? `${unitName(e.actor_id)} → ${unitName(e.target_id)}: −${e.amount ?? 0} HP` : eventText(e, unitName);
               return l[l.length - 1] === t ? l : [...l.slice(-40), t];
             });
+            if (e.actor_id && (e.type === 'skill_cast' || e.type === 'miss' || e.type === 'action_blocked' || e.type === 'defend')) {
+              const who = e.actor_id;
+              setTurnLog((l) => (l[l.length - 1] === who ? l : [...l, who]));
+            }
             if (e.type === 'skill_cast') {
               const sk = Object.values(world.content.cat.skills).find((x) => e.message?.endsWith(' used ' + (x as { name: string }).name)) as { kind?: string; element?: string } | undefined;
               lastKind.current = sk?.kind ?? 'physical';
@@ -164,6 +184,8 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
         // Gói phát xong (sau đuôi chờ hiệu ứng cuối) mới mở khóa lệnh và hiện kết quả.
         setTimeout(() => {
           setPlaying(false);
+          setRoundOrder(null);
+          setTurnLog([]);
           setTimeout(() => setHit(null), 250);
           if (!b.character.battle && b.presentation?.completed_battle) {
             const done = b.presentation.completed_battle as BattleT;
@@ -396,6 +418,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
         class={`fighter ${side} ${hit === u.id ? 'hit' : ''} ${row} ${targetable ? 'targetable' : ''} ${targetable && aimed === u.id ? 'aimed' : ''}`}
         data-testid={targetable ? 'foe-target' : undefined}
         data-unit={u.id}
+        title={`${labelOf(view.units, u.id)} · HP ${Math.max(0, u.hp)}/${u.max_hp} · MP ${u.mp}/${u.max_mp}`}
         style={{ left: `${at.x}%`, top: `${at.y}%`, zIndex: Math.round(at.y), ['--bw' as string]: `${bodyW}px` }}
         onClick={targetable ? () => pick(u.id) : undefined}
         onMouseEnter={targetable ? () => setAim(u.id) : undefined}
@@ -508,21 +531,32 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
         <div class="turn" style={{ backgroundImage: `url(${uiUrl('battle_turn_banner')})` }}>
           <b>{finished ? 'Kết thúc' : `Lượt ${view.turn}`}</b>
         </div>
-        {/* P03-UK: thanh thứ tự lượt — server gửi thứ tự vòng sắp tới (SPD hiệu dụng, hòa thì hạng ẩn). */}
-        {!finished && !playing && (view.order?.length ?? 0) > 1 && (
-          <div class="torder" data-testid="turn-order" aria-label="Thứ tự ra tay vòng này">
-            {view.order!.map((id, k) => {
-              const u = view.units.find((x) => x.id === id);
-              if (!u || u.hp <= 0) return null;
-              return (
-                <div key={id} class={`to-unit ${u.side}`} title={`${k + 1}. ${labelOf(view.units, u.id)}`} data-testid={`turn-order-${k}`}>
-                  <PetPortrait species={u.species_id} size={30} bust />
-                  <i>{k + 1}</i>
-                </div>
-              );
-            })}
-          </div>
-        )}
+        {/* HDP: thanh thứ tự kiểu Octopath — dải tối mờ dần ở góc trên-trái, chân dung theo thứ tự ra tay của vòng,
+            con đang ra tay nổi lên viền vàng, con đã hành động/gục mờ đi. Hiện cả lúc đang phát đòn. */}
+        {!finished && (() => {
+          const order = (playing ? roundOrder : view.order) ?? view.order ?? [];
+          const list = order.map((id) => view.units.find((x) => x.id === id)).filter((u): u is NonNullable<typeof u> => !!u);
+          if (list.length < 2) return null;
+          return (
+            <div class="torder" data-testid="turn-order" aria-label="Thứ tự ra tay vòng này">
+              <span class="to-cap">{playing ? 'Lượt này' : 'Lượt tới'}</span>
+              {list.map((u, k) => {
+                const cur = playing && turnActor === u.id;
+                const done = u.hp <= 0 || (playing && turnLog.includes(u.id) && !cur);
+                return (
+                  <div
+                    key={u.id}
+                    class={`to-unit ${u.side} ${cur ? 'cur' : ''} ${done ? 'done' : ''}`}
+                    title={`${k + 1}. ${labelOf(view.units, u.id)}`}
+                    data-testid={`turn-order-${k}`}
+                  >
+                    <PetPortrait species={u.species_id} size={cur ? 40 : 30} bust />
+                  </div>
+                );
+              })}
+            </div>
+          );
+        })()}
         <div class={`stage ${foes.length > 1 ? 'multi' : ''}`}>
           {foes.map((u, i) => fighter(u, 'enemy', i, foes.length))}
           {allies.map((u, i) => fighter(u, 'player', i, allies.length))}
@@ -635,19 +669,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
           </div>
         )}
       </div>
-      {lead && (
-        <div class="my-status" data-testid="battle-my-status">
-          <div class="ring">
-            <PetPortrait species={lead.species_id} size={51} bust />
-            <div class="badge">{pet?.level ?? lvOf(lead) ?? ''}</div>
-          </div>
-          <div class="ms-body">
-            <b>{labelOf(view.units, lead.id)}</b>
-            <FrameBar kind="hp" row={0} v={lead.hp} max={lead.max_hp} label="HP" slim />
-            <FrameBar kind="mp" row={1} v={lead.mp} max={lead.max_mp} label="MP" slim />
-          </div>
-        </div>
-      )}
+      {/* HDP (owner chốt 2026-12-15): bỏ khung trạng thái góc trên-trái; HP/MP chỉ là hai thanh mảnh dưới mỗi con, rê/chạm để xem số. */}
       <div class="bottom">
         <div class="log" ref={logRef} data-testid="battle-log">
           {lines.slice(-3).map((l, i) => (

@@ -88,6 +88,34 @@ for (const quality of QUALITIES) {
     await expect.poll(async () => (await pos(page)).settled, { timeout: 20_000 }).toBe(true);
     await shot(page, quality, '2-forest');
     await shot(page, quality, '2-forest', true);
+    // LOOK_BATTLE=1: vào một trận ở Bìa Rừng, chụp lúc chọn lệnh và giữa lúc phát đòn (thanh thứ tự, game feel).
+    if (process.env.LOOK_BATTLE) {
+      const spawn = await page.evaluate(() => {
+        const w = (window as unknown as { __phimond: { world: { content: { map(id: string): { wild_spawns: { id: string }[] } } } } }).__phimond.world;
+        return w.content.map('emerald_forest_main_woods').wild_spawns[0]!.id;
+      });
+      for (let i = 0; i < 40 && !(await page.getByTestId('battle').count()); i++) {
+        await act(page, { kind: 'spawn', id: spawn });
+        await page.waitForTimeout(500);
+      }
+      await expect(page.getByTestId('battle')).toBeVisible({ timeout: 20_000 });
+      await page.waitForTimeout(1500);
+      await page.screenshot({ path: `${OUT}/${TAG}/${quality}-battle-1-command${VP}.png` });
+      if (process.env.LOOK_PROBE) {
+        logs.unshift(await page.evaluate(() => {
+          const out: string[] = [];
+          let el: Element | null = document.elementFromPoint(150, 40);
+          while (el) { out.push(`${el.tagName}.${(el as HTMLElement).className}`); el = el.parentElement; }
+          return out.join(' < ');
+        }));
+      }
+      await page.getByTestId('act-attack').click();
+      if (await page.getByTestId('foe-target').count()) await page.getByTestId('foe-target').first().click();
+      for (const ms of [450, 500, 600]) {
+        await page.waitForTimeout(ms);
+        await page.screenshot({ path: `${OUT}/${TAG}/${quality}-battle-2-play-${ms}${VP}.png` });
+      }
+    }
     // LOOK_FAST=1: chỉ chụp sảnh + rừng (lặp nhanh khi chỉnh render).
     if (process.env.LOOK_FAST) {
       writeFileSync(`${OUT}/${TAG}/${quality}-console.txt`, logs.join('\n'));

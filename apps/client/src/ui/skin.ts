@@ -173,8 +173,7 @@ export function installSkin(): void {
     // Trận đấu cũng dùng bộ chung: nhật ký = khung chat, trạng thái pet mình = khung cụm HUD.
     `.battle .log{${uk('uk-chat-frame', 10, 8)}}`,
     `.battle .my-status{${uk('uk-unit-frame', 10)}}`,
-    `.battle .torder{${uk('uk-unit-frame', 10)}}`,
-    `.to-unit{${ukSprite('uk-ring-s')}}`,
+    // HDP: thanh thứ tự dùng dải tối kiểu Octopath trong style.css, không còn khung vàng.
     `.qcheck{${ukSprite('uk-check-off')}}.qcheck.on{background-image:url(${uiUrl('uk-check-on')})}`,
     // P03-R04 bàn dung hợp: khung bạc khi ô trống, vàng khi đã đặt linh thú; vòng kết quả; nét nối.
     `.altar-req .req{${uk('uk-inset', 6)}}`,
