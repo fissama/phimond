@@ -1,6 +1,6 @@
 # P15 — Level quái theo map và tiến trình luyện pet · Scope S00
 
-Ngày: 2026-12-04. Trạng thái: **ĐANG LÀM — S00, S01 xong (2026-12-14); S02–S04 còn lại; chưa đóng.**
+Ngày: 2026-12-04. Trạng thái: **ĐÓNG 2026-12-15** — S00–S04 xong; xem [P15-closure.md](P15-closure.md).
 
 ## 0. Quyết định đã chốt (2026-12-14)
 
@@ -147,9 +147,9 @@ Chưa có map để chạy thật. Owner chọn loài quái gác lúc đó (P12 
 | Sprint | Nội dung | Chứng minh |
 |---|---|---|
 | **S01** ✅ xong 2026-12-14 | D01–D04, D06 vào runtime: tham số trong `rules.json`, cấp quái theo pet đầu, hệ số chênh cấp, trainer cap 200, migration EXP | Go test (đường cong, chênh cấp, share + chênh cấp, migration không tụt cấp, không nhân ngoài luật) + MySQL; vitest; e2e |
-| **S02** | Kinh tế và đường phục hồi (R04): vàng/giờ theo cấp so với chi phí thuốc, seal, học skill, dung hợp, ấp; hết tài nguyên hoặc pet gục thì về đâu | Mô phỏng + bảng, review gameplay giữa phase |
-| **S03** | Dải cấp toàn thế giới vào data (50 field + tầng), quái gác/mật thất/đấu trường (D08) | Validator data, mô phỏng tuyến Lv1→199 |
-| **S04** | Đo pacing cuối: e2e từ account sạch tới hai bố mẹ lv20 trong Lv1–10, có/không EXP share; mô phỏng nhiều thế hệ tới 5★; báo cáo review cuối và closure | e2e + báo cáo |
+| **S02** ✅ xong 2026-12-15 ([P15-S02-economy.md](P15-S02-economy.md)) | Kinh tế và đường phục hồi (R04): vàng/giờ theo cấp so với chi phí thuốc, seal, học skill, dung hợp, ấp; hết tài nguyên hoặc pet gục thì về đâu | Mô phỏng + bảng, review gameplay giữa phase |
+| **S03** ✅ xong 2026-12-15 ([P15-S03-world-levels.md](P15-S03-world-levels.md)) | Dải cấp toàn thế giới vào data (50 field + tầng), quái gác/mật thất/đấu trường (D08) | Validator data, mô phỏng tuyến Lv1→199 |
+| **S04** ✅ xong 2026-12-15 ([P15-S04-pacing.md](P15-S04-pacing.md)) | Đo pacing cuối: e2e từ account sạch tới hai bố mẹ lv20 trong Lv1–10, có/không EXP share; mô phỏng nhiều thế hệ tới 5★; báo cáo review cuối và closure | e2e + báo cáo |
 
 Review gameplay/game design đầu, giữa, cuối phase theo mục 2 của master spec. Mục này là báo cáo review đầu.
 

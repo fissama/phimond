@@ -195,7 +195,7 @@ Bảng tiến độ dự án: [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md).
 | P19 items | **Đã đóng 2026-11-26** | [P19 closure](phases/P19-items/P19-closure.md); test tự động + đối kháng; owner miễn chơi thử tay; đã lên origin/main 2026-12-02 |
 | P02 PvE | **Đã đóng 2026-11-27** | [P02 closure](phases/P02-pve/P02-closure.md); Phòng thủ, Hòa 50 lượt, thưởng theo cấp + hệ số đàn, 18 FX, icon trạng thái, kiểm sprite 160 loài; owner miễn chơi thử tay/đo iPhone (→ P05/N09); đã lên origin/main 2026-12-02, owner xác nhận đóng 2026-12-14. Luật trận hiện hành + định hướng C1–C6: [combat-overview](../design/combat-overview.md) |
 | P14 equipment | **Code xong 2026-12-02, chờ owner chơi thử** | [P14 design](phases/P14-equipment/P14-design.md) · [handoff](phases/P14-equipment/handoff-20261202.md): 6 ô, rèn ở Thợ Rèn Gorun, cường hoá +10 (tụt từ +6, không vỡ), phân giải, rèn kế thừa, trả đồ qua thư; **chưa push** |
-| P15 training | **Đang làm** — S00, S01 xong 2026-12-14; S02–S04 còn lại | [P15 scope](phases/P15-training/P15-scope.md): EXP theo bậc sao, bãi quái cấp cố định, EXP theo chênh cấp từng pet; chưa push |
+| P15 training | **Đã đóng 2026-12-15** (chờ owner xác nhận) | [P15 closure](phases/P15-training/P15-closure.md): EXP theo bậc sao, bãi quái một loài một cấp, EXP theo chênh cấp từng pet, dải cấp toàn thế giới có validator, quái gác/mật thất, hành trình account sạch đo trên engine; P04 nghiệm thu lại từ account sạch; chưa push |
 
 160atlas art được chọn khóa đường dẫn/SHA-256 trong
 [owner-atlas-selection-160.json](phases/P10-pet-model/redraw-kit/owner-atlas-selection-160.json). Historical152snapshot giữ nguyên.0147 cần profile contact-origin/scale đã duyệt; closureART-I01–06 giữ các gate runtime.
@@ -461,6 +461,8 @@ Không dùng phần nghiên cứu nguồn làm bằng chứng rằng mọi đề
 **Exit gate:** Luật trang bị được chốt và một vòng nhận–lắp–dùng trong trận–tháo–đăng nhập lại kiểm chứng được khi triển khai; có xử lý trang bị của bố mẹ trước dung hợp, không mất/nhân đồ.
 
 ### P15 — Level quái theo map và tiến trình luyện pet
+
+> **Trạng thái 2026-12-15: ĐÓNG** — [P15-closure.md](phases/P15-training/P15-closure.md). Quyết định D01–D08 ở [P15-scope.md](phases/P15-training/P15-scope.md) §0; dải cấp `data/world/levels.json`; bàn giao P01/P03/P04/P16/P07/P08/P09 ở closure §5.
 
 **Outcome:** Người chơi biết luyện pet ở đâu, nuôi được hai bố mẹ đạt điều kiện và đưa pet con trở lại vòng chơi.
 
