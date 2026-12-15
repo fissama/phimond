@@ -190,3 +190,7 @@ cd apps/game-server && env GAME_METRICS=1 GAME_ADDR=127.0.0.1:8090 \
 
 # Client dev: cd apps/client && npm run dev   (mở http://localhost:5180)
 ```
+
+## Required skill — phimond-gamedev
+
+**Rule (added 2026-12-15):** Mọi agent (Claude Code, Codex, opencode/MiniMax, GPT) làm việc thiết kế game, art/prompt vẽ, duyệt asset, HUD/UI/UX, render HD-2D, combat feel, cân bằng số, map, hội thoại NPC/quest, âm thanh hoặc QA trong repo này **phải đọc** `.claude/skills/phimond-gamedev/SKILL.md` trước (Codex thấy bản trỏ ở `.agents/skills/phimond-gamedev/SKILL.md`), rồi chỉ mở các guide trong `vendor/` mà bảng định tuyến chỉ tới. Mục "Luật Phimond" của skill thắng guide vendor khi mâu thuẫn; `AGENTS.md` và quyết định owner trong `.ai/` thắng skill. Hướng nghệ thuật: HD-2D kiểu Octopath Traveler, style bible ở `.ai/design/hd2d-art-master-plan.md`. Nguồn/license các guide: `.claude/skills/phimond-gamedev/VENDORED.md`.
