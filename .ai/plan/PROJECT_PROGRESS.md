@@ -1,6 +1,6 @@
 # Phimond — Tiến độ dự án
 
-**Cập nhật:** 2026-12-02 (P14 code xong, chờ owner chơi thử).
+**Cập nhật:** 2026-12-15 (đóng P03 và P14).
 **Nguồn phạm vi/phụ thuộc:** [Master spec §5](PHIMOND_MASTER_SPEC.md#5-roadmap-và-phụ-thuộc).
 **Điểm vào công việc:** [ACTIVE.md](../ACTIVE.md).
 
@@ -26,10 +26,10 @@ số file hoặc số atlas. ID phase giữ nguyên, thứ tự theo master plan
 | P01 world slice | **ĐÓNG CÓ NỢ 2026-11-13** (owner chốt). v1.0.0 golive 2026-11-05, v1.1.0 (Đợt B1, 11 map) tag 2026-11-10; đo hiệu năng và test thiết bị thật chuyển thành nợ N07–N13; Bãi biển là cập nhật nội dung sau. Chi tiết: `phases/P01-world/P01-closure.md` |
 | P19 items | **Đã đóng 2026-11-26; P19e đóng 2026-12-02** (E1: 30 vật phẩm dùng được; E2: 160 bản vẽ; E3: nguyên liệu rèn + đá cường hoá, tỉ lệ rơi 0 chờ P20/P14). Đã lên origin/main (đẩy 2026-12-02). [Closure P19](phases/P19-items/P19-closure.md) · [Closure P19e](phases/P19-items/P19e-closure.md) |
 | P02 PvE | **ĐÓNG 2026-11-27** ([closure](phases/P02-pve/P02-closure.md)): S01–S03 + tặng đòn khi chọn pet + 12 FX + 7 icon trạng thái + căn chân 5 loài; Go/vitest 60/e2e 24 đạt. Owner miễn chơi thử tay/đo iPhone (chuyển P05/N09). Đã lên origin/main (đẩy 2026-12-02); owner xác nhận đóng 2026-12-14 |
-| P14 equipment | **Code xong 2026-12-02, chờ owner chơi thử** (chưa push). 6 ô, rèn/cường hoá/phân giải ở Thợ Rèn Gorun (Thương Phố), mặc theo đúng sao, trả đồ qua thư. Go race + MySQL đạt; vitest đạt; e2e chromium 29/29 đạt (gồm e2e P14). [Design](phases/P14-equipment/P14-design.md) · [handoff](phases/P14-equipment/handoff-20261202.md) |
+| P14 equipment | **Đã đóng 2026-12-15** (owner chốt; chưa push). 6 ô, rèn/cường hoá/phân giải ở Thợ Rèn Gorun, đồ đúng sao, trả đồ qua thư; dòng chính % có thêm phần cộng thẳng nhỏ (owner 12-15). Chơi tay → P05, cân bằng số → P15/P19. [P14 closure](phases/P14-equipment/P14-closure.md) · [design](phases/P14-equipment/P14-design.md) |
 | P15 training | **Đã đóng 2026-12-15** (chờ owner xác nhận, chưa push) — [closure](phases/P15-training/P15-closure.md). EXP theo bậc sao (1★ tới Lv60 ~9,6 giờ, 5★ đặc biệt tới Lv100 ~62 giờ); mỗi bãi một loài một cấp, EXP theo chênh cấp từng pet; dải cấp 45 field + 200 tầng + 4 mật thất trong `data/world/levels.json` có validator; quái gác/mật thất thưởng riêng; kinh tế đo bằng engine, phục hồi không kẹt; hành trình account sạch → dung hợp đầu 3,5 giờ (1,75 giờ có EXP share) với map Lv1–10 |
 | P20 recipe | Chưa có closure; công thức theo species và nguồn học (P13 đề xuất 28 recipe candidate; 17 recipe APK chỉ là bằng chứng) |
-| P03 pet UI | **Code xong 2026-12-14, chờ owner chơi thử + art Codex** (session chung P14+P03, chưa push): kho 30 chỗ (+10/Chuồng Mở Rộng, tối đa 100), Thẻ Đặt Tên, danh sách/chi tiết linh thú làm lại, 160 atlas, giám định + chuẩn bị dung hợp ở Lão Sư Haru, phả hệ trong chi tiết. Strengthen cũ không mở (chờ P16); học công thức chờ P20. [S03 + R06](phases/P03-pet-ui/P03-S03-R06-20261214.md) · [S01b+S02](phases/P03-pet-ui/P03-S01b-S02-20261211.md) · [đánh giá 12-04](phases/P03-pet-ui/P03-pet-ui-review-20261204.md) · [Plan UXR](phases/UXR-ui-refresh/UXR-review-and-plan-20261202.md) |
+| P03 pet UI | **Đã đóng 2026-12-15** (owner chốt; chưa push). Kho 30 chỗ (+10/Chuồng Mở Rộng, tối đa 100), Thẻ Đặt Tên, danh sách/chi tiết linh thú làm lại, 160 atlas, giám định + bàn dung hợp ở Lão Sư Haru (chỉ cần bản vẽ + cấp + vật phẩm), phả hệ. Art Codex theo dõi riêng; học bản vẽ → P20; dung hợp đầu-cuối → P16; chơi tay/chấm R07 → P05. [P03 closure](phases/P03-pet-ui/P03-closure.md) · [S03 + R06](phases/P03-pet-ui/P03-S03-R06-20261214.md) |
 | P16 breeding | Chưa có closure; fusion/reinforcement/egg/hatch/restoration |
 | P04 onboarding | Chưa có closure; quest và core loop |
 | P05 solo alpha | Chưa nghiệm thu M1; polish/HD-2D/web/device/playtest |

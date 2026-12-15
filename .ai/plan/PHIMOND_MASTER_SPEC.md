@@ -194,7 +194,8 @@ Bảng tiến độ dự án: [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md).
 | P01 world slice | **Đóng có nợ 2026-11-13** | [P01 closure](phases/P01-world/P01-closure.md); v1.0.0/v1.1.0 đã phát hành; nợ N07–N16 (đo hiệu năng, thiết bị thật, QA) |
 | P19 items | **Đã đóng 2026-11-26** | [P19 closure](phases/P19-items/P19-closure.md); test tự động + đối kháng; owner miễn chơi thử tay; đã lên origin/main 2026-12-02 |
 | P02 PvE | **Đã đóng 2026-11-27** | [P02 closure](phases/P02-pve/P02-closure.md); Phòng thủ, Hòa 50 lượt, thưởng theo cấp + hệ số đàn, 18 FX, icon trạng thái, kiểm sprite 160 loài; owner miễn chơi thử tay/đo iPhone (→ P05/N09); đã lên origin/main 2026-12-02, owner xác nhận đóng 2026-12-14. Luật trận hiện hành + định hướng C1–C6: [combat-overview](../design/combat-overview.md) |
-| P14 equipment | **Code xong 2026-12-02, chờ owner chơi thử** | [P14 design](phases/P14-equipment/P14-design.md) · [handoff](phases/P14-equipment/handoff-20261202.md): 6 ô, rèn ở Thợ Rèn Gorun, cường hoá +10 (tụt từ +6, không vỡ), phân giải, rèn kế thừa, trả đồ qua thư; **chưa push** |
+| P14 equipment | **Đã đóng 2026-12-15** | [P14 closure](phases/P14-equipment/P14-closure.md): 6 ô, rèn ở Thợ Rèn Gorun, cường hoá +10, đồ đúng sao, dòng chính % kèm cộng thẳng nhỏ; chơi tay → P05 |
+| P03 pet UI | **Đã đóng 2026-12-15** | [P03 closure](phases/P03-pet-ui/P03-closure.md): kho 30–100 chỗ, Thẻ Đặt Tên, danh sách/chi tiết linh thú, giám định + bàn dung hợp ở Haru, phả hệ; art Codex theo dõi riêng, dung hợp đầu-cuối → P16, học bản vẽ → P20 |
 | P15 training | **Đã đóng 2026-12-15** (chờ owner xác nhận) | [P15 closure](phases/P15-training/P15-closure.md): EXP theo bậc sao, bãi quái một loài một cấp, EXP theo chênh cấp từng pet, dải cấp toàn thế giới có validator, quái gác/mật thất, hành trình account sạch đo trên engine; P04 nghiệm thu lại từ account sạch; chưa push |
 
 160atlas art được chọn khóa đường dẫn/SHA-256 trong
