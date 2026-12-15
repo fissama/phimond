@@ -1,94 +1,177 @@
 #!/usr/bin/env python3
-"""P15 — mô phỏng nhịp luyện pet (không đụng runtime).
+"""P15 — mô phỏng nhịp luyện theo luật đã chốt (S01–S03), đọc thẳng data/.
 
-Mô hình (khớp code server hiện hành, xem P15-scope §2):
-- EXP một trận thắng = battle_xp × cấp quái × hệ số đàn trung bình (pack_reward theo encounter_weights).
-- Cấp quái hoang = trong dải cấp của map, bám cấp trainer: max(lo, min(hi, trainer+1−rand(0..2))).
-- EXP lên cấp kế = need(L). Hiện hành: need(L) = 25 × L (tuyến tính).
-- Người chơi luôn luyện ở map có dải cấp phù hợp nhất (dải P12 Stage 4), trainer ≈ cấp pet.
-- Thời gian một trận (gồm đi tìm quái) là tham số, mặc định 50 giây.
+Mô hình (khớp server):
+- EXP lên cấp kế: need(L) = round(a × L^p) theo bậc loài (rules.xp_curve; bậc = sao−1, 5★ đặc biệt = 5);
+- EXP một trận = 20 × cấp quái × hệ số chênh cấp (rules.xp_level_diff, tính theo cấp CHÍNH pet đó) × hệ số đàn
+  trung bình (encounter_weights, pack_reward) ≈ 1,48;
+- quái lấy từ bãi thường trong data/world/levels.json (field + tầng tháp); bãi cấp N lệch s → quái N…N+s đều nhau;
+- người chơi luôn đứng ở bãi cho nhiều EXP nhất với cấp hiện tại của pet (đổi map khi pet vượt dải);
+- trainer nhận EXP gốc (không chênh cấp) của chính trận đó; trần trainer 200;
+- một trận gồm đi tìm quái = --secs giây (mặc định 50; số đo engine: 4–16 lượt/trận tuỳ sao, xem economy_report).
 
-Chạy: python3 tools/p15/pacing_sim.py            (bảng so sánh phương án)
-      python3 tools/p15/pacing_sim.py --json     (số liệu thô)
+Chạy: python3 tools/p15/pacing_sim.py [--secs 50] [--json] [--md out.md]
 """
 from __future__ import annotations
 
 import argparse
 import json
-import math
+import os
 
-# Dải cấp field theo P12-S4-map-registry (tầng tháp: mỗi tầng 1 cấp).
-BANDS = [(1, 5), (5, 10), (10, 12), (12, 13), (13, 14), (14, 15), (15, 20), (20, 25), (25, 30), (30, 35), (35, 40),
-         (41, 44), (45, 48), (49, 52), (53, 56), (57, 60)] + [(lv, lv) for lv in range(61, 201)]
-BATTLE_XP = 20
-ENC_WEIGHTS = [0, 40, 60]
-PACK_REWARD = [1.0, 1.3, 1.6]
-AVG_PACK = sum(w * p for w, p in zip(ENC_WEIGHTS, PACK_REWARD)) / sum(ENC_WEIGHTS)
-MILESTONES = [10, 20, 30, 40, 60, 80, 100, 120, 159, 199]
+ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
+STARS = [(1, "1★"), (2, "2★"), (3, "3★"), (4, "4★"), (5, "5★"), (6, "5★ đặc biệt")]
 
 
-def best_monster_level(L: int) -> float:
-    """Cấp quái trung bình khi pet/trainer ở cấp L và chọn map hợp nhất."""
-    lo, hi = max((b for b in BANDS if b[0] <= L), key=lambda b: b[0])
-    # trainer+1−rand(0..2) → trung bình trainer, kẹp trong dải.
-    vals = [max(lo, min(hi, L + 1 - r)) for r in range(3)]
-    return sum(vals) / 3
+def load(rel):
+    with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+        return json.load(f)
 
 
-def xp_per_fight(L: int, diff_mod=None) -> float:
-    m = best_monster_level(L)
-    xp = BATTLE_XP * m * AVG_PACK
-    if diff_mod:
-        xp *= diff_mod(L, m)
-    return xp
+class Model:
+    def __init__(self, secs, runtime_only=False):
+        self.r = load("data/balance/rules.json")
+        self.w = load("data/world/levels.json")
+        self.secs = secs
+        w, pr = self.r["encounter_weights"], self.r["pack_reward"]
+        self.pack = sum(a * b for a, b in zip(w, pr)) / sum(w)
+        zones = []  # (cấp thấp, cấp cao, map)
+        for f in self.w["fields"]:
+            if runtime_only and not f["runtime"]:
+                continue
+            for z in f["zones"]:
+                zones.append((z["level"], z["level"] + z["spread"], f["map"]))
+        for t in ([] if runtime_only else self.w["towers"]):
+            for fl in t["floor_list"]:
+                zones.append((fl["level"], fl["level"], f"{t['map']}#{fl['floor']}"))
+        self.zones = sorted(set(zones))
+        self._best = {}
+
+    def need(self, tier, L):
+        t = self.r["xp_curve"][tier]
+        return round(t["a"] * L ** t["p"])
+
+    def trainer_need(self, L):
+        t = self.r["trainer_xp_curve"]
+        return round(t["a"] * L ** t["p"])
+
+    def diff(self, d):
+        x = self.r["xp_level_diff"]
+        d = abs(d)
+        if d <= x["full_within"]:
+            return 100
+        if d > x["zero_beyond"]:
+            return 0
+        return max(0, 100 - (d - x["full_within"]) * x["step_pct"])
+
+    def best(self, L):
+        """(EXP/trận cho pet cấp L, EXP trainer/trận, map) ở bãi tốt nhất."""
+        if L not in self._best:
+            cand = []
+            for lo, hi, m in self.zones:
+                lv = range(lo, hi + 1)
+                xp = sum(20 * v * self.diff(v - L) / 100 for v in lv) / len(lv) * self.pack
+                base = sum(20 * v for v in lv) / len(lv) * self.pack
+                cand.append((xp, base, m))
+            self._best[L] = max(cand)
+        return self._best[L]
+
+    def train(self, tier, start, end, mult=1):
+        """Số trận để một pet bậc tier đi từ start tới end; trả (trận, giờ, map đã dùng)."""
+        battles, maps = 0.0, []
+        for L in range(start, end):
+            xp, _, m = self.best(L)
+            if xp <= 0:
+                return None
+            battles += self.need(tier, L) / (xp * mult)
+            if not maps or maps[-1] != m.split("#")[0]:
+                maps.append(m.split("#")[0])
+        return battles, battles * self.secs / 3600, maps
 
 
-CURVES = {
-    "hien_hanh": lambda L: 25 * L,
-    # Phương án đề xuất: need(L) = A × L^p, A chọn để lv20 ≈ số trận mục tiêu.
-}
+def fmt_h(h):
+    return f"{h:.1f}" if h < 100 else f"{h:.0f}"
 
 
-def curve_power(A: float, p: float):
-    return lambda L: round(A * L ** p)
-
-
-def run(need, secs_per_fight=50.0, share=1, mult=1):
-    """Số trận/giờ để một pet đi từ lv1 tới từng mốc. share = số pet nhận đủ EXP mỗi trận (EXP share D33)."""
-    out, fights = {}, 0.0
-    for L in range(1, 200):
-        fights += need(L) / (xp_per_fight(L) * mult)
-        if L + 1 in MILESTONES:
-            out[L + 1] = {"fights": round(fights), "hours": round(fights * secs_per_fight / 3600, 1)}
-    return out
-
-
-def solve_A(p: float, target_fights_lv20: float) -> float:
-    base = sum(L ** p / xp_per_fight(L) for L in range(1, 20))
-    return target_fights_lv20 / base
-
-
-def main() -> None:
+def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--secs", type=float, default=50.0, help="giây mỗi trận gồm đi tìm quái")
+    ap.add_argument("--secs", type=float, default=50.0)
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--md")
     a = ap.parse_args()
-    plans = {"hien_hanh (25×L)": CURVES["hien_hanh"]}
-    # Ba phương án: mục tiêu số trận tới lv20 cho MỘT pet từ lv1 và độ dốc p.
-    for name, target, p in [("A nhanh", 60, 2.2), ("B vừa", 90, 2.4), ("C chậm", 130, 2.6)]:
-        A = solve_A(p, target)
-        plans[f"{name}: need=round({A:.2f}×L^{p})"] = curve_power(A, p)
-    res = {k: run(f, a.secs) for k, f in plans.items()}
+    m = Model(a.secs)
+    rt = Model(a.secs, runtime_only=True)
+    caps = m.r["level_caps"]
+    out, lines = {}, []
+    w = lines.append
+    w(f"Giả định: {a.secs:.0f} giây/trận, luôn đứng bãi hợp cấp nhất trong `data/world/levels.json`, không EXP share, không ×EXP.\n")
+    w("**Giờ chơi cho MỘT pet từ Lv1** (số trong ngoặc: số map phải đổi qua):\n")
+    marks = [10, 20, 30, 40, 60, 70, 80, 90, 100]
+    w("| Loài | " + " | ".join(f"Lv{x}" for x in marks) + " | Trần |")
+    w("|---|" + "---|" * (len(marks) + 1))
+    for tier, (star, name) in enumerate(STARS):
+        cap = caps[min(star, 5) - 1]
+        cells = []
+        for x in marks:
+            if x > cap:
+                cells.append("—")
+                continue
+            b, h, maps = m.train(tier, 1, x)
+            cells.append(f"{fmt_h(h)} ({len(maps)})")
+        b, h, maps = m.train(tier, 1, cap)
+        out[name] = {"cap": cap, "hours_to_cap": round(h, 1), "battles_to_cap": round(b), "maps": len(maps)}
+        w(f"| {name} | " + " | ".join(cells) + f" | Lv{cap}: {fmt_h(h)} h |")
+    # Đường tới trần có độ cộng (+99, P16 mở): 1★ tới Lv159 … 5★ tới Lv199 (quái tầng tháp tới Lv200).
+    w("\n**Khi mở độ cộng +99 (P16, chưa mở)** — giờ cho một pet từ Lv1 tới trần mới, đường cong giữ nguyên:\n")
+    w("| Loài | Trần +00 | Trần +99 | Giờ tới trần +00 | Giờ tới trần +99 |")
+    w("|---|---|---|---|---|")
+    for tier, (star, name) in enumerate(STARS):
+        cap = caps[min(star, 5) - 1]
+        plus = min(cap + 99, 199)
+        _, h0, _ = m.train(tier, 1, cap)
+        _, h1, _ = m.train(tier, 1, plus)
+        out[name]["hours_to_plus99"] = round(h1)
+        w(f"| {name} | Lv{cap} | Lv{plus} | {fmt_h(h0)} | {fmt_h(h1)} |")
+    # Trainer đánh quái đúng cấp của mình tới Lv200.
+    tb = 0.0
+    for L in range(1, 200):
+        _, base, _ = m.best(L)
+        need = m.trainer_need(L)
+        tb += need / base
+        if L + 1 in (20, 60, 100, 160, 200):
+            out[f"trainer_lv{L + 1}_hours"] = round(tb * a.secs / 3600, 1)
+    w(f"\n**Trainer** (EXP gốc, đường cong {m.r['trainer_xp_curve']}): Lv20 ≈ {out['trainer_lv20_hours']} h, "
+      f"Lv60 ≈ {out['trainer_lv60_hours']} h, Lv100 ≈ {out['trainer_lv100_hours']} h, Lv200 ≈ {out['trainer_lv200_hours']} h "
+      f"(đánh quái đúng cấp trainer).\n")
+    # Mốc hai bố mẹ Lv20 (S04) và chuỗi thế hệ tới 5★.
+    w("**Hai bố mẹ Lv20** (mốc dung hợp đầu, công thức cần Lv20):\n")
+    w("| Bố mẹ | Không share (luyện lần lượt) | Có share (luyện cùng lúc) | Share + ×2 EXP |")
+    w("|---|---|---|---|")
+    for tier, (star, name) in enumerate(STARS[:5]):
+        b, h, _ = m.train(tier, 1, 20)
+        _, h2, _ = m.train(tier, 1, 20, mult=2)
+        out[f"parents20_{star}"] = {"no_share": round(2 * h, 2), "share": round(h, 2), "share_x2": round(h2, 2)}
+        w(f"| 2 × {name} | {2 * h:.2f} h | {h:.2f} h | {h2:.2f} h |")
+    b1, h1, _ = rt.train(0, 1, 20)
+    out["runtime_parents20_1star"] = {"battles_no_share": round(2 * b1), "battles_share": round(b1)}
+    w(f"\nChỉ với hai map đang chạy (Lv1–10, quái tối đa Lv10 nên EXP giảm dần từ Lv12): 2 × 1★ tới Lv20 ≈ "
+      f"{2 * b1:.0f} trận ({2 * h1:.1f} h) không share, {b1:.0f} trận ({h1:.1f} h) có share.")
+    w("\n**Chuỗi thế hệ 1★ → 5★** (mỗi bước luyện 2 bố mẹ cùng sao tới Lv20 rồi dung hợp ra con sao kế tiếp ở Lv1):\n")
+    total, total_share = 0.0, 0.0
+    steps = []
+    for tier in range(4):
+        _, h, _ = m.train(tier, 1, 20)
+        total += 2 * h
+        total_share += h
+        steps.append(f"{tier + 1}★ {2 * h:.1f} h")
+    out["chain_to_5star"] = {"no_share": round(total, 1), "share": round(total_share, 1)}
+    w(f"- Không share: {' + '.join(steps)} = **{total:.1f} h**; có share: **{total_share:.1f} h**.")
+    w(f"- Sau đó con 5★ Lv1 → Lv100: {out['5★']['hours_to_cap']} h (5★ thường).")
+    if a.md:
+        open(a.md, "w").write("\n".join(lines) + "\n")
     if a.json:
-        print(json.dumps(res, ensure_ascii=False, indent=1))
-        return
-    print(f"EXP/trận trung bình = {BATTLE_XP} × cấp quái × {AVG_PACK:.2f} (hệ số đàn); {a.secs:.0f} giây/trận")
-    print("Số giờ chơi để MỘT pet từ lv1 tới mốc (không EXP share, không nhân EXP):\n")
-    hdr = "Phương án".ljust(34) + "".join(f"lv{m}".rjust(8) for m in MILESTONES[1:])
-    print(hdr)
-    for k, r in res.items():
-        print(k.ljust(34) + "".join(f"{r[m]['hours']:>8}" for m in MILESTONES[1:]))
-    print("\nSố trận tới lv20:", {k: r[20]["fights"] for k, r in res.items()})
+        print(json.dumps(out, ensure_ascii=False, indent=1))
+    else:
+        print("\n".join(lines))
 
 
 if __name__ == "__main__":
