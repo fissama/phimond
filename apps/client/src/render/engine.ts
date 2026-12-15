@@ -32,8 +32,9 @@ interface Actor {
  * thử bằng `localStorage['phimond.cam'] = 'hd2d'` hoặc `?cam=hd2d`.
  */
 const CAMS = {
-  classic: { pitch: 0.5, dist: 19, fov: 24 },
-  hd2d: { pitch: 0.42, dist: 15, fov: 30 },
+  classic: { pitch: 0.5, dist: 19, fov: 24, topMargin: 3 },
+  // Góc thấp hơn nhìn xa hơn về phía sau: giữ tâm camera xa mép trên map thêm một đoạn để không lộ khoảng trống ngoài map.
+  hd2d: { pitch: 0.42, dist: 15, fov: 30, topMargin: 5 },
 } as const;
 const CAM_KEY = ((): keyof typeof CAMS => {
   try {
@@ -46,6 +47,7 @@ const CAM_KEY = ((): keyof typeof CAMS => {
 const PITCH = CAMS[CAM_KEY].pitch; // rad, góc nhìn xuống
 const DIST = CAMS[CAM_KEY].dist;
 const FOV = CAMS[CAM_KEY].fov;
+const TOP_MARGIN = CAMS[CAM_KEY].topMargin;
 /** Độ nhạy đuổi theo vị trí logic của hình người chơi (1/giây): ~40ms trễ, đủ mượt mà không thấy lệch. */
 /** Ảnh trưng bày trên ba bệ ở Triệu Linh Điện, theo `display` của bệ. */
 const SHOWCASE_ART: Record<string, string> = { species_0144: 'showcase-flower', species_0149: 'showcase-unicorn', species_0151: 'showcase-scorpion' };
@@ -463,7 +465,7 @@ export class Engine {
       const H = map.height || map.width;
       const halfW = DIST * Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * this.camera.aspect;
       tx = W <= halfW * 2 ? W / 2 : THREE.MathUtils.clamp(tx, halfW - 0.5, W - halfW + 0.5);
-      tz = THREE.MathUtils.clamp(tz, 3, H - 1.5) + this.camBias;
+      tz = THREE.MathUtils.clamp(tz, Math.min(TOP_MARGIN, H / 2), H - 1.5) + this.camBias;
     }
     this.target.x += (tx - this.target.x) * k;
     this.target.z += (tz - this.target.z) * k;

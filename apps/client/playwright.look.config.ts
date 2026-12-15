@@ -5,6 +5,8 @@ import { defineConfig, devices } from '@playwright/test';
 // (khi không tải được trình duyệt của Playwright).
 const SERVER_PORT = Number(process.env.LOOK_SERVER_PORT ?? 8099);
 const WEB_PORT = Number(process.env.LOOK_WEB_PORT ?? 5189);
+// LOOK_VIEWPORT=844x390: điện thoại ngang (iPhone).
+const [VW, VH] = (process.env.LOOK_VIEWPORT ?? '1280x720').split('x').map(Number) as [number, number];
 const DEVSERVER = process.env.PHIMOND_DEVSERVER_BIN ?? 'go run ./cmd/devserver';
 
 export default defineConfig({
@@ -16,14 +18,15 @@ export default defineConfig({
   workers: Number(process.env.LOOK_WORKERS ?? 3),
   use: {
     baseURL: `http://127.0.0.1:${WEB_PORT}`,
-    viewport: { width: 1280, height: 720 },
+    viewport: { width: VW, height: VH },
   },
   projects: [
     {
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
-        viewport: { width: 1280, height: 720 },
+        ...(VW < 1000 ? { deviceScaleFactor: 2, hasTouch: true } : {}),
+        viewport: { width: VW, height: VH },
         launchOptions: {
           ...(process.env.PHIMOND_CHROME ? { executablePath: process.env.PHIMOND_CHROME } : {}),
           args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],

@@ -9,6 +9,7 @@ import { writeFileSync } from 'node:fs';
 const TAG = process.env.LOOK_TAG ?? 'now';
 const OUT = process.env.LOOK_OUT ?? 'look-shots';
 const CAM = process.env.LOOK_CAM ?? '';
+const VP = process.env.LOOK_VIEWPORT ? `-${process.env.LOOK_VIEWPORT}` : '';
 const TIME = (process.env.LOOK_TIME ?? 'day') as 'day' | 'dusk' | 'night';
 const QUALITIES = (process.env.LOOK_QUALITY ?? 'low,medium,high').split(',') as ('low' | 'medium' | 'high')[];
 
@@ -50,21 +51,21 @@ async function shot(p: Page, quality: string, name: string, hud = false): Promis
   await p.evaluate((h) => document.body.classList.toggle('look-nohud', !h), hud);
   // Đợi texture/hậu kỳ ổn định (SwiftShader chậm).
   await p.waitForTimeout(2500);
-  await p.screenshot({ path: `${OUT}/${TAG}/${quality}-${TIME}-${name}${hud ? '-hud' : ''}.png` });
+  await p.screenshot({ path: `${OUT}/${TAG}/${quality}-${TIME}-${name}${hud ? '-hud' : ''}${VP}.png` });
 }
 
 for (const quality of QUALITIES) {
   test(`look ${quality}`, async ({ page }) => {
     test.setTimeout(420_000);
     await page.addInitScript(
-      ([q, t, c]) => {
-        localStorage.setItem('phimond.settings.v1', JSON.stringify({ quality: q, fps: 60, dpad: false, hud: 'full', time: t, sound: 0, music: 0 }));
+      ([q, t, c, d]) => {
+        localStorage.setItem('phimond.settings.v1', JSON.stringify({ quality: q, fps: 60, dpad: d, hud: 'full', time: t, sound: 0, music: 0 }));
         if (c) localStorage.setItem('phimond.cam', c);
         const st = document.createElement('style');
         st.textContent = 'body.look-nohud .hud, body.look-nohud .chat, body.look-nohud .label { visibility: hidden !important; }';
         document.addEventListener('DOMContentLoaded', () => document.head.appendChild(st));
       },
-      [quality, TIME, CAM] as const,
+      [quality, TIME, CAM, !!process.env.LOOK_VIEWPORT] as const,
     );
     const logs: string[] = [];
     page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') logs.push(`[${m.type()}] ${m.text()}`.slice(0, 2000)); });
