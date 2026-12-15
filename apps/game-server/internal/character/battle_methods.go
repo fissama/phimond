@@ -39,6 +39,7 @@ func (e *Engine) startBattleIn(c *Character, arena bool, contactZone string, con
 	}
 	species := arenaSpecies
 	level := 10
+	role := ""
 	if !arena {
 		species = pool[c.RNG.Int(len(pool))]
 		if len(contactSpecies) > 0 {
@@ -50,13 +51,18 @@ func (e *Engine) startBattleIn(c *Character, arena bool, contactZone string, con
 		// P15-D02: bãi quái có cấp cố định → quái cấp Level…Level+Spread, không bám trainer hay pet.
 		if z := e.zoneOf(c, contactZone); z != nil && z.Level > 0 {
 			level = z.Level + c.RNG.Int(z.Spread+1)
+			role = z.Role
 		}
 	}
 	// Encounter hoang dã: 1 pet của người chơi đấu 1–3 quái CÙNG LOÀI (trọng số trong rules.encounter_weights, mặc
 	// định 40% hai quái / 60% ba quái); đấu trường luôn 1 đối thủ.
 	count := 1
+	zr, hasRole := e.Data.Rules.ZoneRoles[role]
 	if !arena {
 		count = e.encounterSize(c)
+		if hasRole && zr.Pack > 0 {
+			count = zr.Pack // quái gác: luôn đánh một mình
+		}
 	}
 	units := []*battle.Unit{unit(p, "player")}
 	units[0].Rank = c.RNG.Next()
@@ -72,7 +78,9 @@ func (e *Engine) startBattleIn(c *Character, arena bool, contactZone string, con
 		// để 1 pet vẫn thắng được 2–3 quái cùng cấp. Chỉ áp lên đơn vị trong trận; pet bắt được giữ chỉ số gốc.
 		if !arena {
 			scale := 1.0
-			if w := e.Data.Rules.WildScale; w > 0 {
+			if hasRole && zr.Scale > 0 {
+				scale *= zr.Scale // quái gác/mật thất mạnh hơn quái thường (P15-D08)
+			} else if w := e.Data.Rules.WildScale; w > 0 {
 				scale *= w
 			}
 			if ps := e.Data.Rules.PackScale; count > 1 && count <= len(ps) && ps[count-1] > 0 {
@@ -88,7 +96,7 @@ func (e *Engine) startBattleIn(c *Character, arena bool, contactZone string, con
 		units = append(units, u)
 	}
 	seed := c.RNG.Next()
-	b := &Battle{ID: c.id("battle"), Turn: 1, Phase: "WAIT_COMMAND", Units: units, Seed: seed, RNG: RNG{seed}, Arena: arena, Commands: []Intent{}, Events: []Event{}, StartedMS: e.nowMS()}
+	b := &Battle{ID: c.id("battle"), Turn: 1, Phase: "WAIT_COMMAND", Units: units, Seed: seed, RNG: RNG{seed}, Arena: arena, ZoneRole: role, Commands: []Intent{}, Events: []Event{}, StartedMS: e.nowMS()}
 	b.Order = (&fight{e: e, b: b, round: b.Turn}).orderIDs()
 	c.Battle = b
 	return []Event{event("battle_start", "Encountered "+first.Name)}, nil

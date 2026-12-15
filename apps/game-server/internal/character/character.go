@@ -151,6 +151,8 @@ type Battle struct {
 	// người chơi ra lệnh — chỉ để client hiện thanh thứ tự lượt; không dùng cho luật. Save cũ không có trường này:
 	// client ẩn thanh tới vòng sau.
 	Order []string `json:"order,omitempty"`
+	// ZoneRole: vai bãi lúc vào trận (P15-D08: "guard", "secret"; rỗng = thường) — quyết định hệ số thưởng.
+	ZoneRole string `json:"zone_role,omitempty"`
 }
 
 // Intent is the request payload parsed from a single WebSocket envelope.

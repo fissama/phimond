@@ -198,3 +198,161 @@ func findPetT(t *testing.T, c *Character, id string) *pet.Pet {
 	}
 	return p
 }
+
+// S02 — đường phục hồi: thua ngoài hoang dã thì về điểm hồi sinh của map, mọi pet hồi đầy, không mất vàng, EXP
+// pet hay EXP trainer.
+func TestP15WildLossRespawnsHealedWithoutPenalty(t *testing.T) {
+	e := engineP15(t)
+	c := veteran(e, "loss", "Loss", 11)
+	m := e.Data.Maps["emerald_forest_deep_woods"]
+	c.MapID, c.X, c.Y = m.ID, m.SpawnDefault.X, m.SpawnDefault.Y
+	c.Gold = 77
+	p := c.Pets[0]
+	p.XP = 5
+	trainerXP := c.XP
+	command(t, e, c, "world.encounter", nil)
+	for _, u := range sideUnits(c.Battle, "enemy") {
+		forceStat(e, u, "atk", 99999)
+		forceStat(e, u, "spd", 99999)
+	}
+	for i := 0; c.Battle != nil && i < 30; i++ {
+		command(t, e, c, "battle.action", map[string]any{"battle_id": c.Battle.ID, "turn": c.Battle.Turn, "choice": "defend"})
+	}
+	if c.Battle != nil || c.History[len(c.History)-1].Result != "loss" {
+		t.Fatal("trận phải thua")
+	}
+	if c.MapID != m.RespawnTo {
+		t.Fatalf("thua phải về %s, đang ở %s", m.RespawnTo, c.MapID)
+	}
+	for _, q := range c.Pets {
+		if q.HP != q.MaxHP || q.MP != q.MaxMP {
+			t.Fatalf("%s chưa hồi đầy: %d/%d HP", q.Name, q.HP, q.MaxHP)
+		}
+	}
+	if c.Gold != 77 || findPetT(t, c, p.ID).XP != 5 || c.XP != trainerXP {
+		t.Fatalf("thua không bị phạt: vàng %d, EXP pet %d, EXP trainer %d→%d", c.Gold, p.XP, trainerXP, c.XP)
+	}
+}
+
+// S02 — hết tiền và pet chính gục (thua đấu trường không hồi sinh) vẫn không kẹt: hồi ở NPC miễn phí rồi đánh tiếp.
+func TestP15BrokeTrainerCanStillRecover(t *testing.T) {
+	e := engineP15(t)
+	if e.Data.Rules.HealCost != 0 {
+		t.Fatalf("hồi ở NPC phải miễn phí (heal_cost %d)", e.Data.Rules.HealCost)
+	}
+	c := veteran(e, "broke", "Broke", 12)
+	c.Gold = 0
+	for k := range c.Inventory {
+		delete(c.Inventory, k)
+	}
+	c.Pets[0].HP = 0
+	if _, err := e.Apply(c, "world.encounter", nil); err == nil {
+		t.Fatal("pet gục không được vào trận")
+	}
+	atService(e, c)
+	command(t, e, c, "pet.heal", nil)
+	if c.Pets[0].HP != c.Pets[0].MaxHP {
+		t.Fatal("hồi miễn phí phải hồi đầy")
+	}
+	command(t, e, c, "world.encounter", nil)
+	if c.Battle == nil {
+		t.Fatal("sau khi hồi phải vào trận được")
+	}
+}
+
+// D05 — quái không bị trần cấp theo sao của loài (tầng tháp Lv61–200 dùng cả loài 1★); bắt được thì về trần sao.
+func TestP15WildAboveStarCapAndCaptureClamps(t *testing.T) {
+	e := engineP15(t)
+	c := veteran(e, "cap", "Cap", 13)
+	if w := e.newWild(c, "species_0022", 150); w.Level != 150 {
+		t.Fatalf("quái 1★ ở tầng Lv150 phải giữ cấp 150, có %d", w.Level)
+	}
+	if w := e.newWild(c, "species_0022", 999); w.Level != e.Data.Rules.MonsterCap() {
+		t.Fatalf("quái phải bị chặn ở trần quái %d, có %d", e.Data.Rules.MonsterCap(), w.Level)
+	}
+	m := e.Data.Maps[c.MapID]
+	m.SpawnZones = append([]content.SpawnZone(nil), m.SpawnZones...)
+	m.SpawnZones = append(m.SpawnZones, content.SpawnZone{ID: "deep", Species: []string{"species_0022"}, Level: 120})
+	e.Data.Maps[c.MapID] = m
+	if _, err := e.startBattleIn(c, false, "deep", "species_0022"); err != nil {
+		t.Fatal(err)
+	}
+	wild := sideUnits(c.Battle, "enemy")[0]
+	if wild.Pet.Level != 120 {
+		t.Fatalf("bãi Lv120 phải ra quái Lv120, có %d", wild.Pet.Level)
+	}
+	for _, u := range sideUnits(c.Battle, "enemy")[1:] {
+		u.HP = 0
+	}
+	wild.HP = 1
+	c.Battle.Units[0].Pet.Speed = 99999
+	c.Battle.RNG.State = 1
+	c.Inventory["capture_seal"] = 200
+	c.Level = 200 // tỉ lệ bắt theo chênh cấp trainer–quái
+	n := len(c.Pets)
+	for i := 0; c.Battle != nil && len(c.Pets) == n && i < 150; i++ {
+		command(t, e, c, "battle.action", map[string]any{"battle_id": c.Battle.ID, "turn": c.Battle.Turn, "choice": "capture", "target_id": wild.ID})
+	}
+	if len(c.Pets) != n+1 {
+		t.Skip("lần bắt không trúng với hạt giống này")
+	}
+	got := c.Pets[len(c.Pets)-1]
+	if cap := e.Data.Rules.LevelCap(1); got.Level != cap {
+		t.Fatalf("pet 1★ bắt từ quái Lv120 phải về trần %d, có %d", cap, got.Level)
+	}
+}
+
+// D08 — bãi quái gác: luôn một quái, sức theo zone_roles.guard.scale (thay wild_scale), EXP pet/trainer và vàng
+// nhân xp_pct/gold_pct; mật thất nhân theo zone_roles.secret.
+func TestP15GuardAndSecretZoneRewards(t *testing.T) {
+	for _, role := range []string{"", "guard", "secret"} {
+		e := engineP15(t)
+		e.Data.Rules.EncounterWeights = []int{1} // trận thường 1 quái để so thẳng
+		zr := e.Data.Rules.ZoneRoles[role]
+		if role != "" && (zr.XPPct <= 100 || zr.GoldPct <= 100 || zr.Scale <= e.Data.Rules.WildScale) {
+			t.Fatalf("vai %s phải thưởng nhiều hơn và mạnh hơn quái thường: %+v", role, zr)
+		}
+		if role == "guard" && zr.Pack != 1 {
+			t.Fatal("quái gác phải đánh một mình (pack 1)")
+		}
+		c := veteran(e, "role", "Role", 21)
+		p := c.Pets[0]
+		p.Level = 30
+		c.Level = 30
+		m := e.Data.Maps[c.MapID]
+		m.SpawnZones = append(append([]content.SpawnZone(nil), m.SpawnZones...),
+			content.SpawnZone{ID: "rz", Species: []string{"species_0022"}, Level: 30, Role: role})
+		e.Data.Maps[c.MapID] = m
+		if _, err := e.startBattleIn(c, false, "rz", "species_0022"); err != nil {
+			t.Fatal(err)
+		}
+		foes := sideUnits(c.Battle, "enemy")
+		if c.Battle.ZoneRole != role || len(foes) != 1 {
+			t.Fatalf("vai %q: trận ghi vai %q, %d quái", role, c.Battle.ZoneRole, len(foes))
+		}
+		want := e.Data.Rules.WildScale
+		if role != "" {
+			want = zr.Scale
+		}
+		if foes[0].Power != want {
+			t.Fatalf("vai %q: sức quái %.2f, cần %.2f", role, foes[0].Power, want)
+		}
+		forceStat(e, c.Battle.Units[0], "atk", 99999)
+		gold0, xp0, txp0 := c.Gold, p.XP, c.XP
+		for i := 0; c.Battle != nil && i < 30; i++ {
+			command(t, e, c, "battle.action", map[string]any{"battle_id": c.Battle.ID, "turn": c.Battle.Turn, "choice": "attack", "target_id": foes[0].ID})
+		}
+		pct, gpct := 100, 100
+		if role != "" {
+			pct, gpct = zr.XPPct, zr.GoldPct
+		}
+		r := e.Data.Rules
+		base := r.BattleXP * 30
+		gold := r.BattleGoldBase + r.BattleGoldPerLevel*30
+		p = findPetT(t, c, p.ID)
+		if p.XP-xp0 != base*pct/100 || c.XP-txp0 != base*pct/100 || c.Gold-gold0 != gold*gpct/100 {
+			t.Fatalf("vai %q: EXP pet %d, trainer %d, vàng %d; cần %d/%d/%d", role, p.XP-xp0, c.XP-txp0, c.Gold-gold0,
+				base*pct/100, base*pct/100, gold*gpct/100)
+		}
+	}
+}

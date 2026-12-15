@@ -174,6 +174,7 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 				p := enemy.Pet
 				// Bắt được: tạo hồ sơ tăng trưởng mới theo xác suất P11, thưởng kế thừa 0, không có kỹ năng.
 				p.Grades = rollGrades(&c.RNG)
+				p.Level = min(p.Level, e.levelCap(p)) // quái tầng cao hơn trần sao (P15-D05) về trần khi thành pet
 				ratio := float64(enemy.HP) / float64(max(1, enemy.MaxHP))
 				e.Recalculate(p)
 				p.HP = max(1, int(math.Ceil(ratio*float64(p.MaxHP))))
@@ -234,6 +235,12 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 		b.Phase = "FINISHED"
 		if b.Result == "win" || b.Result == "capture" {
 			xp, gold := e.battleReward(foes)
+			// P15-D08: quái gác/mật thất nhân EXP (trainer và pet) và vàng theo rules.zone_roles.
+			xpPct, goldPct := 100, 100
+			if zr, ok := e.Data.Rules.ZoneRoles[b.ZoneRole]; ok && b.ZoneRole != "" {
+				xpPct, goldPct = zr.XPPct, zr.GoldPct
+			}
+			xp, gold = xp*xpPct/100, gold*goldPct/100
 			// P19e: Kim Tiền Phù / Phúc Duyên Phù — đọc trước khi battleExpBonus dọn hiệu ứng đã hết.
 			gold = gold * e.boostPct(c, EffectGoldBoost, b.StartedMS) / 100
 			dropPct := e.boostPct(c, EffectDropBoost, b.StartedMS)
@@ -242,12 +249,12 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 			// P15-D03: mỗi pet nhận EXP theo chênh cấp giữa quái và CHÍNH pet đó (lệch quá xa → 0), nên pet chính cấp
 			// cao kéo pet phụ cấp thấp qua EXP share thì pet phụ hưởng đủ còn pet chính có thể không có EXP.
 			// Trainer nhận EXP gốc (không chênh cấp, không nhân).
-			leadXP := e.battleXPFor(foes, p.Level) * mult
+			leadXP := e.battleXPFor(foes, p.Level) * xpPct / 100 * mult
 			e.petXP(p, leadXP)
 			if share && xp > 0 {
 				for _, id := range c.EffectiveParty() {
 					if q, err := findPet(c, id); err == nil && q.ID != p.ID {
-						e.petXP(q, e.battleXPFor(foes, q.Level)*mult)
+						e.petXP(q, e.battleXPFor(foes, q.Level)*xpPct/100*mult)
 					}
 				}
 			}

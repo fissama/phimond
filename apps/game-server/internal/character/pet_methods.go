@@ -12,14 +12,19 @@ func (e *Engine) NewPet(c *Character, species string, level int) *pet.Pet {
 	return p
 }
 
-// newWild tạo quái hoang: cùng công thức, toàn bộ bậc B, Q=0 (P11 §7).
+// newWild tạo quái hoang: cùng công thức, toàn bộ bậc B, Q=0 (P11 §7). P15-D05: quái không bị trần cấp theo sao
+// của loài (tầng tháp tới Lv200 dùng cả loài 1★); trần là rules.monster_level_cap. Bắt được thì cấp bị kẹp về trần sao.
 func (e *Engine) newWild(c *Character, species string, level int) *pet.Pet {
-	return e.newPet(c, species, level, uniformGrades("B"))
+	return e.newPetCap(c, species, level, uniformGrades("B"), e.Data.Rules.MonsterCap())
 }
 
 func (e *Engine) newPet(c *Character, species string, level int, grades map[string]string) *pet.Pet {
+	return e.newPetCap(c, species, level, grades, e.Data.Rules.LevelCap(e.Data.Species[species].Star))
+}
+
+func (e *Engine) newPetCap(c *Character, species string, level int, grades map[string]string, cap int) *pet.Pet {
 	s := e.Data.Species[species]
-	level = max(1, min(level, e.Data.Rules.LevelCap(s.Star)))
+	level = max(1, min(level, cap))
 	p := &pet.Pet{ID: c.id("pet"), SpeciesID: species, Name: s.Name, Level: level, Gender: []string{"female", "male"}[c.RNG.Int(2)], Star: s.Star, Generation: 1, Grades: grades, Credit: map[string]pet.Credit{}, Bonus: map[string]int{}, Skills: []string{}, Parents: []string{}}
 	e.Recalculate(p)
 	p.HP = p.MaxHP

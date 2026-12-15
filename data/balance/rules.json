@@ -37,10 +37,25 @@
   "p": 2.2
  },
  "trainer_level_cap": 200,
+ "monster_level_cap": 200,
  "xp_level_diff": {
   "full_within": 1,
   "step_pct": 5,
   "zero_beyond": 20
+ },
+ "zone_roles": {
+  "guard": {
+   "xp_pct": 500,
+   "gold_pct": 500,
+   "scale": 1.3,
+   "pack": 1
+  },
+  "secret": {
+   "xp_pct": 150,
+   "gold_pct": 150,
+   "scale": 0.8,
+   "pack": 0
+  }
  },
  "battle_xp": 20,
  "battle_gold": 12,

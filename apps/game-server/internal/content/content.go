@@ -161,6 +161,8 @@ type SpawnZone struct {
 	// 0 = bãi cũ chưa gán cấp: cấp quái theo dải map như trước.
 	Level  int `json:"level,omitempty"`
 	Spread int `json:"spread,omitempty"`
+	// P15-D08: vai bãi — "" thường, "guard" quái gác tầng, "secret" mật thất; hệ số trong rules.zone_roles.
+	Role string `json:"role,omitempty"`
 }
 
 type Map struct {
@@ -363,8 +365,12 @@ type Rules struct {
 	XPCurve []XPTier `json:"xp_curve"`
 	// TrainerXPCurve: đường cong trainer (P15-D04). Rỗng = như pet bậc 0.
 	TrainerXPCurve *XPTier `json:"trainer_xp_curve,omitempty"`
+	// P15-D05: cấp quái tối đa (tầng cuối/mật thất Lv200); quái không bị trần cấp theo sao của loài. 0 = 200.
+	MonsterLevelCap int `json:"monster_level_cap,omitempty"`
 	// TrainerLevelCap: cấp trainer tối đa (P15-D05). 0 = cấp tối đa của 5★.
 	TrainerLevelCap int `json:"trainer_level_cap"`
+	// ZoneRoles (P15-D08): hệ số theo vai bãi — EXP/vàng (phần trăm), sức quái (thay wild_scale), số quái cố định.
+	ZoneRoles map[string]ZoneRole `json:"zone_roles,omitempty"`
 	// XPLevelDiff (P15-D03): EXP mỗi quái nhân theo chênh cấp quái − pet của từng pet nhận EXP.
 	XPLevelDiff XPLevelDiff `json:"xp_level_diff"`
 	Evidence
@@ -411,6 +417,22 @@ func (r Rules) TrainerXPNeed(level int) int {
 }
 
 // TrainerCap: cấp trainer tối đa.
+// ZoneRole: thưởng và sức của một vai bãi (P15-D08). Scale 0 = dùng wild_scale; Pack 0 = encounter thường.
+type ZoneRole struct {
+	XPPct   int     `json:"xp_pct"`
+	GoldPct int     `json:"gold_pct"`
+	Scale   float64 `json:"scale"`
+	Pack    int     `json:"pack"`
+}
+
+// MonsterCap: cấp quái tối đa (P15-D05), mặc định 200.
+func (r Rules) MonsterCap() int {
+	if r.MonsterLevelCap > 0 {
+		return r.MonsterLevelCap
+	}
+	return 200
+}
+
 func (r Rules) TrainerCap() int {
 	if r.TrainerLevelCap > 0 {
 		return r.TrainerLevelCap
@@ -468,6 +490,8 @@ type Catalog struct {
 	Garden *Garden `json:"garden,omitempty"`
 	// Gear: trang bị pet (P14, data/gear/gear.json); nil = chưa mở.
 	Gear *Gear `json:"gear,omitempty"`
+	// World: dải cấp toàn thế giới (P15 S03, data/world/levels.json); nil = chưa có. Không gửi cho client.
+	World *WorldLevels `json:"-"`
 	// LegacySpecies ánh xạ id loài trước P11 sang id chuẩn (tùy chọn, chỉ để chuyển save cũ).
 	LegacySpecies map[string]string `json:"-"`
 }
@@ -509,6 +533,9 @@ func LoadFS(root fs.FS) (*Catalog, error) {
 		return nil, err
 	}
 	if err := c.loadGear(root); err != nil {
+		return nil, err
+	}
+	if err := c.loadWorldLevels(root); err != nil {
 		return nil, err
 	}
 	c.normalizeItems()
@@ -738,7 +765,19 @@ func (c *Catalog) validateEffects() error {
 			return fmt.Errorf("invalid capture rate %s", id)
 		}
 	}
-	return nil
+	for role, z := range c.Rules.ZoneRoles {
+		if role == "" || z.XPPct < 0 || z.GoldPct < 0 || z.Scale < 0 || z.Pack < 0 || z.Pack > len(c.Rules.PackReward) {
+			return fmt.Errorf("rules.zone_roles.%s không hợp lệ", role)
+		}
+	}
+	for id, m := range c.Maps {
+		for _, z := range m.SpawnZones {
+			if _, ok := c.Rules.ZoneRoles[z.Role]; z.Role != "" && !ok {
+				return fmt.Errorf("map %s bãi %s: vai %q không có trong rules.zone_roles", id, z.ID, z.Role)
+			}
+		}
+	}
+	return c.validateWorldLevels()
 }
 
 // validateMap áp luật ADR-P01-01: điểm đặt đi được, điểm đến không nằm trong/kề cổng của map đích,

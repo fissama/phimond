@@ -1,0 +1,7023 @@
+{
+ "version": 1,
+ "phase": "P15-S03",
+ "note": "Dải cấp toàn thế giới (sinh bằng tools/p15/build_world_levels.py, đừng sửa tay). Map runtime=true phải khớp spawn_zones trong data/maps/p01; map còn lại là dữ liệu chờ dựng map (P01/art). Mỗi bãi một loài, một cấp, quái trong bãi cấp level…level+spread.",
+ "source_sha256": {
+  "stage4/P12-S4-map-registry.json": "f26908fbf7b54003",
+  "stage4/P12-S4-floor-templates.json": "8b861e3bfbb71fae",
+  "review/portal-edits/portal-graph.json": "ddc45b4604433d62"
+ },
+ "monster_level_cap": 200,
+ "fields": [
+  {
+   "map": "emerald_forest_main_woods",
+   "name": "Bìa Rừng Lục Bảo",
+   "region": "Emerald",
+   "band": [
+    1,
+    5
+   ],
+   "runtime": true,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0022",
+     "level": 1,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0023",
+     "level": 3,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "emerald_forest_deep_woods",
+   "name": "Rừng Sâu Lục Bảo",
+   "region": "Emerald",
+   "band": [
+    5,
+    10
+   ],
+   "runtime": true,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0074",
+     "level": 5,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0111",
+     "level": 7,
+     "spread": 1
+    },
+    {
+     "id": "z3",
+     "species": "species_0112",
+     "level": 9,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "treasure_beach_east_beach",
+   "name": "Bờ Đông Ngọc Bích",
+   "region": "Bãi biển",
+   "band": [
+    10,
+    12
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0039",
+     "level": 10,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0073",
+     "level": 10,
+     "spread": 1
+    },
+    {
+     "id": "z3",
+     "species": "species_0089",
+     "level": 12,
+     "spread": 0
+    }
+   ]
+  },
+  {
+   "map": "treasure_beach_west_beach",
+   "name": "Bờ Tây Hoàng Sa",
+   "region": "Bãi biển",
+   "band": [
+    12,
+    13
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0094",
+     "level": 12,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0095",
+     "level": 12,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "treasure_beach_deep_sea",
+   "name": "Vực Hải Lam",
+   "region": "Bãi biển",
+   "band": [
+    13,
+    14
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0091",
+     "level": 13,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0092",
+     "level": 13,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "treasure_beach_prosperity_island",
+   "name": "Đảo Phú Quý",
+   "region": "Bãi biển",
+   "band": [
+    14,
+    15
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0111",
+     "level": 14,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0039",
+     "level": 14,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "desert_entrance",
+   "name": "Cửa Ngõ Hoàng Mạc",
+   "region": "Sa Mạc",
+   "band": [
+    15,
+    16
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0002",
+     "level": 15,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0005",
+     "level": 15,
+     "spread": 1
+    },
+    {
+     "id": "z3",
+     "species": "species_0007",
+     "level": 15,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "desert_sealed_land",
+   "name": "Phong Ấn Cổ Địa",
+   "region": "Sa Mạc",
+   "band": [
+    16,
+    17
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0040",
+     "level": 16,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0041",
+     "level": 16,
+     "spread": 1
+    },
+    {
+     "id": "z3",
+     "species": "species_0070",
+     "level": 16,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "desert_hulu_tribe",
+   "name": "Bộ Lạc Hồ Lô",
+   "region": "Sa Mạc",
+   "band": [
+    17,
+    18
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0071",
+     "level": 17,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0072",
+     "level": 17,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "desert_barren_sands",
+   "name": "Hoang Sa Vô Tận",
+   "region": "Sa Mạc",
+   "band": [
+    18,
+    19
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0074",
+     "level": 18,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0075",
+     "level": 18,
+     "spread": 1
+    },
+    {
+     "id": "z3",
+     "species": "species_0076",
+     "level": 18,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "desert_disaster_sands",
+   "name": "Tai Ương Sa Mạc",
+   "region": "Sa Mạc",
+   "band": [
+    19,
+    20
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0108",
+     "level": 19,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0109",
+     "level": 19,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "windrock_mountain_stone_bridge",
+   "name": "Cầu Thiên Thạch",
+   "region": "Mỏm Đá Gió",
+   "band": [
+    20,
+    21
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0041",
+     "level": 20,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0070",
+     "level": 20,
+     "spread": 1
+    },
+    {
+     "id": "z3",
+     "species": "species_0072",
+     "level": 20,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "windrock_mountain_howling_canyon",
+   "name": "Hẻm Gió Gào",
+   "region": "Mỏm Đá Gió",
+   "band": [
+    21,
+    22
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0043",
+     "level": 21,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0044",
+     "level": 21,
+     "spread": 1
+    },
+    {
+     "id": "z3",
+     "species": "species_0045",
+     "level": 21,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "windrock_mountain_mountain_range",
+   "name": "Dãy Phong Lĩnh",
+   "region": "Mỏm Đá Gió",
+   "band": [
+    22,
+    23
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0046",
+     "level": 22,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0078",
+     "level": 22,
+     "spread": 1
+    },
+    {
+     "id": "z3",
+     "species": "species_0080",
+     "level": 22,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "windrock_mountain_mountain_path",
+   "name": "Sơn Đạo Phong Vân",
+   "region": "Mỏm Đá Gió",
+   "band": [
+    23,
+    24
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0099",
+     "level": 23,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0043",
+     "level": 23,
+     "spread": 1
+    },
+    {
+     "id": "z3",
+     "species": "species_0044",
+     "level": 23,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "windrock_mountain_summit",
+   "name": "Đỉnh Thiên Phong",
+   "region": "Mỏm Đá Gió",
+   "band": [
+    24,
+    25
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0045",
+     "level": 24,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0046",
+     "level": 24,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "nightmare_island_east_magic_island",
+   "name": "Đông Đảo Huyền Thuật",
+   "region": "Đảo Ác Mộng",
+   "band": [
+    25,
+    26
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0001",
+     "level": 25,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0003",
+     "level": 25,
+     "spread": 1
+    },
+    {
+     "id": "z3",
+     "species": "species_0004",
+     "level": 25,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "nightmare_island_survivor_camp",
+   "name": "Trại Tàn Sinh",
+   "region": "Đảo Ác Mộng",
+   "band": [
+    26,
+    27
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0006",
+     "level": 26,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0008",
+     "level": 26,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "nightmare_island_disaster_gate",
+   "name": "Cổng Tai Kiếp",
+   "region": "Đảo Ác Mộng",
+   "band": [
+    27,
+    28
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0053",
+     "level": 27,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0055",
+     "level": 27,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "nightmare_island_ruins",
+   "name": "Phế Tích Cổ Thành",
+   "region": "Đảo Ác Mộng",
+   "band": [
+    27,
+    28
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0009",
+     "level": 27,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0011",
+     "level": 27,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "nightmare_island_resentment_path",
+   "name": "Oán Linh Hải Đạo",
+   "region": "Đảo Ác Mộng",
+   "band": [
+    28,
+    29
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0056",
+     "level": 28,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0057",
+     "level": 28,
+     "spread": 1
+    },
+    {
+     "id": "z3",
+     "species": "species_0058",
+     "level": 28,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "nightmare_island_despair_land",
+   "name": "Tuyệt Vọng Hải Địa",
+   "region": "Đảo Ác Mộng",
+   "band": [
+    29,
+    30
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0059",
+     "level": 29,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0061",
+     "level": 29,
+     "spread": 1
+    },
+    {
+     "id": "z3",
+     "species": "species_0062",
+     "level": 29,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "tomb_region_resentment_path",
+   "name": "Oán Linh Cổ Đạo",
+   "region": "Lăng Mộ",
+   "band": [
+    30,
+    31
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0127",
+     "level": 30,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0130",
+     "level": 30,
+     "spread": 1
+    },
+    {
+     "id": "z3",
+     "species": "species_0131",
+     "level": 30,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "tomb_region_dead_ruins",
+   "name": "Tàn Tích Tịch Diệt",
+   "region": "Lăng Mộ",
+   "band": [
+    31,
+    32
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0003",
+     "level": 31,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0004",
+     "level": 31,
+     "spread": 1
+    },
+    {
+     "id": "z3",
+     "species": "species_0005",
+     "level": 31,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "tomb_region_despair_path",
+   "name": "Tuyệt Vọng Chi Địa",
+   "region": "Lăng Mộ",
+   "band": [
+    31,
+    32
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0133",
+     "level": 31,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0001",
+     "level": 31,
+     "spread": 1
+    },
+    {
+     "id": "z3",
+     "species": "species_0002",
+     "level": 31,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "tomb_region_deep_ruins",
+   "name": "Thâm Cung Tịch Diệt",
+   "region": "Lăng Mộ",
+   "band": [
+    32,
+    33
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0011",
+     "level": 32,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0127",
+     "level": 32,
+     "spread": 1
+    },
+    {
+     "id": "z3",
+     "species": "species_0130",
+     "level": 32,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "tomb_region_soul_cemetery",
+   "name": "Bãi Vãng Sinh",
+   "region": "Lăng Mộ",
+   "band": [
+    32,
+    33
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0006",
+     "level": 32,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0009",
+     "level": 32,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "tomb_region_gods_tomb",
+   "name": "Thần Lăng Vĩnh Miên",
+   "region": "Lăng Mộ",
+   "band": [
+    33,
+    34
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0131",
+     "level": 33,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0133",
+     "level": 33,
+     "spread": 1
+    },
+    {
+     "id": "z3",
+     "species": "species_0001",
+     "level": 33,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "tomb_region_unnamed_area_01",
+   "name": "Cồn Úa Vàng",
+   "region": "Lăng Mộ",
+   "band": [
+    33,
+    34
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0002",
+     "level": 33,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0003",
+     "level": 33,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "tomb_region_unnamed_area_02",
+   "name": "Bãi Gai Khô",
+   "region": "Lăng Mộ",
+   "band": [
+    34,
+    35
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0004",
+     "level": 34,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0005",
+     "level": 34,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "crossroads_unnamed_area_02",
+   "name": "Hành Lang Rêu Biếc",
+   "region": "Giao Điểm",
+   "band": [
+    35,
+    36
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0010",
+     "level": 35,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0021",
+     "level": 35,
+     "spread": 1
+    },
+    {
+     "id": "z3",
+     "species": "species_0022",
+     "level": 35,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "crossroads_unnamed_area_05",
+   "name": "Hốc San Hô Tím",
+   "region": "Giao Điểm",
+   "band": [
+    36,
+    37
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0023",
+     "level": 36,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0024",
+     "level": 36,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "crossroads_unnamed_area_03",
+   "name": "Đoạn Thủy Quang",
+   "region": "Giao Điểm",
+   "band": [
+    37,
+    38
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0025",
+     "level": 37,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0026",
+     "level": 37,
+     "spread": 1
+    },
+    {
+     "id": "z3",
+     "species": "species_0027",
+     "level": 37,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "crossroads_unnamed_area_04",
+   "name": "Ngã Ba Đêm Xanh",
+   "region": "Giao Điểm",
+   "band": [
+    38,
+    39
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0028",
+     "level": 38,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0029",
+     "level": 38,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "crossroads_unnamed_area_06",
+   "name": "Đáy Địa Đạo",
+   "region": "Giao Điểm",
+   "band": [
+    39,
+    40
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0030",
+     "level": 39,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0031",
+     "level": 39,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "ancient_ruins_unnamed_area_02",
+   "name": "Phòng Tượng Cổ",
+   "region": "Di Tích Cổ",
+   "band": [
+    41,
+    44
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0014",
+     "level": 41,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0047",
+     "level": 43,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "astral_realm_unnamed_area_02",
+   "name": "Lối Mây Tím",
+   "region": "Tinh Không",
+   "band": [
+    41,
+    44
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0033",
+     "level": 41,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0034",
+     "level": 43,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "ancient_ruins_unnamed_area_03",
+   "name": "Phòng Tinh Thạch",
+   "region": "Di Tích Cổ",
+   "band": [
+    45,
+    48
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0049",
+     "level": 45,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0081",
+     "level": 47,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "astral_realm_unnamed_area_03",
+   "name": "Bờ Hồ Vân Ảnh",
+   "region": "Tinh Không",
+   "band": [
+    45,
+    48
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0135",
+     "level": 45,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0033",
+     "level": 47,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "ancient_ruins_unnamed_area_04",
+   "name": "Hành Lang Thạch Vệ",
+   "region": "Di Tích Cổ",
+   "band": [
+    49,
+    52
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0082",
+     "level": 49,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0083",
+     "level": 49,
+     "spread": 1
+    },
+    {
+     "id": "z3",
+     "species": "species_0008",
+     "level": 51,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "astral_realm_unnamed_area_04",
+   "name": "Hốc Cổ Thụ",
+   "region": "Tinh Không",
+   "band": [
+    49,
+    52
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0096",
+     "level": 49,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0097",
+     "level": 49,
+     "spread": 1
+    },
+    {
+     "id": "z3",
+     "species": "species_0098",
+     "level": 51,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "ancient_ruins_unnamed_area_05",
+   "name": "Thâm Sảnh Ngọc Lục",
+   "region": "Di Tích Cổ",
+   "band": [
+    53,
+    56
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0014",
+     "level": 53,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0047",
+     "level": 53,
+     "spread": 1
+    },
+    {
+     "id": "z3",
+     "species": "species_0049",
+     "level": 55,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "astral_realm_unnamed_area_05",
+   "name": "Rừng Hoàng Hôn",
+   "region": "Tinh Không",
+   "band": [
+    53,
+    56
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0100",
+     "level": 53,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0101",
+     "level": 53,
+     "spread": 1
+    },
+    {
+     "id": "z3",
+     "species": "species_0132",
+     "level": 55,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "ancient_ruins_unnamed_area_06",
+   "name": "Tận Điện Cổ Tích",
+   "region": "Di Tích Cổ",
+   "band": [
+    57,
+    60
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0078",
+     "level": 57,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0080",
+     "level": 57,
+     "spread": 1
+    },
+    {
+     "id": "z3",
+     "species": "species_0081",
+     "level": 59,
+     "spread": 1
+    }
+   ]
+  },
+  {
+   "map": "astral_realm_unnamed_area_06",
+   "name": "Tận Cùng Thời Không",
+   "region": "Tinh Không",
+   "band": [
+    57,
+    60
+   ],
+   "runtime": false,
+   "zones": [
+    {
+     "id": "z1",
+     "species": "species_0034",
+     "level": 57,
+     "spread": 1
+    },
+    {
+     "id": "z2",
+     "species": "species_0096",
+     "level": 57,
+     "spread": 1
+    },
+    {
+     "id": "z3",
+     "species": "species_0097",
+     "level": 59,
+     "spread": 1
+    }
+   ]
+  }
+ ],
+ "towers": [
+  {
+   "region": "Lâu Đài Ma",
+   "map": "ghost_castle_deep_woods",
+   "floors": 60,
+   "level_first": 61,
+   "level_last": 120,
+   "races": [
+    "spirit",
+    "demon"
+   ],
+   "guard_floors": [
+    9,
+    19,
+    29,
+    39,
+    49,
+    59
+   ],
+   "floor_list": [
+    {
+     "floor": 1,
+     "level": 61,
+     "zones": [
+      {
+       "id": "f1z1",
+       "species": "species_0060",
+       "level": 61,
+       "spread": 0
+      },
+      {
+       "id": "f1z2",
+       "species": "species_0063",
+       "level": 61,
+       "spread": 0
+      },
+      {
+       "id": "f1z3",
+       "species": "species_0064",
+       "level": 61,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 2,
+     "level": 62,
+     "zones": [
+      {
+       "id": "f2z1",
+       "species": "species_0065",
+       "level": 62,
+       "spread": 0
+      },
+      {
+       "id": "f2z2",
+       "species": "species_0134",
+       "level": 62,
+       "spread": 0
+      },
+      {
+       "id": "f2z3",
+       "species": "species_0136",
+       "level": 62,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 3,
+     "level": 63,
+     "zones": [
+      {
+       "id": "f3z1",
+       "species": "species_0059",
+       "level": 63,
+       "spread": 0
+      },
+      {
+       "id": "f3z2",
+       "species": "species_0060",
+       "level": 63,
+       "spread": 0
+      },
+      {
+       "id": "f3z3",
+       "species": "species_0061",
+       "level": 63,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 4,
+     "level": 64,
+     "zones": [
+      {
+       "id": "f4z1",
+       "species": "species_0062",
+       "level": 64,
+       "spread": 0
+      },
+      {
+       "id": "f4z2",
+       "species": "species_0063",
+       "level": 64,
+       "spread": 0
+      },
+      {
+       "id": "f4z3",
+       "species": "species_0064",
+       "level": 64,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 5,
+     "level": 65,
+     "zones": [
+      {
+       "id": "f5z1",
+       "species": "species_0065",
+       "level": 65,
+       "spread": 0
+      },
+      {
+       "id": "f5z2",
+       "species": "species_0132",
+       "level": 65,
+       "spread": 0
+      },
+      {
+       "id": "f5z3",
+       "species": "species_0134",
+       "level": 65,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 6,
+     "level": 66,
+     "zones": [
+      {
+       "id": "f6z1",
+       "species": "species_0135",
+       "level": 66,
+       "spread": 0
+      },
+      {
+       "id": "f6z2",
+       "species": "species_0136",
+       "level": 66,
+       "spread": 0
+      },
+      {
+       "id": "f6z3",
+       "species": "species_0059",
+       "level": 66,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 7,
+     "level": 67,
+     "zones": [
+      {
+       "id": "f7z1",
+       "species": "species_0060",
+       "level": 67,
+       "spread": 0
+      },
+      {
+       "id": "f7z2",
+       "species": "species_0061",
+       "level": 67,
+       "spread": 0
+      },
+      {
+       "id": "f7z3",
+       "species": "species_0062",
+       "level": 67,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 8,
+     "level": 68,
+     "zones": [
+      {
+       "id": "f8z1",
+       "species": "species_0063",
+       "level": 68,
+       "spread": 0
+      },
+      {
+       "id": "f8z2",
+       "species": "species_0064",
+       "level": 68,
+       "spread": 0
+      },
+      {
+       "id": "f8z3",
+       "species": "species_0065",
+       "level": 68,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 9,
+     "level": 69,
+     "zones": [
+      {
+       "id": "f9z1",
+       "species": "species_0132",
+       "level": 69,
+       "spread": 0
+      },
+      {
+       "id": "f9z2",
+       "species": "species_0133",
+       "level": 69,
+       "spread": 0
+      },
+      {
+       "id": "f9z3",
+       "species": "species_0134",
+       "level": 69,
+       "spread": 0
+      }
+     ],
+     "guard": {
+      "id": "f9g",
+      "species": "species_0066",
+      "star": 4,
+      "level": 71,
+      "spread": 0,
+      "role": "guard",
+      "unlocks": [
+       10,
+       19
+      ]
+     }
+    },
+    {
+     "floor": 10,
+     "level": 70,
+     "zones": [
+      {
+       "id": "f10z1",
+       "species": "species_0135",
+       "level": 70,
+       "spread": 0
+      },
+      {
+       "id": "f10z2",
+       "species": "species_0136",
+       "level": 70,
+       "spread": 0
+      },
+      {
+       "id": "f10z3",
+       "species": "species_0059",
+       "level": 70,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 11,
+     "level": 71,
+     "zones": [
+      {
+       "id": "f11z1",
+       "species": "species_0060",
+       "level": 71,
+       "spread": 0
+      },
+      {
+       "id": "f11z2",
+       "species": "species_0061",
+       "level": 71,
+       "spread": 0
+      },
+      {
+       "id": "f11z3",
+       "species": "species_0062",
+       "level": 71,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 12,
+     "level": 72,
+     "zones": [
+      {
+       "id": "f12z1",
+       "species": "species_0063",
+       "level": 72,
+       "spread": 0
+      },
+      {
+       "id": "f12z2",
+       "species": "species_0064",
+       "level": 72,
+       "spread": 0
+      },
+      {
+       "id": "f12z3",
+       "species": "species_0065",
+       "level": 72,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 13,
+     "level": 73,
+     "zones": [
+      {
+       "id": "f13z1",
+       "species": "species_0132",
+       "level": 73,
+       "spread": 0
+      },
+      {
+       "id": "f13z2",
+       "species": "species_0133",
+       "level": 73,
+       "spread": 0
+      },
+      {
+       "id": "f13z3",
+       "species": "species_0134",
+       "level": 73,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 14,
+     "level": 74,
+     "zones": [
+      {
+       "id": "f14z1",
+       "species": "species_0135",
+       "level": 74,
+       "spread": 0
+      },
+      {
+       "id": "f14z2",
+       "species": "species_0136",
+       "level": 74,
+       "spread": 0
+      },
+      {
+       "id": "f14z3",
+       "species": "species_0059",
+       "level": 74,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 15,
+     "level": 75,
+     "zones": [
+      {
+       "id": "f15z1",
+       "species": "species_0060",
+       "level": 75,
+       "spread": 0
+      },
+      {
+       "id": "f15z2",
+       "species": "species_0061",
+       "level": 75,
+       "spread": 0
+      },
+      {
+       "id": "f15z3",
+       "species": "species_0062",
+       "level": 75,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 16,
+     "level": 76,
+     "zones": [
+      {
+       "id": "f16z1",
+       "species": "species_0063",
+       "level": 76,
+       "spread": 0
+      },
+      {
+       "id": "f16z2",
+       "species": "species_0064",
+       "level": 76,
+       "spread": 0
+      },
+      {
+       "id": "f16z3",
+       "species": "species_0065",
+       "level": 76,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 17,
+     "level": 77,
+     "zones": [
+      {
+       "id": "f17z1",
+       "species": "species_0132",
+       "level": 77,
+       "spread": 0
+      },
+      {
+       "id": "f17z2",
+       "species": "species_0133",
+       "level": 77,
+       "spread": 0
+      },
+      {
+       "id": "f17z3",
+       "species": "species_0134",
+       "level": 77,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 18,
+     "level": 78,
+     "zones": [
+      {
+       "id": "f18z1",
+       "species": "species_0135",
+       "level": 78,
+       "spread": 0
+      },
+      {
+       "id": "f18z2",
+       "species": "species_0136",
+       "level": 78,
+       "spread": 0
+      },
+      {
+       "id": "f18z3",
+       "species": "species_0059",
+       "level": 78,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 19,
+     "level": 79,
+     "zones": [
+      {
+       "id": "f19z1",
+       "species": "species_0060",
+       "level": 79,
+       "spread": 0
+      },
+      {
+       "id": "f19z2",
+       "species": "species_0061",
+       "level": 79,
+       "spread": 0
+      },
+      {
+       "id": "f19z3",
+       "species": "species_0062",
+       "level": 79,
+       "spread": 0
+      }
+     ],
+     "guard": {
+      "id": "f19g",
+      "species": "species_0067",
+      "star": 4,
+      "level": 81,
+      "spread": 0,
+      "role": "guard",
+      "unlocks": [
+       20,
+       29
+      ]
+     }
+    },
+    {
+     "floor": 20,
+     "level": 80,
+     "zones": [
+      {
+       "id": "f20z1",
+       "species": "species_0063",
+       "level": 80,
+       "spread": 0
+      },
+      {
+       "id": "f20z2",
+       "species": "species_0064",
+       "level": 80,
+       "spread": 0
+      },
+      {
+       "id": "f20z3",
+       "species": "species_0065",
+       "level": 80,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 21,
+     "level": 81,
+     "zones": [
+      {
+       "id": "f21z1",
+       "species": "species_0132",
+       "level": 81,
+       "spread": 0
+      },
+      {
+       "id": "f21z2",
+       "species": "species_0133",
+       "level": 81,
+       "spread": 0
+      },
+      {
+       "id": "f21z3",
+       "species": "species_0134",
+       "level": 81,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 22,
+     "level": 82,
+     "zones": [
+      {
+       "id": "f22z1",
+       "species": "species_0135",
+       "level": 82,
+       "spread": 0
+      },
+      {
+       "id": "f22z2",
+       "species": "species_0136",
+       "level": 82,
+       "spread": 0
+      },
+      {
+       "id": "f22z3",
+       "species": "species_0059",
+       "level": 82,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 23,
+     "level": 83,
+     "zones": [
+      {
+       "id": "f23z1",
+       "species": "species_0060",
+       "level": 83,
+       "spread": 0
+      },
+      {
+       "id": "f23z2",
+       "species": "species_0061",
+       "level": 83,
+       "spread": 0
+      },
+      {
+       "id": "f23z3",
+       "species": "species_0062",
+       "level": 83,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 24,
+     "level": 84,
+     "zones": [
+      {
+       "id": "f24z1",
+       "species": "species_0063",
+       "level": 84,
+       "spread": 0
+      },
+      {
+       "id": "f24z2",
+       "species": "species_0064",
+       "level": 84,
+       "spread": 0
+      },
+      {
+       "id": "f24z3",
+       "species": "species_0065",
+       "level": 84,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 25,
+     "level": 85,
+     "zones": [
+      {
+       "id": "f25z1",
+       "species": "species_0132",
+       "level": 85,
+       "spread": 0
+      },
+      {
+       "id": "f25z2",
+       "species": "species_0133",
+       "level": 85,
+       "spread": 0
+      },
+      {
+       "id": "f25z3",
+       "species": "species_0134",
+       "level": 85,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 26,
+     "level": 86,
+     "zones": [
+      {
+       "id": "f26z1",
+       "species": "species_0135",
+       "level": 86,
+       "spread": 0
+      },
+      {
+       "id": "f26z2",
+       "species": "species_0136",
+       "level": 86,
+       "spread": 0
+      },
+      {
+       "id": "f26z3",
+       "species": "species_0059",
+       "level": 86,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 27,
+     "level": 87,
+     "zones": [
+      {
+       "id": "f27z1",
+       "species": "species_0060",
+       "level": 87,
+       "spread": 0
+      },
+      {
+       "id": "f27z2",
+       "species": "species_0061",
+       "level": 87,
+       "spread": 0
+      },
+      {
+       "id": "f27z3",
+       "species": "species_0062",
+       "level": 87,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 28,
+     "level": 88,
+     "zones": [
+      {
+       "id": "f28z1",
+       "species": "species_0063",
+       "level": 88,
+       "spread": 0
+      },
+      {
+       "id": "f28z2",
+       "species": "species_0064",
+       "level": 88,
+       "spread": 0
+      },
+      {
+       "id": "f28z3",
+       "species": "species_0065",
+       "level": 88,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 29,
+     "level": 89,
+     "zones": [
+      {
+       "id": "f29z1",
+       "species": "species_0132",
+       "level": 89,
+       "spread": 0
+      },
+      {
+       "id": "f29z2",
+       "species": "species_0133",
+       "level": 89,
+       "spread": 0
+      },
+      {
+       "id": "f29z3",
+       "species": "species_0134",
+       "level": 89,
+       "spread": 0
+      }
+     ],
+     "guard": {
+      "id": "f29g",
+      "species": "species_0137",
+      "star": 4,
+      "level": 91,
+      "spread": 0,
+      "role": "guard",
+      "unlocks": [
+       30,
+       39
+      ]
+     }
+    },
+    {
+     "floor": 30,
+     "level": 90,
+     "zones": [
+      {
+       "id": "f30z1",
+       "species": "species_0135",
+       "level": 90,
+       "spread": 0
+      },
+      {
+       "id": "f30z2",
+       "species": "species_0136",
+       "level": 90,
+       "spread": 0
+      },
+      {
+       "id": "f30z3",
+       "species": "species_0059",
+       "level": 90,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 31,
+     "level": 91,
+     "zones": [
+      {
+       "id": "f31z1",
+       "species": "species_0060",
+       "level": 91,
+       "spread": 0
+      },
+      {
+       "id": "f31z2",
+       "species": "species_0061",
+       "level": 91,
+       "spread": 0
+      },
+      {
+       "id": "f31z3",
+       "species": "species_0062",
+       "level": 91,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 32,
+     "level": 92,
+     "zones": [
+      {
+       "id": "f32z1",
+       "species": "species_0063",
+       "level": 92,
+       "spread": 0
+      },
+      {
+       "id": "f32z2",
+       "species": "species_0064",
+       "level": 92,
+       "spread": 0
+      },
+      {
+       "id": "f32z3",
+       "species": "species_0065",
+       "level": 92,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 33,
+     "level": 93,
+     "zones": [
+      {
+       "id": "f33z1",
+       "species": "species_0132",
+       "level": 93,
+       "spread": 0
+      },
+      {
+       "id": "f33z2",
+       "species": "species_0133",
+       "level": 93,
+       "spread": 0
+      },
+      {
+       "id": "f33z3",
+       "species": "species_0134",
+       "level": 93,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 34,
+     "level": 94,
+     "zones": [
+      {
+       "id": "f34z1",
+       "species": "species_0135",
+       "level": 94,
+       "spread": 0
+      },
+      {
+       "id": "f34z2",
+       "species": "species_0136",
+       "level": 94,
+       "spread": 0
+      },
+      {
+       "id": "f34z3",
+       "species": "species_0059",
+       "level": 94,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 35,
+     "level": 95,
+     "zones": [
+      {
+       "id": "f35z1",
+       "species": "species_0060",
+       "level": 95,
+       "spread": 0
+      },
+      {
+       "id": "f35z2",
+       "species": "species_0061",
+       "level": 95,
+       "spread": 0
+      },
+      {
+       "id": "f35z3",
+       "species": "species_0062",
+       "level": 95,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 36,
+     "level": 96,
+     "zones": [
+      {
+       "id": "f36z1",
+       "species": "species_0063",
+       "level": 96,
+       "spread": 0
+      },
+      {
+       "id": "f36z2",
+       "species": "species_0064",
+       "level": 96,
+       "spread": 0
+      },
+      {
+       "id": "f36z3",
+       "species": "species_0065",
+       "level": 96,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 37,
+     "level": 97,
+     "zones": [
+      {
+       "id": "f37z1",
+       "species": "species_0132",
+       "level": 97,
+       "spread": 0
+      },
+      {
+       "id": "f37z2",
+       "species": "species_0133",
+       "level": 97,
+       "spread": 0
+      },
+      {
+       "id": "f37z3",
+       "species": "species_0134",
+       "level": 97,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 38,
+     "level": 98,
+     "zones": [
+      {
+       "id": "f38z1",
+       "species": "species_0135",
+       "level": 98,
+       "spread": 0
+      },
+      {
+       "id": "f38z2",
+       "species": "species_0136",
+       "level": 98,
+       "spread": 0
+      },
+      {
+       "id": "f38z3",
+       "species": "species_0059",
+       "level": 98,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 39,
+     "level": 99,
+     "zones": [
+      {
+       "id": "f39z1",
+       "species": "species_0060",
+       "level": 99,
+       "spread": 0
+      },
+      {
+       "id": "f39z2",
+       "species": "species_0061",
+       "level": 99,
+       "spread": 0
+      },
+      {
+       "id": "f39z3",
+       "species": "species_0062",
+       "level": 99,
+       "spread": 0
+      }
+     ],
+     "guard": {
+      "id": "f39g",
+      "species": "species_0138",
+      "star": 4,
+      "level": 101,
+      "spread": 0,
+      "role": "guard",
+      "unlocks": [
+       40,
+       49
+      ]
+     }
+    },
+    {
+     "floor": 40,
+     "level": 100,
+     "zones": [
+      {
+       "id": "f40z1",
+       "species": "species_0063",
+       "level": 100,
+       "spread": 0
+      },
+      {
+       "id": "f40z2",
+       "species": "species_0064",
+       "level": 100,
+       "spread": 0
+      },
+      {
+       "id": "f40z3",
+       "species": "species_0065",
+       "level": 100,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 41,
+     "level": 101,
+     "zones": [
+      {
+       "id": "f41z1",
+       "species": "species_0132",
+       "level": 101,
+       "spread": 0
+      },
+      {
+       "id": "f41z2",
+       "species": "species_0133",
+       "level": 101,
+       "spread": 0
+      },
+      {
+       "id": "f41z3",
+       "species": "species_0134",
+       "level": 101,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 42,
+     "level": 102,
+     "zones": [
+      {
+       "id": "f42z1",
+       "species": "species_0135",
+       "level": 102,
+       "spread": 0
+      },
+      {
+       "id": "f42z2",
+       "species": "species_0136",
+       "level": 102,
+       "spread": 0
+      },
+      {
+       "id": "f42z3",
+       "species": "species_0059",
+       "level": 102,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 43,
+     "level": 103,
+     "zones": [
+      {
+       "id": "f43z1",
+       "species": "species_0060",
+       "level": 103,
+       "spread": 0
+      },
+      {
+       "id": "f43z2",
+       "species": "species_0061",
+       "level": 103,
+       "spread": 0
+      },
+      {
+       "id": "f43z3",
+       "species": "species_0062",
+       "level": 103,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 44,
+     "level": 104,
+     "zones": [
+      {
+       "id": "f44z1",
+       "species": "species_0063",
+       "level": 104,
+       "spread": 0
+      },
+      {
+       "id": "f44z2",
+       "species": "species_0064",
+       "level": 104,
+       "spread": 0
+      },
+      {
+       "id": "f44z3",
+       "species": "species_0065",
+       "level": 104,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 45,
+     "level": 105,
+     "zones": [
+      {
+       "id": "f45z1",
+       "species": "species_0132",
+       "level": 105,
+       "spread": 0
+      },
+      {
+       "id": "f45z2",
+       "species": "species_0133",
+       "level": 105,
+       "spread": 0
+      },
+      {
+       "id": "f45z3",
+       "species": "species_0134",
+       "level": 105,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 46,
+     "level": 106,
+     "zones": [
+      {
+       "id": "f46z1",
+       "species": "species_0135",
+       "level": 106,
+       "spread": 0
+      },
+      {
+       "id": "f46z2",
+       "species": "species_0136",
+       "level": 106,
+       "spread": 0
+      },
+      {
+       "id": "f46z3",
+       "species": "species_0059",
+       "level": 106,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 47,
+     "level": 107,
+     "zones": [
+      {
+       "id": "f47z1",
+       "species": "species_0060",
+       "level": 107,
+       "spread": 0
+      },
+      {
+       "id": "f47z2",
+       "species": "species_0061",
+       "level": 107,
+       "spread": 0
+      },
+      {
+       "id": "f47z3",
+       "species": "species_0062",
+       "level": 107,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 48,
+     "level": 108,
+     "zones": [
+      {
+       "id": "f48z1",
+       "species": "species_0063",
+       "level": 108,
+       "spread": 0
+      },
+      {
+       "id": "f48z2",
+       "species": "species_0064",
+       "level": 108,
+       "spread": 0
+      },
+      {
+       "id": "f48z3",
+       "species": "species_0065",
+       "level": 108,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 49,
+     "level": 109,
+     "zones": [
+      {
+       "id": "f49z1",
+       "species": "species_0132",
+       "level": 109,
+       "spread": 0
+      },
+      {
+       "id": "f49z2",
+       "species": "species_0133",
+       "level": 109,
+       "spread": 0
+      },
+      {
+       "id": "f49z3",
+       "species": "species_0134",
+       "level": 109,
+       "spread": 0
+      }
+     ],
+     "guard": {
+      "id": "f49g",
+      "species": "species_0066",
+      "star": 4,
+      "level": 111,
+      "spread": 0,
+      "role": "guard",
+      "unlocks": [
+       50,
+       59
+      ]
+     }
+    },
+    {
+     "floor": 50,
+     "level": 110,
+     "zones": [
+      {
+       "id": "f50z1",
+       "species": "species_0135",
+       "level": 110,
+       "spread": 0
+      },
+      {
+       "id": "f50z2",
+       "species": "species_0136",
+       "level": 110,
+       "spread": 0
+      },
+      {
+       "id": "f50z3",
+       "species": "species_0059",
+       "level": 110,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 51,
+     "level": 111,
+     "zones": [
+      {
+       "id": "f51z1",
+       "species": "species_0060",
+       "level": 111,
+       "spread": 0
+      },
+      {
+       "id": "f51z2",
+       "species": "species_0061",
+       "level": 111,
+       "spread": 0
+      },
+      {
+       "id": "f51z3",
+       "species": "species_0062",
+       "level": 111,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 52,
+     "level": 112,
+     "zones": [
+      {
+       "id": "f52z1",
+       "species": "species_0063",
+       "level": 112,
+       "spread": 0
+      },
+      {
+       "id": "f52z2",
+       "species": "species_0064",
+       "level": 112,
+       "spread": 0
+      },
+      {
+       "id": "f52z3",
+       "species": "species_0065",
+       "level": 112,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 53,
+     "level": 113,
+     "zones": [
+      {
+       "id": "f53z1",
+       "species": "species_0132",
+       "level": 113,
+       "spread": 0
+      },
+      {
+       "id": "f53z2",
+       "species": "species_0133",
+       "level": 113,
+       "spread": 0
+      },
+      {
+       "id": "f53z3",
+       "species": "species_0134",
+       "level": 113,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 54,
+     "level": 114,
+     "zones": [
+      {
+       "id": "f54z1",
+       "species": "species_0135",
+       "level": 114,
+       "spread": 0
+      },
+      {
+       "id": "f54z2",
+       "species": "species_0136",
+       "level": 114,
+       "spread": 0
+      },
+      {
+       "id": "f54z3",
+       "species": "species_0059",
+       "level": 114,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 55,
+     "level": 115,
+     "zones": [
+      {
+       "id": "f55z1",
+       "species": "species_0060",
+       "level": 115,
+       "spread": 0
+      },
+      {
+       "id": "f55z2",
+       "species": "species_0061",
+       "level": 115,
+       "spread": 0
+      },
+      {
+       "id": "f55z3",
+       "species": "species_0062",
+       "level": 115,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 56,
+     "level": 116,
+     "zones": [
+      {
+       "id": "f56z1",
+       "species": "species_0063",
+       "level": 116,
+       "spread": 0
+      },
+      {
+       "id": "f56z2",
+       "species": "species_0064",
+       "level": 116,
+       "spread": 0
+      },
+      {
+       "id": "f56z3",
+       "species": "species_0065",
+       "level": 116,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 57,
+     "level": 117,
+     "zones": [
+      {
+       "id": "f57z1",
+       "species": "species_0132",
+       "level": 117,
+       "spread": 0
+      },
+      {
+       "id": "f57z2",
+       "species": "species_0133",
+       "level": 117,
+       "spread": 0
+      },
+      {
+       "id": "f57z3",
+       "species": "species_0134",
+       "level": 117,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 58,
+     "level": 118,
+     "zones": [
+      {
+       "id": "f58z1",
+       "species": "species_0135",
+       "level": 118,
+       "spread": 0
+      },
+      {
+       "id": "f58z2",
+       "species": "species_0136",
+       "level": 118,
+       "spread": 0
+      },
+      {
+       "id": "f58z3",
+       "species": "species_0059",
+       "level": 118,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 59,
+     "level": 119,
+     "zones": [
+      {
+       "id": "f59z1",
+       "species": "species_0060",
+       "level": 119,
+       "spread": 0
+      },
+      {
+       "id": "f59z2",
+       "species": "species_0061",
+       "level": 119,
+       "spread": 0
+      },
+      {
+       "id": "f59z3",
+       "species": "species_0062",
+       "level": 119,
+       "spread": 0
+      }
+     ],
+     "guard": {
+      "id": "f59g",
+      "species": "species_0069",
+      "star": 5,
+      "level": 121,
+      "spread": 0,
+      "role": "guard",
+      "unlocks": [
+       60,
+       60
+      ]
+     }
+    },
+    {
+     "floor": 60,
+     "level": 120,
+     "zones": [
+      {
+       "id": "f60z1",
+       "species": "species_0063",
+       "level": 120,
+       "spread": 0
+      },
+      {
+       "id": "f60z2",
+       "species": "species_0064",
+       "level": 120,
+       "spread": 0
+      },
+      {
+       "id": "f60z3",
+       "species": "species_0065",
+       "level": 120,
+       "spread": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "region": "Cây Thế Giới",
+   "map": "world_tree_deep_woods",
+   "floors": 60,
+   "level_first": 61,
+   "level_last": 120,
+   "races": [
+    "insect",
+    "plant"
+   ],
+   "guard_floors": [
+    9,
+    19,
+    29,
+    39,
+    49,
+    59
+   ],
+   "floor_list": [
+    {
+     "floor": 1,
+     "level": 61,
+     "zones": [
+      {
+       "id": "f1z1",
+       "species": "species_0032",
+       "level": 61,
+       "spread": 0
+      },
+      {
+       "id": "f1z2",
+       "species": "species_0115",
+       "level": 61,
+       "spread": 0
+      },
+      {
+       "id": "f1z3",
+       "species": "species_0116",
+       "level": 61,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 2,
+     "level": 62,
+     "zones": [
+      {
+       "id": "f2z1",
+       "species": "species_0117",
+       "level": 62,
+       "spread": 0
+      },
+      {
+       "id": "f2z2",
+       "species": "species_0118",
+       "level": 62,
+       "spread": 0
+      },
+      {
+       "id": "f2z3",
+       "species": "species_0119",
+       "level": 62,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 3,
+     "level": 63,
+     "zones": [
+      {
+       "id": "f3z1",
+       "species": "species_0120",
+       "level": 63,
+       "spread": 0
+      },
+      {
+       "id": "f3z2",
+       "species": "species_0121",
+       "level": 63,
+       "spread": 0
+      },
+      {
+       "id": "f3z3",
+       "species": "species_0028",
+       "level": 63,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 4,
+     "level": 64,
+     "zones": [
+      {
+       "id": "f4z1",
+       "species": "species_0029",
+       "level": 64,
+       "spread": 0
+      },
+      {
+       "id": "f4z2",
+       "species": "species_0030",
+       "level": 64,
+       "spread": 0
+      },
+      {
+       "id": "f4z3",
+       "species": "species_0031",
+       "level": 64,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 5,
+     "level": 65,
+     "zones": [
+      {
+       "id": "f5z1",
+       "species": "species_0032",
+       "level": 65,
+       "spread": 0
+      },
+      {
+       "id": "f5z2",
+       "species": "species_0115",
+       "level": 65,
+       "spread": 0
+      },
+      {
+       "id": "f5z3",
+       "species": "species_0116",
+       "level": 65,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 6,
+     "level": 66,
+     "zones": [
+      {
+       "id": "f6z1",
+       "species": "species_0117",
+       "level": 66,
+       "spread": 0
+      },
+      {
+       "id": "f6z2",
+       "species": "species_0118",
+       "level": 66,
+       "spread": 0
+      },
+      {
+       "id": "f6z3",
+       "species": "species_0119",
+       "level": 66,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 7,
+     "level": 67,
+     "zones": [
+      {
+       "id": "f7z1",
+       "species": "species_0120",
+       "level": 67,
+       "spread": 0
+      },
+      {
+       "id": "f7z2",
+       "species": "species_0121",
+       "level": 67,
+       "spread": 0
+      },
+      {
+       "id": "f7z3",
+       "species": "species_0028",
+       "level": 67,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 8,
+     "level": 68,
+     "zones": [
+      {
+       "id": "f8z1",
+       "species": "species_0029",
+       "level": 68,
+       "spread": 0
+      },
+      {
+       "id": "f8z2",
+       "species": "species_0030",
+       "level": 68,
+       "spread": 0
+      },
+      {
+       "id": "f8z3",
+       "species": "species_0031",
+       "level": 68,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 9,
+     "level": 69,
+     "zones": [
+      {
+       "id": "f9z1",
+       "species": "species_0032",
+       "level": 69,
+       "spread": 0
+      },
+      {
+       "id": "f9z2",
+       "species": "species_0033",
+       "level": 69,
+       "spread": 0
+      },
+      {
+       "id": "f9z3",
+       "species": "species_0034",
+       "level": 69,
+       "spread": 0
+      }
+     ],
+     "guard": {
+      "id": "f9g",
+      "species": "species_0035",
+      "star": 4,
+      "level": 71,
+      "spread": 0,
+      "role": "guard",
+      "unlocks": [
+       10,
+       19
+      ]
+     }
+    },
+    {
+     "floor": 10,
+     "level": 70,
+     "zones": [
+      {
+       "id": "f10z1",
+       "species": "species_0115",
+       "level": 70,
+       "spread": 0
+      },
+      {
+       "id": "f10z2",
+       "species": "species_0116",
+       "level": 70,
+       "spread": 0
+      },
+      {
+       "id": "f10z3",
+       "species": "species_0117",
+       "level": 70,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 11,
+     "level": 71,
+     "zones": [
+      {
+       "id": "f11z1",
+       "species": "species_0118",
+       "level": 71,
+       "spread": 0
+      },
+      {
+       "id": "f11z2",
+       "species": "species_0119",
+       "level": 71,
+       "spread": 0
+      },
+      {
+       "id": "f11z3",
+       "species": "species_0120",
+       "level": 71,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 12,
+     "level": 72,
+     "zones": [
+      {
+       "id": "f12z1",
+       "species": "species_0121",
+       "level": 72,
+       "spread": 0
+      },
+      {
+       "id": "f12z2",
+       "species": "species_0028",
+       "level": 72,
+       "spread": 0
+      },
+      {
+       "id": "f12z3",
+       "species": "species_0029",
+       "level": 72,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 13,
+     "level": 73,
+     "zones": [
+      {
+       "id": "f13z1",
+       "species": "species_0030",
+       "level": 73,
+       "spread": 0
+      },
+      {
+       "id": "f13z2",
+       "species": "species_0031",
+       "level": 73,
+       "spread": 0
+      },
+      {
+       "id": "f13z3",
+       "species": "species_0032",
+       "level": 73,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 14,
+     "level": 74,
+     "zones": [
+      {
+       "id": "f14z1",
+       "species": "species_0033",
+       "level": 74,
+       "spread": 0
+      },
+      {
+       "id": "f14z2",
+       "species": "species_0034",
+       "level": 74,
+       "spread": 0
+      },
+      {
+       "id": "f14z3",
+       "species": "species_0115",
+       "level": 74,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 15,
+     "level": 75,
+     "zones": [
+      {
+       "id": "f15z1",
+       "species": "species_0116",
+       "level": 75,
+       "spread": 0
+      },
+      {
+       "id": "f15z2",
+       "species": "species_0117",
+       "level": 75,
+       "spread": 0
+      },
+      {
+       "id": "f15z3",
+       "species": "species_0118",
+       "level": 75,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 16,
+     "level": 76,
+     "zones": [
+      {
+       "id": "f16z1",
+       "species": "species_0119",
+       "level": 76,
+       "spread": 0
+      },
+      {
+       "id": "f16z2",
+       "species": "species_0120",
+       "level": 76,
+       "spread": 0
+      },
+      {
+       "id": "f16z3",
+       "species": "species_0121",
+       "level": 76,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 17,
+     "level": 77,
+     "zones": [
+      {
+       "id": "f17z1",
+       "species": "species_0028",
+       "level": 77,
+       "spread": 0
+      },
+      {
+       "id": "f17z2",
+       "species": "species_0029",
+       "level": 77,
+       "spread": 0
+      },
+      {
+       "id": "f17z3",
+       "species": "species_0030",
+       "level": 77,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 18,
+     "level": 78,
+     "zones": [
+      {
+       "id": "f18z1",
+       "species": "species_0031",
+       "level": 78,
+       "spread": 0
+      },
+      {
+       "id": "f18z2",
+       "species": "species_0032",
+       "level": 78,
+       "spread": 0
+      },
+      {
+       "id": "f18z3",
+       "species": "species_0033",
+       "level": 78,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 19,
+     "level": 79,
+     "zones": [
+      {
+       "id": "f19z1",
+       "species": "species_0034",
+       "level": 79,
+       "spread": 0
+      },
+      {
+       "id": "f19z2",
+       "species": "species_0115",
+       "level": 79,
+       "spread": 0
+      },
+      {
+       "id": "f19z3",
+       "species": "species_0116",
+       "level": 79,
+       "spread": 0
+      }
+     ],
+     "guard": {
+      "id": "f19g",
+      "species": "species_0036",
+      "star": 4,
+      "level": 81,
+      "spread": 0,
+      "role": "guard",
+      "unlocks": [
+       20,
+       29
+      ]
+     }
+    },
+    {
+     "floor": 20,
+     "level": 80,
+     "zones": [
+      {
+       "id": "f20z1",
+       "species": "species_0117",
+       "level": 80,
+       "spread": 0
+      },
+      {
+       "id": "f20z2",
+       "species": "species_0118",
+       "level": 80,
+       "spread": 0
+      },
+      {
+       "id": "f20z3",
+       "species": "species_0119",
+       "level": 80,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 21,
+     "level": 81,
+     "zones": [
+      {
+       "id": "f21z1",
+       "species": "species_0120",
+       "level": 81,
+       "spread": 0
+      },
+      {
+       "id": "f21z2",
+       "species": "species_0121",
+       "level": 81,
+       "spread": 0
+      },
+      {
+       "id": "f21z3",
+       "species": "species_0028",
+       "level": 81,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 22,
+     "level": 82,
+     "zones": [
+      {
+       "id": "f22z1",
+       "species": "species_0029",
+       "level": 82,
+       "spread": 0
+      },
+      {
+       "id": "f22z2",
+       "species": "species_0030",
+       "level": 82,
+       "spread": 0
+      },
+      {
+       "id": "f22z3",
+       "species": "species_0031",
+       "level": 82,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 23,
+     "level": 83,
+     "zones": [
+      {
+       "id": "f23z1",
+       "species": "species_0032",
+       "level": 83,
+       "spread": 0
+      },
+      {
+       "id": "f23z2",
+       "species": "species_0033",
+       "level": 83,
+       "spread": 0
+      },
+      {
+       "id": "f23z3",
+       "species": "species_0034",
+       "level": 83,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 24,
+     "level": 84,
+     "zones": [
+      {
+       "id": "f24z1",
+       "species": "species_0115",
+       "level": 84,
+       "spread": 0
+      },
+      {
+       "id": "f24z2",
+       "species": "species_0116",
+       "level": 84,
+       "spread": 0
+      },
+      {
+       "id": "f24z3",
+       "species": "species_0117",
+       "level": 84,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 25,
+     "level": 85,
+     "zones": [
+      {
+       "id": "f25z1",
+       "species": "species_0118",
+       "level": 85,
+       "spread": 0
+      },
+      {
+       "id": "f25z2",
+       "species": "species_0119",
+       "level": 85,
+       "spread": 0
+      },
+      {
+       "id": "f25z3",
+       "species": "species_0120",
+       "level": 85,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 26,
+     "level": 86,
+     "zones": [
+      {
+       "id": "f26z1",
+       "species": "species_0121",
+       "level": 86,
+       "spread": 0
+      },
+      {
+       "id": "f26z2",
+       "species": "species_0028",
+       "level": 86,
+       "spread": 0
+      },
+      {
+       "id": "f26z3",
+       "species": "species_0029",
+       "level": 86,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 27,
+     "level": 87,
+     "zones": [
+      {
+       "id": "f27z1",
+       "species": "species_0030",
+       "level": 87,
+       "spread": 0
+      },
+      {
+       "id": "f27z2",
+       "species": "species_0031",
+       "level": 87,
+       "spread": 0
+      },
+      {
+       "id": "f27z3",
+       "species": "species_0032",
+       "level": 87,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 28,
+     "level": 88,
+     "zones": [
+      {
+       "id": "f28z1",
+       "species": "species_0033",
+       "level": 88,
+       "spread": 0
+      },
+      {
+       "id": "f28z2",
+       "species": "species_0034",
+       "level": 88,
+       "spread": 0
+      },
+      {
+       "id": "f28z3",
+       "species": "species_0115",
+       "level": 88,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 29,
+     "level": 89,
+     "zones": [
+      {
+       "id": "f29z1",
+       "species": "species_0116",
+       "level": 89,
+       "spread": 0
+      },
+      {
+       "id": "f29z2",
+       "species": "species_0117",
+       "level": 89,
+       "spread": 0
+      },
+      {
+       "id": "f29z3",
+       "species": "species_0118",
+       "level": 89,
+       "spread": 0
+      }
+     ],
+     "guard": {
+      "id": "f29g",
+      "species": "species_0122",
+      "star": 4,
+      "level": 91,
+      "spread": 0,
+      "role": "guard",
+      "unlocks": [
+       30,
+       39
+      ]
+     }
+    },
+    {
+     "floor": 30,
+     "level": 90,
+     "zones": [
+      {
+       "id": "f30z1",
+       "species": "species_0119",
+       "level": 90,
+       "spread": 0
+      },
+      {
+       "id": "f30z2",
+       "species": "species_0120",
+       "level": 90,
+       "spread": 0
+      },
+      {
+       "id": "f30z3",
+       "species": "species_0121",
+       "level": 90,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 31,
+     "level": 91,
+     "zones": [
+      {
+       "id": "f31z1",
+       "species": "species_0028",
+       "level": 91,
+       "spread": 0
+      },
+      {
+       "id": "f31z2",
+       "species": "species_0029",
+       "level": 91,
+       "spread": 0
+      },
+      {
+       "id": "f31z3",
+       "species": "species_0030",
+       "level": 91,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 32,
+     "level": 92,
+     "zones": [
+      {
+       "id": "f32z1",
+       "species": "species_0031",
+       "level": 92,
+       "spread": 0
+      },
+      {
+       "id": "f32z2",
+       "species": "species_0032",
+       "level": 92,
+       "spread": 0
+      },
+      {
+       "id": "f32z3",
+       "species": "species_0033",
+       "level": 92,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 33,
+     "level": 93,
+     "zones": [
+      {
+       "id": "f33z1",
+       "species": "species_0034",
+       "level": 93,
+       "spread": 0
+      },
+      {
+       "id": "f33z2",
+       "species": "species_0115",
+       "level": 93,
+       "spread": 0
+      },
+      {
+       "id": "f33z3",
+       "species": "species_0116",
+       "level": 93,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 34,
+     "level": 94,
+     "zones": [
+      {
+       "id": "f34z1",
+       "species": "species_0117",
+       "level": 94,
+       "spread": 0
+      },
+      {
+       "id": "f34z2",
+       "species": "species_0118",
+       "level": 94,
+       "spread": 0
+      },
+      {
+       "id": "f34z3",
+       "species": "species_0119",
+       "level": 94,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 35,
+     "level": 95,
+     "zones": [
+      {
+       "id": "f35z1",
+       "species": "species_0120",
+       "level": 95,
+       "spread": 0
+      },
+      {
+       "id": "f35z2",
+       "species": "species_0121",
+       "level": 95,
+       "spread": 0
+      },
+      {
+       "id": "f35z3",
+       "species": "species_0028",
+       "level": 95,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 36,
+     "level": 96,
+     "zones": [
+      {
+       "id": "f36z1",
+       "species": "species_0029",
+       "level": 96,
+       "spread": 0
+      },
+      {
+       "id": "f36z2",
+       "species": "species_0030",
+       "level": 96,
+       "spread": 0
+      },
+      {
+       "id": "f36z3",
+       "species": "species_0031",
+       "level": 96,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 37,
+     "level": 97,
+     "zones": [
+      {
+       "id": "f37z1",
+       "species": "species_0032",
+       "level": 97,
+       "spread": 0
+      },
+      {
+       "id": "f37z2",
+       "species": "species_0033",
+       "level": 97,
+       "spread": 0
+      },
+      {
+       "id": "f37z3",
+       "species": "species_0034",
+       "level": 97,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 38,
+     "level": 98,
+     "zones": [
+      {
+       "id": "f38z1",
+       "species": "species_0115",
+       "level": 98,
+       "spread": 0
+      },
+      {
+       "id": "f38z2",
+       "species": "species_0116",
+       "level": 98,
+       "spread": 0
+      },
+      {
+       "id": "f38z3",
+       "species": "species_0117",
+       "level": 98,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 39,
+     "level": 99,
+     "zones": [
+      {
+       "id": "f39z1",
+       "species": "species_0118",
+       "level": 99,
+       "spread": 0
+      },
+      {
+       "id": "f39z2",
+       "species": "species_0119",
+       "level": 99,
+       "spread": 0
+      },
+      {
+       "id": "f39z3",
+       "species": "species_0120",
+       "level": 99,
+       "spread": 0
+      }
+     ],
+     "guard": {
+      "id": "f39g",
+      "species": "species_0123",
+      "star": 4,
+      "level": 101,
+      "spread": 0,
+      "role": "guard",
+      "unlocks": [
+       40,
+       49
+      ]
+     }
+    },
+    {
+     "floor": 40,
+     "level": 100,
+     "zones": [
+      {
+       "id": "f40z1",
+       "species": "species_0121",
+       "level": 100,
+       "spread": 0
+      },
+      {
+       "id": "f40z2",
+       "species": "species_0028",
+       "level": 100,
+       "spread": 0
+      },
+      {
+       "id": "f40z3",
+       "species": "species_0029",
+       "level": 100,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 41,
+     "level": 101,
+     "zones": [
+      {
+       "id": "f41z1",
+       "species": "species_0030",
+       "level": 101,
+       "spread": 0
+      },
+      {
+       "id": "f41z2",
+       "species": "species_0031",
+       "level": 101,
+       "spread": 0
+      },
+      {
+       "id": "f41z3",
+       "species": "species_0032",
+       "level": 101,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 42,
+     "level": 102,
+     "zones": [
+      {
+       "id": "f42z1",
+       "species": "species_0033",
+       "level": 102,
+       "spread": 0
+      },
+      {
+       "id": "f42z2",
+       "species": "species_0034",
+       "level": 102,
+       "spread": 0
+      },
+      {
+       "id": "f42z3",
+       "species": "species_0115",
+       "level": 102,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 43,
+     "level": 103,
+     "zones": [
+      {
+       "id": "f43z1",
+       "species": "species_0116",
+       "level": 103,
+       "spread": 0
+      },
+      {
+       "id": "f43z2",
+       "species": "species_0117",
+       "level": 103,
+       "spread": 0
+      },
+      {
+       "id": "f43z3",
+       "species": "species_0118",
+       "level": 103,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 44,
+     "level": 104,
+     "zones": [
+      {
+       "id": "f44z1",
+       "species": "species_0119",
+       "level": 104,
+       "spread": 0
+      },
+      {
+       "id": "f44z2",
+       "species": "species_0120",
+       "level": 104,
+       "spread": 0
+      },
+      {
+       "id": "f44z3",
+       "species": "species_0121",
+       "level": 104,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 45,
+     "level": 105,
+     "zones": [
+      {
+       "id": "f45z1",
+       "species": "species_0028",
+       "level": 105,
+       "spread": 0
+      },
+      {
+       "id": "f45z2",
+       "species": "species_0029",
+       "level": 105,
+       "spread": 0
+      },
+      {
+       "id": "f45z3",
+       "species": "species_0030",
+       "level": 105,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 46,
+     "level": 106,
+     "zones": [
+      {
+       "id": "f46z1",
+       "species": "species_0031",
+       "level": 106,
+       "spread": 0
+      },
+      {
+       "id": "f46z2",
+       "species": "species_0032",
+       "level": 106,
+       "spread": 0
+      },
+      {
+       "id": "f46z3",
+       "species": "species_0033",
+       "level": 106,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 47,
+     "level": 107,
+     "zones": [
+      {
+       "id": "f47z1",
+       "species": "species_0034",
+       "level": 107,
+       "spread": 0
+      },
+      {
+       "id": "f47z2",
+       "species": "species_0115",
+       "level": 107,
+       "spread": 0
+      },
+      {
+       "id": "f47z3",
+       "species": "species_0116",
+       "level": 107,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 48,
+     "level": 108,
+     "zones": [
+      {
+       "id": "f48z1",
+       "species": "species_0117",
+       "level": 108,
+       "spread": 0
+      },
+      {
+       "id": "f48z2",
+       "species": "species_0118",
+       "level": 108,
+       "spread": 0
+      },
+      {
+       "id": "f48z3",
+       "species": "species_0119",
+       "level": 108,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 49,
+     "level": 109,
+     "zones": [
+      {
+       "id": "f49z1",
+       "species": "species_0120",
+       "level": 109,
+       "spread": 0
+      },
+      {
+       "id": "f49z2",
+       "species": "species_0121",
+       "level": 109,
+       "spread": 0
+      },
+      {
+       "id": "f49z3",
+       "species": "species_0028",
+       "level": 109,
+       "spread": 0
+      }
+     ],
+     "guard": {
+      "id": "f49g",
+      "species": "species_0035",
+      "star": 4,
+      "level": 111,
+      "spread": 0,
+      "role": "guard",
+      "unlocks": [
+       50,
+       59
+      ]
+     }
+    },
+    {
+     "floor": 50,
+     "level": 110,
+     "zones": [
+      {
+       "id": "f50z1",
+       "species": "species_0029",
+       "level": 110,
+       "spread": 0
+      },
+      {
+       "id": "f50z2",
+       "species": "species_0030",
+       "level": 110,
+       "spread": 0
+      },
+      {
+       "id": "f50z3",
+       "species": "species_0031",
+       "level": 110,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 51,
+     "level": 111,
+     "zones": [
+      {
+       "id": "f51z1",
+       "species": "species_0032",
+       "level": 111,
+       "spread": 0
+      },
+      {
+       "id": "f51z2",
+       "species": "species_0033",
+       "level": 111,
+       "spread": 0
+      },
+      {
+       "id": "f51z3",
+       "species": "species_0034",
+       "level": 111,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 52,
+     "level": 112,
+     "zones": [
+      {
+       "id": "f52z1",
+       "species": "species_0115",
+       "level": 112,
+       "spread": 0
+      },
+      {
+       "id": "f52z2",
+       "species": "species_0116",
+       "level": 112,
+       "spread": 0
+      },
+      {
+       "id": "f52z3",
+       "species": "species_0117",
+       "level": 112,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 53,
+     "level": 113,
+     "zones": [
+      {
+       "id": "f53z1",
+       "species": "species_0118",
+       "level": 113,
+       "spread": 0
+      },
+      {
+       "id": "f53z2",
+       "species": "species_0119",
+       "level": 113,
+       "spread": 0
+      },
+      {
+       "id": "f53z3",
+       "species": "species_0120",
+       "level": 113,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 54,
+     "level": 114,
+     "zones": [
+      {
+       "id": "f54z1",
+       "species": "species_0121",
+       "level": 114,
+       "spread": 0
+      },
+      {
+       "id": "f54z2",
+       "species": "species_0028",
+       "level": 114,
+       "spread": 0
+      },
+      {
+       "id": "f54z3",
+       "species": "species_0029",
+       "level": 114,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 55,
+     "level": 115,
+     "zones": [
+      {
+       "id": "f55z1",
+       "species": "species_0030",
+       "level": 115,
+       "spread": 0
+      },
+      {
+       "id": "f55z2",
+       "species": "species_0031",
+       "level": 115,
+       "spread": 0
+      },
+      {
+       "id": "f55z3",
+       "species": "species_0032",
+       "level": 115,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 56,
+     "level": 116,
+     "zones": [
+      {
+       "id": "f56z1",
+       "species": "species_0033",
+       "level": 116,
+       "spread": 0
+      },
+      {
+       "id": "f56z2",
+       "species": "species_0034",
+       "level": 116,
+       "spread": 0
+      },
+      {
+       "id": "f56z3",
+       "species": "species_0115",
+       "level": 116,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 57,
+     "level": 117,
+     "zones": [
+      {
+       "id": "f57z1",
+       "species": "species_0116",
+       "level": 117,
+       "spread": 0
+      },
+      {
+       "id": "f57z2",
+       "species": "species_0117",
+       "level": 117,
+       "spread": 0
+      },
+      {
+       "id": "f57z3",
+       "species": "species_0118",
+       "level": 117,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 58,
+     "level": 118,
+     "zones": [
+      {
+       "id": "f58z1",
+       "species": "species_0119",
+       "level": 118,
+       "spread": 0
+      },
+      {
+       "id": "f58z2",
+       "species": "species_0120",
+       "level": 118,
+       "spread": 0
+      },
+      {
+       "id": "f58z3",
+       "species": "species_0121",
+       "level": 118,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 59,
+     "level": 119,
+     "zones": [
+      {
+       "id": "f59z1",
+       "species": "species_0028",
+       "level": 119,
+       "spread": 0
+      },
+      {
+       "id": "f59z2",
+       "species": "species_0029",
+       "level": 119,
+       "spread": 0
+      },
+      {
+       "id": "f59z3",
+       "species": "species_0030",
+       "level": 119,
+       "spread": 0
+      }
+     ],
+     "guard": {
+      "id": "f59g",
+      "species": "species_0037",
+      "star": 5,
+      "level": 121,
+      "spread": 0,
+      "role": "guard",
+      "unlocks": [
+       60,
+       60
+      ]
+     }
+    },
+    {
+     "floor": 60,
+     "level": 120,
+     "zones": [
+      {
+       "id": "f60z1",
+       "species": "species_0031",
+       "level": 120,
+       "spread": 0
+      },
+      {
+       "id": "f60z2",
+       "species": "species_0032",
+       "level": 120,
+       "spread": 0
+      },
+      {
+       "id": "f60z3",
+       "species": "species_0033",
+       "level": 120,
+       "spread": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "region": "Tháp Chim",
+   "map": "tower_region_deep_woods",
+   "floors": 40,
+   "level_first": 121,
+   "level_last": 160,
+   "races": [
+    "bird"
+   ],
+   "guard_floors": [
+    9,
+    19,
+    29,
+    39
+   ],
+   "floor_list": [
+    {
+     "floor": 1,
+     "level": 121,
+     "zones": [
+      {
+       "id": "f1z1",
+       "species": "species_0102",
+       "level": 121,
+       "spread": 0
+      },
+      {
+       "id": "f1z2",
+       "species": "species_0098",
+       "level": 121,
+       "spread": 0
+      },
+      {
+       "id": "f1z3",
+       "species": "species_0099",
+       "level": 121,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 2,
+     "level": 122,
+     "zones": [
+      {
+       "id": "f2z1",
+       "species": "species_0100",
+       "level": 122,
+       "spread": 0
+      },
+      {
+       "id": "f2z2",
+       "species": "species_0101",
+       "level": 122,
+       "spread": 0
+      },
+      {
+       "id": "f2z3",
+       "species": "species_0102",
+       "level": 122,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 3,
+     "level": 123,
+     "zones": [
+      {
+       "id": "f3z1",
+       "species": "species_0096",
+       "level": 123,
+       "spread": 0
+      },
+      {
+       "id": "f3z2",
+       "species": "species_0097",
+       "level": 123,
+       "spread": 0
+      },
+      {
+       "id": "f3z3",
+       "species": "species_0098",
+       "level": 123,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 4,
+     "level": 124,
+     "zones": [
+      {
+       "id": "f4z1",
+       "species": "species_0099",
+       "level": 124,
+       "spread": 0
+      },
+      {
+       "id": "f4z2",
+       "species": "species_0100",
+       "level": 124,
+       "spread": 0
+      },
+      {
+       "id": "f4z3",
+       "species": "species_0101",
+       "level": 124,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 5,
+     "level": 125,
+     "zones": [
+      {
+       "id": "f5z1",
+       "species": "species_0102",
+       "level": 125,
+       "spread": 0
+      },
+      {
+       "id": "f5z2",
+       "species": "species_0096",
+       "level": 125,
+       "spread": 0
+      },
+      {
+       "id": "f5z3",
+       "species": "species_0097",
+       "level": 125,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 6,
+     "level": 126,
+     "zones": [
+      {
+       "id": "f6z1",
+       "species": "species_0098",
+       "level": 126,
+       "spread": 0
+      },
+      {
+       "id": "f6z2",
+       "species": "species_0099",
+       "level": 126,
+       "spread": 0
+      },
+      {
+       "id": "f6z3",
+       "species": "species_0100",
+       "level": 126,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 7,
+     "level": 127,
+     "zones": [
+      {
+       "id": "f7z1",
+       "species": "species_0101",
+       "level": 127,
+       "spread": 0
+      },
+      {
+       "id": "f7z2",
+       "species": "species_0102",
+       "level": 127,
+       "spread": 0
+      },
+      {
+       "id": "f7z3",
+       "species": "species_0096",
+       "level": 127,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 8,
+     "level": 128,
+     "zones": [
+      {
+       "id": "f8z1",
+       "species": "species_0097",
+       "level": 128,
+       "spread": 0
+      },
+      {
+       "id": "f8z2",
+       "species": "species_0098",
+       "level": 128,
+       "spread": 0
+      },
+      {
+       "id": "f8z3",
+       "species": "species_0099",
+       "level": 128,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 9,
+     "level": 129,
+     "zones": [
+      {
+       "id": "f9z1",
+       "species": "species_0100",
+       "level": 129,
+       "spread": 0
+      },
+      {
+       "id": "f9z2",
+       "species": "species_0101",
+       "level": 129,
+       "spread": 0
+      },
+      {
+       "id": "f9z3",
+       "species": "species_0102",
+       "level": 129,
+       "spread": 0
+      }
+     ],
+     "guard": {
+      "id": "f9g",
+      "species": "species_0103",
+      "star": 4,
+      "level": 131,
+      "spread": 0,
+      "role": "guard",
+      "unlocks": [
+       10,
+       19
+      ]
+     }
+    },
+    {
+     "floor": 10,
+     "level": 130,
+     "zones": [
+      {
+       "id": "f10z1",
+       "species": "species_0096",
+       "level": 130,
+       "spread": 0
+      },
+      {
+       "id": "f10z2",
+       "species": "species_0097",
+       "level": 130,
+       "spread": 0
+      },
+      {
+       "id": "f10z3",
+       "species": "species_0098",
+       "level": 130,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 11,
+     "level": 131,
+     "zones": [
+      {
+       "id": "f11z1",
+       "species": "species_0099",
+       "level": 131,
+       "spread": 0
+      },
+      {
+       "id": "f11z2",
+       "species": "species_0100",
+       "level": 131,
+       "spread": 0
+      },
+      {
+       "id": "f11z3",
+       "species": "species_0101",
+       "level": 131,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 12,
+     "level": 132,
+     "zones": [
+      {
+       "id": "f12z1",
+       "species": "species_0102",
+       "level": 132,
+       "spread": 0
+      },
+      {
+       "id": "f12z2",
+       "species": "species_0096",
+       "level": 132,
+       "spread": 0
+      },
+      {
+       "id": "f12z3",
+       "species": "species_0097",
+       "level": 132,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 13,
+     "level": 133,
+     "zones": [
+      {
+       "id": "f13z1",
+       "species": "species_0098",
+       "level": 133,
+       "spread": 0
+      },
+      {
+       "id": "f13z2",
+       "species": "species_0099",
+       "level": 133,
+       "spread": 0
+      },
+      {
+       "id": "f13z3",
+       "species": "species_0100",
+       "level": 133,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 14,
+     "level": 134,
+     "zones": [
+      {
+       "id": "f14z1",
+       "species": "species_0101",
+       "level": 134,
+       "spread": 0
+      },
+      {
+       "id": "f14z2",
+       "species": "species_0102",
+       "level": 134,
+       "spread": 0
+      },
+      {
+       "id": "f14z3",
+       "species": "species_0096",
+       "level": 134,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 15,
+     "level": 135,
+     "zones": [
+      {
+       "id": "f15z1",
+       "species": "species_0097",
+       "level": 135,
+       "spread": 0
+      },
+      {
+       "id": "f15z2",
+       "species": "species_0098",
+       "level": 135,
+       "spread": 0
+      },
+      {
+       "id": "f15z3",
+       "species": "species_0099",
+       "level": 135,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 16,
+     "level": 136,
+     "zones": [
+      {
+       "id": "f16z1",
+       "species": "species_0100",
+       "level": 136,
+       "spread": 0
+      },
+      {
+       "id": "f16z2",
+       "species": "species_0101",
+       "level": 136,
+       "spread": 0
+      },
+      {
+       "id": "f16z3",
+       "species": "species_0102",
+       "level": 136,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 17,
+     "level": 137,
+     "zones": [
+      {
+       "id": "f17z1",
+       "species": "species_0096",
+       "level": 137,
+       "spread": 0
+      },
+      {
+       "id": "f17z2",
+       "species": "species_0097",
+       "level": 137,
+       "spread": 0
+      },
+      {
+       "id": "f17z3",
+       "species": "species_0098",
+       "level": 137,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 18,
+     "level": 138,
+     "zones": [
+      {
+       "id": "f18z1",
+       "species": "species_0099",
+       "level": 138,
+       "spread": 0
+      },
+      {
+       "id": "f18z2",
+       "species": "species_0100",
+       "level": 138,
+       "spread": 0
+      },
+      {
+       "id": "f18z3",
+       "species": "species_0101",
+       "level": 138,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 19,
+     "level": 139,
+     "zones": [
+      {
+       "id": "f19z1",
+       "species": "species_0102",
+       "level": 139,
+       "spread": 0
+      },
+      {
+       "id": "f19z2",
+       "species": "species_0096",
+       "level": 139,
+       "spread": 0
+      },
+      {
+       "id": "f19z3",
+       "species": "species_0097",
+       "level": 139,
+       "spread": 0
+      }
+     ],
+     "guard": {
+      "id": "f19g",
+      "species": "species_0104",
+      "star": 4,
+      "level": 141,
+      "spread": 0,
+      "role": "guard",
+      "unlocks": [
+       20,
+       29
+      ]
+     }
+    },
+    {
+     "floor": 20,
+     "level": 140,
+     "zones": [
+      {
+       "id": "f20z1",
+       "species": "species_0098",
+       "level": 140,
+       "spread": 0
+      },
+      {
+       "id": "f20z2",
+       "species": "species_0099",
+       "level": 140,
+       "spread": 0
+      },
+      {
+       "id": "f20z3",
+       "species": "species_0100",
+       "level": 140,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 21,
+     "level": 141,
+     "zones": [
+      {
+       "id": "f21z1",
+       "species": "species_0101",
+       "level": 141,
+       "spread": 0
+      },
+      {
+       "id": "f21z2",
+       "species": "species_0102",
+       "level": 141,
+       "spread": 0
+      },
+      {
+       "id": "f21z3",
+       "species": "species_0096",
+       "level": 141,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 22,
+     "level": 142,
+     "zones": [
+      {
+       "id": "f22z1",
+       "species": "species_0097",
+       "level": 142,
+       "spread": 0
+      },
+      {
+       "id": "f22z2",
+       "species": "species_0098",
+       "level": 142,
+       "spread": 0
+      },
+      {
+       "id": "f22z3",
+       "species": "species_0099",
+       "level": 142,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 23,
+     "level": 143,
+     "zones": [
+      {
+       "id": "f23z1",
+       "species": "species_0100",
+       "level": 143,
+       "spread": 0
+      },
+      {
+       "id": "f23z2",
+       "species": "species_0101",
+       "level": 143,
+       "spread": 0
+      },
+      {
+       "id": "f23z3",
+       "species": "species_0102",
+       "level": 143,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 24,
+     "level": 144,
+     "zones": [
+      {
+       "id": "f24z1",
+       "species": "species_0096",
+       "level": 144,
+       "spread": 0
+      },
+      {
+       "id": "f24z2",
+       "species": "species_0097",
+       "level": 144,
+       "spread": 0
+      },
+      {
+       "id": "f24z3",
+       "species": "species_0098",
+       "level": 144,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 25,
+     "level": 145,
+     "zones": [
+      {
+       "id": "f25z1",
+       "species": "species_0099",
+       "level": 145,
+       "spread": 0
+      },
+      {
+       "id": "f25z2",
+       "species": "species_0100",
+       "level": 145,
+       "spread": 0
+      },
+      {
+       "id": "f25z3",
+       "species": "species_0101",
+       "level": 145,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 26,
+     "level": 146,
+     "zones": [
+      {
+       "id": "f26z1",
+       "species": "species_0102",
+       "level": 146,
+       "spread": 0
+      },
+      {
+       "id": "f26z2",
+       "species": "species_0096",
+       "level": 146,
+       "spread": 0
+      },
+      {
+       "id": "f26z3",
+       "species": "species_0097",
+       "level": 146,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 27,
+     "level": 147,
+     "zones": [
+      {
+       "id": "f27z1",
+       "species": "species_0098",
+       "level": 147,
+       "spread": 0
+      },
+      {
+       "id": "f27z2",
+       "species": "species_0099",
+       "level": 147,
+       "spread": 0
+      },
+      {
+       "id": "f27z3",
+       "species": "species_0100",
+       "level": 147,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 28,
+     "level": 148,
+     "zones": [
+      {
+       "id": "f28z1",
+       "species": "species_0101",
+       "level": 148,
+       "spread": 0
+      },
+      {
+       "id": "f28z2",
+       "species": "species_0102",
+       "level": 148,
+       "spread": 0
+      },
+      {
+       "id": "f28z3",
+       "species": "species_0096",
+       "level": 148,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 29,
+     "level": 149,
+     "zones": [
+      {
+       "id": "f29z1",
+       "species": "species_0097",
+       "level": 149,
+       "spread": 0
+      },
+      {
+       "id": "f29z2",
+       "species": "species_0098",
+       "level": 149,
+       "spread": 0
+      },
+      {
+       "id": "f29z3",
+       "species": "species_0099",
+       "level": 149,
+       "spread": 0
+      }
+     ],
+     "guard": {
+      "id": "f29g",
+      "species": "species_0103",
+      "star": 4,
+      "level": 151,
+      "spread": 0,
+      "role": "guard",
+      "unlocks": [
+       30,
+       39
+      ]
+     }
+    },
+    {
+     "floor": 30,
+     "level": 150,
+     "zones": [
+      {
+       "id": "f30z1",
+       "species": "species_0100",
+       "level": 150,
+       "spread": 0
+      },
+      {
+       "id": "f30z2",
+       "species": "species_0101",
+       "level": 150,
+       "spread": 0
+      },
+      {
+       "id": "f30z3",
+       "species": "species_0102",
+       "level": 150,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 31,
+     "level": 151,
+     "zones": [
+      {
+       "id": "f31z1",
+       "species": "species_0096",
+       "level": 151,
+       "spread": 0
+      },
+      {
+       "id": "f31z2",
+       "species": "species_0097",
+       "level": 151,
+       "spread": 0
+      },
+      {
+       "id": "f31z3",
+       "species": "species_0098",
+       "level": 151,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 32,
+     "level": 152,
+     "zones": [
+      {
+       "id": "f32z1",
+       "species": "species_0099",
+       "level": 152,
+       "spread": 0
+      },
+      {
+       "id": "f32z2",
+       "species": "species_0100",
+       "level": 152,
+       "spread": 0
+      },
+      {
+       "id": "f32z3",
+       "species": "species_0101",
+       "level": 152,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 33,
+     "level": 153,
+     "zones": [
+      {
+       "id": "f33z1",
+       "species": "species_0102",
+       "level": 153,
+       "spread": 0
+      },
+      {
+       "id": "f33z2",
+       "species": "species_0096",
+       "level": 153,
+       "spread": 0
+      },
+      {
+       "id": "f33z3",
+       "species": "species_0097",
+       "level": 153,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 34,
+     "level": 154,
+     "zones": [
+      {
+       "id": "f34z1",
+       "species": "species_0098",
+       "level": 154,
+       "spread": 0
+      },
+      {
+       "id": "f34z2",
+       "species": "species_0099",
+       "level": 154,
+       "spread": 0
+      },
+      {
+       "id": "f34z3",
+       "species": "species_0100",
+       "level": 154,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 35,
+     "level": 155,
+     "zones": [
+      {
+       "id": "f35z1",
+       "species": "species_0101",
+       "level": 155,
+       "spread": 0
+      },
+      {
+       "id": "f35z2",
+       "species": "species_0102",
+       "level": 155,
+       "spread": 0
+      },
+      {
+       "id": "f35z3",
+       "species": "species_0096",
+       "level": 155,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 36,
+     "level": 156,
+     "zones": [
+      {
+       "id": "f36z1",
+       "species": "species_0097",
+       "level": 156,
+       "spread": 0
+      },
+      {
+       "id": "f36z2",
+       "species": "species_0098",
+       "level": 156,
+       "spread": 0
+      },
+      {
+       "id": "f36z3",
+       "species": "species_0099",
+       "level": 156,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 37,
+     "level": 157,
+     "zones": [
+      {
+       "id": "f37z1",
+       "species": "species_0100",
+       "level": 157,
+       "spread": 0
+      },
+      {
+       "id": "f37z2",
+       "species": "species_0101",
+       "level": 157,
+       "spread": 0
+      },
+      {
+       "id": "f37z3",
+       "species": "species_0102",
+       "level": 157,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 38,
+     "level": 158,
+     "zones": [
+      {
+       "id": "f38z1",
+       "species": "species_0096",
+       "level": 158,
+       "spread": 0
+      },
+      {
+       "id": "f38z2",
+       "species": "species_0097",
+       "level": 158,
+       "spread": 0
+      },
+      {
+       "id": "f38z3",
+       "species": "species_0098",
+       "level": 158,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 39,
+     "level": 159,
+     "zones": [
+      {
+       "id": "f39z1",
+       "species": "species_0099",
+       "level": 159,
+       "spread": 0
+      },
+      {
+       "id": "f39z2",
+       "species": "species_0100",
+       "level": 159,
+       "spread": 0
+      },
+      {
+       "id": "f39z3",
+       "species": "species_0101",
+       "level": 159,
+       "spread": 0
+      }
+     ],
+     "guard": {
+      "id": "f39g",
+      "species": "species_0106",
+      "star": 5,
+      "level": 161,
+      "spread": 0,
+      "role": "guard",
+      "unlocks": [
+       40,
+       40
+      ]
+     }
+    },
+    {
+     "floor": 40,
+     "level": 160,
+     "zones": [
+      {
+       "id": "f40z1",
+       "species": "species_0102",
+       "level": 160,
+       "spread": 0
+      },
+      {
+       "id": "f40z2",
+       "species": "species_0096",
+       "level": 160,
+       "spread": 0
+      },
+      {
+       "id": "f40z3",
+       "species": "species_0097",
+       "level": 160,
+       "spread": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "region": "Mê Thành",
+   "map": "immortal_maze_floor",
+   "floors": 40,
+   "level_first": 161,
+   "level_last": 200,
+   "races": [
+    "undead"
+   ],
+   "guard_floors": [
+    9,
+    19,
+    29,
+    39
+   ],
+   "floor_list": [
+    {
+     "floor": 1,
+     "level": 161,
+     "zones": [
+      {
+       "id": "f1z1",
+       "species": "species_0012",
+       "level": 161,
+       "spread": 0
+      },
+      {
+       "id": "f1z2",
+       "species": "species_0013",
+       "level": 161,
+       "spread": 0
+      },
+      {
+       "id": "f1z3",
+       "species": "species_0010",
+       "level": 161,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 2,
+     "level": 162,
+     "zones": [
+      {
+       "id": "f2z1",
+       "species": "species_0012",
+       "level": 162,
+       "spread": 0
+      },
+      {
+       "id": "f2z2",
+       "species": "species_0013",
+       "level": 162,
+       "spread": 0
+      },
+      {
+       "id": "f2z3",
+       "species": "species_0008",
+       "level": 162,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 3,
+     "level": 163,
+     "zones": [
+      {
+       "id": "f3z1",
+       "species": "species_0009",
+       "level": 163,
+       "spread": 0
+      },
+      {
+       "id": "f3z2",
+       "species": "species_0010",
+       "level": 163,
+       "spread": 0
+      },
+      {
+       "id": "f3z3",
+       "species": "species_0011",
+       "level": 163,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 4,
+     "level": 164,
+     "zones": [
+      {
+       "id": "f4z1",
+       "species": "species_0012",
+       "level": 164,
+       "spread": 0
+      },
+      {
+       "id": "f4z2",
+       "species": "species_0013",
+       "level": 164,
+       "spread": 0
+      },
+      {
+       "id": "f4z3",
+       "species": "species_0014",
+       "level": 164,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 5,
+     "level": 165,
+     "zones": [
+      {
+       "id": "f5z1",
+       "species": "species_0008",
+       "level": 165,
+       "spread": 0
+      },
+      {
+       "id": "f5z2",
+       "species": "species_0009",
+       "level": 165,
+       "spread": 0
+      },
+      {
+       "id": "f5z3",
+       "species": "species_0010",
+       "level": 165,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 6,
+     "level": 166,
+     "zones": [
+      {
+       "id": "f6z1",
+       "species": "species_0011",
+       "level": 166,
+       "spread": 0
+      },
+      {
+       "id": "f6z2",
+       "species": "species_0012",
+       "level": 166,
+       "spread": 0
+      },
+      {
+       "id": "f6z3",
+       "species": "species_0013",
+       "level": 166,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 7,
+     "level": 167,
+     "zones": [
+      {
+       "id": "f7z1",
+       "species": "species_0014",
+       "level": 167,
+       "spread": 0
+      },
+      {
+       "id": "f7z2",
+       "species": "species_0008",
+       "level": 167,
+       "spread": 0
+      },
+      {
+       "id": "f7z3",
+       "species": "species_0009",
+       "level": 167,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 8,
+     "level": 168,
+     "zones": [
+      {
+       "id": "f8z1",
+       "species": "species_0010",
+       "level": 168,
+       "spread": 0
+      },
+      {
+       "id": "f8z2",
+       "species": "species_0011",
+       "level": 168,
+       "spread": 0
+      },
+      {
+       "id": "f8z3",
+       "species": "species_0012",
+       "level": 168,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 9,
+     "level": 169,
+     "zones": [
+      {
+       "id": "f9z1",
+       "species": "species_0013",
+       "level": 169,
+       "spread": 0
+      },
+      {
+       "id": "f9z2",
+       "species": "species_0014",
+       "level": 169,
+       "spread": 0
+      },
+      {
+       "id": "f9z3",
+       "species": "species_0008",
+       "level": 169,
+       "spread": 0
+      }
+     ],
+     "guard": {
+      "id": "f9g",
+      "species": "species_0015",
+      "star": 4,
+      "level": 171,
+      "spread": 0,
+      "role": "guard",
+      "unlocks": [
+       10,
+       19
+      ]
+     }
+    },
+    {
+     "floor": 10,
+     "level": 170,
+     "zones": [
+      {
+       "id": "f10z1",
+       "species": "species_0009",
+       "level": 170,
+       "spread": 0
+      },
+      {
+       "id": "f10z2",
+       "species": "species_0010",
+       "level": 170,
+       "spread": 0
+      },
+      {
+       "id": "f10z3",
+       "species": "species_0011",
+       "level": 170,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 11,
+     "level": 171,
+     "zones": [
+      {
+       "id": "f11z1",
+       "species": "species_0012",
+       "level": 171,
+       "spread": 0
+      },
+      {
+       "id": "f11z2",
+       "species": "species_0013",
+       "level": 171,
+       "spread": 0
+      },
+      {
+       "id": "f11z3",
+       "species": "species_0014",
+       "level": 171,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 12,
+     "level": 172,
+     "zones": [
+      {
+       "id": "f12z1",
+       "species": "species_0008",
+       "level": 172,
+       "spread": 0
+      },
+      {
+       "id": "f12z2",
+       "species": "species_0009",
+       "level": 172,
+       "spread": 0
+      },
+      {
+       "id": "f12z3",
+       "species": "species_0010",
+       "level": 172,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 13,
+     "level": 173,
+     "zones": [
+      {
+       "id": "f13z1",
+       "species": "species_0011",
+       "level": 173,
+       "spread": 0
+      },
+      {
+       "id": "f13z2",
+       "species": "species_0012",
+       "level": 173,
+       "spread": 0
+      },
+      {
+       "id": "f13z3",
+       "species": "species_0013",
+       "level": 173,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 14,
+     "level": 174,
+     "zones": [
+      {
+       "id": "f14z1",
+       "species": "species_0014",
+       "level": 174,
+       "spread": 0
+      },
+      {
+       "id": "f14z2",
+       "species": "species_0008",
+       "level": 174,
+       "spread": 0
+      },
+      {
+       "id": "f14z3",
+       "species": "species_0009",
+       "level": 174,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 15,
+     "level": 175,
+     "zones": [
+      {
+       "id": "f15z1",
+       "species": "species_0010",
+       "level": 175,
+       "spread": 0
+      },
+      {
+       "id": "f15z2",
+       "species": "species_0011",
+       "level": 175,
+       "spread": 0
+      },
+      {
+       "id": "f15z3",
+       "species": "species_0012",
+       "level": 175,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 16,
+     "level": 176,
+     "zones": [
+      {
+       "id": "f16z1",
+       "species": "species_0013",
+       "level": 176,
+       "spread": 0
+      },
+      {
+       "id": "f16z2",
+       "species": "species_0014",
+       "level": 176,
+       "spread": 0
+      },
+      {
+       "id": "f16z3",
+       "species": "species_0008",
+       "level": 176,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 17,
+     "level": 177,
+     "zones": [
+      {
+       "id": "f17z1",
+       "species": "species_0009",
+       "level": 177,
+       "spread": 0
+      },
+      {
+       "id": "f17z2",
+       "species": "species_0010",
+       "level": 177,
+       "spread": 0
+      },
+      {
+       "id": "f17z3",
+       "species": "species_0011",
+       "level": 177,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 18,
+     "level": 178,
+     "zones": [
+      {
+       "id": "f18z1",
+       "species": "species_0012",
+       "level": 178,
+       "spread": 0
+      },
+      {
+       "id": "f18z2",
+       "species": "species_0013",
+       "level": 178,
+       "spread": 0
+      },
+      {
+       "id": "f18z3",
+       "species": "species_0014",
+       "level": 178,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 19,
+     "level": 179,
+     "zones": [
+      {
+       "id": "f19z1",
+       "species": "species_0008",
+       "level": 179,
+       "spread": 0
+      },
+      {
+       "id": "f19z2",
+       "species": "species_0009",
+       "level": 179,
+       "spread": 0
+      },
+      {
+       "id": "f19z3",
+       "species": "species_0010",
+       "level": 179,
+       "spread": 0
+      }
+     ],
+     "guard": {
+      "id": "f19g",
+      "species": "species_0016",
+      "star": 4,
+      "level": 181,
+      "spread": 0,
+      "role": "guard",
+      "unlocks": [
+       20,
+       29
+      ]
+     }
+    },
+    {
+     "floor": 20,
+     "level": 180,
+     "zones": [
+      {
+       "id": "f20z1",
+       "species": "species_0011",
+       "level": 180,
+       "spread": 0
+      },
+      {
+       "id": "f20z2",
+       "species": "species_0012",
+       "level": 180,
+       "spread": 0
+      },
+      {
+       "id": "f20z3",
+       "species": "species_0013",
+       "level": 180,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 21,
+     "level": 181,
+     "zones": [
+      {
+       "id": "f21z1",
+       "species": "species_0014",
+       "level": 181,
+       "spread": 0
+      },
+      {
+       "id": "f21z2",
+       "species": "species_0008",
+       "level": 181,
+       "spread": 0
+      },
+      {
+       "id": "f21z3",
+       "species": "species_0009",
+       "level": 181,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 22,
+     "level": 182,
+     "zones": [
+      {
+       "id": "f22z1",
+       "species": "species_0010",
+       "level": 182,
+       "spread": 0
+      },
+      {
+       "id": "f22z2",
+       "species": "species_0011",
+       "level": 182,
+       "spread": 0
+      },
+      {
+       "id": "f22z3",
+       "species": "species_0012",
+       "level": 182,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 23,
+     "level": 183,
+     "zones": [
+      {
+       "id": "f23z1",
+       "species": "species_0013",
+       "level": 183,
+       "spread": 0
+      },
+      {
+       "id": "f23z2",
+       "species": "species_0014",
+       "level": 183,
+       "spread": 0
+      },
+      {
+       "id": "f23z3",
+       "species": "species_0008",
+       "level": 183,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 24,
+     "level": 184,
+     "zones": [
+      {
+       "id": "f24z1",
+       "species": "species_0009",
+       "level": 184,
+       "spread": 0
+      },
+      {
+       "id": "f24z2",
+       "species": "species_0010",
+       "level": 184,
+       "spread": 0
+      },
+      {
+       "id": "f24z3",
+       "species": "species_0011",
+       "level": 184,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 25,
+     "level": 185,
+     "zones": [
+      {
+       "id": "f25z1",
+       "species": "species_0012",
+       "level": 185,
+       "spread": 0
+      },
+      {
+       "id": "f25z2",
+       "species": "species_0013",
+       "level": 185,
+       "spread": 0
+      },
+      {
+       "id": "f25z3",
+       "species": "species_0014",
+       "level": 185,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 26,
+     "level": 186,
+     "zones": [
+      {
+       "id": "f26z1",
+       "species": "species_0008",
+       "level": 186,
+       "spread": 0
+      },
+      {
+       "id": "f26z2",
+       "species": "species_0009",
+       "level": 186,
+       "spread": 0
+      },
+      {
+       "id": "f26z3",
+       "species": "species_0010",
+       "level": 186,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 27,
+     "level": 187,
+     "zones": [
+      {
+       "id": "f27z1",
+       "species": "species_0011",
+       "level": 187,
+       "spread": 0
+      },
+      {
+       "id": "f27z2",
+       "species": "species_0012",
+       "level": 187,
+       "spread": 0
+      },
+      {
+       "id": "f27z3",
+       "species": "species_0013",
+       "level": 187,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 28,
+     "level": 188,
+     "zones": [
+      {
+       "id": "f28z1",
+       "species": "species_0014",
+       "level": 188,
+       "spread": 0
+      },
+      {
+       "id": "f28z2",
+       "species": "species_0008",
+       "level": 188,
+       "spread": 0
+      },
+      {
+       "id": "f28z3",
+       "species": "species_0009",
+       "level": 188,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 29,
+     "level": 189,
+     "zones": [
+      {
+       "id": "f29z1",
+       "species": "species_0010",
+       "level": 189,
+       "spread": 0
+      },
+      {
+       "id": "f29z2",
+       "species": "species_0011",
+       "level": 189,
+       "spread": 0
+      },
+      {
+       "id": "f29z3",
+       "species": "species_0012",
+       "level": 189,
+       "spread": 0
+      }
+     ],
+     "guard": {
+      "id": "f29g",
+      "species": "species_0015",
+      "star": 4,
+      "level": 191,
+      "spread": 0,
+      "role": "guard",
+      "unlocks": [
+       30,
+       39
+      ]
+     }
+    },
+    {
+     "floor": 30,
+     "level": 190,
+     "zones": [
+      {
+       "id": "f30z1",
+       "species": "species_0013",
+       "level": 190,
+       "spread": 0
+      },
+      {
+       "id": "f30z2",
+       "species": "species_0014",
+       "level": 190,
+       "spread": 0
+      },
+      {
+       "id": "f30z3",
+       "species": "species_0008",
+       "level": 190,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 31,
+     "level": 191,
+     "zones": [
+      {
+       "id": "f31z1",
+       "species": "species_0009",
+       "level": 191,
+       "spread": 0
+      },
+      {
+       "id": "f31z2",
+       "species": "species_0010",
+       "level": 191,
+       "spread": 0
+      },
+      {
+       "id": "f31z3",
+       "species": "species_0011",
+       "level": 191,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 32,
+     "level": 192,
+     "zones": [
+      {
+       "id": "f32z1",
+       "species": "species_0012",
+       "level": 192,
+       "spread": 0
+      },
+      {
+       "id": "f32z2",
+       "species": "species_0013",
+       "level": 192,
+       "spread": 0
+      },
+      {
+       "id": "f32z3",
+       "species": "species_0014",
+       "level": 192,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 33,
+     "level": 193,
+     "zones": [
+      {
+       "id": "f33z1",
+       "species": "species_0008",
+       "level": 193,
+       "spread": 0
+      },
+      {
+       "id": "f33z2",
+       "species": "species_0009",
+       "level": 193,
+       "spread": 0
+      },
+      {
+       "id": "f33z3",
+       "species": "species_0010",
+       "level": 193,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 34,
+     "level": 194,
+     "zones": [
+      {
+       "id": "f34z1",
+       "species": "species_0011",
+       "level": 194,
+       "spread": 0
+      },
+      {
+       "id": "f34z2",
+       "species": "species_0012",
+       "level": 194,
+       "spread": 0
+      },
+      {
+       "id": "f34z3",
+       "species": "species_0013",
+       "level": 194,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 35,
+     "level": 195,
+     "zones": [
+      {
+       "id": "f35z1",
+       "species": "species_0014",
+       "level": 195,
+       "spread": 0
+      },
+      {
+       "id": "f35z2",
+       "species": "species_0008",
+       "level": 195,
+       "spread": 0
+      },
+      {
+       "id": "f35z3",
+       "species": "species_0009",
+       "level": 195,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 36,
+     "level": 196,
+     "zones": [
+      {
+       "id": "f36z1",
+       "species": "species_0010",
+       "level": 196,
+       "spread": 0
+      },
+      {
+       "id": "f36z2",
+       "species": "species_0011",
+       "level": 196,
+       "spread": 0
+      },
+      {
+       "id": "f36z3",
+       "species": "species_0012",
+       "level": 196,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 37,
+     "level": 197,
+     "zones": [
+      {
+       "id": "f37z1",
+       "species": "species_0013",
+       "level": 197,
+       "spread": 0
+      },
+      {
+       "id": "f37z2",
+       "species": "species_0014",
+       "level": 197,
+       "spread": 0
+      },
+      {
+       "id": "f37z3",
+       "species": "species_0008",
+       "level": 197,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 38,
+     "level": 198,
+     "zones": [
+      {
+       "id": "f38z1",
+       "species": "species_0009",
+       "level": 198,
+       "spread": 0
+      },
+      {
+       "id": "f38z2",
+       "species": "species_0010",
+       "level": 198,
+       "spread": 0
+      },
+      {
+       "id": "f38z3",
+       "species": "species_0011",
+       "level": 198,
+       "spread": 0
+      }
+     ]
+    },
+    {
+     "floor": 39,
+     "level": 199,
+     "zones": [
+      {
+       "id": "f39z1",
+       "species": "species_0012",
+       "level": 199,
+       "spread": 0
+      },
+      {
+       "id": "f39z2",
+       "species": "species_0013",
+       "level": 199,
+       "spread": 0
+      },
+      {
+       "id": "f39z3",
+       "species": "species_0014",
+       "level": 199,
+       "spread": 0
+      }
+     ],
+     "guard": {
+      "id": "f39g",
+      "species": "species_0017",
+      "star": 5,
+      "level": 200,
+      "spread": 0,
+      "role": "guard",
+      "unlocks": [
+       40,
+       40
+      ]
+     }
+    },
+    {
+     "floor": 40,
+     "level": 200,
+     "zones": [
+      {
+       "id": "f40z1",
+       "species": "species_0008",
+       "level": 200,
+       "spread": 0
+      },
+      {
+       "id": "f40z2",
+       "species": "species_0009",
+       "level": 200,
+       "spread": 0
+      },
+      {
+       "id": "f40z3",
+       "species": "species_0010",
+       "level": 200,
+       "spread": 0
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "secrets": [
+  {
+   "region": "Lâu Đài Ma",
+   "map": "ghost_castle_ancient_city_secret_chamber",
+   "races": [
+    "spirit",
+    "demon"
+   ],
+   "role": "secret",
+   "mode": "fixed",
+   "band": [
+    190,
+    200
+   ],
+   "zones": [
+    {
+     "id": "s1",
+     "species": "species_0134",
+     "level": 190,
+     "spread": 1,
+     "role": "secret"
+    },
+    {
+     "id": "s2",
+     "species": "species_0135",
+     "level": 192,
+     "spread": 1,
+     "role": "secret"
+    },
+    {
+     "id": "s3",
+     "species": "species_0136",
+     "level": 194,
+     "spread": 1,
+     "role": "secret"
+    },
+    {
+     "id": "s4",
+     "species": "species_0063",
+     "level": 196,
+     "spread": 1,
+     "role": "secret"
+    },
+    {
+     "id": "s5",
+     "species": "species_0064",
+     "level": 198,
+     "spread": 1,
+     "role": "secret"
+    },
+    {
+     "id": "s6",
+     "species": "species_0065",
+     "level": 200,
+     "spread": 0,
+     "role": "secret"
+    }
+   ]
+  },
+  {
+   "region": "Cây Thế Giới",
+   "map": "world_tree_secret_chamber",
+   "races": [
+    "insect",
+    "plant"
+   ],
+   "role": "secret",
+   "mode": "fixed",
+   "band": [
+    190,
+    200
+   ],
+   "zones": [
+    {
+     "id": "s1",
+     "species": "species_0034",
+     "level": 190,
+     "spread": 1,
+     "role": "secret"
+    },
+    {
+     "id": "s2",
+     "species": "species_0119",
+     "level": 192,
+     "spread": 1,
+     "role": "secret"
+    },
+    {
+     "id": "s3",
+     "species": "species_0120",
+     "level": 194,
+     "spread": 1,
+     "role": "secret"
+    },
+    {
+     "id": "s4",
+     "species": "species_0121",
+     "level": 196,
+     "spread": 1,
+     "role": "secret"
+    },
+    {
+     "id": "s5",
+     "species": "species_0032",
+     "level": 198,
+     "spread": 1,
+     "role": "secret"
+    },
+    {
+     "id": "s6",
+     "species": "species_0033",
+     "level": 200,
+     "spread": 0,
+     "role": "secret"
+    }
+   ]
+  },
+  {
+   "region": "Tháp Chim",
+   "map": "tower_region_secret_floor",
+   "races": [
+    "bird"
+   ],
+   "role": "secret",
+   "mode": "per_even_floor",
+   "floors": [
+    {
+     "floor": 2,
+     "level": 122,
+     "zones": [
+      {
+       "id": "s2",
+       "species": "species_0100",
+       "level": 122,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 4,
+     "level": 124,
+     "zones": [
+      {
+       "id": "s4",
+       "species": "species_0101",
+       "level": 124,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 6,
+     "level": 126,
+     "zones": [
+      {
+       "id": "s6",
+       "species": "species_0102",
+       "level": 126,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 8,
+     "level": 128,
+     "zones": [
+      {
+       "id": "s8",
+       "species": "species_0100",
+       "level": 128,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 10,
+     "level": 130,
+     "zones": [
+      {
+       "id": "s10",
+       "species": "species_0101",
+       "level": 130,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 12,
+     "level": 132,
+     "zones": [
+      {
+       "id": "s12",
+       "species": "species_0102",
+       "level": 132,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 14,
+     "level": 134,
+     "zones": [
+      {
+       "id": "s14",
+       "species": "species_0100",
+       "level": 134,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 16,
+     "level": 136,
+     "zones": [
+      {
+       "id": "s16",
+       "species": "species_0101",
+       "level": 136,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 18,
+     "level": 138,
+     "zones": [
+      {
+       "id": "s18",
+       "species": "species_0102",
+       "level": 138,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 20,
+     "level": 140,
+     "zones": [
+      {
+       "id": "s20",
+       "species": "species_0100",
+       "level": 140,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 22,
+     "level": 142,
+     "zones": [
+      {
+       "id": "s22",
+       "species": "species_0101",
+       "level": 142,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 24,
+     "level": 144,
+     "zones": [
+      {
+       "id": "s24",
+       "species": "species_0102",
+       "level": 144,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 26,
+     "level": 146,
+     "zones": [
+      {
+       "id": "s26",
+       "species": "species_0100",
+       "level": 146,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 28,
+     "level": 148,
+     "zones": [
+      {
+       "id": "s28",
+       "species": "species_0101",
+       "level": 148,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 30,
+     "level": 150,
+     "zones": [
+      {
+       "id": "s30",
+       "species": "species_0102",
+       "level": 150,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 32,
+     "level": 152,
+     "zones": [
+      {
+       "id": "s32",
+       "species": "species_0100",
+       "level": 152,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 34,
+     "level": 154,
+     "zones": [
+      {
+       "id": "s34",
+       "species": "species_0101",
+       "level": 154,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 36,
+     "level": 156,
+     "zones": [
+      {
+       "id": "s36",
+       "species": "species_0102",
+       "level": 156,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 38,
+     "level": 158,
+     "zones": [
+      {
+       "id": "s38",
+       "species": "species_0100",
+       "level": 158,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 40,
+     "level": 160,
+     "zones": [
+      {
+       "id": "s40",
+       "species": "species_0101",
+       "level": 160,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "region": "Mê Thành",
+   "map": "immortal_maze_secret_floor",
+   "races": [
+    "undead"
+   ],
+   "role": "secret",
+   "mode": "per_even_floor",
+   "floors": [
+    {
+     "floor": 2,
+     "level": 162,
+     "zones": [
+      {
+       "id": "s2",
+       "species": "species_0012",
+       "level": 162,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 4,
+     "level": 164,
+     "zones": [
+      {
+       "id": "s4",
+       "species": "species_0013",
+       "level": 164,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 6,
+     "level": 166,
+     "zones": [
+      {
+       "id": "s6",
+       "species": "species_0014",
+       "level": 166,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 8,
+     "level": 168,
+     "zones": [
+      {
+       "id": "s8",
+       "species": "species_0012",
+       "level": 168,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 10,
+     "level": 170,
+     "zones": [
+      {
+       "id": "s10",
+       "species": "species_0013",
+       "level": 170,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 12,
+     "level": 172,
+     "zones": [
+      {
+       "id": "s12",
+       "species": "species_0014",
+       "level": 172,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 14,
+     "level": 174,
+     "zones": [
+      {
+       "id": "s14",
+       "species": "species_0012",
+       "level": 174,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 16,
+     "level": 176,
+     "zones": [
+      {
+       "id": "s16",
+       "species": "species_0013",
+       "level": 176,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 18,
+     "level": 178,
+     "zones": [
+      {
+       "id": "s18",
+       "species": "species_0014",
+       "level": 178,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 20,
+     "level": 180,
+     "zones": [
+      {
+       "id": "s20",
+       "species": "species_0012",
+       "level": 180,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 22,
+     "level": 182,
+     "zones": [
+      {
+       "id": "s22",
+       "species": "species_0013",
+       "level": 182,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 24,
+     "level": 184,
+     "zones": [
+      {
+       "id": "s24",
+       "species": "species_0014",
+       "level": 184,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 26,
+     "level": 186,
+     "zones": [
+      {
+       "id": "s26",
+       "species": "species_0012",
+       "level": 186,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 28,
+     "level": 188,
+     "zones": [
+      {
+       "id": "s28",
+       "species": "species_0013",
+       "level": 188,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 30,
+     "level": 190,
+     "zones": [
+      {
+       "id": "s30",
+       "species": "species_0014",
+       "level": 190,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 32,
+     "level": 192,
+     "zones": [
+      {
+       "id": "s32",
+       "species": "species_0012",
+       "level": 192,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 34,
+     "level": 194,
+     "zones": [
+      {
+       "id": "s34",
+       "species": "species_0013",
+       "level": 194,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 36,
+     "level": 196,
+     "zones": [
+      {
+       "id": "s36",
+       "species": "species_0014",
+       "level": 196,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 38,
+     "level": 198,
+     "zones": [
+      {
+       "id": "s38",
+       "species": "species_0012",
+       "level": 198,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    },
+    {
+     "floor": 40,
+     "level": 200,
+     "zones": [
+      {
+       "id": "s40",
+       "species": "species_0013",
+       "level": 200,
+       "spread": 0,
+       "role": "secret"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
