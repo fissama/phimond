@@ -9,6 +9,7 @@ import { makeAtmosphere, type Lamp } from './atmosphere.ts';
 import { makeLightMask } from './lightmask.ts';
 import { paintedShadow, type ShadowKind } from './shadows.ts';
 import { buildForeground, type Foreground, type FgItem } from './foreground.ts';
+import { setSpriteLamps, setSpriteLightMask } from './spriteLight.ts';
 
 /** Ánh sáng/không khí theo chủ đề map. */
 export const THEMES: Record<string, { indoor?: boolean; sky: number; fog: [number, number, number] | null; ambient: number; sun: number; sunColor: number; tint: number; ground: number; camBias?: number }> = {
@@ -882,6 +883,9 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
 
   const atmo = P.fx ? makeAtmosphere(group, { theme, W, H, lamps, shafts: theme === 'forest' || theme === 'deep_forest' || theme === 'city', motes: Math.round((theme === 'hall' ? 40 : 70) * P.decor) }) : null;
   const lmask = P.fx ? makeLightMask(group, { theme, W, H, lamps, seed: W * 131 + H * 7 }) : null;
+  // HDP R1: sprite đọc cùng lớp vệt nắng/bóng của mặt đất tại chân, và ửng màu đèn gần đó.
+  setSpriteLightMask(lmask?.texture ?? null, W, H, lmask?.baseLuma ?? 0.7);
+  setSpriteLamps(lamps);
   let time = 0;
   return {
     group,

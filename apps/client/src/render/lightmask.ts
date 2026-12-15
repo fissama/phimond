@@ -37,6 +37,9 @@ function rng(seed: number) {
 }
 
 export interface LightMask {
+  /** Texture lớp nhân (để sprite đọc ánh sáng tại chân, HDP R1) và độ sáng nền bóng. */
+  readonly texture: THREE.Texture;
+  readonly baseLuma: number;
   update(playerX: number, playerZ: number): void;
   setLight(l: Light): void;
   dispose(): void;
@@ -103,6 +106,8 @@ export function makeLightMask(group: THREE.Group, o: LightMaskOpts): LightMask {
   group.add(halo);
 
   return {
+    texture: tex,
+    baseLuma: 0.299 * st.base[0] + 0.587 * st.base[1] + 0.114 * st.base[2],
     update(px, pz) {
       halo.position.set(px, 0.04, pz);
     },

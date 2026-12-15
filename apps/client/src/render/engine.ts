@@ -11,6 +11,7 @@ import { buildScene, THEMES, type BuiltScene } from './scene.ts';
 import { blobShadow, CharacterSprite, foeRing, PetSprite, propSprite } from './sprites.ts';
 import type { Cell, Direction } from '../world/coords.ts';
 import { follow } from '../world/smooth.ts';
+import { setShadowSun, setSilhouetteShadowOn, setSpriteLightEnabled, setSpriteLightTone } from './spriteLight.ts';
 import { attachBench, detachBench } from './bench.ts';
 
 export type Pick =
@@ -97,6 +98,8 @@ export class Engine {
   setQuality(q: Quality): void {
     this.quality = q;
     const P = PRESETS[q];
+    setSpriteLightEnabled(q !== 'low');
+    setSilhouetteShadowOn(P.shadows !== 'real');
     textures.budget = P.textureBudgetMB * 1024 * 1024;
     this.renderer.shadowMap.enabled = P.shadows === 'real';
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -158,6 +161,7 @@ export class Engine {
     if (!this.player) {
       this.player = await CharacterSprite.create(playerAsset, { castShadow: real });
       this.player.enableSilhouette();
+      this.player.addSilhouetteShadow();
       this.playerRoot.add(this.player.root);
     }
     if (this.playerBlob) {
@@ -174,6 +178,7 @@ export class Engine {
         const root = new THREE.Group();
         if (asset(id)?.category === 'npc') {
           const cs = await CharacterSprite.create(id, { castShadow: real, tint: T.tint });
+          cs.addSilhouetteShadow();
           sprite = cs;
           root.add(cs.root);
         } else {
@@ -216,6 +221,7 @@ export class Engine {
 
   private async addSpawn(s: WildSpawn, blob: boolean, real: boolean, text?: string): Promise<void> {
     const sprite = await PetSprite.create(s.species_id, { castShadow: real });
+    sprite.addSilhouetteShadow();
     const root = new THREE.Group();
     root.add(sprite.root);
     if (blob) root.add((await paintedShadow('small', 0.9)) ?? blobShadow(0.38));
@@ -549,6 +555,8 @@ export class Engine {
     applySun(this.scene, l.hour, l.night);
     // Bóng thật (mức Cao): đặt đèn mặt trời cùng phía với bóng vẽ để hai mức nhất quán.
     const s = sunFor(l.hour, l.night);
+    setSpriteLightTone(this.map?.theme ?? 'forest', l, this.indoor, s.dx, s.dz);
+    setShadowSun(s.dx, s.dz, s.stretch, s.alpha, this.indoor);
     const t = this.sun.target.position;
     this.sun.position.set(t.x - s.dx * 14, 24 / Math.max(0.8, s.stretch * 0.6), t.z - s.dz * 14 + 6);
   }

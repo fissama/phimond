@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { asset, hd2dUrl, ownedClone, petArt, petAtlas, petUrl, setFrame, textures, type AssetInfo } from './assets.ts';
+import { LIGHT_ACTOR, LIGHT_PROP, litSprite, silhouetteShadow, type SpriteLightKind } from './spriteLight.ts';
 
 export const PPU = 128; // px mỗi đơn vị world (nền xa 64)
 /** Góc nghiêng sprite theo camera (đứng nghiêng như HD-2D để không bị dẹt khi nhìn chéo xuống). */
@@ -10,6 +11,8 @@ export interface SpriteOpts {
   castShadow?: boolean;
   ppu?: number;
   tilt?: number;
+  /** HDP R1: cách sprite nhận ánh sáng; null = không vá (decal nằm phẳng, nền xa). Mặc định: nhân vật/linh thú. */
+  light?: SpriteLightKind | null;
 }
 
 /** Plane có gốc ở pivot (đáy-giữa với prop/nhân vật), dựng đứng và nghiêng theo camera. */
@@ -22,7 +25,9 @@ export function spriteGeometry(wPx: number, hPx: number, pivot: [number, number]
 }
 
 export function spriteMaterial(tex: THREE.Texture, opts: SpriteOpts = {}): THREE.MeshBasicMaterial {
-  return new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, color: opts.tint ?? 0xffffff });
+  const mat = new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, color: opts.tint ?? 0xffffff });
+  const kind = opts.light === undefined ? LIGHT_ACTOR : opts.light;
+  return kind ? litSprite(mat, kind) : mat;
 }
 
 /** Cho phép sprite đổ bóng thật theo hình (alpha) ở mức Cao. */
@@ -41,7 +46,10 @@ export async function propSprite(id: string, opts: SpriteOpts = {}): Promise<THR
   const fw = a.px[0] / frames;
   if (frames > 1) setFrame(tex, 0, frames);
   const pivot: [number, number] = frames > 1 ? [fw / 2, a.pivot_px[1]] : a.pivot_px;
-  const mesh = new THREE.Mesh(spriteGeometry(fw, a.px[1], pivot, opts.ppu), spriteMaterial(tex, opts));
+  // Vật dựng đứng nhận ánh sáng nhẹ (khối/viền ít hơn nhân vật); vật nằm phẳng trên đất (vòng triệu hồi…) thì không.
+  const flat = Math.abs((opts.tilt ?? SPRITE_TILT) + Math.PI / 2) < 0.01;
+  const light = opts.light !== undefined ? opts.light : flat ? null : LIGHT_PROP;
+  const mesh = new THREE.Mesh(spriteGeometry(fw, a.px[1], pivot, opts.ppu), spriteMaterial(tex, { ...opts, light }));
   mesh.rotation.x = opts.tilt ?? SPRITE_TILT;
   if (opts.castShadow) enableShadow(mesh, tex);
   if (frames > 1) mesh.userData.anim = { tex, frames, fps: a.fps ?? 8, t: Math.random() };
@@ -109,6 +117,11 @@ export class CharacterSprite {
     s.root.userData.ownedTextures = Object.values(s.strips).map((x) => x!.tex).filter((t) => t.userData.owned);
     s.root.add(s.mesh);
     return s;
+  }
+
+  /** HDP R2: bóng đổ theo hình (mức Thấp/Trung bình). */
+  addSilhouetteShadow(): void {
+    if (this.mesh) silhouetteShadow(this.mesh);
   }
 
   /**
@@ -209,6 +222,11 @@ export class PetSprite {
     if (opts.castShadow) enableShadow(s.mesh, tex);
     s.root.add(s.mesh);
     return s;
+  }
+
+  /** HDP R2: bóng đổ theo hình (mức Thấp/Trung bình). */
+  addSilhouetteShadow(): void {
+    if (this.mesh) silhouetteShadow(this.mesh);
   }
 
   setRow(name: 'idle' | 'move' | 'attack' | 'cast' | 'down'): void {
