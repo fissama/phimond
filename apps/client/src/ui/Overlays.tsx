@@ -1213,10 +1213,10 @@ function Lineage({ world, ch, p }: { world: GameWorld; ch: Character; p: Pet }) 
   );
 }
 
-/** P03-R04: chuẩn bị dung hợp ở Lão Sư Haru — chọn công thức và bố mẹ, xem từng điều kiện, chi phí, xác nhận tiêu hai linh thú. */
+/** P03-R04: dung hợp ở Lão Sư Haru — bàn thờ hai ô bố mẹ hai bên vòng kết quả; chọn con từ dải ứng viên, điều kiện và chi phí đọc một lượt. */
 function Breed({ world, ch }: { world: GameWorld; ch: Character }) {
   const recipes = world.content.cat.recipes as unknown as Record<string, RecipeDef>;
-  const species = world.content.cat.species as unknown as Record<string, SpeciesInfo>;
+  const species = world.content.cat.species as unknown as Record<string, SpeciesInfo & { element?: string }>;
   const known = (ch.recipes ?? []).map((id) => recipes[id]).filter((r): r is RecipeDef => !!r);
   const [rid, setRid] = useState(known[0]?.id ?? '');
   const r = known.find((x) => x.id === rid);
@@ -1228,96 +1228,137 @@ function Breed({ world, ch }: { world: GameWorld; ch: Character }) {
   const sp = (id: string) => viName(species[id]?.name ?? id);
   if (!r)
     return (
-      <p class="muted" data-testid="breed-panel">
-        Bạn chưa biết công thức dung hợp nào. Công thức học từ vật phẩm công thức (bản sau). Khi biết, đưa hai linh thú đủ điều kiện tới đây.
-      </p>
+      <div class="altar-empty" data-testid="breed-panel">
+        <p>Bạn chưa biết công thức dung hợp nào.</p>
+        <p class="muted">Công thức học từ vật phẩm công thức. Khi đã biết, mang hai linh thú đúng loài tới đây.</p>
+      </div>
     );
-  const candA = pets.filter((p) => p.species_id === r.parent_a);
+  const candA = pets.filter((p) => p.species_id === r.parent_a && p.id !== bId);
   const candB = pets.filter((p) => p.species_id === r.parent_b && p.id !== aId);
   const a = candA.find((p) => p.id === aId);
   const b = candB.find((p) => p.id === bId);
   const checks = synthChecks(r, a, b, ch, species, bless);
-  const ready = checks.every((c) => c.ok);
-  const pick = (list: Pet[], cur: string, set: (v: string) => void, tid: string) => (
-    <select data-testid={tid} value={cur} onChange={(e) => (set((e.target as HTMLSelectElement).value), setConfirm(false))}>
-      <option value="">{list.length ? 'Chọn linh thú…' : 'Không có linh thú phù hợp'}</option>
-      {list.map((p) => (
-        <option key={p.id} value={p.id}>
-          {`${viName(p.name)} · Lv ${p.level} · ${p.gender === 'male' ? 'Đực' : p.gender === 'female' ? 'Cái' : '?'} · ${p.star}★`}
-        </option>
-      ))}
-    </select>
+  const missing = checks.filter((c) => !c.ok);
+  const ready = missing.length === 0;
+  const reset = () => (setA(''), setB(''), setConfirm(false));
+  const sex = (p: Pet) => (p.gender === 'male' ? '♂' : p.gender === 'female' ? '♀' : '');
+  // Ô bố/mẹ: linh thú đã chọn đứng trên nền theo hệ; trống thì là hình bóng loài cần có.
+  const Seat = ({ p, need, role }: { p: Pet | undefined; need: string; role: string }) => (
+    <div class={`altar-seat ${p ? 'filled' : ''}`}>
+      <span class="altar-role">{role}</span>
+      <div class={`altar-slot stage-${species[need]?.element ?? 'neutral'}`}>
+        {p ? <PetAnimated species={p.species_id} size={96} /> : <span class="altar-ghost"><PetPortrait species={need} bust size={64} /></span>}
+      </div>
+      <b class="altar-name">{p ? viName(p.name) : sp(need)}</b>
+      <small class="altar-meta">{p ? `Lv ${p.level} ${sex(p)} ${p.star}★` : 'Chọn bên dưới'}</small>
+    </div>
   );
+  // Dải ứng viên: mọi con đúng loài; con chưa đủ cấp vẫn hiện (mờ) để người chơi biết mình còn thiếu gì.
+  const Strip = ({ list, cur, set, side }: { list: Pet[]; cur: string; set: (v: string) => void; side: 'a' | 'b' }) => (
+    <div class="altar-strip" role="listbox" aria-label={side === 'a' ? 'Chọn con chính' : 'Chọn con phụ'}>
+      {list.length === 0 && <span class="muted">Chưa có {sp(side === 'a' ? r.parent_a : r.parent_b)}</span>}
+      {list.map((p) => {
+        const low = p.level < r.min_level;
+        return (
+          <button
+            key={p.id}
+            role="option"
+            aria-selected={cur === p.id}
+            class={`bslot altar-cand ${cur === p.id ? 'on' : ''} ${low ? 'low' : ''}`}
+            data-testid={`breed-${side}-${p.id}`}
+            title={`${viName(p.name)} · Lv ${p.level}${low ? ` (cần Lv ${r.min_level})` : ''}`}
+            onClick={() => (set(cur === p.id ? '' : p.id), setConfirm(false))}
+          >
+            <PetPortrait species={p.species_id} bust size={40} />
+            <em>{p.level}</em>
+            {sex(p) && <i class={`g-${p.gender}`}>{sex(p)}</i>}
+          </button>
+        );
+      })}
+    </div>
+  );
+  const soul = ch.inventory['synthesis_soul'] ?? 0;
+  const leaf = ch.inventory['blessing_leaf'] ?? 0;
+  // Đúng loài đã được dải ứng viên lo, chỉ nhắc khi còn thiếu; chi phí nằm ở hàng riêng.
+  const pre = checks.filter((c) => !/vàng|Hồn Hợp Thành|Lá Chúc Phúc/.test(c.text) && !c.text.startsWith('Con '));
   return (
-    <div class="breed" data-testid="breed-panel">
-      <label class="breed-f">
-        Công thức
-        <select data-testid="breed-recipe" value={rid} onChange={(e) => (setRid((e.target as HTMLSelectElement).value), setA(''), setB(''), setConfirm(false))}>
+    <div class="altar" data-testid="breed-panel">
+      {known.length > 1 && (
+        <div class="altar-recipes" role="tablist" aria-label="Công thức">
           {known.map((x) => (
-            <option key={x.id} value={x.id}>{`${sp(x.parent_a)} + ${sp(x.parent_b)} → ${sp(x.result)}`}</option>
+            <button key={x.id} role="tab" aria-selected={x.id === rid} class={`tab ${x.id === rid ? 'on' : ''}`} data-testid={`breed-recipe-${x.id}`} onClick={() => (setRid(x.id), reset())}>
+              {sp(x.result)}
+            </button>
           ))}
-        </select>
-      </label>
-      <div class="breed-pair">
-        <label class="breed-f">
-          Con chính ({sp(r.parent_a)})
-          {pick(candA, aId, setA, 'breed-a')}
-        </label>
-        <label class="breed-f">
-          Con phụ ({sp(r.parent_b)})
-          {pick(candB, bId, setB, 'breed-b')}
-        </label>
+        </div>
+      )}
+      <div class={`altar-stage ${ready ? 'ready' : ''}`}>
+        <Seat p={a} need={r.parent_a} role="Con chính" />
+        <div class="altar-core">
+          <div class="altar-ring">
+            <PetPortrait species={r.result} bust size={72} />
+          </div>
+          <b class="altar-name">{sp(r.result)}</b>
+          <small class="altar-meta">Lv 1{a && b ? ` · thế hệ ${childGeneration(a, b)}` : ''}</small>
+        </div>
+        <Seat p={b} need={r.parent_b} role="Con phụ" />
       </div>
-      <div class="breed-result">
-        <PetPortrait species={r.result} bust size={48} />
-        <span>
-          <small class="muted">Kết quả</small>
-          <b>
-            {sp(r.result)} Lv 1{a && b ? ` · thế hệ ${childGeneration(a, b)}` : ''}
-          </b>
-          <small class="muted">Con lai kế thừa một phần chỉ số của bố mẹ, chưa biết kỹ năng.</small>
-        </span>
+      <div class="altar-picks">
+        <Strip list={candA} cur={aId} set={setA} side="a" />
+        <Strip list={candB} cur={bId} set={setB} side="b" />
       </div>
-      <label class="breed-bless">
-        <input type="checkbox" checked={bless > 0} onChange={(e) => (setBless((e.target as HTMLInputElement).checked ? 1 : 0), setConfirm(false))} /> Thêm 1 Lá Chúc Phúc
-      </label>
-      <ul class="breed-checks" data-testid="breed-checks">
-        {checks.map((c) => (
+      <ul class="altar-checks" data-testid="breed-checks">
+        {pre.map((c) => (
           <li key={c.text} class={c.ok ? 'ok' : 'miss'}>
-            {c.ok ? '✓' : '✗'} {c.text}
+            {c.ok ? <i class="qcheck on" aria-hidden="true" /> : <i class="altar-x" aria-hidden="true">✕</i>}
+            <span class="sr-only">{c.ok ? 'Đủ: ' : 'Thiếu: '}</span>
+            {c.text}
           </li>
         ))}
       </ul>
+      <div class="altar-cost">
+        <span class={ch.gold >= r.gold_cost ? '' : 'short'} title="Vàng">
+          <i class="coin" />
+          {r.gold_cost}
+        </span>
+        <span class={soul >= r.soul_cost ? '' : 'short'} title={`Hồn Hợp Thành (có ${soul})`}>
+          <img src={iconFor('synthesis_soul') ?? ''} alt="" />×{r.soul_cost} <small>có {soul}</small>
+        </span>
+        <label class={`altar-leaf ${bless && leaf < 1 ? 'short' : ''}`} title="Con lai kế thừa chỉ số bố mẹ tốt hơn">
+          <input type="checkbox" class="sr-only" checked={bless > 0} onChange={(e) => (setBless((e.target as HTMLInputElement).checked ? 1 : 0), setConfirm(false))} />
+          <i class={`qcheck ${bless ? 'on' : ''}`} aria-hidden="true" />
+          <img src={iconFor('blessing_leaf') ?? ''} alt="" />
+          Lá Chúc Phúc <small>có {leaf}</small>
+        </label>
+      </div>
       {confirm && a && b ? (
         <div class="pd-confirm danger" data-testid="breed-confirm">
           <p>
             {r.consume_parents ? (
               <>
-                <b>{viName(a.name)}</b> và <b>{viName(b.name)}</b> sẽ rời đội và không dùng lại được (vẫn lưu trong phả hệ).
+                <b>{viName(a.name)}</b> và <b>{viName(b.name)}</b> sẽ rời đội và không dùng lại được. Cả hai vẫn ghi trong phả hệ của {sp(r.result)} mới.
                 {ch.gear.some((g) => g.pet_id === a.id || g.pet_id === b.id) ? ' Trang bị của chúng về túi.' : ''}
               </>
             ) : (
               'Bố mẹ được giữ lại.'
-            )}{' '}
-            Tốn {r.gold_cost} vàng, {r.soul_cost} Hồn Hợp Thành{bless ? ', 1 Lá Chúc Phúc' : ''}.
+            )}
           </p>
           <div class="row">
             <button class="btn" onClick={() => setConfirm(false)}>
               Thôi
             </button>
-            <button
-              class="btn danger"
-              data-testid="breed-ok"
-              onClick={() => void world.intent('breeding.synthesize', { recipe_id: r.id, parent_a: a.id, parent_b: b.id, blessing: bless ? 1 : 0 }).then(() => (setA(''), setB(''), setConfirm(false)))}
-            >
+            <button class="btn danger" data-testid="breed-ok" onClick={() => void world.intent('breeding.synthesize', { recipe_id: r.id, parent_a: a.id, parent_b: b.id, blessing: bless ? 1 : 0 }).then(reset)}>
               Dung hợp
             </button>
           </div>
         </div>
       ) : (
-        <button class="btn primary" data-testid="breed-go" disabled={!ready} title={ready ? '' : 'Còn điều kiện chưa đủ (dấu ✗)'} onClick={() => setConfirm(true)}>
-          Dung hợp…
-        </button>
+        <div class="altar-go">
+          <span class="muted" aria-live="polite">{ready ? `Hai con sẽ hợp thành ${sp(r.result)}.` : !a ? 'Chọn con chính từ dải bên trái.' : !b ? 'Chọn con phụ từ dải bên phải.' : `Còn thiếu: ${missing[0]!.text.charAt(0).toLowerCase()}${missing[0]!.text.slice(1)}`}</span>
+          <button class="btn primary" data-testid="breed-go" disabled={!ready} onClick={() => setConfirm(true)}>
+            Dung hợp
+          </button>
+        </div>
       )}
     </div>
   );
