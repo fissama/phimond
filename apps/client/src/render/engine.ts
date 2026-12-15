@@ -26,9 +26,26 @@ interface Actor {
   label: HTMLDivElement | null;
 }
 
-const PITCH = 0.5; // rad, góc nhìn xuống
-const DIST = 19;
-const FOV = 24;
+/**
+ * HDP R4 — camera. `classic`: góc hiện hành (gần như nhìn thẳng từ trên, ống kính tele). `hd2d`: gần và thấp hơn, góc rộng
+ * hơn để mặt đất có phối cảnh và thấy vách/nền phía sau (giữ bề ngang vùng chơi ≈ như cũ). Chờ owner xem ảnh so rồi chốt;
+ * thử bằng `localStorage['phimond.cam'] = 'hd2d'` hoặc `?cam=hd2d`.
+ */
+const CAMS = {
+  classic: { pitch: 0.5, dist: 19, fov: 24 },
+  hd2d: { pitch: 0.42, dist: 15, fov: 30 },
+} as const;
+const CAM_KEY = ((): keyof typeof CAMS => {
+  try {
+    const q = new URLSearchParams(location.search).get('cam') ?? localStorage.getItem('phimond.cam');
+    return q === 'hd2d' ? 'hd2d' : 'classic';
+  } catch {
+    return 'classic';
+  }
+})();
+const PITCH = CAMS[CAM_KEY].pitch; // rad, góc nhìn xuống
+const DIST = CAMS[CAM_KEY].dist;
+const FOV = CAMS[CAM_KEY].fov;
 /** Độ nhạy đuổi theo vị trí logic của hình người chơi (1/giây): ~40ms trễ, đủ mượt mà không thấy lệch. */
 /** Ảnh trưng bày trên ba bệ ở Triệu Linh Điện, theo `display` của bệ. */
 const SHOWCASE_ART: Record<string, string> = { species_0144: 'showcase-flower', species_0149: 'showcase-unicorn', species_0151: 'showcase-scorpion' };
