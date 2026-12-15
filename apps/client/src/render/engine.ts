@@ -28,8 +28,8 @@ interface Actor {
 
 /**
  * HDP R4 — camera. `classic`: góc hiện hành (gần như nhìn thẳng từ trên, ống kính tele). `hd2d`: gần và thấp hơn, góc rộng
- * hơn để mặt đất có phối cảnh và thấy vách/nền phía sau (giữ bề ngang vùng chơi ≈ như cũ). Chờ owner xem ảnh so rồi chốt;
- * thử bằng `localStorage['phimond.cam'] = 'hd2d'` hoặc `?cam=hd2d`.
+ * hơn để mặt đất có phối cảnh và thấy vách/nền phía sau (giữ bề ngang vùng chơi ≈ như cũ). Owner chốt `hd2d` làm mặc định
+ * (2026-12-15); xem lại camera cũ bằng `?cam=classic` hoặc `localStorage['phimond.cam'] = 'classic'`.
  */
 const CAMS = {
   classic: { pitch: 0.5, dist: 19, fov: 24, topMargin: 3 },
@@ -39,9 +39,9 @@ const CAMS = {
 const CAM_KEY = ((): keyof typeof CAMS => {
   try {
     const q = new URLSearchParams(location.search).get('cam') ?? localStorage.getItem('phimond.cam');
-    return q === 'hd2d' ? 'hd2d' : 'classic';
+    return q === 'classic' ? 'classic' : 'hd2d';
   } catch {
-    return 'classic';
+    return 'hd2d';
   }
 })();
 const PITCH = CAMS[CAM_KEY].pitch; // rad, góc nhìn xuống
