@@ -1,0 +1,104 @@
+import { expect, test, type Page } from '@playwright/test';
+import { writeFileSync } from 'node:fs';
+
+// HDP R0 — MÁY CHỤP SO SÁNH CỐ ĐỊNH. Cùng map, cùng ô đứng, cùng giờ, cùng mức đồ họa → ảnh trước/sau của mọi
+// thay đổi render đặt cạnh nhau được. Ẩn HUD (body.look-nohud) để chỉ so cảnh; một ảnh có HUD để xem tổng thể.
+// Chạy: npx playwright test -c playwright.look.config.ts  (LOOK_TAG=before|after, LOOK_QUALITY=low,medium,high, LOOK_TIME=day|dusk|night)
+// Ảnh: test-results/look/<tag>/<quality>-<time>-<shot>.png
+
+const TAG = process.env.LOOK_TAG ?? 'now';
+const OUT = process.env.LOOK_OUT ?? 'look-shots';
+const CAM = process.env.LOOK_CAM ?? '';
+const TIME = (process.env.LOOK_TIME ?? 'day') as 'day' | 'dusk' | 'night';
+const QUALITIES = (process.env.LOOK_QUALITY ?? 'low,medium,high').split(',') as ('low' | 'medium' | 'high')[];
+
+type Pos = { map: string; x: number; y: number; settled: boolean };
+const pos = (p: Page) =>
+  p.evaluate(() => {
+    const w = (window as unknown as { __phimond: { world: { mover: { mapId: string; cell: { x: number; y: number }; settled: boolean } } } }).__phimond.world;
+    return { map: w.mover.mapId, x: w.mover.cell.x, y: w.mover.cell.y, settled: w.mover.settled } as Pos;
+  });
+const act = (p: Page, a: unknown) => p.evaluate((a) => (window as unknown as { __phimond: { world: { act(a: unknown): void } } }).__phimond.world.act(a), a);
+
+async function walk(p: Page, cell: { x: number; y: number }, untilMap?: string): Promise<void> {
+  await expect(p.getByTestId('loading')).toHaveCount(0, { timeout: 30_000 });
+  await act(p, { kind: 'ground', cell });
+  let last = '';
+  let still = 0;
+  for (let i = 0; i < 400; i++) {
+    await p.waitForTimeout(200);
+    if (await p.getByTestId('battle').count()) {
+      if (await p.getByTestId('act-flee').count()) await p.getByTestId('act-flee').click().catch(() => undefined);
+      await expect(p.getByTestId('battle')).toHaveCount(0, { timeout: 20_000 });
+      await act(p, { kind: 'ground', cell });
+      continue;
+    }
+    const s = await pos(p);
+    if (untilMap ? s.map === untilMap && s.settled : s.x === cell.x && s.y === cell.y && s.settled) return;
+    const k = JSON.stringify(s);
+    still = k === last ? still + 1 : 0;
+    last = k;
+    if (still >= 5 && s.settled) {
+      still = 0;
+      await act(p, { kind: 'ground', cell });
+    }
+  }
+}
+
+async function shot(p: Page, quality: string, name: string, hud = false): Promise<void> {
+  await expect(p.getByTestId('loading')).toHaveCount(0, { timeout: 30_000 });
+  await p.evaluate((h) => document.body.classList.toggle('look-nohud', !h), hud);
+  // Đợi texture/hậu kỳ ổn định (SwiftShader chậm).
+  await p.waitForTimeout(2500);
+  await p.screenshot({ path: `${OUT}/${TAG}/${quality}-${TIME}-${name}${hud ? '-hud' : ''}.png` });
+}
+
+for (const quality of QUALITIES) {
+  test(`look ${quality}`, async ({ page }) => {
+    test.setTimeout(420_000);
+    await page.addInitScript(
+      ([q, t, c]) => {
+        localStorage.setItem('phimond.settings.v1', JSON.stringify({ quality: q, fps: 60, dpad: false, hud: 'full', time: t, sound: 0, music: 0 }));
+        if (c) localStorage.setItem('phimond.cam', c);
+        const st = document.createElement('style');
+        st.textContent = 'body.look-nohud .hud, body.look-nohud .chat, body.look-nohud .label { visibility: hidden !important; }';
+        document.addEventListener('DOMContentLoaded', () => document.head.appendChild(st));
+      },
+      [quality, TIME, CAM] as const,
+    );
+    const logs: string[] = [];
+    page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') logs.push(`[${m.type()}] ${m.text()}`.slice(0, 2000)); });
+    page.on('pageerror', (e) => logs.push(`[pageerror] ${e.message}`));
+    await page.goto('/');
+    await page.getByTestId('username').fill(`look${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`);
+    await page.getByTestId('password').fill('matkhau-look-12345');
+    await page.getByTestId('register').click();
+    await page.getByTestId('terms').check();
+    await page.getByTestId('register-submit').click();
+    await page.getByTestId('slot-1').click({ timeout: 20_000 });
+    await page.getByTestId('gender-male').click({ timeout: 20_000 });
+    await page.getByTestId('char-name').fill('Lữ Khách');
+    await page.getByTestId('char-create').click();
+    await expect(page.getByTestId('hud-status')).toHaveText('Trực tuyến', { timeout: 30_000 });
+    await shot(page, quality, '1-hall');
+    await act(page, { kind: 'pedestal', index: 1 });
+    await page.getByTestId('starter-confirm').click({ timeout: 15_000 });
+    await expect.poll(async () => (await pos(page)).map, { timeout: 20_000 }).toBe('emerald_forest_main_woods');
+    await expect.poll(async () => (await pos(page)).settled, { timeout: 20_000 }).toBe(true);
+    await shot(page, quality, '2-forest');
+    await shot(page, quality, '2-forest', true);
+    // LOOK_FAST=1: chỉ chụp sảnh + rừng (lặp nhanh khi chỉnh render).
+    if (process.env.LOOK_FAST) {
+      writeFileSync(`${OUT}/${TAG}/${quality}-console.txt`, logs.join('\n'));
+      return;
+    }
+    await walk(page, { x: 33, y: 6 }, 'emerald_forest_deep_woods');
+    await walk(page, { x: 37, y: 5 }, 'city_palace_gate');
+    await shot(page, quality, '3-gate');
+    await walk(page, { x: 0, y: 6 }, 'city_square');
+    await walk(page, { x: 15, y: 6 });
+    await shot(page, quality, '4-square');
+    await shot(page, quality, '4-square', true);
+    writeFileSync(`${OUT}/${TAG}/${quality}-console.txt`, logs.join('\n'));
+  });
+}
