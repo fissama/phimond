@@ -177,6 +177,7 @@ export function installSkin(): void {
     `.to-unit{${ukSprite('uk-ring-s')}}`,
     `.qcheck{${ukSprite('uk-check-off')}}.qcheck.on{background-image:url(${uiUrl('uk-check-on')})}`,
     // P03-R04 bàn dung hợp: khung bạc khi ô trống, vàng khi đã đặt linh thú; vòng kết quả; nét nối.
+    `.altar-req .req{${uk('uk-inset', 6)}}`,
     `.altar-slot::after{${ukSprite('uk-rim-r1')}}.altar-seat.filled .altar-slot::after{background-image:url(${uiUrl('uk-rim-r5')})}.altar-ring::after{${ukSprite('uk-ring-l')}}.altar-stage::before{background:url(${uiUrl('uk-divider-h')}) 0 0/64px 6px repeat-x;image-rendering:pixelated;}`,
     `.qbadge.new{${ukSprite('uk-badge-quest-new')}}.qbadge.done{${ukSprite('uk-badge-quest-done')}}.qbadge.active{${ukSprite('uk-badge-quest-active')}}.newdot{${ukSprite('uk-badge-new')}}`,
   );

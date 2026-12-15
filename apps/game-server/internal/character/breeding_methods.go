@@ -42,7 +42,7 @@ func (e *Engine) breed(c *Character, d Intent) ([]Event, error) {
 	}
 	r, ok := e.Data.Recipes[d.RecipeID]
 	if !ok || !has(c.Recipes, r.ID) {
-		return nil, fmt.Errorf("Chưa học công thức này")
+		return nil, fmt.Errorf("Chưa mở bản vẽ dung hợp này")
 	}
 	a, err := findPet(c, d.ParentA)
 	if err != nil {
@@ -56,7 +56,7 @@ func (e *Engine) breed(c *Character, d Intent) ([]Event, error) {
 		return nil, fmt.Errorf("Cần hai linh thú khác nhau")
 	}
 	if a.SpeciesID != r.ParentA || b.SpeciesID != r.ParentB {
-		return nil, fmt.Errorf("Công thức cần con chính %s và con phụ %s", e.Data.Species[r.ParentA].Name, e.Data.Species[r.ParentB].Name)
+		return nil, fmt.Errorf("Bản vẽ cần con chính %s và con phụ %s", e.Data.Species[r.ParentA].Name, e.Data.Species[r.ParentB].Name)
 	}
 	if a.Level < r.MinLevel || b.Level < r.MinLevel || c.Level < r.MinPlayerLevel {
 		return nil, fmt.Errorf("Cả hai linh thú cần Lv %d, nhân vật cần cấp %d", r.MinLevel, r.MinPlayerLevel)

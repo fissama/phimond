@@ -1229,8 +1229,8 @@ function Breed({ world, ch }: { world: GameWorld; ch: Character }) {
   if (!r)
     return (
       <div class="altar-empty" data-testid="breed-panel">
-        <p>Bạn chưa biết công thức dung hợp nào.</p>
-        <p class="muted">Công thức học từ vật phẩm công thức. Khi đã biết, mang hai linh thú đúng loài tới đây.</p>
+        <p>Bạn chưa mở bản vẽ dung hợp nào.</p>
+        <p class="muted">Mở bản vẽ bằng vật phẩm bản vẽ. Sau đó mang hai linh thú đúng loài, đủ cấp tới đây.</p>
       </div>
     );
   const candA = pets.filter((p) => p.species_id === r.parent_a && p.id !== bId);
@@ -1241,7 +1241,6 @@ function Breed({ world, ch }: { world: GameWorld; ch: Character }) {
   const missing = checks.filter((c) => !c.ok);
   const ready = missing.length === 0;
   const reset = () => (setA(''), setB(''), setConfirm(false));
-  const sex = (p: Pet) => (p.gender === 'male' ? '♂' : p.gender === 'female' ? '♀' : '');
   // Ô bố/mẹ: linh thú đã chọn đứng trên nền theo hệ; trống thì là hình bóng loài cần có.
   const Seat = ({ p, need, role }: { p: Pet | undefined; need: string; role: string }) => (
     <div class={`altar-seat ${p ? 'filled' : ''}`}>
@@ -1250,7 +1249,7 @@ function Breed({ world, ch }: { world: GameWorld; ch: Character }) {
         {p ? <PetAnimated species={p.species_id} size={96} /> : <span class="altar-ghost"><PetPortrait species={need} bust size={64} /></span>}
       </div>
       <b class="altar-name">{p ? viName(p.name) : sp(need)}</b>
-      <small class="altar-meta">{p ? `Lv ${p.level} ${sex(p)} ${p.star}★` : 'Chọn bên dưới'}</small>
+      <small class={`altar-meta ${p && p.level < r.min_level ? 'short' : ''}`}>{p ? `Lv ${p.level} / ${r.min_level}` : `Cần Lv ${r.min_level}+`}</small>
     </div>
   );
   // Dải ứng viên: mọi con đúng loài; con chưa đủ cấp vẫn hiện (mờ) để người chơi biết mình còn thiếu gì.
@@ -1271,22 +1270,19 @@ function Breed({ world, ch }: { world: GameWorld; ch: Character }) {
           >
             <PetPortrait species={p.species_id} bust size={40} />
             <em>{p.level}</em>
-            {sex(p) && <i class={`g-${p.gender}`}>{sex(p)}</i>}
           </button>
         );
       })}
     </div>
   );
-  const soul = ch.inventory['synthesis_soul'] ?? 0;
   const leaf = ch.inventory['blessing_leaf'] ?? 0;
-  // Đúng loài đã được dải ứng viên lo, chỉ nhắc khi còn thiếu; chi phí nằm ở hàng riêng.
-  const pre = checks.filter((c) => !/vàng|Hồn Hợp Thành|Lá Chúc Phúc/.test(c.text) && !c.text.startsWith('Con '));
   return (
     <div class="altar" data-testid="breed-panel">
       {known.length > 1 && (
-        <div class="altar-recipes" role="tablist" aria-label="Công thức">
+        <div class="altar-recipes" role="tablist" aria-label="Bản vẽ đã mở">
           {known.map((x) => (
             <button key={x.id} role="tab" aria-selected={x.id === rid} class={`tab ${x.id === rid ? 'on' : ''}`} data-testid={`breed-recipe-${x.id}`} onClick={() => (setRid(x.id), reset())}>
+              <img src={iconFor(`bp_race_${species[x.result]?.race ?? 'beast'}`) ?? ''} alt="" class="tab-ico" />
               {sp(x.result)}
             </button>
           ))}
@@ -1307,28 +1303,36 @@ function Breed({ world, ch }: { world: GameWorld; ch: Character }) {
         <Strip list={candA} cur={aId} set={setA} side="a" />
         <Strip list={candB} cur={bId} set={setB} side="b" />
       </div>
-      <ul class="altar-checks" data-testid="breed-checks">
-        {pre.map((c) => (
-          <li key={c.text} class={c.ok ? 'ok' : 'miss'}>
-            {c.ok ? <i class="qcheck on" aria-hidden="true" /> : <i class="altar-x" aria-hidden="true">✕</i>}
-            <span class="sr-only">{c.ok ? 'Đủ: ' : 'Thiếu: '}</span>
-            {c.text}
-          </li>
-        ))}
-      </ul>
-      <div class="altar-cost">
-        <span class={ch.gold >= r.gold_cost ? '' : 'short'} title="Vàng">
-          <i class="coin" />
-          {r.gold_cost}
+      <div class="altar-req" data-testid="breed-checks" aria-label="Yêu cầu">
+        <span class="req ok" title="Bản vẽ đã mở">
+          <img src={iconFor(`bp_race_${species[r.result]?.race ?? 'beast'}`) ?? ''} alt="" />
+          Bản Vẽ · {sp(r.result)}
+          <i class="qcheck on" aria-hidden="true" />
         </span>
-        <span class={soul >= r.soul_cost ? '' : 'short'} title={`Hồn Hợp Thành (có ${soul})`}>
-          <img src={iconFor('synthesis_soul') ?? ''} alt="" />×{r.soul_cost} <small>có {soul}</small>
-        </span>
-        <label class={`altar-leaf ${bless && leaf < 1 ? 'short' : ''}`} title="Con lai kế thừa chỉ số bố mẹ tốt hơn">
+        {checks
+          .filter((c) => c.kind === 'level' || c.kind === 'rule')
+          .map((c) => (
+            <span key={c.text} class={`req ${c.ok ? 'ok' : 'miss'}`}>
+              <i class={c.ok ? 'qcheck on' : 'altar-x'} aria-hidden="true">{c.ok ? '' : '✕'}</i>
+              <span class="sr-only">{c.ok ? 'Đủ: ' : 'Thiếu: '}</span>
+              {c.text}
+            </span>
+          ))}
+        {checks
+          .filter((c) => c.kind === 'cost')
+          .map((c) => (
+            <span key={c.text} class={`req ${c.ok ? 'ok' : 'miss'}`} title={`${c.text}: cần ${c.need}, đang có ${c.have}`}>
+              {c.icon === 'gold' ? <i class="coin" /> : <img src={iconFor(c.icon ?? '') ?? ''} alt="" />}
+              <span class="sr-only">{c.text}</span>
+              <b>{c.need}</b>
+              <small>/ {c.have}</small>
+            </span>
+          ))}
+        <label class={`req toggle ${bless ? 'on' : ''}`} title="Thêm 1 Lá Chúc Phúc: con lai kế thừa chỉ số bố mẹ tốt hơn">
           <input type="checkbox" class="sr-only" checked={bless > 0} onChange={(e) => (setBless((e.target as HTMLInputElement).checked ? 1 : 0), setConfirm(false))} />
           <i class={`qcheck ${bless ? 'on' : ''}`} aria-hidden="true" />
           <img src={iconFor('blessing_leaf') ?? ''} alt="" />
-          Lá Chúc Phúc <small>có {leaf}</small>
+          {bless ? '' : <>Lá Chúc Phúc <small>/ {leaf}</small></>}
         </label>
       </div>
       {confirm && a && b ? (
@@ -1354,7 +1358,7 @@ function Breed({ world, ch }: { world: GameWorld; ch: Character }) {
         </div>
       ) : (
         <div class="altar-go">
-          <span class="muted" aria-live="polite">{ready ? `Hai con sẽ hợp thành ${sp(r.result)}.` : !a ? 'Chọn con chính từ dải bên trái.' : !b ? 'Chọn con phụ từ dải bên phải.' : `Còn thiếu: ${missing[0]!.text.charAt(0).toLowerCase()}${missing[0]!.text.slice(1)}`}</span>
+          <span class="muted" aria-live="polite">{ready ? `Hai con sẽ hợp thành ${sp(r.result)}.` : !a ? 'Chọn con chính từ dải bên trái.' : !b ? 'Chọn con phụ từ dải bên phải.' : missing[0]!.kind === 'cost' ? `Thiếu ${missing[0]!.text}: cần ${missing[0]!.need}, đang có ${missing[0]!.have}.` : `${missing[0]!.text}.`}</span>
           <button class="btn primary" data-testid="breed-go" disabled={!ready} onClick={() => setConfirm(true)}>
             Dung hợp
           </button>

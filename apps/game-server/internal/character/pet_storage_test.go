@@ -139,13 +139,12 @@ func TestBreedAtHaruExplainsMissingConditions(t *testing.T) {
 	c.Pets = append(c.Pets, a, b)
 	c.Level = 30
 	args := map[string]any{"parent_a": a.ID, "parent_b": b.ID, "recipe_id": "snail_refinement"}
-	mustRefuse(t, e, c, "breeding.synthesize", args, "Chưa học công thức")
+	mustRefuse(t, e, c, "breeding.synthesize", args, "Chưa mở bản vẽ")
 	c.Recipes = []string{"snail_refinement"}
 	mustRefuse(t, e, c, "breeding.synthesize", map[string]any{"parent_a": b.ID, "parent_b": a.ID, "recipe_id": "snail_refinement"}, "con chính Hoa Loa")
 	mustRefuse(t, e, c, "breeding.synthesize", args, "Lv 20")
 	c.Pets[len(c.Pets)-1].Level = 25
-	mustRefuse(t, e, c, "breeding.synthesize", args, "một đực, một cái")
-	c.Pets[len(c.Pets)-1].Gender = "male"
+	// Owner 2026-12-15: dung hợp chỉ cần bản vẽ đã mở, đủ cấp và đủ vật phẩm — không xét giới tính (hai con cùng là cái ở đây).
 	c.Gold = 0
 	mustRefuse(t, e, c, "breeding.synthesize", args, "Thiếu vàng hoặc nguyên liệu")
 	c.Gold, c.Inventory["synthesis_soul"] = 100, 1
