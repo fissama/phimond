@@ -19,6 +19,11 @@ const GRADE = {
     tDiffuse: { value: null as THREE.Texture | null },
     res: { value: new THREE.Vector2(1, 1) },
     blur: { value: 1 },
+    /** Bán kính mờ tối đa (px ở chiều cao 720). */
+    rad: { value: 14 },
+    /** Tâm dải nét theo chiều dọc màn (0 = đáy). */
+    focus: { value: 0.46 },
+    taps: { value: 24 },
     tint: { value: new THREE.Vector3(1, 1, 1) },
     sat: { value: 1 },
     bright: { value: 1 },
@@ -29,25 +34,28 @@ const GRADE = {
   },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform vec2 res; uniform float blur; uniform vec3 tint; uniform float sat; uniform float bright; uniform float vig; uniform float contrast; uniform vec3 shade; uniform vec3 hi;
+    uniform sampler2D tDiffuse; uniform vec2 res; uniform float blur; uniform float rad; uniform float focus; uniform int taps; uniform vec3 tint; uniform float sat; uniform float bright; uniform float vig; uniform float contrast; uniform vec3 shade; uniform vec3 hi;
     varying vec2 vUv;
     void main(){
-      // Tilt-shift kiểu Octopath: dải nét hẹp ở giữa, mờ nhanh lên/xuống (2 vòng, 16 điểm).
-      float d = abs(vUv.y - 0.46);
-      float amt = smoothstep(0.1, 0.5, d) * blur;
+      // Tilt-shift kiểu Octopath (HDP R3): dải nét hẹp quanh tầm mắt người chơi, ra xa mờ nhanh và mạnh.
+      // Lấy mẫu đĩa xoắn ốc góc vàng (taps điểm) để mờ tròn đều, điểm sáng được nhân trọng số → đốm bokeh tròn.
+      float d = abs(vUv.y - focus);
+      float amt = smoothstep(0.09, 0.45, d) * blur;
       vec3 c = texture2D(tDiffuse, vUv).rgb;
       if (amt > 0.001) {
-        float r = amt * 7.0 / res.y;
+        float r = amt * rad / 720.0;
         vec3 s = c; float wsum = 1.0;
-        for (int i = 0; i < 16; i++) {
-          float a = float(i) * 0.3926991;
-          float k = (i % 2 == 0) ? 1.0 : 0.55;
-          vec2 o = vec2(cos(a) * res.y / res.x, sin(a)) * r * k;
+        for (int i = 0; i < 32; i++) {
+          if (i >= taps) break;
+          float fi = float(i) + 0.5;
+          float a = fi * 2.3999632;
+          float rr = sqrt(fi / float(taps));
+          vec2 o = vec2(cos(a) * res.y / res.x, sin(a)) * r * rr;
           vec3 t = texture2D(tDiffuse, vUv + o).rgb;
-          float w = 1.0 + 1.5 * smoothstep(0.7, 1.0, dot(t, vec3(0.299, 0.587, 0.114))); // đốm sáng nở như bokeh
+          float w = 1.0 + 4.0 * smoothstep(0.62, 1.0, dot(t, vec3(0.299, 0.587, 0.114)));
           s += t * w; wsum += w;
         }
-        c = mix(c, s / wsum, clamp(amt * 1.6, 0.0, 1.0));
+        c = mix(c, s / wsum, clamp(amt * 1.8, 0.0, 1.0));
       }
       float l = dot(c, vec3(0.299, 0.587, 0.114));
       c = mix(vec3(l), c, sat) * tint * bright;
@@ -183,7 +191,10 @@ export class Post {
   setQuality(q: Quality): void {
     this.quality = q;
     this.bloom.enabled = q !== 'low';
-    this.grade.uniforms.blur!.value = q === 'high' ? 1 : 0.85;
+    this.grade.uniforms.blur!.value = 1;
+    // Trung bình ít điểm lấy mẫu hơn (nhẹ cho điện thoại) nhưng vẫn mờ đủ sâu để ra chất diorama.
+    this.grade.uniforms.rad!.value = q === 'high' ? 16 : 13;
+    this.grade.uniforms.taps!.value = q === 'high' ? 28 : 18;
   }
 
   setSize(w: number, h: number, pixelRatio: number): void {
@@ -205,7 +216,7 @@ export class Post {
     u.contrast!.value = l.contrast;
     (u.shade!.value as THREE.Vector3).set(l.shade[0], l.shade[1], l.shade[2]);
     (u.hi!.value as THREE.Vector3).set(l.hi[0], l.hi[1], l.hi[2]);
-    u.vig!.value = 0.42 + l.night * 0.22;
+    u.vig!.value = 0.5 + l.night * 0.2;
     // Ban đêm bloom mạnh hơn để đèn lồng tỏa sáng.
     this.bloom.strength = (this.quality === 'high' ? 0.34 : 0.2) + l.night * 0.35;
     this.bloom.threshold = 0.8 - l.night * 0.2;
