@@ -88,7 +88,7 @@ Chỉ với hai map đang chạy (Lv1–10, quái tối đa Lv10 nên EXP giảm
 - EXP share là lựa chọn mạnh (×2 tốc độ khi nuôi cặp) nhưng không bắt buộc.
 
 **Rủi ro / việc cho phase khác (không chặn đóng P15):**
-1. **Hồi gần như sau mỗi trận** (211/254 trận ở hành trình không share): auto tiêu ~85–95% MP mỗi trận. Người chơi phải về NPC hoặc dùng Sương Sao liên tục. Đề xuất cho P03/P05: hồi MP nhẹ ngoài trận hoặc auto tiết kiệm MP — chưa đổi ở P15 vì ảnh hưởng cân bằng P13.
+1. **Hồi gần như sau mỗi trận** (211/254 trận ở hành trình không share): auto tiêu ~85–95% MP mỗi trận. Người chơi phải về NPC hoặc dùng Sương Sao liên tục. **Owner chốt hướng (D09, 2026-12-15):** tự dùng thuốc HP/MP theo thiết lập người chơi, auto ưu tiên kỹ năng nhẹ (4★ tốn ít, 5★ gần như vô hạn), hồi tự nhiên mức thấp — giao P03/P13/P05, xem closure §5.
 2. **Chỉ có map Lv1–10** nên dung hợp đầu dài gấp ~2 lần thiết kế cho tới khi dựng Bãi biển/Sa Mạc (D07 owner đã chấp nhận). Nếu muốn ngắn hơn trước khi có map: hạ `min_level` công thức đầu là quyết định P16/P20.
 3. **Pet 1★ chưa trang bị** thua 4–12% trận đàn ở Lv10–30. Thua không mất gì nên không chặn; P04 nghiệm thu lại với trang bị và kỹ năng thật.
 4. Engine sao chép nhân vật bằng JSON mỗi lệnh (~7 ms/lệnh khi nhân vật có 20 trận lịch sử) — không thuộc P15, ghi lại cho P09 (hiệu năng).
