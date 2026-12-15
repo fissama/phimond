@@ -386,11 +386,14 @@ export const GearCatalog = z
     max_plus: z.number(),
     slots: list(z.object({ id: z.string(), name: z.string(), main: list(z.object({ stat: z.string(), weight: z.number() }).passthrough()) }).passthrough()),
     stat_kinds: rec(z.string()),
+    /** Hệ số phần cộng thẳng kèm dòng chính % (owner 2026-12-15); mặc định 1. */
+    main_add_mult: rec(z.number()).optional().default({}),
     stars: list(
       z
         .object({
           star: z.number(),
           main: GearAmount,
+          main_add: z.number().optional().default(0),
           subs: z.number(),
           sub_max: GearAmount,
           forge: z.object({ gold: z.number(), materials: rec(z.number()) }).passthrough(),

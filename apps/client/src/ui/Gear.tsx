@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import type { Character, GearItem, Pet } from '@phimond/protocol';
 import type { GameWorld } from '../game/world.ts';
 import { viName } from '../game/content.ts';
-import { GEAR_SLOTS, SLOT_VI, bagGear, compareLines, enhanceInfo, equippedOf, gearIconId, gearLabel, gearLineText, petStar, previewMain, salvageReturn } from '../game/gear.ts';
+import { GEAR_SLOTS, SLOT_VI, bagGear, compareLines, enhanceInfo, equippedOf, gearIconId, gearLabel, gearLineText, mergedLineTexts, petStar, previewMain, salvageReturn } from '../game/gear.ts';
 import { iconFor } from './skin.ts';
 
 /** P14 — giao diện trang bị: ô đồ ở chi tiết linh thú, thẻ món, bàn rèn của Thợ Rèn Gorun. */
@@ -32,9 +32,9 @@ export function GearCard({ ch, g, world }: { ch: Character; g: GearItem; world: 
         </div>
       </div>
       <ul class="gear-lines">
-        {g.main.map((l) => (
-          <li key={`m${l.stat}`} class="main">
-            {gearLineText(l)}
+        {mergedLineTexts(g.main).map((t) => (
+          <li key={`m${t}`} class="main">
+            {t}
           </li>
         ))}
         {g.subs.map((l, i) => (
@@ -94,7 +94,7 @@ export function PetGear({ world, ch, p }: { world: GameWorld; ch: Character; p: 
                 <GearIcon slot={g.slot} star={g.star} />
                 <div class="grow">
                   <b class={`rn r${g.star}`}>{gearLabel(g)}</b>
-                  <div class="muted">{[...g.main, ...g.subs].map(gearLineText).join(' · ')}</div>
+                  <div class="muted">{[...mergedLineTexts(g.main), ...g.subs.map(gearLineText)].join(' · ')}</div>
                   {g.star === star && (
                     <div class="gear-cmp" data-testid={`gear-cmp-${g.id}`}>
                       {compareLines(cur, g).join(' · ') || 'Không đổi chỉ số'}
@@ -242,7 +242,7 @@ function ForgeNew({ world, ch }: { world: GameWorld; ch: Character }) {
             {carry > 0 ? ` +${carry}` : ''}
           </b>
           <div class="muted">
-            {SLOT_VI[slot]} · cho linh thú đúng {star}★ · {previewMain(cat, slot, star, carry).map(gearLineText).join(' · ')}
+            {SLOT_VI[slot]} · cho linh thú đúng {star}★ · {mergedLineTexts(previewMain(cat, slot, star, carry)).join(' · ')}
           </div>
           <div class="muted">{st.subs > 0 ? `Thêm ${st.subs} dòng phụ ngẫu nhiên khi rèn.` : 'Không có dòng phụ.'}</div>
         </div>
@@ -310,7 +310,7 @@ function Enhance({ world, ch }: { world: GameWorld; ch: Character }) {
               +{g.plus} → +{g.plus + 1} · tỉ lệ <b>{Math.round(info.rateBP / 100)}%</b>
               {(g.fail_streak ?? 0) > 0 && <span class="muted"> (đã cộng {g.fail_streak} lần trượt)</span>}
             </div>
-            <div class="muted">Sau khi lên: {previewMain(cat, g.slot, g.star, g.plus + 1).map(gearLineText).join(' · ')}</div>
+            <div class="muted">Sau khi lên: {mergedLineTexts(previewMain(cat, g.slot, g.star, g.plus + 1)).join(' · ')}</div>
             <div class={`muted ${info.risky ? 'warn' : ''}`}>
               {info.risky ? `Trượt: tụt về +${info.dropTo} (đồ không bao giờ vỡ).` : `Trượt: giữ nguyên +${g.plus}, chỉ mất đá và vàng.`}
             </div>

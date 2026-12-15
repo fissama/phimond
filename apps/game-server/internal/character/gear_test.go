@@ -150,13 +150,17 @@ func TestEquipExactStarSwapAndStats(t *testing.T) {
 	if gearByID(c, neck.ID).PetID != p.ID || p.Gear == nil || p.Gear.PctBP["hp"] != 500 {
 		t.Fatalf("mặc Dây chuyền: %+v", p.Gear)
 	}
-	if want := int((baseHP*1000 + 0) * 10500 / 10000 / 1000); p.MaxHP < want-1 || p.MaxHP > want+1 || p.MaxHP <= baseHP {
+	// Owner 2026-12-15: dòng chính % kèm phần cộng thẳng (1★: main_add 2 × hp mult 8 = +16), cộng trước khi nhân % (P11 F04).
+	if p.Gear.FlatMilli["hp"] != 16000 {
+		t.Fatalf("phần cộng thẳng HP 1★: %v", p.Gear.FlatMilli)
+	}
+	if want := int(((baseHP + 16) * 1000) * 10500 / 10000 / 1000); p.MaxHP < want-1 || p.MaxHP > want+1 || p.MaxHP <= baseHP {
 		t.Fatalf("HP tối đa %d → %d, muốn ≈ %d", baseHP, p.MaxHP, want)
 	}
 	if p.HP > p.MaxHP || p.Gear.Stats["hp"] != p.MaxHP {
 		t.Fatalf("HP hiển thị: %d/%d stats %v", p.HP, p.MaxHP, p.Gear.Stats)
 	}
-	// Vũ khí 1★: +5% công/phép vào chỉ số trận (P11 F04), không đổi chỉ số vĩnh viễn.
+	// Vũ khí 1★: +2 công/phép rồi +5% vào chỉ số trận (P11 F04: (P + flat) × (1 + %)), không đổi chỉ số vĩnh viễn.
 	w1 := forge(t, e, c, "weapon", 1)
 	command(t, e, c, "gear.equip", map[string]any{"gear_id": w1.ID, "pet_id": p.ID})
 	p = c.Pets[0]
@@ -165,7 +169,7 @@ func TestEquipExactStarSwapAndStats(t *testing.T) {
 	}
 	u := unit(p, "player")
 	got := e.eff(u, "atk")
-	want := big.NewRat(baseAtk*10500, 10_000_000)
+	want := big.NewRat((baseAtk+2000)*10500, 10_000_000)
 	if got.Cmp(want) != 0 {
 		t.Fatalf("ATK trận %s, muốn %s", got.FloatString(3), want.FloatString(3))
 	}
@@ -434,7 +438,7 @@ func TestLoadRefreshesGearFromCatalog(t *testing.T) {
 	// Snapshot gửi trang bị đã tính dòng chỉ số.
 	snap := e.Snapshot(c)
 	b, _ := json.Marshal(snap["gear"])
-	if !strings.Contains(string(b), `"name":"Giáp Da Thô"`) || !strings.Contains(string(b), `"main":[{"stat":"def","kind":"pct","value":700}]`) {
+	if !strings.Contains(string(b), `"name":"Giáp Da Thô"`) || !strings.Contains(string(b), `"main":[{"stat":"def","kind":"pct","value":700},{"stat":"def","kind":"flat","value":2}]`) {
 		t.Fatalf("snapshot gear: %s", b)
 	}
 	if bag := snap["bag"].(map[string]int); bag["used"] != e.bagUsed(c) {

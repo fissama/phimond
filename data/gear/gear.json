@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "P14 — trang bị pet. Mọi số ở đây chỉnh được (Backoffice sau này); đổi số áp cho cả đồ đã rèn khi nạp lại nhân vật (chỉ số suy từ ô/sao/cấp cường hoá/lượt gieo dòng phụ). Thiết kế: .ai/plan/phases/P14-equipment/P14-design.md",
+  "note": "P14 — trang bị pet. Mọi số ở đây chỉnh được (Backoffice sau này); đổi số áp cho cả đồ đã rèn khi nạp lại nhân vật (chỉ số suy từ ô/sao/cấp cường hoá/lượt gieo dòng phụ). Thiết kế: .ai/plan/phases/P14-equipment/P14-design.md. Owner 2026-12-15: dòng chính kiểu % có thêm phần cộng thẳng (stars[].main_add × trọng số dòng × main_add_mult) để đồ thấy được ở cấp thấp.",
   "max_plus": 10,
   "slots": [
     {"id": "weapon", "name": "Vũ khí", "main": [{"stat": "atk", "weight": 1000}, {"stat": "mag", "weight": 1000}]},
@@ -11,21 +11,22 @@
     {"id": "amulet", "name": "Bùa hộ mệnh", "main": [{"stat": "status_resistance", "weight": 1000}]}
   ],
   "stat_kinds": {"hp": "pct", "mp": "pct", "atk": "pct", "mag": "pct", "def": "pct", "spd": "pct", "status_resistance": "flat", "crit": "pm"},
+  "main_add_mult": {"hp": 8, "mp": 4},
   "sub_pool": ["hp", "atk", "mag", "def", "spd", "status_resistance", "crit"],
   "stars": [
-    {"star": 1, "main": {"pct_bp": 500, "flat": 6, "pm": 10}, "subs": 0, "sub_max": {"pct_bp": 0, "flat": 0, "pm": 0},
+    {"star": 1, "main": {"pct_bp": 500, "flat": 6, "pm": 10}, "main_add": 2, "subs": 0, "sub_max": {"pct_bp": 0, "flat": 0, "pm": 0},
      "forge": {"gold": 70, "materials": {"ore_1": 2, "hide_1": 2, "essence_1": 2}},
      "enhance": {"stone": "enh_1", "gold_per_level": 15}},
-    {"star": 2, "main": {"pct_bp": 800, "flat": 10, "pm": 20}, "subs": 1, "sub_max": {"pct_bp": 200, "flat": 2, "pm": 5},
+    {"star": 2, "main": {"pct_bp": 800, "flat": 10, "pm": 20}, "main_add": 4, "subs": 1, "sub_max": {"pct_bp": 200, "flat": 2, "pm": 5},
      "forge": {"gold": 270, "materials": {"ore_2": 3, "hide_2": 3, "essence_2": 3}},
      "enhance": {"stone": "enh_2", "gold_per_level": 40}},
-    {"star": 3, "main": {"pct_bp": 1100, "flat": 14, "pm": 30}, "subs": 1, "sub_max": {"pct_bp": 300, "flat": 3, "pm": 8},
+    {"star": 3, "main": {"pct_bp": 1100, "flat": 14, "pm": 30}, "main_add": 6, "subs": 1, "sub_max": {"pct_bp": 300, "flat": 3, "pm": 8},
      "forge": {"gold": 1000, "materials": {"ore_3": 5, "hide_3": 5, "essence_3": 5, "ore_2": 1, "hide_2": 1, "essence_2": 1}},
      "enhance": {"stone": "enh_3", "gold_per_level": 120}},
-    {"star": 4, "main": {"pct_bp": 1400, "flat": 18, "pm": 40}, "subs": 2, "sub_max": {"pct_bp": 400, "flat": 4, "pm": 10},
+    {"star": 4, "main": {"pct_bp": 1400, "flat": 18, "pm": 40}, "main_add": 9, "subs": 2, "sub_max": {"pct_bp": 400, "flat": 4, "pm": 10},
      "forge": {"gold": 3300, "materials": {"ore_4": 8, "hide_4": 8, "essence_4": 8, "ore_3": 3, "hide_3": 3, "essence_3": 3}},
      "enhance": {"stone": "enh_4", "gold_per_level": 350}},
-    {"star": 5, "main": {"pct_bp": 1800, "flat": 24, "pm": 50}, "subs": 2, "sub_max": {"pct_bp": 500, "flat": 5, "pm": 12},
+    {"star": 5, "main": {"pct_bp": 1800, "flat": 24, "pm": 50}, "main_add": 12, "subs": 2, "sub_max": {"pct_bp": 500, "flat": 5, "pm": 12},
      "forge": {"gold": 10000, "materials": {"ore_5": 12, "hide_5": 12, "essence_5": 12, "ore_4": 4, "hide_4": 4, "essence_4": 4}},
      "enhance": {"stone": "enh_5", "gold_per_level": 900}}
   ],

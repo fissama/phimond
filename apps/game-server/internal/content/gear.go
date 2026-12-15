@@ -67,6 +67,9 @@ type GearEnhanceStar struct {
 type GearStar struct {
 	Star    int             `json:"star"`
 	Main    GearAmount      `json:"main"`
+	// MainAdd: phần cộng thẳng kèm theo dòng chính kiểu % (owner 2026-12-15: đồ phải thấy được ở cấp thấp).
+	// Nhân trọng số dòng, nhân main_add_mult của chỉ số (HP/MP lớn hơn), tăng theo cấp cường hoá như dòng chính.
+	MainAdd int             `json:"main_add"`
 	Subs    int             `json:"subs"`
 	SubMax  GearAmount      `json:"sub_max"`
 	Forge   GearForge       `json:"forge"`
@@ -93,6 +96,8 @@ type Gear struct {
 	MaxPlus      int                 `json:"max_plus"`
 	Slots        []GearSlot          `json:"slots"`
 	StatKinds    map[string]string   `json:"stat_kinds"`
+	// MainAddMult: hệ số phần cộng thẳng theo chỉ số (mặc định 1), vì HP/MP có thang số lớn hơn công/thủ.
+	MainAddMult map[string]int `json:"main_add_mult"`
 	SubPool      []string            `json:"sub_pool"`
 	Stars        []GearStar          `json:"stars"`
 	Enhance      GearEnhance         `json:"enhance"`
@@ -139,6 +144,19 @@ func (g *Gear) Name(slot string, star int) string {
 
 // MainValue: giá trị một dòng chính ở cấp cường hoá plus (đơn vị theo kiểu cộng của chỉ số).
 // = ngân sách sao × trọng số × (1 + plus × per_level_bp), làm tròn xuống một lần.
+// MainAddValue: phần cộng thẳng đi kèm dòng chính kiểu % (0 nếu chỉ số không phải kiểu % hoặc sao không khai báo).
+func (g *Gear) MainAddValue(star int, m GearMainStat, plus int) int {
+	st, ok := g.Star(star)
+	if !ok || st.MainAdd <= 0 || g.StatKinds[m.Stat] != GearPct {
+		return 0
+	}
+	mult := 1
+	if v, ok := g.MainAddMult[m.Stat]; ok && v > 0 {
+		mult = v
+	}
+	return int(int64(st.MainAdd*mult) * int64(m.Weight) * int64(10000+plus*g.Enhance.PerLevelBP) / (1000 * 10000))
+}
+
 func (g *Gear) MainValue(star int, m GearMainStat, plus int) int {
 	st, ok := g.Star(star)
 	if !ok {

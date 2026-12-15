@@ -106,6 +106,9 @@ func (e *Engine) gearLines(g *GearItem) (main, subs []gearLine) {
 	if slot, ok := cat.Slot(g.Slot); ok {
 		for _, m := range slot.Main {
 			main = append(main, gearLine{m.Stat, cat.StatKinds[m.Stat], cat.MainValue(g.Star, m, g.Plus)})
+			if add := cat.MainAddValue(g.Star, m, g.Plus); add > 0 {
+				main = append(main, gearLine{m.Stat, content.GearFlat, add})
+			}
 		}
 	}
 	for _, s := range g.Subs {

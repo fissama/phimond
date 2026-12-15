@@ -26,6 +26,20 @@ export function gearLineText(l: GearLine): string {
   return `${name} +${l.value}`;
 }
 
+/** Gộp các dòng cùng chỉ số thành một: "Tấn công +2 +5%" (dòng chính % kèm phần cộng thẳng). */
+export function mergedLineTexts(lines: GearLine[]): string[] {
+  const order: string[] = [];
+  const by = new Map<string, GearLine[]>();
+  for (const l of lines) {
+    if (!by.has(l.stat)) (order.push(l.stat), by.set(l.stat, []));
+    by.get(l.stat)!.push(l);
+  }
+  return order.map((stat) => {
+    const ls = by.get(stat)!.slice().sort((a, b) => (a.kind === 'flat' ? -1 : b.kind === 'flat' ? 1 : 0));
+    return `${GEAR_STAT_VI[stat] ?? stat} ${ls.map((l) => gearLineText(l).replace(/^.* \+/, '+')).join(' ')}`;
+  });
+}
+
 export const gearIconId = (slot: string, star: number) => `gear_${slot}_${Math.max(1, Math.min(5, star))}`;
 
 export function gearLabel(g: GearItem): string {
@@ -83,10 +97,15 @@ export function previewMain(cat: GearCatalog, slot: string, star: number, plus =
   const s = cat.slots.find((x) => x.id === slot);
   const st = cat.stars[star - 1];
   if (!s || !st) return [];
-  return s.main.map((m) => {
+  const scale = (v: number, w: number) => Math.floor((v * w * (10000 + plus * cat.enhance.per_level_bp)) / (1000 * 10000));
+  return s.main.flatMap((m) => {
     const kind = cat.stat_kinds[m.stat] ?? 'pct';
     const base = kind === 'pct' ? st.main.pct_bp : kind === 'pm' ? st.main.pm : st.main.flat;
-    return { stat: m.stat, kind, value: Math.floor((base * m.weight * (10000 + plus * cat.enhance.per_level_bp)) / (1000 * 10000)) };
+    const out: GearLine[] = [{ stat: m.stat, kind, value: scale(base, m.weight) }];
+    // Phần cộng thẳng kèm dòng % (giống server MainAddValue).
+    const add = kind === 'pct' && st.main_add > 0 ? scale(st.main_add * (cat.main_add_mult[m.stat] || 1), m.weight) : 0;
+    if (add > 0) out.push({ stat: m.stat, kind: 'flat', value: add });
+    return out;
   });
 }
 
@@ -95,19 +114,20 @@ export function compareLines(cur: GearItem | undefined, next: GearItem): string[
   const sum = (g?: GearItem) => {
     const m = new Map<string, GearLine>();
     for (const l of [...(g?.main ?? []), ...(g?.subs ?? [])]) {
-      const o = m.get(l.stat);
-      m.set(l.stat, { stat: l.stat, kind: l.kind, value: (o?.value ?? 0) + l.value });
+      const k = `${l.stat}:${l.kind}`;
+      const o = m.get(k);
+      m.set(k, { stat: l.stat, kind: l.kind, value: (o?.value ?? 0) + l.value });
     }
     return m;
   };
   const a = sum(cur);
   const b = sum(next);
   const out: string[] = [];
-  for (const stat of new Set([...a.keys(), ...b.keys()])) {
-    const x = a.get(stat);
-    const y = b.get(stat);
+  for (const key of new Set([...a.keys(), ...b.keys()])) {
+    const x = a.get(key);
+    const y = b.get(key);
     if ((x?.value ?? 0) === (y?.value ?? 0)) continue;
-    const kind = (y ?? x)!.kind;
+    const { stat, kind } = (y ?? x)!;
     const fmt = (v: number) => gearLineText({ stat, kind, value: v }).replace(/^.* \+/, '+');
     out.push(`${GEAR_STAT_VI[stat] ?? stat} ${fmt(x?.value ?? 0)} → ${fmt(y?.value ?? 0)}`);
   }

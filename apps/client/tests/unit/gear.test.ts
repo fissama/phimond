@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Character, GearCatalog, GearItem } from '@phimond/protocol';
-import { bagGear, enhanceInfo, equippedOf, gearLabel, gearLineText, previewMain, salvageReturn } from '../../src/game/gear.ts';
+import { bagGear, enhanceInfo, equippedOf, gearLabel, gearLineText, mergedLineTexts, previewMain, salvageReturn } from '../../src/game/gear.ts';
 
 // Dữ liệu thật (data/gear/gear.json), giống catalog server gửi.
 const cat = GearCatalog.parse(JSON.parse(readFileSync(new URL('../../../../data/gear/gear.json', import.meta.url), 'utf8')));
@@ -9,12 +9,22 @@ const item = (o: Partial<GearItem>) => GearItem.parse({ id: 'g1', slot: 'weapon'
 
 describe('trang bị P14: khớp số server', () => {
   it('dòng chính theo sao và cấp cường hoá (5★ +10 = 27%)', () => {
+    // Owner 2026-12-15: dòng % kèm phần cộng thẳng (main_add × trọng số × main_add_mult).
     expect(previewMain(cat, 'weapon', 1)).toEqual([
       { stat: 'atk', kind: 'pct', value: 500 },
+      { stat: 'atk', kind: 'flat', value: 2 },
       { stat: 'mag', kind: 'pct', value: 500 },
+      { stat: 'mag', kind: 'flat', value: 2 },
     ]);
     expect(previewMain(cat, 'weapon', 5, 10)[0]!.value).toBe(2700);
+    expect(previewMain(cat, 'weapon', 5, 10)[1]!.value).toBe(18);
     expect(previewMain(cat, 'boots', 1)[0]).toEqual({ stat: 'spd', kind: 'pct', value: 300 });
+    expect(previewMain(cat, 'boots', 5)[1]).toEqual({ stat: 'spd', kind: 'flat', value: 7 });
+    expect(previewMain(cat, 'necklace', 1).filter((l) => l.kind === 'flat')).toEqual([
+      { stat: 'hp', kind: 'flat', value: 16 },
+      { stat: 'mp', kind: 'flat', value: 4 },
+    ]);
+    expect(mergedLineTexts(previewMain(cat, 'weapon', 1))).toEqual(['Tấn công +2 +5%', 'Phép +2 +5%']);
     expect(previewMain(cat, 'amulet', 2)[0]).toEqual({ stat: 'status_resistance', kind: 'flat', value: 10 });
     expect(previewMain(cat, 'ring', 1)[0]).toEqual({ stat: 'crit', kind: 'pm', value: 10 });
   });
