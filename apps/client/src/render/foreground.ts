@@ -76,7 +76,9 @@ export async function buildForeground(items: FgItem[]): Promise<Foreground> {
           h = w / aspect;
         }
         mesh.scale.set(item.flip ? -w : w, h, 1);
-        const shift = -(camX - mapMid) * (item.par ?? 0.08);
+        // Giới hạn thị sai theo bề rộng màn hình để cành lá vẫn bám mép trên điện thoại.
+        const limit = viewW * 0.08;
+        const shift = -limit * Math.tanh((camX - mapMid) * (item.par ?? 0.08) / limit);
         // Neo theo mép: ax = ±1 là mép màn; để vật không lòi khỏi khung, vị trí tâm tính từ mép tương ứng.
         const cx = item.ax * (viewW / 2) + shift + (item.drift ? Math.sin((t / item.drift[1] + p.phase) * Math.PI * 2) * item.drift[0] * (viewW / 2) : 0);
         const cy = item.ay * (viewH / 2);

@@ -1,0 +1,1610 @@
+{
+ "approved": false,
+ "status": "candidate",
+ "route": "PIL geometry and individually pixelated ImageGen icons",
+ "assets": [
+  {
+   "id": "oc-frame",
+   "kit": "hdp-ui-oc",
+   "file": "oc-frame/final.png",
+   "px": [
+    288,
+    288
+   ],
+   "frame_px": [
+    288,
+    288
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    96,
+    96
+   ],
+   "slice": [
+    12,
+    12,
+    12,
+    12
+   ],
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "oc-frame-focus",
+   "kit": "hdp-ui-oc",
+   "file": "oc-frame-focus/final.png",
+   "px": [
+    288,
+    288
+   ],
+   "frame_px": [
+    288,
+    288
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    96,
+    96
+   ],
+   "slice": [
+    12,
+    12,
+    12,
+    12
+   ],
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "oc-frame-thin",
+   "kit": "hdp-ui-oc",
+   "file": "oc-frame-thin/final.png",
+   "px": [
+    144,
+    144
+   ],
+   "frame_px": [
+    144,
+    144
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    48,
+    48
+   ],
+   "slice": [
+    6,
+    6,
+    6,
+    6
+   ],
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "oc-divider-h",
+   "kit": "hdp-ui-oc",
+   "file": "oc-divider-h/final.png",
+   "px": [
+    480,
+    18
+   ],
+   "frame_px": [
+    480,
+    18
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    160,
+    6
+   ],
+   "slice": [
+    24,
+    0,
+    24,
+    0
+   ],
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "oc-divider-v",
+   "kit": "hdp-ui-oc",
+   "file": "oc-divider-v/final.png",
+   "px": [
+    18,
+    360
+   ],
+   "frame_px": [
+    18,
+    360
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    6,
+    120
+   ],
+   "slice": [
+    0,
+    24,
+    0,
+    24
+   ],
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "oc-corner",
+   "kit": "hdp-ui-oc",
+   "file": "oc-corner/final.png",
+   "px": [
+    36,
+    36
+   ],
+   "frame_px": [
+    36,
+    36
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "oc-corner/raw-01.png"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    12,
+    12
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "oc-cursor-1",
+   "kit": "hdp-ui-oc",
+   "file": "oc-cursor-1/final.png",
+   "px": [
+    42,
+    42
+   ],
+   "frame_px": [
+    42,
+    42
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    14,
+    14
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "oc-cursor-2",
+   "kit": "hdp-ui-oc",
+   "file": "oc-cursor-2/final.png",
+   "px": [
+    42,
+    42
+   ],
+   "frame_px": [
+    42,
+    42
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    14,
+    14
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "oc-row-select",
+   "kit": "hdp-ui-oc",
+   "file": "oc-row-select/final.png",
+   "px": [
+    360,
+    54
+   ],
+   "frame_px": [
+    360,
+    54
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    120,
+    18
+   ],
+   "slice": [
+    30,
+    0,
+    30,
+    0
+   ],
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "oc-tab",
+   "kit": "hdp-ui-oc",
+   "file": "oc-tab/final.png",
+   "px": [
+    192,
+    60
+   ],
+   "frame_px": [
+    192,
+    60
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    64,
+    20
+   ],
+   "slice": [
+    8,
+    6,
+    8,
+    6
+   ],
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "oc-tab-active",
+   "kit": "hdp-ui-oc",
+   "file": "oc-tab-active/final.png",
+   "px": [
+    192,
+    60
+   ],
+   "frame_px": [
+    192,
+    60
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    64,
+    20
+   ],
+   "slice": [
+    8,
+    6,
+    8,
+    6
+   ],
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "oc-close",
+   "kit": "hdp-ui-oc",
+   "file": "oc-close/final.png",
+   "px": [
+    48,
+    48
+   ],
+   "frame_px": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    16,
+    16
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review_round2": "X phải là nét mảnh 1 px màu ngà; bản này dày, màu xanh than, chìm trên lòng tối",
+   "review": "Claude duyệt vòng 3 (2026-12-16)"
+  },
+  {
+   "id": "oc-close-hover",
+   "kit": "hdp-ui-oc",
+   "file": "oc-close-hover/final.png",
+   "px": [
+    48,
+    48
+   ],
+   "frame_px": [
+    48,
+    48
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    16,
+    16
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review_round2": "như oc-close nhưng vàng sáng; vẽ lại cùng oc-close",
+   "review": "Claude duyệt vòng 3 (2026-12-16)"
+  },
+  {
+   "id": "oc-check-off",
+   "kit": "hdp-ui-oc",
+   "file": "oc-check-off/final.png",
+   "px": [
+    42,
+    42
+   ],
+   "frame_px": [
+    42,
+    42
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    14,
+    14
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "oc-check-on",
+   "kit": "hdp-ui-oc",
+   "file": "oc-check-on/final.png",
+   "px": [
+    42,
+    42
+   ],
+   "frame_px": [
+    42,
+    42
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    14,
+    14
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "oc-scroll-thumb",
+   "kit": "hdp-ui-oc",
+   "file": "oc-scroll-thumb/final.png",
+   "px": [
+    18,
+    72
+   ],
+   "frame_px": [
+    18,
+    72
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    6,
+    24
+   ],
+   "slice": [
+    0,
+    6,
+    0,
+    6
+   ],
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "oc-btn-select",
+   "kit": "hdp-ui-oc",
+   "file": "oc-btn-select/final.png",
+   "px": [
+    168,
+    168
+   ],
+   "frame_px": [
+    168,
+    168
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    56,
+    56
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "oc-btn-select-pressed",
+   "kit": "hdp-ui-oc",
+   "file": "oc-btn-select-pressed/final.png",
+   "px": [
+    168,
+    168
+   ],
+   "frame_px": [
+    168,
+    168
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    56,
+    56
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "oc-btn-back",
+   "kit": "hdp-ui-oc",
+   "file": "oc-btn-back/final.png",
+   "px": [
+    144,
+    144
+   ],
+   "frame_px": [
+    144,
+    144
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    48,
+    48
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "oc-btn-back-pressed",
+   "kit": "hdp-ui-oc",
+   "file": "oc-btn-back-pressed/final.png",
+   "px": [
+    144,
+    144
+   ],
+   "frame_px": [
+    144,
+    144
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    48,
+    48
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "oc-dpad",
+   "kit": "hdp-ui-oc",
+   "file": "oc-dpad/final.png",
+   "px": [
+    336,
+    336
+   ],
+   "frame_px": [
+    336,
+    336
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    112,
+    112
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "oc-dpad-arrow",
+   "kit": "hdp-ui-oc",
+   "file": "oc-dpad-arrow/final.png",
+   "px": [
+    60,
+    60
+   ],
+   "frame_px": [
+    60,
+    60
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    20,
+    20
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "oc-dpad-arrow-pressed",
+   "kit": "hdp-ui-oc",
+   "file": "oc-dpad-arrow-pressed/final.png",
+   "px": [
+    60,
+    60
+   ],
+   "frame_px": [
+    60,
+    60
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    20,
+    20
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "oc-chat-frame",
+   "kit": "hdp-ui-oc",
+   "file": "oc-chat-frame/final.png",
+   "px": [
+    288,
+    144
+   ],
+   "frame_px": [
+    288,
+    144
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    96,
+    48
+   ],
+   "slice": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "oc-dialog-frame",
+   "kit": "hdp-ui-oc",
+   "file": "oc-dialog-frame/final.png",
+   "px": [
+    576,
+    336
+   ],
+   "frame_px": [
+    576,
+    336
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    192,
+    112
+   ],
+   "slice": [
+    16,
+    16,
+    16,
+    16
+   ],
+   "pivot": "center",
+   "tileable": "none",
+   "review_round2": "bỏ khe tên ở cạnh trên (khe bị giãn theo 9-slice); cạnh trên liền, khung tên đè lên do engine",
+   "review": "Claude duyệt vòng 3 (2026-12-16)"
+  },
+  {
+   "id": "oc-dialog-name",
+   "kit": "hdp-ui-oc",
+   "file": "oc-dialog-name/final.png",
+   "px": [
+    360,
+    66
+   ],
+   "frame_px": [
+    360,
+    66
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    120,
+    22
+   ],
+   "slice": [
+    10,
+    6,
+    10,
+    6
+   ],
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "oc-dialog-next-1",
+   "kit": "hdp-ui-oc",
+   "file": "oc-dialog-next-1/final.png",
+   "px": [
+    36,
+    30
+   ],
+   "frame_px": [
+    36,
+    30
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    12,
+    10
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "oc-dialog-next-2",
+   "kit": "hdp-ui-oc",
+   "file": "oc-dialog-next-2/final.png",
+   "px": [
+    36,
+    30
+   ],
+   "frame_px": [
+    36,
+    30
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    12,
+    10
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "oc-dialog-portrait",
+   "kit": "hdp-ui-oc",
+   "file": "oc-dialog-portrait/final.png",
+   "px": [
+    192,
+    192
+   ],
+   "frame_px": [
+    192,
+    192
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    64,
+    64
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "oc-dialog-choice",
+   "kit": "hdp-ui-oc",
+   "file": "oc-dialog-choice/final.png",
+   "px": [
+    480,
+    66
+   ],
+   "frame_px": [
+    480,
+    66
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    160,
+    22
+   ],
+   "slice": [
+    10,
+    4,
+    10,
+    4
+   ],
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "oc-dialog-choice-hover",
+   "kit": "hdp-ui-oc",
+   "file": "oc-dialog-choice-hover/final.png",
+   "px": [
+    480,
+    66
+   ],
+   "frame_px": [
+    480,
+    66
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    160,
+    22
+   ],
+   "slice": [
+    10,
+    4,
+    10,
+    4
+   ],
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "npc-plate",
+   "kit": "hdp-ui-oc",
+   "file": "npc-plate/final.png",
+   "px": [
+    192,
+    42
+   ],
+   "frame_px": [
+    192,
+    42
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    64,
+    14
+   ],
+   "slice": [
+    6,
+    4,
+    6,
+    4
+   ],
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "npc-role-main",
+   "kit": "hdp-ui-oc",
+   "file": "npc-role-main/final.png",
+   "px": [
+    36,
+    36
+   ],
+   "frame_px": [
+    36,
+    36
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    12,
+    12
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review_round2": "12×12 nhiễu, không đọc ra cuộn giấy; vẽ tay bằng ma trận pixel",
+   "review": "Claude duyệt vòng 3 (2026-12-16)"
+  },
+  {
+   "id": "npc-role-side",
+   "kit": "hdp-ui-oc",
+   "file": "npc-role-side/final.png",
+   "px": [
+    36,
+    36
+   ],
+   "frame_px": [
+    36,
+    36
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    12,
+    12
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review_round2": "12×12 nhiễu, không đọc ra cuộn giấy xanh; vẽ tay bằng ma trận pixel",
+   "review": "Claude duyệt vòng 3 (2026-12-16)"
+  },
+  {
+   "id": "npc-role-shop",
+   "kit": "hdp-ui-oc",
+   "file": "npc-role-shop/final.png",
+   "px": [
+    36,
+    36
+   ],
+   "frame_px": [
+    36,
+    36
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    12,
+    12
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review_round2": "12×12 nhiễu đỏ, không đọc ra túi tiền; vẽ tay bằng ma trận pixel",
+   "review": "Claude duyệt vòng 3 (2026-12-16)"
+  },
+  {
+   "id": "npc-role-heal",
+   "kit": "hdp-ui-oc",
+   "file": "npc-role-heal/final.png",
+   "px": [
+    36,
+    36
+   ],
+   "frame_px": [
+    36,
+    36
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "npc-role-heal/raw-01.png"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    12,
+    12
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "npc-role-service",
+   "kit": "hdp-ui-oc",
+   "file": "npc-role-service/final.png",
+   "px": [
+    36,
+    36
+   ],
+   "frame_px": [
+    36,
+    36
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "npc-role-service/raw-01.png"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    12,
+    12
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "mark-quest-new-1",
+   "kit": "hdp-ui-oc",
+   "file": "mark-quest-new-1/final.png",
+   "px": [
+    36,
+    60
+   ],
+   "frame_px": [
+    36,
+    60
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "mark-quest-new-1/raw-01.png"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    12,
+    20
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "mark-quest-new-2",
+   "kit": "hdp-ui-oc",
+   "file": "mark-quest-new-2/final.png",
+   "px": [
+    36,
+    60
+   ],
+   "frame_px": [
+    36,
+    60
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "mark-quest-new-1/raw-01.png"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    12,
+    20
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "mark-quest-done-1",
+   "kit": "hdp-ui-oc",
+   "file": "mark-quest-done-1/final.png",
+   "px": [
+    36,
+    60
+   ],
+   "frame_px": [
+    36,
+    60
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "mark-quest-done-1/raw-01.png"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    12,
+    20
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "mark-quest-done-2",
+   "kit": "hdp-ui-oc",
+   "file": "mark-quest-done-2/final.png",
+   "px": [
+    36,
+    60
+   ],
+   "frame_px": [
+    36,
+    60
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "mark-quest-done-1/raw-01.png"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    12,
+    20
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "mark-quest-active",
+   "kit": "hdp-ui-oc",
+   "file": "mark-quest-active/final.png",
+   "px": [
+    36,
+    60
+   ],
+   "frame_px": [
+    36,
+    60
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "mark-quest-active/raw-01.png"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    12,
+    20
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "oc-minimap-frame",
+   "kit": "hdp-ui-oc",
+   "file": "oc-minimap-frame/final.png",
+   "px": [
+    288,
+    216
+   ],
+   "frame_px": [
+    288,
+    216
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    96,
+    72
+   ],
+   "slice": [
+    10,
+    10,
+    10,
+    10
+   ],
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "mm-player",
+   "kit": "hdp-ui-oc",
+   "file": "mm-player/final.png",
+   "px": [
+    30,
+    30
+   ],
+   "frame_px": [
+    30,
+    30
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    10,
+    10
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "mm-portal",
+   "kit": "hdp-ui-oc",
+   "file": "mm-portal/final.png",
+   "px": [
+    24,
+    24
+   ],
+   "frame_px": [
+    24,
+    24
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    8,
+    8
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review_round2": "8×8 không đọc ra vòng xoáy; vẽ tay",
+   "review": "Claude duyệt vòng 3 (2026-12-16)"
+  },
+  {
+   "id": "mm-npc-quest",
+   "kit": "hdp-ui-oc",
+   "file": "mm-npc-quest/final.png",
+   "px": [
+    24,
+    24
+   ],
+   "frame_px": [
+    24,
+    24
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    8,
+    8
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review_round2": "8×8 không đọc ra dấu !; vẽ tay (chấm vàng có ! tối)",
+   "review": "Claude duyệt vòng 3 (2026-12-16)"
+  },
+  {
+   "id": "mm-npc-shop",
+   "kit": "hdp-ui-oc",
+   "file": "mm-npc-shop/final.png",
+   "px": [
+    24,
+    24
+   ],
+   "frame_px": [
+    24,
+    24
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    8,
+    8
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review_round2": "8×8 không đọc ra túi tiền; vẽ tay",
+   "review": "Claude duyệt vòng 3 (2026-12-16)"
+  },
+  {
+   "id": "mm-npc-heal",
+   "kit": "hdp-ui-oc",
+   "file": "mm-npc-heal/final.png",
+   "px": [
+    24,
+    24
+   ],
+   "frame_px": [
+    24,
+    24
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "mm-npc-heal/raw-01.png"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    8,
+    8
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "quest-tracker",
+   "kit": "hdp-ui-oc",
+   "file": "quest-tracker/final.png",
+   "px": [
+    480,
+    120
+   ],
+   "frame_px": [
+    480,
+    120
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    160,
+    40
+   ],
+   "slice": [
+    12,
+    10,
+    12,
+    10
+   ],
+   "pivot": "center",
+   "tileable": "none",
+   "review_round2": "đang là khối nâu phẳng + chấm đỏ; cần giấy dó tối có mép rách bằng pixel và dấu sáp son đọc được",
+   "review": "Claude duyệt vòng 3 (2026-12-16)"
+  },
+  {
+   "id": "quest-arrow",
+   "kit": "hdp-ui-oc",
+   "file": "quest-arrow/final.png",
+   "px": [
+    36,
+    36
+   ],
+   "frame_px": [
+    36,
+    36
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    12,
+    12
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "area-title",
+   "kit": "hdp-ui-oc",
+   "file": "area-title/final.png",
+   "px": [
+    960,
+    168
+   ],
+   "frame_px": [
+    960,
+    168
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "area-title/raw-01.png"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    320,
+    56
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  },
+  {
+   "id": "area-title-sub",
+   "kit": "hdp-ui-oc",
+   "file": "area-title-sub/final.png",
+   "px": [
+    600,
+    60
+   ],
+   "frame_px": [
+    600,
+    60
+   ],
+   "frames": 1,
+   "approved": true,
+   "status": "approved",
+   "source_refs": [
+    "tools/draw_ui.py"
+   ],
+   "category": "ui_sprite",
+   "ui_scale": 3,
+   "logical_body": [
+    200,
+    20
+   ],
+   "slice": null,
+   "pivot": "center",
+   "tileable": "none",
+   "review": "Claude duyệt vòng 2 (2026-12-16)"
+  }
+ ]
+}

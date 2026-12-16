@@ -190,8 +190,7 @@ export async function spawnAmbient(map: MapDef, group: THREE.Group, blob: boolea
   const count = names.length === 0 ? 0 : Math.max(1, Math.round(names.length * Math.min(1, density + 0.2)));
   for (let i = 0; i < count; i++) {
     const id = names[i]!;
-    const sprite = await CharacterSprite.create(id);
-    sprite.addSilhouetteShadow();
+    const sprite = await CharacterSprite.create(id, { projectShadow: true });
     // Nhịp bước bám quãng đường: một chu kỳ hết dải = ~0.62 ô với dải 2 khung, ~1.1 ô với dải dài (6–8 khung); trước đây cố định 3,2 khung/ô
     // nên dải 8 khung của ông già/lữ khách chậm gấp ~2,5 lần bước chân (trông như lướt).
     const rf = asset(id)?.run_frames ?? 2;

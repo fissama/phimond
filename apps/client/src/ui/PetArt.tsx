@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef } from 'preact/hooks';
+import { clipMs, PET_CLIPS, type PetRow } from './battlePlayback.ts';
 import { petArt, petAtlas, petUrl } from '../render/assets.ts';
 
 /** Ô vuông chân dung linh thú cắt từ atlas nhỏ (khung idle đầu tiên). */
@@ -43,14 +45,30 @@ export function PetPortrait({ species, size = 44, bust = false, pad = 1 }: { spe
   );
 }
 
-/** Linh thú hoạt họa (CSS steps) cho màn trận đấu. `row`: idle/move/attack/cast/down. */
-export function PetAnimated({ species, size, row = 'idle', once = false }: { species: string; size: number; row?: string; once?: boolean }) {
+/** Linh thú hoạt họa (Web Animations) cho màn trận đấu. `row`: idle/move/attack/cast/down. */
+export function PetAnimated({ species, size, row = 'idle', once = false, fast = false }: { species: string; size: number; row?: PetRow; once?: boolean; fast?: boolean }) {
   const atlas = petAtlas();
   const art = petArt(species);
+  const sprite = useRef<HTMLDivElement>(null);
+  const cols = atlas?.cols ?? 0;
+  useLayoutEffect(() => {
+    if (!sprite.current || !art || !cols) return;
+    const poses = PET_CLIPS[row].poses;
+    const frames = Array.from({ length: cols }, (_, i) => ({
+      backgroundPositionX: `${-size * i}px`,
+      offset: cols === poses.length ? poses[i] : i / cols,
+      easing: 'steps(1, end)',
+    }));
+    // Giữ tư thế cuối tới hết clip, kể cả khi động tác gục chỉ chạy một lần.
+    frames.push({ ...frames[cols - 1]!, offset: 1 });
+    const animation = sprite.current.animate(frames, { duration: clipMs(row, fast), iterations: once ? 1 : Infinity, fill: 'forwards' });
+    return () => animation.cancel();
+  }, [row, size, once, fast, cols, art?.file]);
   if (!atlas || !art) return <div class="sprite" />;
   const r = Math.max(0, atlas.rowNames.indexOf(row));
   return (
     <div
+      ref={sprite}
       class="sprite"
       style={{
         width: size,
@@ -58,10 +76,6 @@ export function PetAnimated({ species, size, row = 'idle', once = false }: { spe
         backgroundImage: `url(${petUrl(art.file)})`,
         backgroundSize: `${size * atlas.cols}px ${size * atlas.rows}px`,
         backgroundPositionY: `${-r * size}px`,
-        ['--s' as string]: `${size}px`,
-        // Đánh/phép/gục là one-shot (P10 ART-I: idle/move lặp, attack/cast/die một lần, giữ khung cuối).
-        // `key` theo row ở nơi gọi không cần: đổi animation-name/iteration làm trình duyệt chạy lại từ đầu.
-        animation: once ? `petframes 0.8s steps(${atlas.cols}) 1 forwards` : `petframes 0.8s steps(${atlas.cols}) infinite`,
       }}
     />
   );

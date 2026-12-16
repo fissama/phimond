@@ -1,21 +1,19 @@
 import type { BattleEvent } from '@phimond/protocol';
 
-/**
- * Nhịp phát sự kiện trận (P02-S02, R02). Atlas P10 có 4 khung mỗi động tác và phát trọn một vòng trong CLIP_MS
- * (PetArt `petframes 0.8s`), nên nhịp đánh/phép tính theo clip thay vì cố định 300 ms mỗi sự kiện:
- * - ra đòn (`skill_cast`/`miss`): chờ tới khung chạm (≈ 55% clip) rồi mới hiện sát thương;
- * - sát thương/hồi: đủ cho số nổi và hiệu ứng trúng (FX 520–640 ms) bắt đầu trước sự kiện kế;
- * - gục: giữ khung gục một nhịp; đổi trạng thái/buff/khiên/Phòng thủ: một nhịp ngắn có chữ nổi;
- * - thưởng/tiền/vật phẩm: chỉ ghi vào chat hệ thống (luật 2026-11-02), gần như không chờ.
- * Cuối gói chờ thêm TAIL_MS để hiệu ứng cuối chạy xong rồi mới hiện kết quả (không để kết quả "nhảy" trước đòn kết liễu).
- * Tốc độ ×2 chia đôi mọi nhịp.
- */
-export const CLIP_MS = 800;
+/** Thời điểm bắt đầu từng tư thế của atlas P10 (lấy đà, chạm, thu người). */
+export const PET_CLIPS = {
+  idle:   { ms: 1240, poses: [0, 0.32, 0.54, 0.82] },
+  move:   { ms: 680, poses: [0, 0.25, 0.50, 0.75] },
+  attack: { ms: 600, poses: [0, 0.18, 0.40, 0.62] },
+  cast:   { ms: 900, poses: [0, 0.18, 0.60, 0.78] },
+  down:   { ms: 720, poses: [0, 0.16, 0.40, 0.72] },
+} as const;
+export type PetRow = keyof typeof PET_CLIPS;
+export type StrikeRow = 'attack' | 'cast';
 export const TAIL_MS = 450;
 
 const STEP: Record<string, number> = {
-  skill_cast: Math.round(CLIP_MS * 0.55),
-  miss: Math.round(CLIP_MS * 0.55),
+  miss: 360,
   damage: 380,
   heal: 380,
   shield_absorb: 320,
@@ -41,25 +39,26 @@ const STEP: Record<string, number> = {
 const QUIET = 40;
 
 /** Thời gian (ms) chiếm bởi một sự kiện trước khi phát sự kiện kế tiếp. */
-export function eventStep(e: Pick<BattleEvent, 'type'>, fast = false): number {
-  const base = STEP[e.type] ?? QUIET;
+export function eventStep(e: Pick<BattleEvent, 'type'>, fast = false, strike: StrikeRow = 'attack'): number {
+  const clip = PET_CLIPS[strike];
+  const base = e.type === 'skill_cast' ? clip.ms * clip.poses[2] : STEP[e.type] ?? QUIET;
   return fast ? Math.round(base / 2) : base;
 }
 
 /** Mốc bắt đầu (ms) của từng sự kiện trong gói và thời điểm gói phát xong (sau đuôi chờ hiệu ứng). */
-export function planPlayback(events: Pick<BattleEvent, 'type'>[], fast = false): { at: number[]; end: number } {
+export function planPlayback(events: Pick<BattleEvent, 'type'>[], fast = false, strikes: readonly StrikeRow[] = []): { at: number[]; end: number } {
   const at: number[] = [];
   let t = 0;
-  for (const e of events) {
+  for (const [i, e] of events.entries()) {
     at.push(t);
-    t += eventStep(e, fast);
+    t += eventStep(e, fast, strikes[i]);
   }
   return { at, end: t + (fast ? Math.round(TAIL_MS / 2) : TAIL_MS) };
 }
 
 /** Thời gian giữ động tác ra đòn/phép của actor: trọn một clip. */
-export function actingMs(fast = false): number {
-  return fast ? CLIP_MS / 2 : CLIP_MS;
+export function clipMs(row: PetRow, fast = false): number {
+  return PET_CLIPS[row].ms / (fast ? 2 : 1);
 }
 
 /**

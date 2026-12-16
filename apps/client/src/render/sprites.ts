@@ -1,6 +1,7 @@
 import * as THREE from 'three';
+import { SpriteShadow } from './shadows.ts';
 import { asset, hd2dUrl, ownedClone, petArt, petAtlas, petUrl, setFrame, textures, type AssetInfo } from './assets.ts';
-import { LIGHT_ACTOR, LIGHT_PROP, litSprite, silhouetteShadow, type SpriteLightKind } from './spriteLight.ts';
+import { LIGHT_ACTOR, LIGHT_PROP, litSprite, type SpriteLightKind } from './spriteLight.ts';
 
 export const PPU = 128; // px mỗi đơn vị world (nền xa 64)
 /** Góc nghiêng sprite theo camera (đứng nghiêng như HD-2D để không bị dẹt khi nhìn chéo xuống). */
@@ -9,6 +10,7 @@ export const SPRITE_TILT = -0.42;
 export interface SpriteOpts {
   tint?: THREE.ColorRepresentation;
   castShadow?: boolean;
+  projectShadow?: boolean;
   ppu?: number;
   tilt?: number;
   /** HDP R1: cách sprite nhận ánh sáng; null = không vá (decal nằm phẳng, nền xa). Mặc định: nhân vật/linh thú. */
@@ -72,6 +74,7 @@ export function animate(mesh: THREE.Object3D, dt: number): void {
 export class CharacterSprite {
   readonly root = new THREE.Group();
   private mesh: THREE.Mesh | null = null;
+  private shadow: SpriteShadow | null = null;
   private strips: Partial<Record<'idle' | 'run' | 'runDown' | 'runUp' | 'still', { tex: THREE.Texture; frames: number }>> = {};
   private mode: 'idle' | 'run' | 'runDown' | 'runUp' = 'idle';
   private t = Math.random();
@@ -116,12 +119,11 @@ export class CharacterSprite {
     // Các dải khung không gắn vào material lúc này vẫn phải được giải phóng khi rời map.
     s.root.userData.ownedTextures = Object.values(s.strips).map((x) => x!.tex).filter((t) => t.userData.owned);
     s.root.add(s.mesh);
+    if (opts.projectShadow && (s.mesh.material as THREE.MeshBasicMaterial).map) {
+      s.shadow = new SpriteShadow(s.mesh);
+      s.root.add(s.shadow);
+    }
     return s;
-  }
-
-  /** HDP R2: bóng đổ theo hình (mức Thấp/Trung bình). */
-  addSilhouetteShadow(): void {
-    if (this.mesh) silhouetteShadow(this.mesh);
   }
 
   /**
@@ -185,6 +187,7 @@ export class CharacterSprite {
     const frame = running ? Math.floor(this.phase) % strip.frames : Math.floor(this.t * 6) % strip.frames;
     setFrame(strip.tex, frame, strip.frames);
     this.mesh.scale.x = this.flip && !this.vertical ? -1 : 1;
+    this.shadow?.sync(this.mesh, this.root.position.y);
     if (this.ghost) {
       const gm = this.ghost.material as THREE.MeshBasicMaterial;
       if (gm.map !== strip.tex) {
@@ -200,6 +203,7 @@ export class CharacterSprite {
 export class PetSprite {
   readonly root = new THREE.Group();
   private mesh: THREE.Mesh | null = null;
+  private shadow: SpriteShadow | null = null;
   private tex: THREE.Texture | null = null;
   private row = 0;
   private t = Math.random();
@@ -221,12 +225,11 @@ export class PetSprite {
     s.mesh.rotation.x = opts.tilt ?? SPRITE_TILT;
     if (opts.castShadow) enableShadow(s.mesh, tex);
     s.root.add(s.mesh);
+    if (opts.projectShadow && (s.mesh.material as THREE.MeshBasicMaterial).map) {
+      s.shadow = new SpriteShadow(s.mesh);
+      s.root.add(s.shadow);
+    }
     return s;
-  }
-
-  /** HDP R2: bóng đổ theo hình (mức Thấp/Trung bình). */
-  addSilhouetteShadow(): void {
-    if (this.mesh) silhouetteShadow(this.mesh);
   }
 
   setRow(name: 'idle' | 'move' | 'attack' | 'cast' | 'down'): void {
@@ -241,6 +244,7 @@ export class PetSprite {
     const col = Math.floor(this.t * 6) % atlas.cols;
     this.tex.offset.set(col / atlas.cols, 1 - (this.row + 1) / atlas.rows);
     this.mesh.scale.x = flip ? -1 : 1;
+    this.shadow?.sync(this.mesh);
   }
 }
 

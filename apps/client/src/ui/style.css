@@ -193,8 +193,8 @@ button:disabled { opacity: 0.45; cursor: default; }
 .battle .aimbar { display: flex; align-items: center; gap: 14px; padding: 8px 20px; border-radius: 30px; background: rgba(8, 12, 24, 0.86); border: 1px solid #5eeaff; color: #c9f7ff; font-size: 15px; box-shadow: 0 0 14px rgba(94, 234, 255, 0.35); }
 @keyframes tpulse { 50% { transform: translate(-50%, 50%) scaleY(0.42) rotate(45deg) scale(1.12); } }
 @keyframes tbounce { to { transform: translateX(-50%) translateY(5px); } }
-@keyframes lunge-l { 40% { transform: translateX(-90px); } }
-@keyframes lunge-r { 40% { transform: translateX(90px); } }
+@keyframes lunge-l { 40% { transform: translateX(-32%); } }
+@keyframes lunge-r { 40% { transform: translateX(32%); } }
 @keyframes hit { 30% { filter: brightness(2.5); margin-left: 6px; } }
 .battle .turn { position: absolute; left: 50%; top: calc(8px + var(--safe-t)); transform: translateX(-50%); width: 180px; height: 46px; background-size: 100% 100%; display: grid; place-items: center; color: #fff3cf; text-shadow: 0 1px 2px #000; font-size: 15px; image-rendering: pixelated; }
 .battle .my-plate { position: absolute; top: calc(8px + var(--safe-t)); left: calc(10px + var(--safe-l)); width: 236px; display: flex; gap: 2px; align-items: center; padding: 5px 8px 5px 4px; }
@@ -257,7 +257,6 @@ button:disabled { opacity: 0.45; cursor: default; }
   .chat .lines { height: 38px; font-size: 12px; line-height: 18px; }
   .hud-map { top: calc(78px + var(--safe-t)); }
 }
-@keyframes petframes { from { background-position-x: 0; } to { background-position-x: calc(var(--s) * -4); } }
 
 
 /* Màn hình thấp (điện thoại nằm ngang): bỏ phần phụ, thu nhỏ nút để không chồng lên nhau. */
@@ -1343,6 +1342,25 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
 }
 @media (prefers-reduced-motion: reduce) { .to-unit { transition: none; } }
 
+@media (orientation: landscape) and (max-height: 500px) {
+  .battle .cmdwrap { bottom: 4px; }
+  .battle .cmds { gap: 6px; padding: 4px 10px 16px; }
+  .battle .bbtn { width: 52px; height: 46px; }
+  .battle .bbtn img { width: 28px; height: 28px; }
+  .battle .my-status { left: calc(6px + var(--safe-l)); top: calc(4px + var(--safe-t)); transform: scale(.78); transform-origin: top left; }
+  .battle .bottom { padding-top: 2px; padding-bottom: calc(4px + var(--safe-b)); }
+  .battle .log { height: 46px; }
+  .battle .torder { left: auto; right: calc(8px + var(--safe-r)); top: calc(6px + var(--safe-t)); transform: none; gap: 4px; }
+  .battle .to-unit { width: 32px; height: 34px; }
+  .battle .unit-bars .nm { font-size: 11px; gap: 3px; }
+  .battle .unit-bars { grid-template-columns: minmax(0, 1fr); }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 760px) {
+  .battle .turn { left: 50%; right: auto; transform: translateX(-50%); width: 116px; }
+  .battle .speed { left: calc(50% + 62px); right: auto; top: calc(6px + var(--safe-t)); }
+  .battle .torder { transform: scale(.8); transform-origin: top right; }
+}
+
 /* --- P15: nhãn bãi quái trên bản đồ ("Loài · Lv N") --- */
 .label-spawn { font-size: 11.5px; font-weight: 700; color: #ffd0c4; white-space: nowrap; pointer-events: none; padding: 1px 6px; background: rgba(40, 8, 6, 0.55); border: 1px solid rgba(255, 120, 100, 0.45); border-radius: 2px; text-shadow: 0 1px 1px #000; }
 /* ===== P03 S01b — danh sách + chi tiết linh thú (thẻ đội hình, kho, sân khấu theo hệ) ===== */
@@ -1488,4 +1506,12 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
   .altar-strip { justify-content: flex-start; }
   .altar-cand { width: 48px; height: 48px; }
   .altar-go { grid-template-columns: 1fr; }
+}
+
+/* Điện thoại ngang: giữ khoảng trống dưới thẻ pet để thấy nhân vật ở mép rừng. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .hud-status.uk { top: calc(3px + var(--safe-t)); gap: 0; transform: scale(.8); transform-origin: top left; }
+  .hud-status.uk .uf.me, .hud-status.uk .uf.pet.main { width: 210px; }
+  .hud-status.uk .uf.pet.main .uf-ring { zoom: .72; }
+  .hud-status.uk .uf-col { gap: 1px; }
 }

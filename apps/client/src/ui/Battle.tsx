@@ -12,7 +12,8 @@ import { sfx } from './sound.ts';
 import { playJingle } from './music.ts';
 import { assetUrl } from '../assetUrl.ts';
 import { settings } from '../state/settings.ts';
-import { FX_MS, actingMs, floatLabel, fxFor, planPlayback } from './battlePlayback.ts';
+import { measureBattleArt, recordStrikeEvent } from '../render/bench.ts';
+import { FX_MS, clipMs, floatLabel, fxFor, planPlayback } from './battlePlayback.ts';
 
 /** Tên hiển thị của đơn vị; quái cùng tên (encounter 2–3 quái giống nhau) có hậu tố A/B/C theo thứ tự đội hình. */
 function labelOf(units: BattleT['units'], id?: string): string {
@@ -57,7 +58,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
   const [lines, setLines] = useState<string[]>([]);
   const [hit, setHit] = useState<string | null>(null);
   // Đơn vị đang ra đòn và động tác (đánh thường/kỹ năng vật lý = attack, phép = cast), giữ trọn một clip.
-  const [acting, setActing] = useState<{ id: string; row: 'attack' | 'cast'; n: number } | null>(null);
+  const [acting, setActing] = useState<{ id: string; row: 'attack' | 'cast'; n: number; fast: boolean } | null>(null);
   const actN = useRef(0);
   // Chữ nổi không phải số máu: Hụt, trạng thái, buff, khiên, Phòng thủ, MP (P02-S02).
   const [labels, setLabels] = useState<{ id: number; unit: string; text: string; tone: string }[]>([]);
@@ -101,7 +102,19 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
     setLines([]);
   };
 
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [viewport, setViewport] = useState({ width: window.innerWidth, height: window.innerHeight });
+  useEffect(() => {
+    const resize = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, []);
   const live = ch.battle;
+  useEffect(() => {
+    if (live && rootRef.current && new URLSearchParams(location.search).has('bench')) {
+      return measureBattleArt(rootRef.current, live.id);
+    }
+  }, [live?.id]);
   if (live) last.current = live;
   const view = live ?? finished?.battle ?? null;
   // HDP: thanh thứ tự kiểu Octopath. Server gửi thứ tự của vòng SẮP TỚI; khi đang phát một vòng thì giữ thứ tự của
@@ -129,11 +142,20 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
         setRoundOrder(ro.length > 1 ? ro : null);
         setTurnLog([]);
         setPlaying(true);
-        const plan = planPlayback(evs, fastRef.current);
+        const batchFast = fastRef.current;
+        const catalog = world.content.cat.skills;
+        const skills = evs.map((event) => {
+          if (event.type !== 'skill_cast') return;
+          // Server gửi ID trong detail. Bản cũ chỉ gửi tên kỹ năng trong message.
+          return catalog[event.detail ?? ''] ?? Object.values(catalog).find((sk) => event.message?.endsWith(' used ' + sk.name));
+        });
+        const strikes = skills.map((sk) => sk?.kind === 'magic' ? 'cast' as const : 'attack' as const);
+        const plan = planPlayback(evs, batchFast, strikes);
         // Gói cuối: server đã xoá `battle` nhưng cảnh phải ở yên tới hết lượt phát; đặt `finished` ngay để không tắt rồi bật lại.
         if (!b.character.battle && b.presentation?.completed_battle) setFinished({ battle: b.presentation.completed_battle as BattleT, lines: [] });
         evs.forEach((e, i) =>
           setTimeout(() => {
+            recordStrikeEvent(battle.id, e.type);
             setLines((l) => {
               const t = e.type === 'damage' && e.actor_id && e.actor_id !== e.target_id ? `${unitName(e.actor_id)} → ${unitName(e.target_id)}: −${e.amount ?? 0} HP` : eventText(e, unitName);
               return l[l.length - 1] === t ? l : [...l.slice(-40), t];
@@ -143,7 +165,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
               setTurnLog((l) => (l[l.length - 1] === who ? l : [...l, who]));
             }
             if (e.type === 'skill_cast') {
-              const sk = Object.values(world.content.cat.skills).find((x) => e.message?.endsWith(' used ' + (x as { name: string }).name)) as { kind?: string; element?: string } | undefined;
+              const sk = skills[i] as { kind?: string; element?: string } | undefined;
               lastKind.current = sk?.kind ?? 'physical';
               lastElement.current = sk?.element ?? '';
             }
@@ -160,8 +182,10 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
             if (e.type === 'miss') sfx('miss');
             if (e.type === 'skill_cast' && e.actor_id) {
               const id = e.actor_id;
-              setActing({ id, row: lastKind.current === 'magic' ? 'cast' : 'attack', n: ++actN.current });
-              setTimeout(() => setActing((a) => (a?.id === id ? null : a)), actingMs(fastRef.current));
+              const n = ++actN.current;
+              const row = strikes[i]!;
+              setActing({ id, row, n, fast: batchFast });
+              setTimeout(() => setActing((a) => (a?.n === n ? null : a)), clipMs(row, batchFast));
             }
             const lbl = floatLabel(e, (sid) => viName(world.content.cat.statuses[sid]?.name ?? sid));
             if (lbl) {
@@ -384,11 +408,20 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
 
   // Đội hình trên mặt đất phối cảnh (kiểu Octopath): mỗi đơn vị đặt theo điểm chân (x%, y%) trong cảnh;
   // càng thấp càng gần camera nên to hơn và đè lên con phía sau. Quái bên trái, phe mình bên phải.
-  const portrait = window.innerWidth < 700;
+  const shortLandscape = viewport.height <= 500 && viewport.width > viewport.height;
+  const portrait = viewport.width < 700 && !shortLandscape;
   const slotOf = (side: 'player' | 'enemy', i: number, n: number): { x: number; y: number } => {
     if (portrait) {
       if (side === 'enemy') return n === 1 ? { x: 50, y: 50 } : n === 2 ? [{ x: 30, y: 44 }, { x: 70, y: 52 }][i]! : [{ x: 22, y: 44 }, { x: 50, y: 53 }, { x: 78, y: 44 }][i]!;
       return n === 1 ? { x: 50, y: 80 } : [{ x: 25, y: 78 }, { x: 50, y: 84 }, { x: 75, y: 78 }][i]!;
+    }
+    // Trên màn ngang thấp, hai quái đứng so le để thanh máu không che nhau.
+    if (shortLandscape) {
+      const slots = n === 1 ? [{ x: 24, y: 58 }]
+        : n === 2 ? [{ x: 13, y: 49 }, { x: 34, y: 58 }]
+        : [{ x: 12, y: 44 }, { x: 33, y: 57 }, { x: 12, y: 76 }];
+      const slot = slots[i] ?? slots[0]!;
+      return side === 'enemy' ? slot : { x: 100 - slot.x, y: slot.y };
     }
     // Đội hình chữ V đối xứng hai phe ("> <"): A và C cùng cột phía ngoài, B ở giữa nhô vào trong về phía đối thủ.
     // Phe mình lật gương (x → 100 − x). 1 đơn vị đứng ở tâm, 2 đơn vị là A và C.
@@ -396,7 +429,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
     const slot = V[i] ?? { x: 26, y: 67 };
     return side === 'enemy' ? slot : { x: 100 - slot.x, y: slot.y };
   };
-  const sceneH = Math.max(240, window.innerHeight - (portrait ? 170 : window.innerHeight < 500 ? 70 : 110));
+  const sceneH = Math.max(240, viewport.height - (portrait ? 170 : shortLandscape ? 70 : 110));
   const fighter = (u: typeof me, side: 'player' | 'enemy', i: number, n: number) => {
     if (!u) return null;
     const row = u.hp <= 0 ? 'down' : acting?.id === u.id ? acting.row : 'idle';
@@ -425,9 +458,9 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
       >
         {targetable && <div class="tmark" aria-hidden="true" />}
         <div class="shadow" style={{ width: bodyW * 0.95, height: Math.max(10, bodyW * 0.22) }} />
-        <div class="sprite-wrap" style={{ marginBottom: -foot }}>
+        <div class="sprite-wrap" style={{ marginBottom: -foot, animationDuration: row === 'attack' ? `${clipMs(row, acting?.fast)}ms` : undefined }}>
           {/* key theo lần ra đòn: hai đòn liền nhau cùng động tác vẫn chạy lại clip từ khung đầu. */}
-          <PetAnimated key={acting?.id === u.id ? `act-${acting.n}` : row} species={u.species_id} size={size} row={row} once={row !== 'idle'} />
+          <PetAnimated key={acting?.id === u.id ? `act-${acting.n}` : row} species={u.species_id} size={size} row={row} once={row !== 'idle'} fast={row === 'attack' || row === 'cast' ? acting?.fast : row === 'down' && fast} />
           {fx
             .filter((f) => f.unit === u.id)
             .map((f) => (
@@ -476,7 +509,6 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
   const sub = menu !== null || more;
 
   // P03 UXR-2: phím tắt trận trên máy tính — 1–6 lệnh chính (hoặc mục trong bảng con), Esc hủy chọn/đóng bảng con.
-  const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.tagName === 'INPUT' || e.repeat) return;

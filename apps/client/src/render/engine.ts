@@ -11,7 +11,7 @@ import { buildScene, THEMES, type BuiltScene } from './scene.ts';
 import { blobShadow, CharacterSprite, foeRing, PetSprite, propSprite } from './sprites.ts';
 import type { Cell, Direction } from '../world/coords.ts';
 import { follow } from '../world/smooth.ts';
-import { setShadowSun, setSilhouetteShadowOn, setSpriteLightEnabled, setSpriteLightTone } from './spriteLight.ts';
+import { setSpriteLightEnabled, setSpriteLightTone } from './spriteLight.ts';
 import { attachBench, detachBench } from './bench.ts';
 
 export type Pick =
@@ -72,7 +72,6 @@ export class Engine {
   private steps: Footsteps | null = null;
   private frameDt = 1 / 60;
   private summon: { t: number; beam: THREE.Mesh } | null = null;
-  private playerBlob: THREE.Object3D | null = null;
   private readonly npcs = new Map<string, Actor & { sprite: CharacterSprite | THREE.Object3D }>();
   private readonly spawns = new Map<string, Actor & { sprite: PetSprite; base: Cell; t: number }>();
   /** Thần thú 5★ trưng bày trên bệ đá (chỉ là mô hình, không nhận được). */
@@ -115,13 +114,22 @@ export class Engine {
   }
 
   setQuality(q: Quality): void {
+    // Chỉ tạo lại nhân vật khi đổi giữa bóng chiếu và shadow map.
+    if (this.player && (q === 'high') !== (this.quality === 'high')) {
+      this.playerRoot.remove(this.player.root);
+      disposeTree(this.player.root);
+      this.player = null;
+    }
     this.quality = q;
     const P = PRESETS[q];
     setSpriteLightEnabled(q !== 'low');
-    setSilhouetteShadowOn(P.shadows !== 'real');
     textures.budget = P.textureBudgetMB * 1024 * 1024;
     this.renderer.shadowMap.enabled = P.shadows === 'real';
-    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    if (!this.renderer.shadowMap.enabled && this.sun.shadow.map) {
+      this.sun.shadow.map.dispose();
+      this.sun.shadow.map = null;
+    }
     this.sun.castShadow = P.shadows === 'real';
     if (P.post === 'none') {
       this.post?.dispose();
@@ -175,20 +183,11 @@ export class Engine {
     if (PRESETS[this.quality].fx) this.steps = await Footsteps.create(this.scene, map.theme).catch(() => null);
     this.indoor = T.indoor === true;
     this.camBias = T.camBias ?? 0;
-    this.updateLight(0, true);
-
     if (!this.player) {
-      this.player = await CharacterSprite.create(playerAsset, { castShadow: real });
+      this.player = await CharacterSprite.create(playerAsset, { castShadow: real, projectShadow: !real });
       this.player.enableSilhouette();
-      this.player.addSilhouetteShadow();
       this.playerRoot.add(this.player.root);
     }
-    if (this.playerBlob) {
-      this.playerRoot.remove(this.playerBlob);
-      disposeTree(this.playerBlob); // bóng dựng lại mỗi map: geometry/material cũ phải trả lại GPU
-    }
-    this.playerBlob = blob ? ((await paintedShadow('small', 0.95)) ?? blobShadow(0.42)) : null;
-    if (this.playerBlob) this.playerRoot.add(this.playerBlob);
 
     await Promise.all(
       npcs.map(async (n) => {
@@ -196,8 +195,7 @@ export class Engine {
         let sprite: CharacterSprite | THREE.Object3D;
         const root = new THREE.Group();
         if (asset(id)?.category === 'npc') {
-          const cs = await CharacterSprite.create(id, { castShadow: real, tint: T.tint });
-          cs.addSilhouetteShadow();
+          const cs = await CharacterSprite.create(id, { castShadow: real, projectShadow: !real, tint: T.tint });
           sprite = cs;
           root.add(cs.root);
         } else {
@@ -208,7 +206,7 @@ export class Engine {
           root.add(sprite);
         }
         if (n.face === 'left' && sprite instanceof CharacterSprite) sprite.setMotion(false, true);
-        if (blob) root.add((await paintedShadow('small', 0.95)) ?? blobShadow(0.42));
+        if (blob && !(sprite instanceof CharacterSprite)) root.add((await paintedShadow('small', 0.95)) ?? blobShadow(0.42));
         root.position.set(n.x + 0.5, 0, n.y + 0.5);
         root.traverse((o) => (o.userData = { ...o.userData, kind: 'npc', id: n.id }));
         this.scene.add(root);
@@ -216,7 +214,7 @@ export class Engine {
       }),
     );
 
-    await Promise.all(map.wild_spawns.map((s) => this.addSpawn(s, blob, real, spawnLabel?.(s))));
+    await Promise.all(map.wild_spawns.map((s) => this.addSpawn(s, real, spawnLabel?.(s))));
     await Promise.all(
       map.pedestals.map(async (p) => {
         const display = (p as { display?: string }).display;
@@ -234,16 +232,15 @@ export class Engine {
         this.showcases.push({ root, sprite, t: Math.random() * 6, baseY });
       }),
     );
+    this.updateLight(0, true);
     // Map mới đã giữ (pin) đủ texture của nó: trả bớt texture của map cũ ngay, không chờ tràn budget (AD2).
     textures.trim();
   }
 
-  private async addSpawn(s: WildSpawn, blob: boolean, real: boolean, text?: string): Promise<void> {
-    const sprite = await PetSprite.create(s.species_id, { castShadow: real });
-    sprite.addSilhouetteShadow();
+  private async addSpawn(s: WildSpawn, real: boolean, text?: string): Promise<void> {
+    const sprite = await PetSprite.create(s.species_id, { castShadow: real, projectShadow: !real });
     const root = new THREE.Group();
     root.add(sprite.root);
-    if (blob) root.add((await paintedShadow('small', 0.9)) ?? blobShadow(0.38));
     // Vòng đỏ dưới chân: quái hoang đụng vào là vào trận, khác hẳn đồ trang trí (đánh giá v1.0.0).
     const ring = foeRing();
     ring.name = 'foe-ring';
@@ -388,14 +385,14 @@ export class Engine {
   start(): void {
     const tick = (t: number) => {
       this.raf = requestAnimationFrame(tick);
-      if (this.suspended) {
+      if (this.suspended || document.hidden) {
         this.last = 0; // tiếp tục vẽ lại không bị bước thời gian dài
         return;
       }
       const minDt = 1000 / this.cap - 1.5;
       if (this.last && t - this.last < minDt) return;
       const dt = this.last ? Math.min(0.1, (t - this.last) / 1000) : 1 / 60;
-      this.frameTimes.push(t - this.last);
+      if (this.last) this.frameTimes.push(t - this.last);
       if (this.frameTimes.length > 240) this.frameTimes.shift();
       this.last = t;
       this.frame(dt);
@@ -409,6 +406,8 @@ export class Engine {
     this.unloadMap();
     this.resizeObs.disconnect();
     this.post?.dispose();
+    disposeTree(this.playerRoot);
+    this.sun.shadow.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
     this.labels.remove();
@@ -444,8 +443,8 @@ export class Engine {
       c.sprite.update(dt, false);
     }
     this.steps?.update(dt);
-    this.world?.update(dt, this.playerRoot.position, this.camera);
     this.updateCamera(1 - Math.exp(-dt * 9));
+    this.world?.update(dt, this.playerRoot.position, this.camera);
     this.updateLight(dt);
     if (this.post) {
       this.post.hasFg = !!this.world?.hasFg;
@@ -575,7 +574,6 @@ export class Engine {
     // Bóng thật (mức Cao): đặt đèn mặt trời cùng phía với bóng vẽ để hai mức nhất quán.
     const s = sunFor(l.hour, l.night);
     setSpriteLightTone(this.map?.theme ?? 'forest', l, this.indoor, s.dx, s.dz);
-    setShadowSun(s.dx, s.dz, s.stretch, s.alpha, this.indoor);
     const t = this.sun.target.position;
     this.sun.position.set(t.x - s.dx * 14, 24 / Math.max(0.8, s.stretch * 0.6), t.z - s.dz * 14 + 6);
   }

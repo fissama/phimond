@@ -1,6 +1,7 @@
 import { effect, signal } from '@preact/signals';
 import type { Character, IntentMap, IntentOp, MapDef } from '@phimond/protocol';
 import type { Batch, Session } from '../net/session.ts';
+import { recordWorldReady } from '../render/bench.ts';
 import { Engine, type Pick } from '../render/engine.ts';
 import { npcDecor } from './quests.ts';
 import { spawnLabel } from './xp.ts';
@@ -189,7 +190,10 @@ export class GameWorld {
     // Giữ màn tải tối thiểu một chút để không nháy; ghi thời gian tải để đo (R08).
     const spent = performance.now() - t0;
     (window as unknown as { __phimondLastMapLoadMs?: number }).__phimondLastMapLoadMs = Math.round(spent);
-    setTimeout(() => (loading.value = null), Math.max(0, 250 - spent));
+    setTimeout(() => {
+      loading.value = null;
+      recordWorldReady();
+    }, Math.max(0, 250 - spent));
     this.loadingMap = null;
     this.prefetchNeighbors(map);
   }

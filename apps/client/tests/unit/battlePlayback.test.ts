@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { BattleEvent } from '@phimond/protocol';
-import { CLIP_MS, TAIL_MS, actingMs, eventStep, floatLabel, planPlayback } from '../../src/ui/battlePlayback.ts';
+import { PET_CLIPS, TAIL_MS, clipMs, eventStep, floatLabel, planPlayback } from '../../src/ui/battlePlayback.ts';
 
 const ev = (type: string, extra: Partial<BattleEvent> = {}) => ({ type, seq: 0, message: '', ...extra }) as BattleEvent;
 
 describe('nhịp phát trận (P02-S02)', () => {
-  it('sát thương hiện ở khung chạm của clip ra đòn, không trước', () => {
-    const p = planPlayback([ev('skill_cast'), ev('damage')]);
-    expect(p.at[0]).toBe(0);
-    expect(p.at[1]).toBeGreaterThanOrEqual(CLIP_MS * 0.5);
-    expect(p.at[1]).toBeLessThan(CLIP_MS);
+  it.each([false, true])('đòn vật lý và phép chạm tại tư thế thứ ba (x2=%s)', (fast) => {
+    for (const row of ['attack', 'cast'] as const) {
+      const p = planPlayback([ev('skill_cast'), ev('damage')], fast, [row]);
+      expect(p.at).toEqual([0, clipMs(row, fast) * PET_CLIPS[row].poses[2]]);
+    }
+    expect(eventStep(ev('skill_cast'), fast, 'attack')).toBeLessThan(eventStep(ev('skill_cast'), fast, 'cast'));
   });
   it('kết quả chỉ hiện sau khi hiệu ứng cuối chạy xong (đuôi chờ)', () => {
     const evs = [ev('skill_cast'), ev('damage'), ev('unit_down'), ev('currency_gain'), ev('battle_win')];
@@ -27,7 +28,7 @@ describe('nhịp phát trận (P02-S02)', () => {
     const a = planPlayback(evs);
     const b = planPlayback(evs, true);
     expect(b.end).toBeLessThanOrEqual(Math.ceil(a.end / 2) + evs.length);
-    expect(actingMs(true)).toBe(actingMs() / 2);
+    expect(clipMs('attack', true)).toBe(clipMs('attack') / 2);
   });
   it('mốc tăng dần, đủ một mốc cho mỗi sự kiện', () => {
     const evs = ['skill_cast', 'miss', 'counter', 'damage', 'status_applied', 'buff_applied', 'battle_flee'].map((t) => ev(t));

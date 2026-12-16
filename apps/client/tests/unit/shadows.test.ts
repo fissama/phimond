@@ -1,5 +1,6 @@
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { sunFor } from '../../src/render/shadows.ts';
+import { applySun, SpriteShadow, sunFor } from '../../src/render/shadows.ts';
 
 describe('sunFor (hướng và độ dài bóng theo giờ)', () => {
   it('sáng bóng đổ về tây (−x), chiều đổ về đông (+x), luôn lùi ra sau (−z)', () => {
@@ -23,4 +24,21 @@ describe('sunFor (hướng và độ dài bóng theo giờ)', () => {
     expect(sunFor(23, 1).alpha).toBeGreaterThan(0);
     expect(sunFor(23, 1).alpha).toBeLessThan(0.2);
   });
+});
+
+it('đổi nắng giữ nguyên hướng sprite, khung atlas và điểm chân khi chạy', () => {
+  const source = new THREE.Mesh(new THREE.PlaneGeometry(), new THREE.MeshBasicMaterial({ map: new THREE.Texture() }));
+  const shadow = new SpriteShadow(source);
+  source.material.map = new THREE.Texture();
+  source.scale.x = -1;
+  shadow.sync(source, 0.04);
+  applySun(shadow, 7, 0);
+  expect(shadow.matrix.elements[4]).toBeLessThan(0);
+  applySun(shadow, 17, 0);
+  expect(shadow.matrix.elements[4]).toBeGreaterThan(0);
+  expect(shadow.matrix.elements[0]).toBe(-1);
+  expect(shadow.matrix.elements[13]! + 0.04).toBeCloseTo(0.018);
+  expect(shadow.material.map).toBe(source.material.map);
+  expect(shadow.geometry).toBe(source.geometry);
+  expect(new THREE.Raycaster().intersectObject(shadow)).toHaveLength(0);
 });

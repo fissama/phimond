@@ -27,7 +27,7 @@ export const PRESETS: Record<Quality, {
   /** Tỷ lệ độ phân giải render so với màn hình (nhân devicePixelRatio, có trần). */
   renderScale: number;
   maxPixelRatio: number;
-  /** Bóng đổ thật từ đèn (shadow map) hay chỉ bóng tròn dưới chân. */
+  /** Bóng môi trường. Nhân vật dùng hình chiếu sprite ở Thấp/Trung bình, shadow map ở Cao. */
   shadows: 'none' | 'blob' | 'real';
   shadowMapSize: number;
   /** Tỷ lệ trang trí phụ (cỏ, hoa, lá rụng) được dựng. */
@@ -37,7 +37,7 @@ export const PRESETS: Record<Quality, {
   /** Nền xa và lớp sương. */
   backdrop: boolean;
   antialias: boolean;
-  /** Hậu kỳ HD-2D: none = không; grade = tilt-shift + chỉnh màu theo giờ + tối góc; full = thêm bloom. */
+  /** Hậu kỳ HD-2D: none = không; grade = tilt-shift + chỉnh màu + bloom nhẹ; full = bloom chi tiết hơn. */
   post: 'none' | 'grade' | 'full';
   textureBudgetMB: number;
 }> = {

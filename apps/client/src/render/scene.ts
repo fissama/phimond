@@ -18,8 +18,8 @@ export const THEMES: Record<string, { indoor?: boolean; sky: number; fog: [numbe
   // Phòng trong nhà (Phòng thú cưng) và đấu trường (Huyết Chiến Đài) — v1.1.0.
   room: { indoor: true, sky: 0x2a2018, fog: null, ambient: 0.95, sun: 0.9, sunColor: 0xffe6c0, tint: 0xffffff, ground: 0xffffff },
   arena: { sky: 0x8ec3ef, fog: [0xc4dcef, 30, 70], ambient: 1.0, sun: 1.25, sunColor: 0xfff4e2, tint: 0xffffff, ground: 0xffffff },
-  forest: { sky: 0x9cc6e8, fog: [0xb9d8c4, 26, 60], ambient: 1.0, sun: 1.3, sunColor: 0xfff2d6, tint: 0xffffff, ground: 0xffffff },
-  deep_forest: { sky: 0x4f6b58, fog: [0x5d7a66, 14, 44], ambient: 0.7, sun: 0.85, sunColor: 0xd6f0d0, tint: 0xc8dcc4, ground: 0xb5c9b0 },
+  forest: { sky: 0x9cc6e8, fog: [0x8bb5aa, 19.5, 35], ambient: 1.0, sun: 1.3, sunColor: 0xfff2d6, tint: 0xffffff, ground: 0xffffff },
+  deep_forest: { sky: 0x4f6b58, fog: [0x547c77, 18.5, 32], ambient: 0.7, sun: 0.85, sunColor: 0xd6f0d0, tint: 0xc8dcc4, ground: 0xb5c9b0 },
   city: { sky: 0x8ec3ef, fog: [0xc4dcef, 30, 70], ambient: 1.0, sun: 1.25, sunColor: 0xfff4e2, tint: 0xffffff, ground: 0xffffff },
 };
 
@@ -272,7 +272,7 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
     const mats: THREE.MeshBasicMaterial[] = [];
     obj.traverse((o) => {
       const m = (o as THREE.Mesh).material as THREE.MeshBasicMaterial | undefined;
-      if ((o as THREE.Mesh).isMesh && m && m.map) mats.push(m);
+      if ((o as THREE.Mesh).isMesh && m?.map && !o.parent?.userData.shadow) mats.push(m);
     });
     if (mats.length) occluders.push({ obj, mats, hw, h, cur: 1 });
   };
@@ -299,7 +299,10 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
             const sh = await paintedShadow('canopy', Math.min(3.2, (asset(id + '-canopy')?.px[0] ?? 256) / 128 * 0.95));
             g.add(sh ?? blobShadow(0.9));
           }
-          g.position.set(x + 0.5, 0, y + 0.6);
+          // Tán rộng tới bốn ô. Tách các cây kề nhau trên cùng hàng theo chiều sâu
+          // để vùng lá giao nhau luôn có một mặt gần camera hơn.
+          const stagger = ((x % 7 + 7) % 7 - 3) * 0.045;
+          g.position.set(x + 0.5, 0, y + 0.6 + stagger);
           group.add(g);
           const cw = (asset(id + '-canopy')?.px[0] ?? 256) / 128;
           const th = (asset(id + '-trunk')?.px[1] ?? 236) / 128;
@@ -497,7 +500,7 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
     // 1) Mép trên: tán xa mờ xanh + hàng thân cây giữa, hai lớp lệch nhịp, lật xen kẽ để không lặp.
     if (has('forest-far-canopy')) {
       const w = wOf('forest-far-canopy') * 0.95;
-      for (let x = -5, i = 0; x < W + 6; x += w - 0.5, i++) put('forest-far-canopy', x + w / 2, 0.4 + (hash(i, 3) - 0.5) * 0.3, { flip: i % 2 === 1, tint: deep ? 0x8fa896 : 0xc9dccf });
+      for (let x = -5, i = 0; x < W + 6; x += w - 0.5, i++) put('forest-far-canopy', x + w / 2, -1.2 + (hash(i, 3) - 0.5) * 0.3, { flip: i % 2 === 1, tint: deep ? 0x91afa7 : 0xb9d0ca });
     }
     if (has('forest-mid-trunks')) {
       const w = wOf('forest-mid-trunks');
@@ -537,9 +540,12 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
         (async () => {
           const a = asset(id)!;
           const tex = await textures.get(hd2dUrl(id));
-          const k = 0.8; // mảnh vẽ 4 ô → thu còn ~3.2 ô để bám theo mép
+          const k = 0.8;
           const geo = new THREE.PlaneGeometry((a.px[0] / 128) * k, (a.px[1] / 128) * k);
-          const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.35, depthWrite: false, color: T.ground });
+          // Giới hạn bụi hoa trong mép đường, để phần giữa đọc rõ khi camera chạy.
+          const horizontal = id === 'path-fringe-gn' || id === 'path-fringe-gs';
+          geo.scale(horizontal ? 1 : 0.55, horizontal ? 0.55 : 1, 1);
+          const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.64, alphaTest: 0.12, depthWrite: false, color: 0xaac29d });
           const m = new THREE.Mesh(geo, mat);
           m.rotation.x = -Math.PI / 2;
           m.position.set(x, 0.012, z);
@@ -613,13 +619,13 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
       const deep = theme === 'deep_forest';
       const tint = deep ? 0x8fa896 : 0xffffff;
       const dark = deep ? 0x5d7766 : 0x7d9a6c; // cành gần camera tối hơn tán phía sau để tách lớp
-      add({ id: 'fg-forest-branch-a', ax: -0.8, ay: 0.74, h: 0.52, maxW: 0.46, tint: dark, rot: 0.04 });
-      add({ id: 'fg-forest-branch-b', ax: 0.82, ay: 0.82, h: 0.46, maxW: 0.42, tint: dark, rot: -0.03, par: 0.1 });
+      add({ id: 'fg-forest-branch-a', ax: -0.89, ay: 0.89, h: 0.4, maxW: 0.38, tint: dark, rot: 0.04 });
+      add({ id: 'fg-forest-branch-b', ax: 0.9, ay: 0.92, h: 0.38, maxW: 0.36, tint: dark, rot: -0.03, par: 0.1 });
       if (!deep) add({ id: 'fg-ambient-birds', ax: 0.1, ay: 0.82, h: 0.13, maxW: 0.28, opacity: 0.92, drift: [0.5, 70], par: 0.02 });
       if (deep) add({ id: 'fg-deep-vines', ax: 0, ay: 0.8, h: 0.42, maxW: 0.5, tint: dark, par: 0.04, sway: 0.006 });
-      add({ id: 'fg-forest-bush-a', ax: -0.72, ay: -0.98, h: 0.3, maxW: 0.34, tint });
-      add({ id: 'fg-forest-bush-c', ax: 0.08, ay: -1.04, h: 0.24, maxW: 0.3, tint, flip: true, par: 0.12 });
-      add({ id: 'fg-forest-bush-b', ax: 0.82, ay: -0.99, h: 0.3, maxW: 0.34, tint, par: 0.06 });
+      add({ id: 'fg-forest-bush-a', ax: -0.78, ay: -1.03, h: 0.25, maxW: 0.34, tint });
+      add({ id: 'fg-forest-bush-c', ax: 0.08, ay: -1.08, h: 0.2, maxW: 0.3, tint, flip: true, par: 0.12 });
+      add({ id: 'fg-forest-bush-b', ax: 0.82, ay: -1.03, h: 0.25, maxW: 0.34, tint, par: 0.06 });
     } else if (theme === 'city') {
       add({ id: 'fg-ambient-birds', ax: -0.2, ay: 0.86, h: 0.12, maxW: 0.26, opacity: 0.92, drift: [0.55, 90], par: 0.02 });
       add({ id: 'fg-city-bunting', ax: -0.1, ay: 0.9, h: 0.17, maxW: 0.75, sway: 0.006, par: 0.05 });
