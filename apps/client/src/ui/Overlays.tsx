@@ -12,7 +12,7 @@ import { PetAnimated, PetPortrait } from './PetArt.tsx';
 import { UkBar } from './UkBar.tsx';
 import { petXPNeed } from '../game/xp.ts';
 import { iconFor } from './skin.ts';
-import { sfx } from './sound.ts';
+import { sfx, typeTick } from './sound.ts';
 import { MAX_PARTY, partyOf } from '../game/party.ts';
 import { npcLabel, questHint, questViews, type QuestDef, type QuestView } from '../game/quests.ts';
 import { useSignal } from '@preact/signals';
@@ -1441,14 +1441,23 @@ function Typed({ text }: { text: string }) {
       setN(text.length);
       return;
     }
-    const t = window.setInterval(() => setN((v) => (v >= text.length ? v : v + 1)), 22);
+    // HDP G1: tiếng gõ chữ rất nhỏ mỗi 3 ký tự (bỏ qua khoảng trắng).
+    const t = window.setInterval(
+      () =>
+        setN((v) => {
+          if (v >= text.length) return v;
+          if (v % 3 === 0 && text[v] !== ' ') typeTick();
+          return v + 1;
+        }),
+      22,
+    );
     return () => window.clearInterval(t);
   }, [text]);
   return (
     <p class="nb-line" data-testid="npc-line" onClick={() => setN(text.length)}>
       <span>{text.slice(0, n)}</span>
       <span class="rest">{text.slice(n)}</span>
-      {n >= text.length && <span class="more" aria-hidden="true">▼</span>}
+      {n >= text.length && <span class="more" aria-hidden="true" />}
     </p>
   );
 }

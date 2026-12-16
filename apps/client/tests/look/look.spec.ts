@@ -84,10 +84,43 @@ for (const quality of QUALITIES) {
     await shot(page, quality, '1-hall');
     await act(page, { kind: 'pedestal', index: 1 });
     await page.getByTestId('starter-confirm').click({ timeout: 15_000 });
+    // LOOK_UI=1: chụp thẻ tên khu vực ngay khi vào map (HDP G2).
+    if (process.env.LOOK_UI) {
+      const ok = await page.getByTestId('area-card').waitFor({ timeout: 20_000 }).then(() => true, () => false);
+      logs.unshift(`area-card: ${ok} ${await page.evaluate(() => { const e = document.querySelector('.area-card'); if (!e) return 'none'; const c = getComputedStyle(e); const out: string[] = []; let el: Element | null = document.elementFromPoint(640, e.getBoundingClientRect().top + 30); while (el) { out.push(`${el.tagName}.${(el as HTMLElement).className}`); el = el.parentElement; } return `${out.join('<')} :: ${e.parentElement?.className} :: ${c.opacity} ${c.zIndex} ${c.animationName} ${c.backgroundImage.slice(0, 60)} ${e.getBoundingClientRect().top}`; })}`);
+      // Giữ khung hình thẻ ở lúc đã hiện rõ (máy chụp SwiftShader chậm hơn thời gian thẻ tồn tại).
+      await page.evaluate(() => { document.body.classList.remove('look-nohud'); const c = document.querySelector('.area-card'); c?.getAnimations().forEach((a) => { a.pause(); a.currentTime = 1200; }); });
+      await page.screenshot({ path: `${OUT}/${TAG}/${quality}-ui-0-areacard${VP}.png` });
+    }
     await expect.poll(async () => (await pos(page)).map, { timeout: 20_000 }).toBe('emerald_forest_main_woods');
     await expect.poll(async () => (await pos(page)).settled, { timeout: 20_000 }).toBe(true);
     await shot(page, quality, '2-forest');
     await shot(page, quality, '2-forest', true);
+    if (process.env.LOOK_UI) logs.unshift(`hud-goal: ${await page.evaluate(() => { const e = document.querySelector('.hud-goal'); if (!e) return 'none'; const c = getComputedStyle(e); return `${c.borderImageSource.slice(-40)} | ${c.borderImageSlice} | ${c.borderWidth} | ${c.backgroundImage.slice(0, 50)} | ${c.opacity} | ${e.className}`; })}`);
+    // LOOK_UI=1: bảng và hộp thoại kiểu Octopath (HDP F/G).
+    if (process.env.LOOK_UI) {
+      const npc = await page.evaluate(() => {
+        const w = (window as unknown as { __phimond: { world: { content: { npcsOn(id: string): { id: string; x: number; y: number }[] } } } }).__phimond.world;
+        return w.content.npcsOn('emerald_forest_main_woods')[0]!;
+      });
+      await walk(page, { x: npc.x, y: npc.y + 1 });
+      await page.waitForTimeout(1500);
+      await page.screenshot({ path: `${OUT}/${TAG}/${quality}-ui-1-prompt${VP}.png` });
+      await act(page, { kind: 'npc', id: npc.id });
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: `${OUT}/${TAG}/${quality}-ui-2-dialog-typing${VP}.png` });
+      await page.waitForTimeout(2500);
+      await page.screenshot({ path: `${OUT}/${TAG}/${quality}-ui-3-dialog${VP}.png` });
+      await page.keyboard.press('Escape');
+      for (const [i, page_] of (['root', 'quests', 'bag', 'pets'] as const).entries()) {
+        await page.evaluate((pg) => {
+          const ui = (window as unknown as { __phimond: { overlay?: { value: unknown } } }).__phimond.overlay;
+          if (ui) ui.value = { kind: 'menu', page: pg };
+        }, page_);
+        await page.waitForTimeout(900);
+        await page.screenshot({ path: `${OUT}/${TAG}/${quality}-ui-${4 + i}-menu-${page_}${VP}.png` });
+      }
+    }
     // LOOK_BATTLE=1: vào một trận ở Bìa Rừng, chụp lúc chọn lệnh và giữa lúc phát đòn (thanh thứ tự, game feel).
     if (process.env.LOOK_BATTLE) {
       const spawn = await page.evaluate(() => {

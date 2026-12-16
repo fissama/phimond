@@ -9,6 +9,7 @@ import { atlasPageUrls, prefetch, hd2dUrl } from '../render/assets.ts';
 import { settings } from '../state/settings.ts';
 import { battleResultOpen, closeOverlay, fatal, loading, mailUnclaimed, overlay, pushLog, toast } from '../state/ui.ts';
 import { footstep, sfx } from '../ui/sound.ts';
+import { showAreaCard } from '../ui/areaCard.ts';
 import { chebyshev, type Cell, type Direction } from '../world/coords.ts';
 import { Mover } from '../world/mover.ts';
 import { around, findPath, rectCells } from '../world/path.ts';
@@ -193,6 +194,9 @@ export class GameWorld {
     setTimeout(() => {
       loading.value = null;
       recordWorldReady();
+      // HDP G2: thẻ tên khu vực sau khi màn tải tắt.
+      const host = document.querySelector<HTMLElement>('.game');
+      if (host) showAreaCard(map, host);
     }, Math.max(0, 250 - spent));
     this.loadingMap = null;
     this.prefetchNeighbors(map);
@@ -447,6 +451,7 @@ export class GameWorld {
         }
         const path = findPath(grid, m.cell, [target]);
         if (!path) return toast('Không đi tới được');
+        this.engine.markDestination(target.x, target.y);
         m.walkTo(path);
         return;
       }

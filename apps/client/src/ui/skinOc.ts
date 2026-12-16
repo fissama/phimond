@@ -1,0 +1,130 @@
+import { uiUrl } from './skin.ts';
+
+/**
+ * HDP F1–F6 — ngôn ngữ UI kiểu Octopath (owner chốt Q11 "đổi sang kiểu Octopath tối giản").
+ * Bộ ảnh `hdp-ui-oc` (art/src/hd2d/hdp-ui-oc, Claude duyệt vòng 2–3 ngày 2026-12-16) vẽ ×3, slice trong manifest theo px logic.
+ * Khối này nạp SAU bộ P03-UK nên đè lên: nền mực đêm phẳng, viền mảnh kem/vàng, hàng chọn là dải vàng nhạt, chữ sáng.
+ *
+ * Khác `nine()` trong skin.ts: `oc()` chỉ đặt border-image (nguồn, slice, bề rộng vẽ) — bề rộng viền bố cục giữ nguyên
+ * như cũ nên không làm xô lệch layout các bảng đã duyệt; ảnh được vẽ đúng 1/3 kích thước gốc (nét pixel 1:1 với logic).
+ */
+type Rep = 'stretch' | 'repeat' | 'round';
+const S = 3;
+function oc(id: string, l: number, t = l, r = l, b = t, fill = true, rep: Rep = 'stretch'): string {
+  const px = (n: number) => `${n}px`;
+  return `border-style:solid;border-image-source:url(${uiUrl(id)});border-image-slice:${t * S} ${r * S} ${b * S} ${l * S}${fill ? ' fill' : ''};border-image-width:${px(t)} ${px(r)} ${px(b)} ${px(l)};border-image-repeat:${rep};border-image-outset:0;image-rendering:pixelated;background:none;`;
+}
+/** Như `oc()` nhưng đặt luôn bề rộng viền bằng slice (dùng cho phần tử mới, không có bố cục cũ cần giữ). */
+const ocb = (id: string, l: number, t = l, r = l, b = t, fill = true, rep: Rep = 'stretch') => `border-width:${t}px ${r}px ${b}px ${l}px;${oc(id, l, t, r, b, fill, rep)}`;
+const img = (id: string) => `background:url(${uiUrl(id)}) center/100% 100% no-repeat;image-rendering:pixelated;`;
+
+/** Thêm !important cho mọi khai báo (để thắng các quy tắc !important cũ trong style.css). */
+const imp = (css: string) => css.replace(/;/g, '!important;');
+const INK = '#f2ead2';
+const GOLD = '#e8c77a';
+const DARK = '#241a08';
+
+export function octopathCss(): string[] {
+  return [
+    // ---------- F1: bảng — mọi loại bảng một khung mực đêm, chữ sáng (bỏ nền da/giấy/ngọc của P03-UK) ----------
+    ...['dialogue', 'large', 'small', 'settings', 'shop', 'quest', 'bag', 'pets', 'learn', 'confirm'].map(
+      (k) => `.skin-${k}{${oc('oc-frame', 12)}background:rgba(10,13,15,.62);background-clip:padding-box;color:${INK};}.skin-${k} .muted{color:#b9b19c;opacity:1}`,
+    ),
+    // Sổ nhiệm vụ / học kỹ năng trước là giấy sáng chữ nâu → nay nền tối: đổi màu chữ.
+    `.skin-quest h2,.skin-learn h2{color:${GOLD}!important;text-shadow:0 1px 1px #000!important}`,
+    `.qdetail,.qdesc,.qobj .qhint,.qrw.slots .qrw-text{color:${INK}!important}.qdesc{color:#d8cfb8!important}.qtitle{color:${GOLD}!important}`,
+    `.qsec{color:${GOLD}!important;border-bottom-color:rgba(232,199,122,.25)!important}.qdetail{border-left-color:rgba(232,199,122,.25)!important}`,
+    `.qrow{color:${INK}}.qrow.on,.qrow.on .qprog{color:${DARK}}`,
+    // Nút phụ trong bảng: khung mảnh, rê chuột = dải vàng; nút chính chữ vàng, nút nguy hiểm chữ đỏ nhạt.
+    `.dialog .btn:not(.primary):not(.danger){${oc('oc-frame-thin', 6)}background:rgba(20,24,26,.6);background-clip:padding-box;color:${INK};font-weight:600;}`,
+    `.dialog .btn:not(.primary):not(.danger):hover:not(:disabled){${oc('oc-row-select', 30, 0, 30, 0)}color:${DARK};text-shadow:none;}`,
+    `.dialog .btn:not(.primary):not(.danger):disabled{color:#7d776b}`,
+    // F6: mở bảng giữa màn → HUD và tên NPC lùi lại; hội thoại đáy → ẩn khung chat (đỡ chữ xuyên khung).
+    `.game:has(.scrim:not(.bottom)) :is(.hud-status,.hud-map,.hud-minimap,.hud-menu,.hud-net){opacity:.35;transition:opacity .2s}`,
+    `.game:has(.scrim:not(.bottom)) .world-labels,.game:has(.scrim) .chat{opacity:0;transition:opacity .2s;pointer-events:none}`,
+    // Tiêu đề bảng: chữ vàng trên một đường kẻ trang trí (không còn bảng tên).
+    `.dialog:not(.bottom)>h2:first-of-type,.dialog:not(.bottom) .bag-head>h2{border:0;border-image:none;background:none;display:block;min-height:0;padding:0 0 8px;margin:0 0 10px;color:${GOLD};font-size:var(--t-lg);letter-spacing:.04em;text-shadow:0 1px 1px #000;position:relative;}`,
+    `.dialog:not(.bottom)>h2:first-of-type::after,.dialog:not(.bottom) .bag-head>h2::after{content:'';position:absolute;left:0;right:0;bottom:0;height:6px;${oc('oc-divider-h', 24, 0, 24, 0, true)}border-width:0 24px;box-sizing:border-box;}`,
+    `.uk-divider{height:6px;border-width:0 24px;${oc('oc-divider-h', 24, 0, 24, 0, true)}}`,
+    // Nút đóng: chữ X mảnh.
+    `.btn-close{${img('oc-close')}border:0;width:36px;height:36px;background-size:24px 24px;}.btn-close:hover{background-image:url(${uiUrl('oc-close-hover')})}.btn-close:active{transform:scale(.92)}`,
+    // Tab: thẻ phẳng, tab đang chọn có gạch vàng ở đáy.
+    `.tab,.bag-tab{${oc('oc-tab', 8, 6)}color:#cfc6ae;text-shadow:0 1px 1px #000;}`,
+    `.tab:hover:not(:disabled),.bag-tab:hover{${oc('oc-tab-active', 8, 6)}color:${INK};filter:none;}`,
+    `.tab.on,.bag-tab.on{${oc('oc-tab-active', 8, 6)}color:${GOLD};font-weight:700;text-shadow:0 1px 1px #000;}`,
+    // Hàng danh sách: bình thường không khung (chỉ đường kẻ mờ), rê/chọn = dải vàng nhạt + con trỏ ▶ bên trái.
+    `.dialog .item,.qrow{border-image:none;border-color:transparent;background:none;box-shadow:inset 0 -1px 0 rgba(232,199,122,.16);color:${INK};position:relative;}`,
+    `.skin-quest .item,.skin-learn .item{border-image:none;color:${INK}}`,
+    `.qrow:hover,.dialog .item:hover{${oc('oc-row-select', 30, 0, 30, 0)}color:${DARK};text-shadow:none;filter:none;}`,
+    `.qrow:hover .muted,.dialog .item:hover .muted,.qrow.on .muted{color:#4a3a1c}`,
+    `.qrow.on{${oc('oc-row-select', 30, 0, 30, 0)}color:${DARK};text-shadow:none;}`,
+    `.qrow.on::before,.dialog .list .item:hover::before{content:'';position:absolute;left:-14px;top:50%;width:14px;height:14px;margin-top:-7px;${img('oc-cursor-1')}animation:occur .8s steps(1) infinite;pointer-events:none;}`,
+    `@keyframes occur{50%{background-image:url(${uiUrl('oc-cursor-2')});transform:translateX(2px)}}`,
+    // Ô đánh dấu, thanh cuộn, tooltip, giếng lõm.
+    `.qcheck{${img('oc-check-off')}}.qcheck.on{background-image:url(${uiUrl('oc-check-on')})}`,
+    `.dialog::-webkit-scrollbar{width:8px}.dialog::-webkit-scrollbar-track{background:rgba(0,0,0,.25)}.dialog::-webkit-scrollbar-thumb{${img('oc-scroll-thumb')}border:0}`,
+    `.dialog{scrollbar-color:#cdb36c rgba(0,0,0,.25)}`,
+    `.bag-detail,.ui-tip{${oc('oc-frame-thin', 6)}color:${INK};}`,
+    `.uk-inset,.prow,.gear-slot{${oc('oc-frame-thin', 6)}}`,
+
+    // ---------- F2: HUD nổi trên cảnh, không còn dải đáy ----------
+    // Màn ngang/desktop: cảnh tràn hết màn, nút nổi trên cảnh (không còn dải đáy). Màn dọc hẹp giữ dải (chat nằm trên nút).
+    `@media (min-width:521px){.hud-bar{display:none!important}.game.game{--bar-h:0px}}`,
+    `.uf{${oc('oc-frame-thin', 6)}color:${INK};}`,
+    `.hud-map{${oc('oc-frame-thin', 6)}color:${GOLD};letter-spacing:.06em;}`,
+    `.chat .body{${oc('oc-chat-frame', 8)}}`,
+    `.chat .tabs button{${oc('oc-tab', 8, 6)}color:#cfc6ae;}.chat .tabs button.on{${oc('oc-tab-active', 8, 6)}color:${GOLD};}`,
+    `.battle .log{${oc('oc-chat-frame', 8)}}`,
+    `.toast,.hud-net{${oc('oc-frame-thin', 6)}color:${INK};}`,
+    // Nút cảm ứng: D-pad một khối tối, mũi tên kem; Chọn = vòng vàng, Trở về = vòng đỏ.
+    `.dpad{${img('oc-dpad')}}`,
+    `.dpad button,.dpad button.up,.dpad button.down,.dpad button.left,.dpad button.right{${img('oc-dpad-arrow')}background-size:22px 22px;background-color:transparent;border:0;border-radius:0;box-shadow:none;}`,
+    `.dpad button.on,.dpad button.up.on,.dpad button.down.on,.dpad button.left.on,.dpad button.right.on{background-image:url(${uiUrl('oc-dpad-arrow-pressed')})}`,
+    `.dpad button.down{transform:rotate(180deg)}.dpad button.left{transform:rotate(-90deg)}.dpad button.right{transform:rotate(90deg)}`,
+    `.dpad .center{display:none}`,
+    `.round.a{${img('oc-btn-select')}border:0;width:84px;height:84px;color:${GOLD};text-shadow:0 1px 2px #000;}.round.a:active{${img('oc-btn-select-pressed')}}`,
+    `.round.b{${img('oc-btn-back')}border:0;width:68px;height:68px;color:#f0c4b8;text-shadow:0 1px 2px #000;}.round.b:active{${img('oc-btn-back-pressed')}}`,
+    // F5: bản đồ nhỏ trong khung mảnh.
+    `.hud-minimap{${oc('oc-minimap-frame', 10, 10, 10, 10, false)}border-radius:0;box-shadow:none;background:rgba(14,18,20,.82);}`,
+    `.hud-minimap canvas{border-radius:0}`,
+    // F4: theo dõi nhiệm vụ — mảnh giấy da sẫm mép rách, ghim đỏ; chữ sáng.
+    `.hud .hud-goal,.hud .hud-status .hud-goal{${imp(`${ocb('quest-tracker', 12, 10)}border-radius:0;box-shadow:none;padding:0 8px 0 0;color:#e8dfc6;text-shadow:0 1px 1px #000;`)}}`,
+    `.hud .hud-goal b{color:${GOLD}!important}.hud .hud-goal span{color:#e8dfc6!important}`,
+
+    // ---------- F3: bảng tên NPC — biểu tượng vai trò + dấu !/? kiểu Octopath ----------
+    `.label-npc span{display:inline-flex;align-items:center;gap:3px;padding:1px 6px 1px 4px;${ocb('npc-plate', 6, 4)}}`,
+    `.label-npc[data-role] span::before{content:'';width:12px;height:12px;flex:none;display:none;image-rendering:pixelated;background:center/100% 100% no-repeat;}`,
+    `.label-npc[data-role='quest'] span::before{display:block;background-image:url(${uiUrl('npc-role-main')})}`,
+    `.label-npc[data-role='shop'] span::before{display:block;background-image:url(${uiUrl('npc-role-shop')})}`,
+    `.label-npc[data-role='heal'] span::before{display:block;background-image:url(${uiUrl('npc-role-heal')})}`,
+    ...['learn', 'teleport', 'guild'].map((r) => `.label-npc[data-role='${r}'] span::before{display:block;background-image:url(${uiUrl('npc-role-service')})}`),
+    `.label-npc .lq{width:12px;height:20px}`,
+    `.label-npc[data-q='new'] .lq{background-image:url(${uiUrl('mark-quest-new-1')});animation:lqbob 1.1s ease-in-out infinite,ocnew 1.1s steps(1) infinite;}`,
+    `.label-npc[data-q='done'] .lq{display:block;background-image:url(${uiUrl('mark-quest-done-1')});animation:lqbob 1.1s ease-in-out infinite,ocdone 1.1s steps(1) infinite;}`,
+    `.label-npc[data-q='active'] .lq{display:block;background-image:url(${uiUrl('mark-quest-active')});animation:none;}`,
+    `@keyframes ocnew{50%{background-image:url(${uiUrl('mark-quest-new-2')})}}@keyframes ocdone{50%{background-image:url(${uiUrl('mark-quest-done-2')})}}`,
+    `.qbadge.new{${img('mark-quest-new-1')}}.qbadge.done{${img('mark-quest-done-1')}}.qbadge.active{${img('mark-quest-active')}}`,
+    `@media (prefers-reduced-motion: reduce){.label-npc .lq,.qrow.on::before{animation:none!important}}`,
+
+    // ---------- G1: hộp thoại NPC ở đáy — khung ấm có hoa văn góc, bảng tên lệch trái, ▼ nhấp nháy ----------
+    `.dialog.bottom{${oc('oc-dialog-frame', 16)}color:${INK};}`,
+    `.nb-name{${oc('oc-dialog-name', 10, 6)}color:${GOLD};}`,
+    `.nb-sock{${img('oc-dialog-portrait')}}`,
+    `.nb-choice{${oc('oc-dialog-choice', 10, 4)}color:${INK};}.nb-choice:hover,.nb-choice:focus-visible{${oc('oc-dialog-choice-hover', 10, 4)}color:${DARK};}`,
+    `.nb-line .more{background:url(${uiUrl('oc-dialog-next-1')}) center/12px 10px no-repeat;image-rendering:pixelated;animation:ocnext .7s steps(1) infinite;}`,
+    `@keyframes ocnext{50%{background-image:url(${uiUrl('oc-dialog-next-2')});transform:translateY(2px)}}`,
+
+    // ---------- G2: thẻ tên khu vực khi vào map ----------
+    `.area-card{position:absolute;left:50%;top:22%;transform:translateX(-50%);width:min(640px,88vw);aspect-ratio:320/56;${img('area-title')}display:grid;place-items:center;pointer-events:none;z-index:30;animation:areacard 3.2s ease-out forwards;}`,
+    `.area-card b{font-size:clamp(18px,3.4vw,28px);letter-spacing:.14em;color:#f6e7bd;text-shadow:0 2px 3px #000,0 0 8px rgba(0,0,0,.6);font-weight:700;}`,
+    `.area-card i{position:absolute;left:50%;top:100%;transform:translateX(-50%);width:62%;aspect-ratio:200/20;${img('area-title-sub')}display:grid;place-items:center;font-style:normal;font-size:12px;letter-spacing:.2em;color:#e6dcc0;text-shadow:0 1px 2px #000;}`,
+    `@keyframes areacard{0%{opacity:0;transform:translateX(-50%) translateY(6px)}12%{opacity:1;transform:translateX(-50%)}78%{opacity:1}100%{opacity:0}}`,
+    `.game:has(.area-card) .world-labels{opacity:0;transition:opacity .3s}`,
+    `@media (prefers-reduced-motion: reduce){.area-card{animation:areacard-r 3.2s linear forwards}@keyframes areacard-r{0%,85%{opacity:1}100%{opacity:0}}}`,
+    // G3: gợi ý hành động trong thế giới ("Chọn · Nói chuyện") và mũi tên điểm đến.
+    `.world-prompt{position:absolute;transform:translate(-50%,-100%);display:inline-flex;align-items:center;gap:6px;padding:2px 8px 2px 4px;${ocb('npc-plate', 6, 4)}color:${INK};font-size:12px;white-space:nowrap;pointer-events:none;text-shadow:0 1px 1px #000;}`,
+    `.world-prompt::before{content:'';width:14px;height:14px;${img('oc-cursor-1')}}`,
+    `.label-npc[data-talk='1']::after{content:'\\25B8  Chọn · Nói chuyện';white-space:pre;order:3;margin-top:3px;display:inline-flex;align-items:center;padding:1px 6px;${ocb('npc-plate', 6, 4)}font-size:11px;font-weight:600;color:${GOLD};animation:ocprompt .25s ease-out;}`,
+    `@keyframes ocprompt{from{opacity:0;transform:translateY(-3px)}}`,
+  ];
+}

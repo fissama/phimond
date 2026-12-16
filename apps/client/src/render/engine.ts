@@ -101,6 +101,7 @@ export class Engine {
     host.appendChild(this.renderer.domElement);
     this.labels = document.createElement('div');
     this.labels.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden';
+    this.labels.className = 'world-labels';
     host.appendChild(this.labels);
     this.sun.position.set(-8, 14, 10);
     this.scene.add(this.hemi, this.sun, this.sun.target, this.playerRoot);
@@ -419,8 +420,38 @@ export class Engine {
     return { calls: i.render.calls, triangles: i.render.triangles, textures: i.memory.textures, geometries: i.memory.geometries, cacheMB: c.mb, cacheCount: c.count };
   }
 
+  /** HDP G3: dấu điểm đến khi chạm đất — vòng vàng mảnh co lại rồi tan (~0.9 s). */
+  private destMark: { mesh: THREE.Mesh; t: number } | null = null;
+  markDestination(x: number, z: number): void {
+    if (!this.destMark) {
+      const mat = new THREE.MeshBasicMaterial({ color: 0xf0cf7c, transparent: true, depthWrite: false });
+      const mesh = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.38, 24), mat);
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.renderOrder = 2;
+      this.destMark = { mesh, t: 1 };
+    }
+    const d = this.destMark;
+    if (d.mesh.parent !== this.scene) this.scene.add(d.mesh);
+    d.mesh.position.set(x + 0.5, 0.04, z + 0.5);
+    d.t = 0;
+    d.mesh.visible = true;
+  }
+  private stepDestMark(dt: number): void {
+    const d = this.destMark;
+    if (!d || !d.mesh.visible) return;
+    d.t += dt / 0.9;
+    if (d.t >= 1) {
+      d.mesh.visible = false;
+      return;
+    }
+    const k = 1.25 - 0.45 * Math.min(1, d.t * 2.2);
+    d.mesh.scale.set(k, k, 1);
+    (d.mesh.material as THREE.MeshBasicMaterial).opacity = (1 - d.t) * 0.9;
+  }
+
   private frame(dt: number): void {
     this.frameDt = dt;
+    this.stepDestMark(dt);
     this.frameCb?.(dt);
     this.player?.update(dt);
     this.stepSummon(dt);
@@ -524,8 +555,20 @@ export class Engine {
       sp.label.style.left = `${leftPx}px`;
       sp.label.style.top = `${topPx}px`;
     }
+    // HDP G3: NPC gần nhất trong tầm nói chuyện (kề bên) hiện gợi ý "Chọn · Nói chuyện" dưới tên.
+    let talk: HTMLDivElement | null = null;
+    let talkD = 1.9;
+    for (const n of this.npcs.values()) {
+      if (!n.label || !(n.sprite instanceof CharacterSprite)) continue;
+      const d = Math.hypot(n.root.position.x - this.playerRoot.position.x, n.root.position.z - this.playerRoot.position.z);
+      if (d < talkD) {
+        talkD = d;
+        talk = n.label;
+      }
+    }
     for (const n of this.npcs.values()) {
       if (!n.label) continue;
+      if ((n.label === talk) !== (n.label.dataset.talk === '1')) n.label.dataset.talk = n.label === talk ? '1' : '';
       v.set(n.root.position.x, 1.75, n.root.position.z).project(this.camera);
       const on = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
       n.label.style.display = on ? '' : 'none';

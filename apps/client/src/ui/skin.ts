@@ -1,4 +1,5 @@
 import { assetUrl, fetchAsset } from '../assetUrl.ts';
+import { octopathCss } from './skinOc.ts';
 /**
  * Giao diện dùng bộ UI HD-2D đã duyệt (art-src batch 06 HUD, 07 trận, 08 menu, 09 icon, 10 logo/tải).
  * Ảnh nằm ở public/ui (sinh bằng tools/p01/sync_client_assets.py). CSS được sinh lúc chạy để đường dẫn
@@ -180,6 +181,8 @@ export function installSkin(): void {
     `.altar-slot::after{${ukSprite('uk-rim-r1')}}.altar-seat.filled .altar-slot::after{background-image:url(${uiUrl('uk-rim-r5')})}.altar-ring::after{${ukSprite('uk-ring-l')}}.altar-stage::before{background:url(${uiUrl('uk-divider-h')}) 0 0/64px 6px repeat-x;image-rendering:pixelated;}`,
     `.qbadge.new{${ukSprite('uk-badge-quest-new')}}.qbadge.done{${ukSprite('uk-badge-quest-done')}}.qbadge.active{${ukSprite('uk-badge-quest-active')}}.newdot{${ukSprite('uk-badge-new')}}`,
   );
+  // HDP F/G: ngôn ngữ Octopath đè lên bộ P03-UK (xem skinOc.ts).
+  css.push(...octopathCss());
   const el = document.createElement('style');
   el.id = 'phimond-skin';
   el.textContent = css.join('\n');
