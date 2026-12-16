@@ -887,11 +887,34 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
   const ambient: Ambient[] = [];
   if (theme === 'city') void spawnAmbient(map, group, P.shadows === 'blob', P.decor).then((a) => ambient.push(...a)).catch(() => {});
 
-  const atmo = P.fx ? makeAtmosphere(group, { theme, W, H, lamps, shafts: theme === 'forest' || theme === 'deep_forest' || theme === 'city', motes: Math.round((theme === 'hall' ? 40 : 70) * P.decor) }) : null;
+  // HDP A4: ban đêm thành phố sáng đèn cửa sổ nhà và đèn sạp chợ (chỉ quầng sáng + ửng nhân vật, không vẽ vệt sáng ban ngày).
+  const nightLamps: Lamp[] = [];
+  const water: { x: number; y: number; z: number; r: number }[] = [];
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const ch = layout[y]![x] ?? '.';
+      if (theme === 'city' && ch === 'H') nightLamps.push({ x: x + 0.5, y: 1.7, z: y + 1.05, size: 2.4, color: 0xffb35c });
+      if (theme === 'city' && ch === 'A') nightLamps.push({ x: x + 0.5, y: 1.1, z: y + 0.6, size: 1.6, color: 0xffc070 });
+      if (ch === 'F') water.push({ x: x + 0.5, y: 0.55, z: y + 0.45, r: 0.7 });
+    }
+  const forest = theme === 'forest' || theme === 'deep_forest';
+  const atmo = P.fx
+    ? makeAtmosphere(group, {
+        theme,
+        W,
+        H,
+        lamps: [...lamps, ...nightLamps],
+        shafts: forest || theme === 'city',
+        motes: Math.round((theme === 'hall' ? 40 : 70) * P.decor),
+        leaves: forest ? Math.round((theme === 'deep_forest' ? 14 : 26) * P.decor) : 0,
+        fireflies: forest || theme === 'city' ? Math.round((forest ? 24 : 10) * P.decor) : 0,
+        water,
+      })
+    : null;
   const lmask = P.fx ? makeLightMask(group, { theme, W, H, lamps, seed: W * 131 + H * 7 }) : null;
   // HDP R1: sprite đọc cùng lớp vệt nắng/bóng của mặt đất tại chân, và ửng màu đèn gần đó.
   setSpriteLightMask(lmask?.texture ?? null, W, H, lmask?.baseLuma ?? 0.7);
-  setSpriteLamps(lamps);
+  setSpriteLamps([...lamps, ...nightLamps]);
   let time = 0;
   return {
     group,

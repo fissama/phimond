@@ -448,6 +448,7 @@ export class Engine {
     this.updateLight(dt);
     if (this.post) {
       this.post.hasFg = !!this.world?.hasFg;
+      this.post.focusDist = this.camera.position.distanceTo(this.target);
       this.post.render(dt);
     }
     else this.renderer.render(this.scene, this.camera);

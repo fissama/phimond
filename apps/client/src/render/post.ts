@@ -24,6 +24,15 @@ const GRADE = {
     /** Tâm dải nét theo chiều dọc màn (0 = đáy). */
     focus: { value: 0.46 },
     taps: { value: 24 },
+    /** HDP A6: độ sâu cảnh để mờ theo khoảng cách thật tới mặt phẳng nét (người chơi). */
+    tDepth: { value: null as THREE.Texture | null },
+    useDepth: { value: 0 },
+    camNear: { value: 0.5 },
+    camFar: { value: 160 },
+    focusDist: { value: 19 },
+    /** Tiền cảnh đã làm mờ (FgBlurPass), ghép sau DOF. */
+    tFg: { value: null as THREE.Texture | null },
+    useFg: { value: 0 },
     tint: { value: new THREE.Vector3(1, 1, 1) },
     sat: { value: 1 },
     bright: { value: 1 },
@@ -34,6 +43,9 @@ const GRADE = {
   },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
   fragmentShader: `
+    #include <packing>
+    uniform sampler2D tFg; uniform float useFg;
+    uniform sampler2D tDepth; uniform float useDepth; uniform float camNear; uniform float camFar; uniform float focusDist;
     uniform sampler2D tDiffuse; uniform vec2 res; uniform float blur; uniform float rad; uniform float focus; uniform int taps; uniform vec3 tint; uniform float sat; uniform float bright; uniform float vig; uniform float contrast; uniform vec3 shade; uniform vec3 hi;
     varying vec2 vUv;
     void main(){
@@ -41,6 +53,14 @@ const GRADE = {
       // Lấy mẫu đĩa xoắn ốc góc vàng (taps điểm) để mờ tròn đều, điểm sáng được nhân trọng số → đốm bokeh tròn.
       float d = abs(vUv.y - focus);
       float amt = smoothstep(0.09, 0.45, d) * blur;
+      if (useDepth > 0.5) {
+        // HDP A6: mờ theo độ sâu thật — vật đứng ngang người chơi luôn nét (kể cả thân cây/mái nhà cao ở mép trên),
+        // nền xa và vật sát ống kính mờ. Giữ một phần dải tilt-shift để còn chất mô hình thu nhỏ.
+        float vz = -perspectiveDepthToViewZ(texture2D(tDepth, vUv).x, camNear, camFar);
+        float rel = (vz - focusDist) / focusDist;
+        float dAmt = rel > 0.0 ? smoothstep(0.1, 0.55, rel) : smoothstep(0.12, 0.4, -rel);
+        amt = max(dAmt, amt * 0.55) * blur;
+      }
       vec3 c = texture2D(tDiffuse, vUv).rgb;
       if (amt > 0.001) {
         float r = amt * rad / 720.0;
@@ -56,6 +76,10 @@ const GRADE = {
           s += t * w; wsum += w;
         }
         c = mix(c, s / wsum, clamp(amt * 1.8, 0.0, 1.0));
+      }
+      if (useFg > 0.5) {
+        vec4 f = texture2D(tFg, vUv);
+        c = f.rgb + c * (1.0 - f.a);
       }
       float l = dot(c, vec3(0.299, 0.587, 0.114));
       c = mix(vec3(l), c, sat) * tint * bright;
@@ -110,6 +134,7 @@ class FgBlurPass extends Pass {
   private size = new THREE.Vector2(1, 1);
   constructor(private readonly scene: THREE.Scene, private readonly camera: THREE.Camera) {
     super();
+    this.needsSwap = false;
     this.rtA.depthBuffer = true;
   }
   override setSize(w: number, h: number): void {
@@ -152,11 +177,13 @@ class FgBlurPass extends Pass {
     renderer.setRenderTarget(this.rtA);
     this.quad.render(renderer);
     void py;
-    this.quad.material = this.compMat;
-    this.compMat.uniforms.tBase!.value = readBuffer.texture;
-    this.compMat.uniforms.tFg!.value = this.rtA.texture;
-    renderer.setRenderTarget(this.renderToScreen ? null : writeBuffer);
-    this.quad.render(renderer);
+    void writeBuffer;
+    void readBuffer;
+    // HDP A6: không tự ghép lên cảnh nữa — lớp phối màu (GRADE) ghép tiền cảnh sau khi làm mờ theo độ sâu, để không
+    // phải ghi vào bộ đệm đang giữ depth của cảnh (vòng lặp đọc/ghi).
+  }
+  get texture(): THREE.Texture {
+    return this.rtA.texture;
   }
   override dispose(): void {
     this.rtA.dispose();
@@ -185,6 +212,15 @@ export class Post {
     this.composer.addPass(this.bloom);
     this.grade = new ShaderPass(GRADE);
     this.composer.addPass(this.grade);
+    // HDP A6: hai bộ đệm của composer đều có depth texture (RenderPass ghi vào bộ đọc hiện tại, đổi qua lại mỗi khung).
+    for (const rt of [this.composer.renderTarget1, this.composer.renderTarget2]) {
+      rt.depthTexture = new THREE.DepthTexture(rt.width, rt.height);
+      rt.depthTexture.type = THREE.UnsignedIntType;
+    }
+    if (camera instanceof THREE.PerspectiveCamera) {
+      this.grade.uniforms.camNear!.value = camera.near;
+      this.grade.uniforms.camFar!.value = camera.far;
+    }
     this.composer.addPass(new OutputPass());
   }
 
@@ -222,8 +258,18 @@ export class Post {
     this.bloom.threshold = 0.8 - l.night * 0.2;
   }
 
+  /** Khoảng cách camera → người chơi (mặt phẳng nét). */
+  set focusDist(d: number) {
+    this.grade.uniforms.focusDist!.value = d;
+  }
+
   render(dt: number): void {
     this.fg.enabled = this.hasFg;
+    const u = this.grade.uniforms;
+    u.tDepth!.value = this.composer.readBuffer.depthTexture;
+    u.useFg!.value = this.hasFg ? 1 : 0;
+    u.tFg!.value = this.fg.texture;
+    u.useDepth!.value = this.quality === 'low' ? 0 : 1;
     this.composer.render(dt);
   }
 
