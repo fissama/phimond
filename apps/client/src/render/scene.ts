@@ -8,6 +8,7 @@ import type { Light } from './daylight.ts';
 import { makeAtmosphere, type Lamp } from './atmosphere.ts';
 import { makeLightMask } from './lightmask.ts';
 import { paintedShadow, type ShadowKind } from './shadows.ts';
+import { buildDiorama } from './diorama.ts';
 import { buildForeground, type Foreground, type FgItem } from './foreground.ts';
 import { setSpriteLamps, setSpriteLightMask } from './spriteLight.ts';
 
@@ -227,6 +228,18 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
   const H = map.height || map.width;
   const layout = map.layout.length === H ? map.layout : Array.from({ length: H }, () => '.'.repeat(W));
   const real = P.shadows === 'real';
+  // HDP C1–C2: khối diorama chỉ để nhìn (bậc đất sau, bờ hạ trước) — dựng trước để các vật đặt đúng độ cao.
+  const dio = buildDiorama({
+    theme,
+    W,
+    H,
+    layout,
+    portals: (map.portals ?? []).map((p) => p.rect).filter((r): r is [number, number, number, number] => !!r),
+    lit: P.shadows !== 'none',
+    tint: T.tint,
+  });
+  group.add(dio.group);
+  const elev = dio.elevAt;
 
   // --- Mặt đất: gộp ô theo loại sàn thành một mesh mỗi texture.
   const byFloor = new Map<string, number[]>();
@@ -302,7 +315,7 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
           // Tán rộng tới bốn ô. Tách các cây kề nhau trên cùng hàng theo chiều sâu
           // để vùng lá giao nhau luôn có một mặt gần camera hơn.
           const stagger = ((x % 7 + 7) % 7 - 3) * 0.045;
-          g.position.set(x + 0.5, 0, y + 0.6 + stagger);
+          g.position.set(x + 0.5, elev(x + 0.5, y + 0.6), y + 0.6 + stagger);
           group.add(g);
           const cw = (asset(id + '-canopy')?.px[0] ?? 256) / 128;
           const th = (asset(id + '-trunk')?.px[1] ?? 236) / 128;
@@ -318,7 +331,7 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
         }
         const jx = opts.jitter ? (hash(x, y) - 0.5) * 0.5 : 0;
         const jz = opts.jitter ? (hash(y, x) - 0.5) * 0.4 : 0;
-        s.position.set(x + 0.5 + jx, 0, y + 0.55 + jz);
+        s.position.set(x + 0.5 + jx, elev(x + 0.5, y + 0.55 + jz), y + 0.55 + jz);
         if (opts.scaleX) s.scale.x *= opts.scaleX;
         if (opts.pick) {
           s.userData = { ...s.userData, ...opts.pick };
@@ -393,7 +406,9 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
         const M = 24;
         // Phố: sàn lát chỉ chạy từ chân dãy nhà trở ra; phía sau nhà là tường hậu, không còn mặt sàn kéo xa nhìn xuyên qua cổng vòm.
         const zN = theme === 'city' || theme === 'room' ? 1.0 : theme === 'hall' ? -1.9 : -M; // sảnh: sân thượng sau hàng cột sâu ~2,5 ô rồi tới tường thành
-        const depth = H + M - zN;
+        // HDP C: có bờ hạ trước → sàn ngoài map dừng ở mép bờ, phần trước hạ thấp bằng một mặt riêng.
+        const zS = dio.frontZ ?? H + M;
+        const depth = zS - zN;
         const geo = new THREE.PlaneGeometry(W + 2 * M, depth);
         const uv = geo.getAttribute('uv') as THREE.BufferAttribute;
         for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * (W + 2 * M)) / 4, (uv.getY(i) * depth) / 4);
@@ -404,6 +419,17 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
         m.position.set(W / 2, -0.02, zN + depth / 2);
         group.add(m);
         disposables.push(geo, mat);
+        if (dio.frontZ !== null) {
+          const d2 = H + M - dio.frontZ;
+          const g2 = new THREE.PlaneGeometry(W + 2 * M, d2);
+          const uv2 = g2.getAttribute('uv') as THREE.BufferAttribute;
+          for (let i = 0; i < uv2.count; i++) uv2.setXY(i, (uv2.getX(i) * (W + 2 * M)) / 4, (uv2.getY(i) * d2) / 4);
+          const lo = new THREE.Mesh(g2, mat);
+          lo.rotation.x = -Math.PI / 2;
+          lo.position.set(W / 2, -dio.frontDrop - 0.02, dio.frontZ + d2 / 2);
+          group.add(lo);
+          disposables.push(g2);
+        }
       })(),
     );
   }
@@ -462,6 +488,21 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
     const wall = new THREE.Mesh(geo, mat);
     wall.position.set(W / 2, hWall / 2 - 0.02, 0.9);
     group.add(wall);
+    // HDP C2: tường hậu dùng texture đá đã duyệt (hdp-diorama/city-wall-stone-face); gạch vẽ bằng canvas chỉ là dự phòng.
+    propJobs.push(
+      textures
+        .get(hd2dUrl('city-wall-stone-face'), { repeat: true })
+        .then((t) => {
+          const own = ownedClone(t);
+          own.repeat.set(wWall / 4, hWall / 2);
+          own.needsUpdate = true;
+          mat.map = own;
+          mat.color.setHex(map.id === 'city_palace_gate' || map.id === 'city_royal_palace' ? 0xd8d4d0 : 0xe2d8cc);
+          mat.needsUpdate = true;
+          disposables.push(own);
+        })
+        .catch(() => undefined),
+    );
     // Bóng đổ xuống chân tường (tối dần về phía sàn): lớp gradient đặt sát mặt tường.
     const sgeo = new THREE.PlaneGeometry(wWall, hWall);
     const smat = new THREE.MeshBasicMaterial({ map: shade, transparent: true, depthWrite: false, fog: false });
@@ -486,7 +527,7 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
         (async () => {
           const s = await propSprite(id, { tint: o.tint ?? T.tint });
           if (!s) return;
-          s.position.set(x, 0, z);
+          s.position.set(x, elev(x, z), z);
           if (o.scale) s.scale.setScalar(o.scale);
           if (o.flip) s.scale.x *= -1;
           group.add(s);
@@ -852,7 +893,7 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
         const geo = new THREE.PlaneGeometry(span, hWorld);
         const mat = new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, color: theme === 'deep_forest' ? 0x9db39f : 0xdde6ee, fog: false });
         const m = new THREE.Mesh(geo, mat);
-        m.position.set(W / 2, hWorld / 2 - 0.8, -3.5);
+        m.position.set(W / 2, hWorld / 2 - 0.8 + elev(W / 2, -3.5), -3.5);
         group.add(m);
         disposables.push(geo, mat);
       })(),
@@ -882,7 +923,8 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
     group.add(s);
   }
 
-  await Promise.all([...groundJobs, ...propJobs]);
+  await Promise.all([...groundJobs, ...propJobs, dio.ready]);
+  disposables.push(dio);
   // Sự sống trong thành nạp sau khi cảnh đã sẵn sàng: không làm chậm lúc vào map.
   const ambient: Ambient[] = [];
   if (theme === 'city') void spawnAmbient(map, group, P.shadows === 'blob', P.decor).then((a) => ambient.push(...a)).catch(() => {});
