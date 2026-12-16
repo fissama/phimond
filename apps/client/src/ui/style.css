@@ -179,7 +179,15 @@ button:disabled { opacity: 0.45; cursor: default; }
   mask-image: linear-gradient(#000 0%, rgba(0, 0, 0, 0.85) 14%, transparent 36%, transparent 74%, #000 100%); }
 .battle .vignette, .battle .motes { z-index: -1; }
 @media (prefers-reduced-transparency: reduce) { .battle .scene::before { display: none; } }
-.battle.shake .scene { animation: shake 0.22s; }
+/* HDP D3: chỉ cảnh và nhân vật rung, thanh thứ tự/lệnh/nhật ký đứng yên. */
+.battle.shake .bg { transform: scale(1.03); }
+.battle.shake-s .stage, .battle.shake-s .bg { animation: shake-s 0.22s; }
+.battle.shake-m .stage, .battle.shake-m .bg { animation: shake-m 0.22s; }
+.battle.shake-l .stage, .battle.shake-l .bg { animation: shake-l 0.32s; }
+@keyframes shake-s { 30% { translate: -2px 1px; } 65% { translate: 2px -1px; } }
+@keyframes shake-m { 20% { translate: -4px 2px; } 50% { translate: 4px -2px; } 80% { translate: -2px 1px; } }
+@keyframes shake-l { 15% { translate: -7px 3px; } 35% { translate: 6px -3px; } 55% { translate: -4px 2px; } 75% { translate: 3px -1px; } }
+@media (prefers-reduced-motion: reduce) { .battle.shake .stage, .battle.shake .bg { animation: none; } }
 @keyframes shake { 25% { transform: translate(-4px, 2px); } 60% { transform: translate(3px, -2px); } }
 .battle .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: auto; }
 .battle .vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 60%, transparent 34%, rgba(4, 3, 14, 0.74) 100%); }
@@ -205,9 +213,42 @@ button:disabled { opacity: 0.45; cursor: default; }
 .battle .aimbar { display: flex; align-items: center; gap: 14px; padding: 8px 20px; border-radius: 30px; background: rgba(8, 12, 24, 0.86); border: 1px solid #5eeaff; color: #c9f7ff; font-size: 15px; box-shadow: 0 0 14px rgba(94, 234, 255, 0.35); }
 @keyframes tpulse { 50% { transform: translate(-50%, 50%) scaleY(0.42) rotate(45deg) scale(1.12); } }
 @keyframes tbounce { to { transform: translateX(-50%) translateY(5px); } }
-@keyframes lunge-l { 40% { transform: translateX(-32%); } }
-@keyframes lunge-r { 40% { transform: translateX(32%); } }
-@keyframes hit { 30% { filter: brightness(2.5); margin-left: 6px; } }
+/* HDP D1: lấy đà lùi nhẹ → lao tới mục tiêu → về chỗ. */
+@keyframes lunge-l { 12% { transform: translateX(6%); } 40% { transform: translateX(-32%); } 55% { transform: translateX(-30%); } }
+@keyframes lunge-r { 12% { transform: translateX(-6%); } 40% { transform: translateX(32%); } 55% { transform: translateX(30%); } }
+/* HDP D2: trúng đòn chớp trắng 1–2 khung rồi bật lùi và nảy về (phe mình bật sang phải, quái sang trái). */
+@keyframes hit { 0%, 14% { filter: brightness(0) invert(1); } 15% { filter: none; } }
+@keyframes knock-r { 20% { translate: 12px 0; } 55% { translate: -2px 0; } 100% { translate: 0 0; } }
+@keyframes knock-l { 20% { translate: -12px 0; } 55% { translate: 2px 0; } 100% { translate: 0 0; } }
+.battle .fighter.hit.player .sprite-wrap { animation: knock-r 0.34s ease-out; }
+.battle .fighter.hit.enemy .sprite-wrap { animation: knock-l 0.34s ease-out; }
+/* HDP D4: số sát thương theo cấp đòn. */
+.battle .float.dmg.tier-crit img { height: 1.5em; filter: drop-shadow(0 0 2px #ffde59) drop-shadow(0 2px 2px #000); }
+.battle .float.dmg.tier-super img { height: 1.25em; filter: drop-shadow(0 0 2px #ff9a3c) drop-shadow(0 2px 2px #000); }
+.battle .float.dmg.tier-ko img { height: 1.5em; filter: drop-shadow(0 0 3px #ff5a4a) drop-shadow(0 2px 2px #000); }
+.battle .float.dmg.tier-weak { opacity: 0.85; }
+.battle .float.dmg.tier-weak img { height: 0.8em; filter: grayscale(0.7) drop-shadow(0 2px 2px #000); }
+.battle .float.dmg.tier-crit, .battle .float.dmg.tier-ko { animation: rise-pop 1s forwards; }
+@keyframes rise-pop { 0% { transform: scale(1.6); } 12% { transform: scale(1); } 100% { transform: translateY(-46px); opacity: 0; } }
+.battle .float.lbl.tier-crit { color: #ffe27a; font-size: 18px; }
+.battle .float.lbl.tier-super { color: #ffb066; }
+.battle .float.lbl.tier-weak { color: #b8bcc8; font-size: 13px; }
+.battle .float.lbl.tier-ko { color: #ff7a66; font-size: 18px; }
+/* HDP D5: hạ gục — sáng lên, bốc lên nhẹ, tan dần thành bụi sáng. */
+.battle .fighter.enemy.down .sprite-wrap { animation: ko-fade 0.8s ease-out forwards; }
+@keyframes ko-fade { 0% { filter: none; } 25% { filter: brightness(2.2) saturate(0.4); } 100% { filter: brightness(1.4) saturate(0) opacity(0.25); transform: translateY(-6px); } }
+.battle .fighter.enemy.down .sprite-wrap::after { content: ''; position: absolute; inset: 10% 15% 30%; pointer-events: none; background-image: radial-gradient(circle, #fff6cf 0 1.5px, transparent 2.5px); background-size: 14px 11px; animation: ko-motes 0.9s ease-out forwards; }
+@keyframes ko-motes { 0% { opacity: 0.9; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-30px); } }
+/* HDP D6: phép sáng làm cả cảnh lóe theo màu hệ trong chốc lát. */
+.battle.flash .scene::after { animation: spell-flash 0.18s ease-out; }
+@keyframes spell-flash { 0% { background-color: var(--flash, rgba(255, 240, 200, 0.22)); } 100% { background-color: transparent; } }
+.battle.flash-fire { --flash: rgba(255, 140, 60, 0.24); }
+.battle.flash-water { --flash: rgba(90, 170, 255, 0.22); }
+.battle.flash-earth { --flash: rgba(200, 160, 90, 0.2); }
+.battle.flash-wind { --flash: rgba(140, 240, 200, 0.2); }
+.battle.flash-light { --flash: rgba(255, 246, 200, 0.28); }
+.battle.flash-dark { --flash: rgba(150, 90, 220, 0.24); }
+@media (prefers-reduced-motion: reduce) { .battle .fighter.hit .sprite-wrap, .battle.flash .scene::after { animation: none; } }
 .battle .turn { position: absolute; left: 50%; top: calc(8px + var(--safe-t)); transform: translateX(-50%); width: 180px; height: 46px; background-size: 100% 100%; display: grid; place-items: center; color: #fff3cf; text-shadow: 0 1px 2px #000; font-size: 15px; image-rendering: pixelated; }
 .battle .my-plate { position: absolute; top: calc(8px + var(--safe-t)); left: calc(10px + var(--safe-l)); width: 236px; display: flex; gap: 2px; align-items: center; padding: 5px 8px 5px 4px; }
 .battle .my-plate .stack { display: grid; flex: 1; min-width: 0; }

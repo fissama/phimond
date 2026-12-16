@@ -138,3 +138,15 @@ export function fxFor(
       return null;
   }
 }
+
+/** HDP D4: cấp phản hồi của một đòn — thường < khắc hệ < chí mạng < hạ gục; đòn bị kháng nhỏ lại. */
+export type HitTier = 'weak' | 'normal' | 'super' | 'crit' | 'ko';
+export function hitTier(detail: string, amount: number, maxHp: number, ko: boolean): HitTier {
+  const d = detail.toLowerCase();
+  if (ko) return 'ko';
+  if (d.includes('crit')) return 'crit';
+  if (d.includes('super')) return 'super';
+  if (d.includes('weak') || d.includes('resist')) return 'weak';
+  // Đòn thường rất nặng (≥ 35% máu) rung như khắc hệ.
+  return maxHp > 0 && amount / maxHp >= 0.35 ? 'super' : 'normal';
+}

@@ -13,6 +13,7 @@ import { playJingle } from './music.ts';
 import { assetUrl } from '../assetUrl.ts';
 import { settings } from '../state/settings.ts';
 import { measureBattleArt, recordStrikeEvent } from '../render/bench.ts';
+import { hitTier, type HitTier } from './battlePlayback.ts';
 import { FX_MS, clipMs, floatLabel, fxFor, planPlayback } from './battlePlayback.ts';
 
 /** Tên hiển thị của đơn vị; quái cùng tên (encounter 2–3 quái giống nhau) có hậu tố A/B/C theo thứ tự đội hình. */
@@ -53,6 +54,22 @@ const RESULT: Record<string, string> = { win: 'Chiến thắng!', loss: 'Thất 
  * Màn trận đấu: hiển thị theo trạng thái server (client không tính toán kết quả). Sự kiện mỗi lượt được phát lần lượt;
  * khi trận xong, giữ bản kết thúc (presentation.completed_battle) để xem kết quả rồi quay lại world.
  */
+const SHAKE_OF: Record<HitTier, 's' | 'm' | 'l'> = { weak: 's', normal: 's', super: 'm', crit: 'l', ko: 'l' };
+const RANK: Record<'s' | 'm' | 'l', number> = { s: 1, m: 2, l: 3 };
+const HITSTOP_MS: Record<HitTier, number> = { weak: 0, normal: 60, super: 90, crit: 120, ko: 140 };
+const TIER_LABEL: Partial<Record<HitTier, string>> = { crit: 'Chí mạng!', super: 'Khắc hệ', weak: 'Kháng', ko: 'Hạ gục!' };
+
+/** Khựng hình: dừng mọi hoạt ảnh trong cảnh trận trong chốc lát rồi chạy tiếp (tắt khi giảm chuyển động). */
+function hitStop(root: HTMLElement | null, ms: number): void {
+  if (!root || ms <= 0 || typeof root.getAnimations !== 'function') return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const anims = root.getAnimations({ subtree: true }).filter((a) => a.playState === 'running');
+  for (const a of anims) a.pause();
+  window.setTimeout(() => {
+    for (const a of anims) if (a.playState === 'paused') a.play();
+  }, ms);
+}
+
 export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
   const [finished, setFinished] = useState<{ battle: BattleT; lines: string[] } | null>(null);
   const [lines, setLines] = useState<string[]>([]);
@@ -62,7 +79,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
   const actN = useRef(0);
   // Chữ nổi không phải số máu: Hụt, trạng thái, buff, khiên, Phòng thủ, MP (P02-S02).
   const [labels, setLabels] = useState<{ id: number; unit: string; text: string; tone: string }[]>([]);
-  const [floats, setFloats] = useState<{ id: number; unit: string; text: string; heal: boolean }[]>([]);
+  const [floats, setFloats] = useState<{ id: number; unit: string; text: string; heal: boolean; tier?: HitTier }[]>([]);
   const [menu, setMenu] = useState<'skill' | 'item' | 'seal' | null>(null);
   // Chế độ chọn mục tiêu (khi còn ≥2 quái sống): hành động chờ xác nhận bằng cách chạm vào quái.
   const [pending, setPending] = useState<{ choice: Choice; extra: { skill_id?: string; item_id?: string } } | null>(null);
@@ -95,7 +112,10 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
   const chRef = useRef(ch);
   chRef.current = ch;
   const [more, setMore] = useState(false);
-  const [shake, setShake] = useState(false);
+  // HDP D2–D4: độ rung theo độ nặng đòn (nhẹ/vừa/mạnh), không cộng dồn — đòn mạnh hơn thắng.
+  const [shake, setShake] = useState<'' | 's' | 'm' | 'l'>('');
+  const shakeT = useRef(0);
+  const [flash, setFlash] = useState('');
   const close = () => {
     window.clearTimeout(closeTimer.current);
     setFinished(null);
@@ -195,13 +215,32 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
             }
             if ((e.type === 'damage' || e.type === 'heal') && e.target_id) {
               setHit(e.type === 'damage' ? e.target_id : null);
+              let tier: HitTier | undefined;
               if (e.type === 'damage') {
-                setShake(true);
-                setTimeout(() => setShake(false), 220);
+                const tgt = battle.units.find((u) => u.id === e.target_id);
+                // Hạ gục chỉ tính ở đòn cuối cùng vào mục tiêu đó trong gói và mục tiêu thật sự gục sau gói.
+                const lastHit = evs.findLastIndex((x) => x.type === 'damage' && x.target_id === e.target_id) === i;
+                tier = hitTier(e.detail ?? '', e.amount ?? 0, tgt?.max_hp ?? 0, lastHit && (tgt?.hp ?? 1) <= 0);
+                const lvl = SHAKE_OF[tier];
+                // Đòn nặng hơn mới thay rung đang chạy (không cộng dồn).
+                setShake((cur) => (RANK[lvl] >= RANK[cur || 's'] || !cur ? lvl : cur));
+                window.clearTimeout(shakeT.current);
+                shakeT.current = window.setTimeout(() => setShake(''), lvl === 'l' ? 320 : 220);
+                hitStop(rootRef.current, HITSTOP_MS[tier] / (batchFast ? 2 : 1));
+                const tag = TIER_LABEL[tier];
+                if (tag) {
+                  const lid = Math.random();
+                  setLabels((f) => [...f, { id: lid, unit: e.target_id!, text: tag, tone: `tier-${tier}` }]);
+                  setTimeout(() => setLabels((f) => f.filter((x) => x.id !== lid)), 1000);
+                }
+                if (lastKind.current === 'magic') {
+                  setFlash(lastElement.current || 'neutral');
+                  setTimeout(() => setFlash(''), 180);
+                }
               }
               const id = Math.random();
-              setFloats((f) => [...f, { id, unit: e.target_id!, text: `${e.type === 'heal' ? '+' : '-'}${e.amount ?? 0}`, heal: e.type === 'heal' }]);
-              setTimeout(() => setFloats((f) => f.filter((x) => x.id !== id)), 900);
+              setFloats((f) => [...f, { id, unit: e.target_id!, text: `${e.type === 'heal' ? '+' : '-'}${e.amount ?? 0}`, heal: e.type === 'heal', tier }]);
+              setTimeout(() => setFloats((f) => f.filter((x) => x.id !== id)), 1000);
             }
           }, plan.at[i]),
         );
@@ -486,7 +525,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
           {floats
             .filter((f) => f.unit === u.id)
             .map((f) => (
-              <span key={f.id} class={`float dmg ${f.heal ? 'heal' : 'hurt'}`} style={{ bottom: foot + bodyH * 0.8 }}>
+              <span key={f.id} class={`float dmg ${f.heal ? 'heal' : 'hurt'} ${f.tier ? `tier-${f.tier}` : ''}`} style={{ bottom: foot + bodyH * 0.8 }}>
                 {damageGlyphs(f.text).map((src, j) => (
                   <img key={j} src={src} alt={j === 0 ? f.text : ''} />
                 ))}
@@ -537,7 +576,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
     return () => window.removeEventListener('keydown', key, true);
   }, [menu, pending]);
   return (
-    <div ref={rootRef} class={`battle ${shake ? 'shake' : ''} ${settings.value.dpad ? '' : 'kb'}`} data-testid="battle">
+    <div ref={rootRef} class={`battle ${shake ? `shake shake-${shake}` : ''} ${flash ? `flash flash-${flash}` : ''} ${settings.value.dpad ? '' : 'kb'}`} data-testid="battle">
       <div class="scene">
         <img class="bg" src={assetUrl(`battle/battle-bg-${bgKey}.png`)} alt="" onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} />
         <div class="vignette" />
