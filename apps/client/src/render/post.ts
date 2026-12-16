@@ -182,7 +182,7 @@ export class Post {
 
   setQuality(q: Quality): void {
     this.quality = q;
-    this.bloom.enabled = q !== 'low';
+    this.bloom.enabled = q === 'high';
     this.grade.uniforms.blur!.value = q === 'high' ? 1 : 0.85;
   }
 

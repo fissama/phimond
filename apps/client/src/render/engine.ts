@@ -363,14 +363,14 @@ export class Engine {
   start(): void {
     const tick = (t: number) => {
       this.raf = requestAnimationFrame(tick);
-      if (this.suspended) {
+      if (this.suspended || document.hidden) {
         this.last = 0; // tiếp tục vẽ lại không bị bước thời gian dài
         return;
       }
       const minDt = 1000 / this.cap - 1.5;
       if (this.last && t - this.last < minDt) return;
       const dt = this.last ? Math.min(0.1, (t - this.last) / 1000) : 1 / 60;
-      this.frameTimes.push(t - this.last);
+      if (this.last) this.frameTimes.push(t - this.last);
       if (this.frameTimes.length > 240) this.frameTimes.shift();
       this.last = t;
       this.frame(dt);
@@ -419,8 +419,8 @@ export class Engine {
       c.sprite.update(dt, false);
     }
     this.steps?.update(dt);
-    this.world?.update(dt, this.playerRoot.position, this.camera);
     this.updateCamera(1 - Math.exp(-dt * 9));
+    this.world?.update(dt, this.playerRoot.position, this.camera);
     this.updateLight(dt);
     if (this.post) {
       this.post.hasFg = !!this.world?.hasFg;

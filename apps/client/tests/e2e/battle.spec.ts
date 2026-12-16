@@ -9,11 +9,11 @@ const battle = (p: Page) =>
   p.evaluate(() => (window as unknown as { __phimond: { session: { character: { value: { battle?: unknown } } } } }).__phimond.session.character.value.battle as BattleView);
 const act = (p: Page, a: unknown) => p.evaluate((a) => (window as unknown as { __phimond: { world: { act(a: unknown): void } } }).__phimond.world.act(a), a);
 
-async function enterBattle(p: Page): Promise<void> {
+async function enterBattle(p: Page, bench = false): Promise<void> {
   await p.addInitScript(() => {
     if (!localStorage.getItem('phimond.settings.v1')) localStorage.setItem('phimond.settings.v1', JSON.stringify({ quality: 'low', fps: 60, dpad: true, hud: 'full', time: 'day' }));
   });
-  await p.goto('/');
+  await p.goto(bench ? '/?debug&bench=1' : '/');
   await p.getByTestId('username').fill(`b${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`);
   await p.getByTestId('password').fill('matkhau-e2e-12345');
   await p.getByTestId('register').click();
@@ -37,6 +37,37 @@ async function enterBattle(p: Page): Promise<void> {
   await act(p, { kind: 'spawn', id: spawn });
   await expect(p.getByTestId('battle')).toBeVisible({ timeout: 20_000 });
 }
+
+test('đo tải ảnh và khung hình pet ở trận đầu', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.setViewportSize({ width: 844, height: 390 });
+  await enterBattle(page, true);
+  await expect.poll(() => page.evaluate(() => {
+    const stats = (window as unknown as { __phimondBench(): { firstWorldReadyMs: number; lastBattleArtMs: number | null } }).__phimondBench();
+    return stats.firstWorldReadyMs > 0 && stats.lastBattleArtMs !== null;
+  })).toBe(true);
+  const sprite = page.locator('.fighter.idle .sprite').first();
+  const frames = await sprite.evaluate((el) => {
+    const effect = el.getAnimations()[0]?.effect as KeyframeEffect | undefined;
+    return effect?.getKeyframes().map((frame) => frame.backgroundPositionX);
+  });
+  expect(frames).toHaveLength(5);
+  expect(frames?.[4]).toBe(frames?.[3]); // giữ đúng cột cuối trên sprite sheet
+  const commands = await page.locator('.battle .cmds').boundingBox();
+  expect(commands).toBeTruthy();
+  for (const bars of await page.getByTestId('battle-enemy').all()) {
+    const rect = (await bars.boundingBox())!;
+    expect(rect.y + rect.height <= commands!.y || rect.x + rect.width <= commands!.x).toBe(true);
+  }
+  await page.getByTestId('battle-speed').click();
+  await page.getByTestId('act-attack').click();
+  await page.getByTestId('foe-target').first().click();
+  await expect.poll(() => page.evaluate(() =>
+    (window as unknown as { __phimondBench(): { firstStrikeMs: number | null } }).__phimondBench().firstStrikeMs
+  )).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+});
 
 test('Phòng thủ: một chạm, không chọn mục tiêu, hồi MP, sang lượt 2', async ({ page }) => {
   await enterBattle(page);

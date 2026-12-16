@@ -144,9 +144,10 @@ class TextureCache {
     }
     const e: Entry = { tex: Promise.resolve(null as unknown as THREE.Texture), bytes: 0, used: ++this.tick, pinned: true };
     // CDN → cùng origin → tên gốc (bản mới vừa rollout), thay vì để trống texture.
-    const load = assetCandidates(url).reduce<Promise<THREE.Texture>>(
-      (p, u, i) => (i === 0 ? this.loader.loadAsync(u) : p.catch(() => this.loader.loadAsync(u))),
-      Promise.reject(new Error('no source')),
+    const [first, ...fallbacks] = assetCandidates(url);
+    const load = fallbacks.reduce(
+      (request, fallback) => request.catch(() => this.loader.loadAsync(fallback)),
+      this.loader.loadAsync(first!),
     );
     e.tex = load.then((t) => {
       t.colorSpace = THREE.SRGBColorSpace;
