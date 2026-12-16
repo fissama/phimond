@@ -88,7 +88,9 @@ export function octopathCss(): string[] {
     `.hud-minimap{${oc('oc-minimap-frame', 10, 10, 10, 10, false)}border-radius:0;box-shadow:none;background:rgba(14,18,20,.82);}`,
     `.hud-minimap canvas{border-radius:0}`,
     // F4: theo dõi nhiệm vụ — mảnh giấy da sẫm mép rách, ghim đỏ; chữ sáng.
-    `.hud .hud-goal,.hud .hud-status .hud-goal{${imp(`${ocb('quest-tracker', 12, 10)}border-radius:0;box-shadow:none;padding:0 8px 0 0;color:#e8dfc6;text-shadow:0 1px 1px #000;`)}}`,
+    // Khung vẽ bằng lớp ::before (không đặt border-image lên chính khối chữ: chữ co giãn/cắt 2 dòng tự do bên trong).
+    `.hud .hud-goal,.hud .hud-status .hud-goal{${imp('position:relative;isolation:isolate;border:0;border-image:none;background:none;border-radius:0;box-shadow:none;padding:9px 14px 9px 12px;color:#e8dfc6;text-shadow:0 1px 1px #000;')}}`,
+    `.hud .hud-goal::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;${ocb('quest-tracker', 12, 10)}}`,
     `.hud .hud-goal b{color:${GOLD}!important}.hud .hud-goal span{color:#e8dfc6!important}`,
 
     // ---------- F3: bảng tên NPC — biểu tượng vai trò + dấu !/? kiểu Octopath ----------
@@ -117,7 +119,8 @@ export function octopathCss(): string[] {
     // ---------- G2: thẻ tên khu vực khi vào map ----------
     `.area-card{position:absolute;left:50%;top:22%;transform:translateX(-50%);width:min(640px,88vw);aspect-ratio:320/56;${img('area-title')}display:grid;place-items:center;pointer-events:none;z-index:30;animation:areacard 3.2s ease-out forwards;}`,
     `.area-card b{font-size:clamp(18px,3.4vw,28px);letter-spacing:.14em;color:#f6e7bd;text-shadow:0 2px 3px #000,0 0 8px rgba(0,0,0,.6);font-weight:700;}`,
-    `.area-card i{position:absolute;left:50%;top:100%;transform:translateX(-50%);width:62%;aspect-ratio:200/20;${img('area-title-sub')}display:grid;place-items:center;font-style:normal;font-size:12px;letter-spacing:.2em;color:#e6dcc0;text-shadow:0 1px 2px #000;}`,
+    `.area-card i{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:2px;font-style:normal;font-size:13px;font-weight:600;letter-spacing:.22em;color:#f0d99a;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.8);}`,
+    `.area-card i::after{content:'';display:block;margin:3px auto 0;width:min(260px,52vw);aspect-ratio:200/20;${img('area-title-sub')}}`,
     `@keyframes areacard{0%{opacity:0;transform:translateX(-50%) translateY(6px)}12%{opacity:1;transform:translateX(-50%)}78%{opacity:1}100%{opacity:0}}`,
     `.game:has(.area-card) .world-labels{opacity:0;transition:opacity .3s}`,
     `@media (prefers-reduced-motion: reduce){.area-card{animation:areacard-r 3.2s linear forwards}@keyframes areacard-r{0%,85%{opacity:1}100%{opacity:0}}}`,
