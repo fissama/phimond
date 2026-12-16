@@ -270,3 +270,29 @@ B1 dựng thử khối ở Bìa Rừng và Quảng Trường. Món lỗi trả v
    B1 thêm `review/tile-3x2-<id>.png` cho mọi texture; B2 thêm `review/frames-stretched.png` (mỗi khung 9-slice giãn
    ra 3 cỡ khác nhau). Codex **tự mở các ảnh này xem** và sửa trước khi báo xong; báo cáo liệt kê id nào còn yếu.
 5. Chuyển toàn bộ kết quả vòng 1 của mỗi lô vào thư mục con `round1/` (không xoá, để so), rồi vẽ lại toàn bộ 68 asset; script tự kiểm bỏ qua `round1/`.
+
+---
+
+## Vòng 3 — Claude nghiệm thu vòng 2 (2026-12-16)
+
+**Duyệt 58/68** (`approved: true` trong manifest): toàn bộ B1 (16) và 42 asset UI.
+B1 hết viền, lặp liền mạch thật; `earth-bank-face` và `cliff-forest-face-tall` lộ chu kỳ khi vách dài — engine sẽ xen kẽ
+lật ngang/biến thể, không cần vẽ lại.
+
+**Trả lại 10 asset UI** (`status: "rejected"`, lý do ghi ở trường `review` trong `hdp-ui-oc/manifest.json`):
+
+| id | Sửa |
+|---|---|
+| `oc-close`, `oc-close-hover` | Dấu X nét **1 px logic**, màu ngà #E8DDBF (hover: vàng #F0D48A), không viền tối, không khối dày. Vẽ bằng `draw_ui.py` |
+| `oc-dialog-frame` | **Bỏ khe tên** ở cạnh trên: cạnh trên liền như ba cạnh còn lại (khung tên do engine đặt đè). Giữ nguyên phần còn lại |
+| `quest-tracker` | Giấy dó tối #3A2E22 alpha 204, **mép trên/dưới rách răng cưa bằng pixel** (lệch 1–2 px không đều), góc phải trên có dấu sáp son tròn 8×8 logic có viền tối và điểm sáng; slice giữ 12,10,12,10 |
+| `npc-role-main` | **Vẽ tay ma trận pixel 12×12** (không sinh ảnh): cuộn giấy nằm chéo màu giấy dó, dải buộc giữa vàng có ấn tròn; ≤ 5 màu, viền tối theo sắc |
+| `npc-role-side` | Như trên, dải buộc xanh ngọc #2F5A4E, không có ấn |
+| `npc-role-shop` | Ma trận 12×12: túi vải nâu buộc cổ, 2 đồng xu vàng trước túi; ≤ 5 màu |
+| `mm-portal` | Ma trận 8×8: vòng xoáy 1 vòng rưỡi xanh ngọc sáng trên tâm tối |
+| `mm-npc-shop` | Ma trận 8×8: túi tiền đơn giản (thân tròn + cổ buộc) vàng đồng |
+| `mm-npc-quest` | Ma trận 8×8: chấm tròn vàng, giữa có dấu "!" màu tối |
+
+Cách làm: cả 10 món vẽ bằng script (thêm vào `tools/draw_ui.py` hoặc `tools/pixel_icons.py` dạng ma trận ký tự),
+không sinh ảnh. Kiểm: mỗi icon thu về cỡ logic phải nhận ra ngay ở 1×; xuất `review/round3.png` (cỡ 1×, 3× và 6×, trên nền tối
+và nền be). Chạy lại tự kiểm mở rộng tới "LỖI 0". Chỉ sửa 10 món này; không đụng 58 món đã duyệt. Không commit/push.
