@@ -1,7 +1,7 @@
 # HDP — Đặt vẽ art nhóm B cho Codex (2026-12-16)
 
 Kế hoạch gốc: [HDP-plan-20261215.md](HDP-plan-20261215.md) (nhánh `hdp/render`) · style bible: `.ai/design/hd2d-art-master-plan.md`.
-Claude không vẽ asset cuối (luật dự án). Codex vẽ trọn **6 lô B1–B6** theo file này; Claude nghiệm thu, cắt, cài.
+Claude không vẽ asset cuối (luật dự án). Codex vẽ trọn **6 lô B1–B6 (68 asset: B1 16, B2–B6 52)** theo file này; Claude nghiệm thu, cắt, cài.
 
 ## 0. Luật chung cho mọi lô (bắt buộc)
 
@@ -228,3 +228,45 @@ Hiện giữa màn 1,5–2 s khi vào map rồi thu về banner trên. Chữ tê
 
 Chạy script ở §0.8, kiểm cỡ/slice/manifest, ghép thử vào HUD, hộp thoại, trận và cảnh ở 1280×720 và 844×390 trên cả nền sáng/tối;
 B1 dựng thử khối ở Bìa Rừng và Quảng Trường. Món lỗi trả về bằng prompt riêng cho đúng món đó.
+
+---
+
+## Vòng 2 — Claude nghiệm thu vòng 1 (2026-12-16): TRẢ LẠI CẢ HAI LÔ
+
+Đính chính đặc tả: tổng là **68 asset** (B1 16 + B2–B6 52), không phải 52. Codex báo đúng.
+
+### Kết quả vòng 1
+
+| Lô | Kết luận | Lỗi chính (xem `Claude outputs/hdp/review/*-contact.png`) |
+|---|---|---|
+| B1 `hdp-diorama` (16) | **Trả lại toàn bộ** (giữ làm hướng màu/hoạ tiết) | (1) Mọi texture có **viền tối 2–4 px nướng quanh mép** → ghép lặp thấy rõ đường kẻ (`seam-check.png`). (2) `city-roof-ridge`, `city-wall-cap` là **nhiễu ô cờ trắng**, không có hoạ tiết. (3) Lặp liền mạch chỉ được ép bằng chép mép, không thật. Hoạ tiết vách rừng, ngói đỏ/đá, tường đá, tường trát, bậc đá **đúng hướng**, vẽ lại giữ nội dung đó. |
+| B2–B6 `hdp-ui-oc` (52) | **Trả lại toàn bộ** | (1) Vẽ **một atlas ~40 hoạ tiết** rồi cắt theo lưới cho 52 id → phần lớn ảnh cắt là **mảnh vụn/rỗng/cắt cụt** (vd `oc-btn-back` chứa nửa minimap + mũi tên, `oc-dialog-portrait` chứa nút quay lại, `mark-quest-*` là sọc đen). (2) Khung **dày, hoa văn to, lòng nâu có vân** — đúng kiểu cũ, **không phải** Octopath (viền mảnh 1 px, lòng tối phẳng alpha 204). (3) Atlas gốc vẽ mịn/khử răng cưa rồi mới ép về khối 3×3. Một số hoạ tiết **dùng được làm hướng**: icon vai trò (cuộn giấy vàng/xanh, túi tiền, giọt máu lá, dấu chân), dấu "?"/"!", vòng xoáy cổng, D-pad chữ thập, nút quay lại viền son. |
+
+### Cách làm bắt buộc ở vòng 2 (thay cho cách vòng 1)
+
+1. **Mỗi asset một lần vẽ, một file.** Cấm vẽ một atlas rồi cắt lưới cho nhiều id. Cấm dùng lại cùng hoạ tiết cho id khác
+   (trừ cặp khung 1/khung 2 ghi rõ là biến thể của nhau).
+2. **Phân loại cách làm:**
+   - **Vẽ bằng code (PIL, từng pixel, không sinh ảnh):** mọi khung/đường kẻ/hình học đơn giản của B2–B6 — `oc-frame`,
+     `oc-frame-focus`, `oc-frame-thin`, `oc-divider-h/v`, `oc-row-select`, `oc-tab`, `oc-tab-active`, `oc-close*`,
+     `oc-check-*`, `oc-scroll-thumb`, `oc-cursor-1/2`, `oc-btn-*`, `oc-dpad`, `oc-dpad-arrow*`, `oc-chat-frame`,
+     `oc-dialog-frame`, `oc-dialog-name`, `oc-dialog-next-*`, `oc-dialog-portrait`, `oc-dialog-choice*`, `npc-plate`,
+     `oc-minimap-frame`, `mm-player`, `quest-arrow`, `area-title-sub`. Viết script `art/src/hd2d/hdp-ui-oc/tools/draw_ui.py`
+     vẽ ở cỡ **logic** (1 px = 1 px nghệ thuật) rồi phóng ×3 nearest. Viền 1 px ngà #E8DDBF, lòng #0B0D14 alpha 204,
+     góc hoa văn nhỏ vẽ tay bằng ma trận pixel trong script. Script nằm trong repo để sửa lại được.
+   - **Sinh ảnh rồi pixel hoá:** icon có hình vật thể — `npc-role-*`, `mark-quest-*`, `mm-portal`, `mm-npc-*`,
+     `oc-corner`, `area-title`, `quest-tracker`. Sinh từng cái ở nền phẳng một màu, cắt sát, thu về đúng cỡ logic bằng
+     nearest + lượng tử hoá ≤ 16 màu theo bảng màu chung, xoá nền thành alpha 0, viền tối theo sắc vật; rồi ×3 nearest.
+   - **B1 (môi trường):** sinh **từng texture một**, **không có viền/khung quanh mép**. Làm liền mạch thật: dịch ảnh
+     ½ chiều ngang (offset wrap), vẽ lại vùng nối ở giữa, dịch trả lại; với `*-top`, `city-roof-tiles*` làm cả hai chiều.
+     `city-roof-ridge`, `city-wall-cap`, `cliff-forest-ledge`: vẽ hoạ tiết thật (ngói nóc / gờ đá / mép cỏ), phần dưới mép trong suốt.
+3. **Tự kiểm mở rộng** (thêm vào script §0.8, phải in "LỖI 0"):
+   - không có hai asset trùng nhau (so hash ảnh, và so hash ảnh thu nhỏ 16×16);
+   - icon (cỡ ≤ 64 logic): vùng có alpha > 0 phủ ≥ 35% khung và không chạm mép trong 1 px đầu (không bị cắt cụt);
+   - khung 9-slice: viền chạm đủ cả bốn mép, lòng đúng alpha 204;
+   - B1: chênh lệch trung bình giữa cột trái và cột phải (và hàng trên/dưới với `*-top`) ≤ chênh lệch trung bình
+     giữa hai cột liền kề ở giữa ảnh × 1.5; không có khung viền tối (4 px sát mép không tối hơn phần giữa > 15%).
+4. **Nộp kèm ảnh duyệt** (bắt buộc): `review/contact.png` mỗi lô — mỗi asset trên nền xanh lá và nền be, ghi id + cỡ;
+   B1 thêm `review/tile-3x2-<id>.png` cho mọi texture; B2 thêm `review/frames-stretched.png` (mỗi khung 9-slice giãn
+   ra 3 cỡ khác nhau). Codex **tự mở các ảnh này xem** và sửa trước khi báo xong; báo cáo liệt kê id nào còn yếu.
+5. Chuyển toàn bộ kết quả vòng 1 của mỗi lô vào thư mục con `round1/` (không xoá, để so), rồi vẽ lại toàn bộ 68 asset; script tự kiểm bỏ qua `round1/`.
