@@ -30,6 +30,47 @@ export function sunFor(hour: number, night: number): Sun {
   return { dx: dx / n, dz: dz / n, stretch, alpha: 0.6 * (1 - 0.8 * night) };
 }
 
+/** Chiếu mặt phẳng sprite từ điểm chân xuống nền, dùng chung UV của khung đang phát. */
+export class SpriteShadow extends THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial> {
+  constructor(source: THREE.Mesh) {
+    const material = new THREE.MeshBasicMaterial({
+      map: (source.material as THREE.MeshBasicMaterial).map,
+      color: 0x292443, transparent: true, depthWrite: false, fog: false,
+    });
+    // Chỉ dùng alpha của atlas. Màu bóng không phụ thuộc màu áo hay màu lông.
+    material.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.a *= texture2D(map, vMapUv).a;');
+    };
+    super(source.geometry, material);
+    this.matrixAutoUpdate = false;
+    // X giữ chiều rộng. Y của sprite trở thành độ dài bóng trên mặt XZ.
+    this.matrix.set(
+      1, 0, 0, 0,
+      0, 0, 1, 0.018,
+      0, 0, 0, 0,
+      0, 0, 0, 1,
+    );
+    this.renderOrder = 1;
+    this.raycast = () => {};
+    this.setSun(sunFor(12, 0));
+  }
+
+  setSun(sun: Sun): void {
+    const length = 0.68 * sun.stretch;
+    this.matrix.elements[4] = sun.dx * length;
+    this.matrix.elements[6] = sun.dz * length;
+    this.matrixWorldNeedsUpdate = true;
+    this.material.opacity = sun.alpha * 0.78;
+  }
+
+  sync(source: THREE.Mesh, bob = 0): void {
+    this.material.map = (source.material as THREE.MeshBasicMaterial).map;
+    this.matrix.elements[0] = source.scale.x;
+    this.matrix.elements[13] = 0.018 - bob;
+    this.matrixWorldNeedsUpdate = true;
+  }
+}
+
 /** Tạo bóng rộng ~w ô. Thiếu asset → null (nơi gọi dùng bóng tròn mờ cũ). */
 export async function paintedShadow(kind: ShadowKind, w: number): Promise<THREE.Group | null> {
   const id = FILE[kind];
@@ -69,6 +110,7 @@ function applyOne(g: THREE.Object3D, s: Sun): void {
 export function applySun(root: THREE.Object3D, hour: number, night: number): void {
   const s = sunFor(hour, night);
   root.traverse((o) => {
-    if (o.userData.shadow) applyOne(o, s);
+    if (o instanceof SpriteShadow) o.setSun(s);
+    else if (o.userData.shadow) applyOne(o, s);
   });
 }

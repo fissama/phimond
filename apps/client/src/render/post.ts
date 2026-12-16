@@ -11,8 +11,8 @@ import type { Quality } from '../state/settings.ts';
 
 /**
  * Hậu kỳ kiểu HD-2D (Octopath): làm mờ dải trên/dưới (tilt-shift) để cảnh như mô hình thu nhỏ, bloom ở vùng sáng
- * (đèn, nắng), chỉnh màu theo giờ trong ngày và tối góc. Cao: đủ bộ; Trung bình: tilt-shift + chỉnh màu + tối góc
- * (không bloom); Thấp: không dùng (render thẳng).
+ * (đèn, nắng), chỉnh màu theo giờ trong ngày và tối góc. Trung bình dùng bloom thu nhỏ, Cao tăng độ nét quầng sáng.
+ * Thấp vẽ thẳng ra màn hình.
  */
 const GRADE = {
   uniforms: {
@@ -182,7 +182,7 @@ export class Post {
 
   setQuality(q: Quality): void {
     this.quality = q;
-    this.bloom.enabled = q === 'high';
+    this.bloom.enabled = q !== 'low';
     this.grade.uniforms.blur!.value = q === 'high' ? 1 : 0.85;
   }
 
@@ -217,7 +217,7 @@ export class Post {
   }
 
   dispose(): void {
-    this.fg.dispose();
+    for (const pass of this.composer.passes) pass.dispose();
     this.composer.dispose();
   }
 }

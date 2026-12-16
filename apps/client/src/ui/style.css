@@ -1497,3 +1497,11 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
   .altar-cand { width: 48px; height: 48px; }
   .altar-go { grid-template-columns: 1fr; }
 }
+
+/* Điện thoại ngang: giữ khoảng trống dưới thẻ pet để thấy nhân vật ở mép rừng. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .hud-status.uk { top: calc(3px + var(--safe-t)); gap: 0; transform: scale(.8); transform-origin: top left; }
+  .hud-status.uk .uf.me, .hud-status.uk .uf.pet.main { width: 210px; }
+  .hud-status.uk .uf.pet.main .uf-ring { zoom: .72; }
+  .hud-status.uk .uf-col { gap: 1px; }
+}
