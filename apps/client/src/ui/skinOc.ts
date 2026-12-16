@@ -109,7 +109,7 @@ export function octopathCss(): string[] {
     `@media (prefers-reduced-motion: reduce){.label-npc .lq,.qrow.on::before{animation:none!important}}`,
 
     // ---------- G1: hộp thoại NPC ở đáy — khung ấm có hoa văn góc, bảng tên lệch trái, ▼ nhấp nháy ----------
-    `.dialog.bottom{${oc('oc-dialog-frame', 16)}color:${INK};}`,
+    `.dialog.bottom{${oc('oc-dialog-frame', 16)}background:rgba(10,12,13,.72);background-clip:padding-box;color:${INK};}`,
     `.nb-name{${oc('oc-dialog-name', 10, 6)}color:${GOLD};}`,
     `.nb-sock{${img('oc-dialog-portrait')}}`,
     `.nb-choice{${oc('oc-dialog-choice', 10, 4)}color:${INK};}.nb-choice:hover,.nb-choice:focus-visible{${oc('oc-dialog-choice-hover', 10, 4)}color:${DARK};}`,
@@ -119,7 +119,7 @@ export function octopathCss(): string[] {
     // ---------- G2: thẻ tên khu vực khi vào map ----------
     `.area-card{position:absolute;left:50%;top:22%;transform:translateX(-50%);width:min(640px,88vw);aspect-ratio:320/56;${img('area-title')}display:grid;place-items:center;pointer-events:none;z-index:30;animation:areacard 3.2s ease-out forwards;}`,
     `.area-card b{font-size:clamp(18px,3.4vw,28px);letter-spacing:.14em;color:#f6e7bd;text-shadow:0 2px 3px #000,0 0 8px rgba(0,0,0,.6);font-weight:700;}`,
-    `.area-card i{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:2px;font-style:normal;font-size:13px;font-weight:600;letter-spacing:.22em;color:#f0d99a;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.8);}`,
+    `.area-card i{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:2px;font-style:normal;font-size:clamp(14px,1.6vw,17px);font-weight:700;letter-spacing:.22em;color:#ffe9b0;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.8);}`,
     `.area-card i::after{content:'';display:block;margin:3px auto 0;width:min(260px,52vw);aspect-ratio:200/20;${img('area-title-sub')}}`,
     `@keyframes areacard{0%{opacity:0;transform:translateX(-50%) translateY(6px)}12%{opacity:1;transform:translateX(-50%)}78%{opacity:1}100%{opacity:0}}`,
     `.game:has(.area-card) .world-labels{opacity:0;transition:opacity .3s}`,

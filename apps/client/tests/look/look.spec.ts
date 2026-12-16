@@ -87,7 +87,7 @@ for (const quality of QUALITIES) {
     // LOOK_UI=1: chụp thẻ tên khu vực ngay khi vào map (HDP G2).
     if (process.env.LOOK_UI) {
       const ok = await page.getByTestId('area-card').waitFor({ timeout: 20_000 }).then(() => true, () => false);
-      logs.unshift(`area-card: ${ok} ${await page.evaluate(() => { const e = document.querySelector('.area-card'); if (!e) return 'none'; const c = getComputedStyle(e); const out: string[] = []; let el: Element | null = document.elementFromPoint(640, e.getBoundingClientRect().top + 30); while (el) { out.push(`${el.tagName}.${(el as HTMLElement).className}`); el = el.parentElement; } return `${out.join('<')} :: ${e.parentElement?.className} :: ${c.opacity} ${c.zIndex} ${c.animationName} ${c.backgroundImage.slice(0, 60)} ${e.getBoundingClientRect().top}`; })}`);
+      logs.unshift(`area-card: ${ok}`);
       // Giữ khung hình thẻ ở lúc đã hiện rõ (máy chụp SwiftShader chậm hơn thời gian thẻ tồn tại).
       await page.evaluate(() => { document.body.classList.remove('look-nohud'); const c = document.querySelector('.area-card'); c?.getAnimations().forEach((a) => { a.pause(); a.currentTime = 1200; }); });
       await page.screenshot({ path: `${OUT}/${TAG}/${quality}-ui-0-areacard${VP}.png` });

@@ -58,7 +58,7 @@ export function buildDiorama(s: Spec): Diorama {
   // Bờ hạ trước: rừng/phố, không có cổng ở mép dưới.
   const kBot = blockedRows(s.layout, true);
   const botPortal = s.portals.some((r) => r[1] + r[3] >= s.H - Math.max(1, kBot));
-  const frontZ = (forest || city) && !botPortal ? s.H + (city ? 0.3 : 0.55) : null;
+  const frontZ = (forest || city) && !botPortal ? s.H + (city ? 0.3 : 0.95) : null;
 
   const mat = (map: THREE.Texture | null, color: number, alpha = false): THREE.Material => {
     const o = { map, color, transparent: alpha, alphaTest: alpha ? 0.5 : 0, side: THREE.FrontSide } as const;
@@ -132,7 +132,8 @@ export function buildDiorama(s: Spec): Diorama {
     face('cliff-forest-ledge', 4, 0.5, x0, x1, BACK_H - 0.42, 0.5, backZ + 0.015, s.theme === 'deep_forest' ? 0xb4c6ae : 0xffffff, true);
   }
   if (frontZ !== null) {
-    if (forest) face('earth-bank-face', 4, 1, x0, x1, -FRONT_DROP, FRONT_DROP, frontZ, s.theme === 'deep_forest' ? 0xb8c4b2 : 0xf2efe6);
+    // Bờ rừng tối hơn mặt đất (mặt cắt quay về camera, khuất nắng) và lùi sau dải bụi để chỉ lộ mép.
+    if (forest) face('earth-bank-face', 4, 1, x0, x1, -FRONT_DROP, FRONT_DROP, frontZ, s.theme === 'deep_forest' ? 0x6f7a6a : 0x9a8f80);
     else face('city-plinth-face', 4, 1, x0, x1, -FRONT_DROP, FRONT_DROP, frontZ, 0xece6dc);
   }
 

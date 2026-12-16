@@ -456,19 +456,21 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
     }
     // Trên màn ngang thấp, hai quái đứng so le để thanh máu không che nhau.
     if (shortLandscape) {
-      const slots = n === 1 ? [{ x: 24, y: 58 }]
-        : n === 2 ? [{ x: 13, y: 49 }, { x: 34, y: 58 }]
-        : [{ x: 12, y: 44 }, { x: 33, y: 57 }, { x: 12, y: 76 }];
+      const slots = n === 1 ? [{ x: 24, y: 64 }]
+        : n === 2 ? [{ x: 13, y: 54 }, { x: 34, y: 66 }]
+        : [{ x: 11, y: 44 }, { x: 31, y: 60 }, { x: 13, y: 82 }];
       const slot = slots[i] ?? slots[0]!;
       return side === 'enemy' ? slot : { x: 100 - slot.x, y: slot.y };
     }
     // Đội hình chữ V đối xứng hai phe ("> <"): A và C cùng cột phía ngoài, B ở giữa nhô vào trong về phía đối thủ.
     // Phe mình lật gương (x → 100 − x). 1 đơn vị đứng ở tâm, 2 đơn vị là A và C.
-    const V = n === 1 ? [{ x: 26, y: 67 }] : n === 2 ? [{ x: 17, y: 54 }, { x: 17, y: 80 }] : [{ x: 15, y: 51 }, { x: 29, y: 67 }, { x: 15, y: 83 }];
+    // HDP P2: quân to hơn → 2 đơn vị đứng so le chéo (không chồng thanh máu lên đầu nhau).
+    const V = n === 1 ? [{ x: 26, y: 67 }] : n === 2 ? [{ x: 14, y: 52 }, { x: 28, y: 80 }] : [{ x: 14, y: 50 }, { x: 30, y: 66 }, { x: 14, y: 84 }];
     const slot = V[i] ?? { x: 26, y: 67 };
     return side === 'enemy' ? slot : { x: 100 - slot.x, y: slot.y };
   };
-  const sceneH = Math.max(240, viewport.height - (portrait ? 170 : shortLandscape ? 70 : 110));
+  // HDP P2: nhật ký nằm đè lên cảnh (không còn dải riêng ở đáy) nên cảnh cao gần trọn màn.
+  const sceneH = Math.max(240, viewport.height - (portrait ? 110 : shortLandscape ? 30 : 50));
   const fighter = (u: typeof me, side: 'player' | 'enemy', i: number, n: number) => {
     if (!u) return null;
     const row = u.hp <= 0 ? 'down' : acting?.id === u.id ? acting.row : 'idle';
@@ -478,8 +480,9 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
     const cell = petAtlas()?.cell ?? 281;
     // Kích thước theo chiều cao cảnh × độ sâu (gần to, xa nhỏ); đông quân thì nhỏ bớt để không chen nhau.
     const depth = portrait ? Math.min(1.05, 0.85 + (at.y - 44) / 90) : 0.84 + (at.y - 51) / 100;
-    const crowd = portrait ? (n === 1 ? 1 : n === 2 ? 0.86 : 0.76) : n === 1 ? 1 : n === 2 ? 0.8 : 0.7;
-    const size = Math.round(sceneH * (portrait ? 0.36 : 0.44) * depth * crowd);
+    const crowd = portrait ? (n === 1 ? 1 : n === 2 ? 0.86 : 0.76) : shortLandscape ? (n === 1 ? 0.95 : n === 2 ? 0.72 : 0.56) : n === 1 ? 1 : n === 2 ? 0.78 : 0.64;
+    // HDP P2: nhân vật to hơn (Octopath: quân chiếm gần nửa chiều cao cảnh) — trước 0.36/0.44.
+    const size = Math.round(sceneH * (portrait ? 0.4 : shortLandscape ? 0.64 : 0.52) * depth * crowd);
     const k = size / cell;
     const foot = (art?.footPad ?? cell * 0.2) * k; // khoảng trống trong khung dưới chân
     const bodyH = (art?.bodyH ?? cell * 0.6) * k;

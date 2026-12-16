@@ -31,6 +31,8 @@ const shared = {
   uSL_LampColor: { value: Array.from({ length: MAX_LAMPS }, () => new THREE.Color(1, 0.7, 0.4)) },
   uSL_LampCount: { value: 0 },
   uSL_LampLit: { value: 0 },
+  /** HDP P1: cỡ khối pixel của nhân vật/linh thú (1 = như ảnh gốc, 2 = gộp 2×2 texel thành một "pixel" to). */
+  uSL_Px: { value: 2 },
 };
 
 /** Lượng khối/viền riêng của từng loại sprite: nhân vật/linh thú rõ, nhà cửa/cây lớn nhẹ. */
@@ -39,8 +41,10 @@ export interface SpriteLightKind {
   rim: number;
   /** Mức ăn theo vệt nắng/bóng (1 = như nhân vật; vật trang trí nhẹ hơn để cảnh không xỉn). */
   amount: number;
+  /** Có gộp khối pixel (uSL_Px) không: nhân vật/linh thú có, cây/nhà không. */
+  chunky?: boolean;
 }
-export const LIGHT_ACTOR: SpriteLightKind = { side: 1, rim: 1, amount: 1 };
+export const LIGHT_ACTOR: SpriteLightKind = { side: 1, rim: 1, amount: 1, chunky: true };
 export const LIGHT_PROP: SpriteLightKind = { side: 0.35, rim: 0.35, amount: 0.55 };
 
 const PARS = /* glsl */ `
@@ -58,6 +62,7 @@ uniform vec4 uSL_Lamps[${MAX_LAMPS}];
 uniform vec3 uSL_LampColor[${MAX_LAMPS}];
 uniform int uSL_LampCount;
 uniform float uSL_LampLit;
+uniform float uSL_Px;
 uniform vec3 uSL_Kind;
 varying vec3 vSL_Foot;
 varying vec3 vSL_World;
@@ -93,6 +98,26 @@ vec3 spriteLit(vec3 c) {
   return c * light;
 }
 
+// HDP P1 — "pixel to" kiểu Octopath: ảnh nhân vật vẽ chi tiết 192 px nhưng hiện ~1:1 nên trông như tranh thu nhỏ, lấm tấm.
+// Gộp từng khối k×k texel thành một màu (trung bình theo alpha, alpha theo đa số) → nét pixel to, rõ, ít nhiễu,
+// không cần vẽ lại ảnh. Lấy mẫu đúng tâm texel (không lọc tuyến tính) nên không nhoè.
+vec4 spriteChunky(sampler2D tex, vec2 uv, float k) {
+  vec2 size = vec2(textureSize(tex, 0));
+  vec2 base = floor(uv * size / k) * k;
+  vec4 acc = vec4(0.0);
+  float n = 0.0;
+  for (int y = 0; y < 3; y++) {
+    for (int x = 0; x < 3; x++) {
+      if (float(x) >= k || float(y) >= k) continue;
+      vec4 t = texture2D(tex, (base + vec2(float(x), float(y)) + 0.5) / size);
+      acc += vec4(t.rgb * t.a, t.a);
+      n += 1.0;
+    }
+  }
+  float a = acc.a / n;
+  return vec4(acc.a > 0.0 ? acc.rgb / acc.a : vec3(0.0), a);
+}
+
 // Viền sáng mảnh ở mép quay về phía nắng: điểm đang vẽ còn đặc nhưng điểm lệch về phía nắng 2 texel đã trong suốt.
 vec3 spriteRim(vec3 c, sampler2D tex, vec2 uv) {
   if (uSL_On < 0.5 || uSL_Kind.y <= 0.0) return c;
@@ -111,6 +136,14 @@ export function litSprite<M extends THREE.MeshBasicMaterial>(mat: M, kind: Sprit
   const kindU = { value: new THREE.Vector3(kind.side, kind.rim, kind.amount) };
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, shared, { uSL_Kind: kindU });
+    if (kind.chunky)
+      sh.fragmentShader = sh.fragmentShader.replace(
+        '#include <map_fragment>',
+        `#ifdef USE_MAP
+          vec4 sampledDiffuseColor = uSL_Px > 1.5 ? spriteChunky(map, vMapUv, uSL_Px) : texture2D(map, vMapUv);
+          diffuseColor *= sampledDiffuseColor;
+        #endif`,
+      );
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vSL_Foot;\nvarying vec3 vSL_World;')
       .replace(
@@ -130,9 +163,14 @@ export function litSprite<M extends THREE.MeshBasicMaterial>(mat: M, kind: Sprit
       );
   };
   // Ảnh lật (scale.x < 0) vẫn dùng chung chương trình; khoá cache theo loại vá.
-  mat.customProgramCacheKey = () => 'hdp-sprite-light-v1';
+  mat.customProgramCacheKey = () => (kind.chunky ? 'hdp-sprite-light-v2c' : 'hdp-sprite-light-v2');
   mat.userData.spriteLight = kindU;
   return mat;
+}
+
+/** HDP P1: cỡ khối pixel nhân vật (1 = tắt). */
+export function setSpritePixelScale(k: number): void {
+  shared.uSL_Px.value = Math.max(1, Math.min(3, Math.round(k)));
 }
 
 /** Bật/tắt theo mức đồ họa (Thấp = tắt, giữ màu gốc). */

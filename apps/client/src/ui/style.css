@@ -1572,3 +1572,28 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
   .hud-status.uk .uf.pet.main .uf-ring { zoom: .72; }
   .hud-status.uk .uf-col { gap: 1px; }
 }
+
+/* ================= HDP P2 (2026-12-16): trận đấu theo tinh thần Octopath =================
+   So với Octopath: nền ở đó tối, ít bão hoà và mờ sâu để nhân vật nổi; không có dải nhật ký đáy — dòng hành động hiện gọn
+   ở trên; nhân vật to hơn, đứng chắc trên bóng đổ sẫm. Chỉ đổi hiển thị, không đổi luồng trận. */
+.battle { grid-template-rows: 1fr; }
+.battle .bg { filter: saturate(0.82) contrast(1.06) brightness(0.74); }
+.battle .scene::before { -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+  -webkit-mask-image: linear-gradient(#000 0%, rgba(0, 0, 0, 0.9) 18%, transparent 40%, transparent 70%, #000 100%);
+  mask-image: linear-gradient(#000 0%, rgba(0, 0, 0, 0.9) 18%, transparent 40%, transparent 70%, #000 100%); }
+.battle .vignette { background: radial-gradient(ellipse 75% 70% at 50% 55%, transparent 45%, rgba(4, 6, 14, 0.72) 100%) !important; }
+/* Nhật ký: dải mờ hai đầu ở trên giữa (dưới bảng "Lượt"), 2 dòng, không chặn chạm. */
+.battle .log { position: absolute; left: 50%; top: calc(58px + var(--safe-t, 0px)); bottom: auto; transform: translateX(-50%); width: min(560px, 70vw); height: auto; max-height: 44px; z-index: 6;
+  border: 0 !important; border-image: none !important; padding: 3px 40px !important; pointer-events: none; text-align: center; font-size: 13px; line-height: 19px;
+  background: linear-gradient(90deg, transparent, rgba(6, 8, 14, 0.72) 18%, rgba(6, 8, 14, 0.72) 82%, transparent) !important; }
+.battle .log div { opacity: 0.6; }
+.battle .log div:not(:nth-last-child(-n+2)) { display: none; }
+@media (max-height: 460px) { .battle .log { top: calc(44px + var(--safe-t, 0px)); max-height: 22px; font-size: 12px; line-height: 18px; } .battle .log div:not(:last-child) { display: none; } }
+/* Bóng chân sẫm, gọn hơn (bám đất); tên dưới thanh nhỏ và nhạt hơn để nhân vật là trọng tâm. */
+.battle .fighter .shadow { background: radial-gradient(ellipse, rgba(6, 4, 16, 0.85) 0%, rgba(6, 4, 16, 0.55) 42%, transparent 70%); }
+.battle .unit-bars .nm { font-size: 11px; font-weight: 600; opacity: 0.9; }
+.battle .fighter .sprite { filter: drop-shadow(-2px -2px 0 rgba(255, 226, 160, 0.42)) drop-shadow(0 4px 3px rgba(4, 3, 14, 0.55)); }
+.battle .fighter.enemy .sprite { filter: drop-shadow(2px -2px 0 rgba(255, 226, 160, 0.42)) drop-shadow(0 4px 3px rgba(4, 3, 14, 0.55)); }
+/* Thanh lệnh: dải tối mảnh viền vàng nhạt (bớt khối "viên thuốc" sáng). */
+.battle .cmds { background: linear-gradient(rgba(8, 10, 16, 0.55), rgba(6, 8, 12, 0.82)); border: 1px solid rgba(214, 190, 130, 0.45); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); }
+@media (max-height: 460px) { .battle .unit-bars .nm { font-size: 10px; } .battle .unit-bars .nm em, .battle .unit-bars .nm i { display: none; } }
