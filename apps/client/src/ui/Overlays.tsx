@@ -25,8 +25,12 @@ type Rules = { heal_cost?: number; learn_cost?: number; appraisal_cost?: number 
 export function Overlays({ world, ch }: { world: GameWorld; ch: Character }) {
   const o = overlay.value;
   const npcTab = useSignal<string | null>(null);
+  // HDP E2: mở bảng một tiếng, đóng bảng một tiếng khác (trước đây đóng im lặng).
+  const was = useRef(o.kind);
   useEffect(() => {
     if (o.kind !== 'none') sfx('open');
+    else if (was.current !== 'none') sfx('close');
+    was.current = o.kind;
   }, [o.kind]);
   if (o.kind === 'none') return null;
   // P03 UXR-0: mỗi loại bảng dùng đúng khung đã duyệt (túi da, quầy gỗ, bảng pet, sổ nhiệm vụ…); thay quyết định

@@ -8,7 +8,7 @@ import { spawnLabel } from './xp.ts';
 import { atlasPageUrls, prefetch, hd2dUrl } from '../render/assets.ts';
 import { settings } from '../state/settings.ts';
 import { battleResultOpen, closeOverlay, fatal, loading, mailUnclaimed, overlay, pushLog, toast } from '../state/ui.ts';
-import { sfx } from '../ui/sound.ts';
+import { footstep, sfx } from '../ui/sound.ts';
 import { chebyshev, type Cell, type Direction } from '../world/coords.ts';
 import { Mover } from '../world/mover.ts';
 import { around, findPath, rectCells } from '../world/path.ts';
@@ -343,6 +343,7 @@ export class GameWorld {
         toast(`${this.content.mapName(portal.to)}: khu vực này chưa mở`);
       } else {
         m.stop();
+        sfx('portal');
         void this.intent('world.portal', { portal_id: portal.id });
       }
       return;
@@ -373,6 +374,8 @@ export class GameWorld {
 
   // ------------------------------------------------------------ gửi intent
   private async sendMove(dir: Direction) {
+    const theme = currentMap.value?.theme;
+    footstep(theme === 'forest' || theme === 'deep_forest' || theme === 'arena' ? 'soil' : 'stone');
     const r = await this.session.send('world.move', { direction: dir });
     return r.ok ? ({ ok: true } as const) : ({ ok: false, message: r.message } as const);
   }
@@ -385,6 +388,7 @@ export class GameWorld {
       const r = await this.session.send(op, data);
       if (!r.ok) {
         toast(r.message);
+        sfx('error');
         return false;
       }
       return true;

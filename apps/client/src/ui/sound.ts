@@ -1,11 +1,78 @@
 import { settings } from '../state/settings.ts';
+import { assetUrl } from '../assetUrl.ts';
 
 /**
  * Hiệu ứng âm thanh tổng hợp bằng WebAudio (chưa có file âm thanh vẽ riêng): đòn đánh, phép, trượt, thắng/thua,
  * nhặt tiền, bấm nút, mở bảng. AudioContext chỉ tạo sau thao tác đầu tiên của người chơi (chính sách autoplay).
  * Âm lượng theo Cài đặt (0 = tắt). Nợ: thay bằng bộ âm thanh thật + nhạc nền theo map.
  */
-export type Sfx = 'hit' | 'magic' | 'miss' | 'win' | 'lose' | 'flee' | 'coin' | 'click' | 'open' | 'level';
+export type Sfx = 'hit' | 'magic' | 'miss' | 'win' | 'lose' | 'flee' | 'coin' | 'click' | 'open' | 'level' | 'close' | 'confirm' | 'error' | 'select' | 'tick' | 'sparkle' | 'back' | 'portal';
+
+/**
+ * HDP E1–E2: âm thanh ghi thật (Kenney Interface Sounds, CC0 — xem `public/audio/sfx/AUDIO.md`). Mỗi sự kiện có 2–3 bản,
+ * chọn ngẫu nhiên, lệch cao độ nhẹ, giới hạn số tiếng cùng lúc. Sự kiện chưa có file ghi thật (đòn đánh, phép, thắng/thua…)
+ * vẫn dùng tiếng tổng hợp bên dưới cho tới khi có gói Impact/RPG Audio.
+ */
+const SAMPLES: Partial<Record<Sfx, { files: string[]; gain: number; pitch?: number }>> = {
+  click: { files: ['click_001', 'click_002', 'click_003'], gain: 0.55 },
+  open: { files: ['open_001', 'open_002', 'open_003'], gain: 0.6 },
+  close: { files: ['close_001', 'close_002', 'close_003'], gain: 0.55 },
+  back: { files: ['back_001', 'back_002'], gain: 0.55 },
+  confirm: { files: ['confirmation_001', 'confirmation_002'], gain: 0.6 },
+  error: { files: ['error_004', 'error_006'], gain: 0.6 },
+  select: { files: ['select_001', 'select_002', 'select_003'], gain: 0.45 },
+  tick: { files: ['tick_001', 'tick_002'], gain: 0.25, pitch: 0.08 },
+  coin: { files: ['drop_002', 'drop_003'], gain: 0.65 },
+  sparkle: { files: ['glass_002', 'glass_004'], gain: 0.5 },
+  level: { files: ['maximize_006', 'maximize_008'], gain: 0.7 },
+};
+const MAX_VOICES = 10;
+const buffers = new Map<string, AudioBuffer | null>();
+const loading = new Map<string, Promise<AudioBuffer | null>>();
+let voices = 0;
+
+function loadSample(a: AudioContext, name: string): Promise<AudioBuffer | null> {
+  const hit = buffers.get(name);
+  if (hit !== undefined) return Promise.resolve(hit);
+  let p = loading.get(name);
+  if (!p) {
+    p = fetch(assetUrl(`audio/sfx/${name}.mp3`))
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+      .then((ab) => a.decodeAudioData(ab))
+      .then((b) => (buffers.set(name, b), b))
+      .catch(() => (buffers.set(name, null), null));
+    loading.set(name, p);
+  }
+  return p;
+}
+
+/** Tải trước toàn bộ mẫu ngay sau thao tác đầu tiên (nhỏ: ~200 KB), để lần bấm đầu đã có tiếng thật. */
+function preload(a: AudioContext): void {
+  for (const s of Object.values(SAMPLES)) for (const f of s!.files) void loadSample(a, f);
+}
+
+/** Phát mẫu ghi thật; trả false nếu chưa có (để rơi về tiếng tổng hợp). */
+function playSample(a: AudioContext, kind: Sfx, vol: number): boolean {
+  const spec = SAMPLES[kind];
+  if (!spec) return false;
+  const name = spec.files[Math.floor(Math.random() * spec.files.length)]!;
+  const buf = buffers.get(name);
+  if (!buf) {
+    if (buf === undefined) void loadSample(a, name);
+    return false;
+  }
+  if (voices >= MAX_VOICES) return true;
+  const src = a.createBufferSource();
+  src.buffer = buf;
+  src.playbackRate.value = 1 + (Math.random() * 2 - 1) * (spec.pitch ?? 0.04);
+  const g = a.createGain();
+  g.gain.value = vol * spec.gain;
+  src.connect(g).connect(a.destination);
+  voices++;
+  src.onended = () => voices--;
+  src.start();
+  return true;
+}
 
 let ctx: AudioContext | null = null;
 let unlocked = false;
@@ -21,6 +88,7 @@ function audio(): AudioContext | null {
     }
   }
   if (ctx?.state === 'suspended') void ctx.resume();
+  if (ctx && buffers.size === 0) preload(ctx);
   return ctx;
 }
 
@@ -72,11 +140,58 @@ function noise(a: AudioContext, out: GainNode, t0: number, dur: number, vol: num
   src.start(t0);
 }
 
+/**
+ * HDP E3: bước chân theo bề mặt — đá (thành, điện) giòn và ngắn; đất/cỏ (rừng) trầm và mềm. Tiếng tổng hợp lọc thấp,
+ * rất nhỏ, lệch cao độ trái/phải để không lặp máy móc; tối đa một bước mỗi 150 ms.
+ */
+let stepAlt = false;
+let lastStep = 0;
+export function footstep(surface: 'stone' | 'soil'): void {
+  const vol = settings.value.sound;
+  if (vol <= 0) return;
+  const a = audio();
+  if (!a) return;
+  const now = a.currentTime;
+  if (now - lastStep < 0.15) return;
+  lastStep = now;
+  stepAlt = !stepAlt;
+  const len = Math.floor(a.sampleRate * 0.09);
+  const buf = a.createBuffer(1, len, a.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, surface === 'stone' ? 4 : 2.2);
+  const src = a.createBufferSource();
+  src.buffer = buf;
+  src.playbackRate.value = (stepAlt ? 1 : 0.9) + Math.random() * 0.08;
+  const f = a.createBiquadFilter();
+  f.type = surface === 'stone' ? 'bandpass' : 'lowpass';
+  f.frequency.value = surface === 'stone' ? 1700 : 520;
+  f.Q.value = surface === 'stone' ? 1.4 : 0.7;
+  const g = a.createGain();
+  g.gain.value = vol * (surface === 'stone' ? 0.16 : 0.22);
+  src.connect(f).connect(g).connect(a.destination);
+  src.start(now + 0.005);
+}
+
+/** HDP G1: tiếng gõ chữ hội thoại — mỗi vài ký tự một tick rất nhỏ (không phát khi tắt âm thanh). */
+let lastType = 0;
+export function typeTick(): void {
+  const vol = settings.value.sound;
+  if (vol <= 0) return;
+  const a = audio();
+  if (!a || a.currentTime - lastType < 0.05) return;
+  lastType = a.currentTime;
+  const out = a.createGain();
+  out.gain.value = vol * 0.35;
+  out.connect(a.destination);
+  tone(a, out, 'triangle', 1500 + Math.random() * 200, 1300, a.currentTime + 0.002, 0.025, 0.08);
+}
+
 export function sfx(kind: Sfx): void {
   const vol = settings.value.sound;
   if (vol <= 0) return;
   const a = audio();
   if (!a) return;
+  if (playSample(a, kind, vol)) return;
   const out = a.createGain();
   out.gain.value = vol * 0.5;
   out.connect(a.destination);
@@ -114,6 +229,29 @@ export function sfx(kind: Sfx): void {
       break;
     case 'open':
       tone(a, out, 'sine', 400, 800, t, 0.12, 0.2);
+      break;
+    case 'close':
+    case 'back':
+      tone(a, out, 'sine', 700, 380, t, 0.1, 0.18);
+      break;
+    case 'confirm':
+      tone(a, out, 'triangle', 660, 990, t, 0.14, 0.22);
+      break;
+    case 'error':
+      tone(a, out, 'square', 220, 180, t, 0.16, 0.16);
+      break;
+    case 'select':
+    case 'tick':
+      tone(a, out, 'triangle', 1200, 1100, t, 0.03, 0.1);
+      break;
+    case 'sparkle':
+      tone(a, out, 'sine', 1800, 2600, t, 0.18, 0.12);
+      break;
+    case 'portal':
+      // E3: cổng dịch chuyển — tiếng gió quét lên + chuông nhẹ.
+      noise(a, out, t, 0.5, 0.35, 600);
+      tone(a, out, 'sine', 300, 1200, t, 0.45, 0.18);
+      tone(a, out, 'triangle', 1320, 1320, t + 0.3, 0.35, 0.12);
       break;
   }
 }
