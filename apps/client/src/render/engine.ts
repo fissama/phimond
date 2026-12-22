@@ -29,13 +29,14 @@ interface Actor {
 /**
  * HDP R4 — camera. `classic`: góc hiện hành (gần như nhìn thẳng từ trên, ống kính tele). `hd2d`: gần và thấp hơn, góc rộng
  * hơn để mặt đất có phối cảnh và thấy vách/nền phía sau (giữ bề ngang vùng chơi ≈ như cũ). Owner chốt `hd2d` làm mặc định
- * (2026-12-15); xem lại camera cũ bằng `?cam=classic` hoặc `localStorage['phimond.cam'] = 'classic'`.
+ * (2026-12-15) và giữ cho bản đồ (2026-12-22: map cố ý nhỏ, không kéo xa như Octopath); thử camera khác bằng
+ * `?cam=octo` / `?cam=classic` hoặc `localStorage['phimond.cam']`.
  */
 const CAMS = {
   classic: { pitch: 0.5, dist: 19, fov: 24, topMargin: 3, px: 2 },
   // Góc thấp hơn nhìn xa hơn về phía sau: giữ tâm camera xa mép trên map thêm một đoạn để không lộ khoảng trống ngoài map.
   hd2d: { pitch: 0.42, dist: 15, fov: 30, topMargin: 5, px: 2 },
-  // HDP O4 (bản thử, chờ owner chọn): tỉ lệ Octopath — camera xa và dốc hơn, nhân vật ~10% chiều cao màn, pixel khối 3×3.
+  // HDP O4 — chỉ để thử (`?cam=octo`): owner giữ camera `hd2d` cho bản đồ vì map Phimond cố ý nhỏ (2026-12-22); tỉ lệ Octopath — camera xa và dốc hơn, nhân vật ~10% chiều cao màn, pixel khối 3×3.
   octo: { pitch: 0.52, dist: 23, fov: 30, topMargin: 6, px: 3 },
 } as const;
 const CAM_KEY = ((): keyof typeof CAMS => {
@@ -160,7 +161,9 @@ export class Engine {
     this.map = map;
     const T = THEMES[map.theme] ?? THEMES.forest!;
     this.scene.background = new THREE.Color(T.sky);
-    this.scene.fog = T.fog && PRESETS[this.quality].backdrop ? new THREE.Fog(T.fog[0], T.fog[1], T.fog[2]) : null;
+    // HDP O4: khoảng sương theo map được chỉnh cho camera cũ (cách ~15); camera xa hơn thì lùi sương theo tỉ lệ để nền không bị phủ trắng.
+    const fogK = DIST / 15;
+    this.scene.fog = T.fog && PRESETS[this.quality].backdrop ? new THREE.Fog(T.fog[0], T.fog[1] * fogK, T.fog[2] * fogK) : null;
     this.hemi.intensity = T.ambient;
     this.sun.intensity = T.sun;
     this.sun.color.set(T.sunColor);
@@ -499,7 +502,13 @@ export class Engine {
       const H = map.height || map.width;
       const halfW = DIST * Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * this.camera.aspect;
       tx = W <= halfW * 2 ? W / 2 : THREE.MathUtils.clamp(tx, halfW - 0.5, W - halfW + 0.5);
-      tz = THREE.MathUtils.clamp(tz, Math.min(TOP_MARGIN, H / 2), H - 1.5) + this.camBias;
+      // HDP O4: chặn tâm camera để mép dưới màn không nhìn quá bờ trước của map (camera xa thấy sâu hơn).
+      const hgt = 0.8 + DIST * Math.sin(PITCH);
+      const lowRay = PITCH + THREE.MathUtils.degToRad(FOV / 2);
+      const tzBottom = H + 0.7 - DIST * Math.cos(PITCH) + hgt / Math.tan(lowRay);
+      const lo = Math.min(TOP_MARGIN, H / 2);
+      const hi = CAM_KEY === 'octo' ? Math.min(H - 1.5, tzBottom) : H - 1.5;
+      tz = (hi < lo ? (lo + hi) / 2 : THREE.MathUtils.clamp(tz, lo, hi)) + this.camBias;
     }
     this.target.x += (tx - this.target.x) * k;
     this.target.z += (tz - this.target.z) * k;

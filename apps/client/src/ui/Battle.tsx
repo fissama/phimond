@@ -460,14 +460,15 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
         : n === 2 ? [{ x: 13, y: 54 }, { x: 34, y: 66 }]
         : [{ x: 11, y: 44 }, { x: 31, y: 60 }, { x: 13, y: 82 }];
       const slot = slots[i] ?? slots[0]!;
-      return side === 'enemy' ? slot : { x: 100 - slot.x, y: slot.y };
+      return side === 'enemy' ? slot : { x: 100 - slot.x - 12, y: slot.y };
     }
     // Đội hình chữ V đối xứng hai phe ("> <"): A và C cùng cột phía ngoài, B ở giữa nhô vào trong về phía đối thủ.
     // Phe mình lật gương (x → 100 − x). 1 đơn vị đứng ở tâm, 2 đơn vị là A và C.
     // HDP P2: quân to hơn → 2 đơn vị đứng so le chéo (không chồng thanh máu lên đầu nhau).
     const V = n === 1 ? [{ x: 26, y: 67 }] : n === 2 ? [{ x: 14, y: 52 }, { x: 28, y: 80 }] : [{ x: 14, y: 50 }, { x: 30, y: 66 }, { x: 14, y: 84 }];
     const slot = V[i] ?? { x: 26, y: 67 };
-    return side === 'enemy' ? slot : { x: 100 - slot.x, y: slot.y };
+    // HDP O5: cột lệnh dọc nằm mép phải → phe mình lùi vào trong một đoạn để không bị cột lệnh che.
+    return side === 'enemy' ? slot : { x: 100 - slot.x - 10, y: slot.y };
   };
   // HDP P2: nhật ký nằm đè lên cảnh (không còn dải riêng ở đáy) nên cảnh cao gần trọn màn.
   const sceneH = Math.max(240, viewport.height - (portrait ? 110 : shortLandscape ? 30 : 50));
@@ -481,8 +482,8 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
     // Kích thước theo chiều cao cảnh × độ sâu (gần to, xa nhỏ); đông quân thì nhỏ bớt để không chen nhau.
     const depth = portrait ? Math.min(1.05, 0.85 + (at.y - 44) / 90) : 0.84 + (at.y - 51) / 100;
     const crowd = portrait ? (n === 1 ? 1 : n === 2 ? 0.86 : 0.76) : shortLandscape ? (n === 1 ? 0.95 : n === 2 ? 0.72 : 0.56) : n === 1 ? 1 : n === 2 ? 0.78 : 0.64;
-    // HDP P2: nhân vật to hơn (Octopath: quân chiếm gần nửa chiều cao cảnh) — trước 0.36/0.44.
-    const size = Math.round(sceneH * (portrait ? 0.4 : shortLandscape ? 0.64 : 0.52) * depth * crowd);
+    // HDP O6 (owner 2026-12-22): trận nhìn xa kiểu Octopath — quân nhỏ lại, thấy nhiều cảnh hơn (P2 từng tăng lên 0.4/0.64/0.52).
+    const size = Math.round(sceneH * (portrait ? 0.34 : shortLandscape ? 0.48 : 0.38) * depth * crowd);
     const k = size / cell;
     const foot = (art?.footPad ?? cell * 0.2) * k; // khoảng trống trong khung dưới chân
     const bodyH = (art?.bodyH ?? cell * 0.6) * k;

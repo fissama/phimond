@@ -135,6 +135,25 @@ export function octopathCss(): string[] {
     `.nb-line .more{background:url(${uiUrl('oc-dialog-next-1')}) center/12px 10px no-repeat;image-rendering:pixelated;animation:ocnext .7s steps(1) infinite;}`,
     `@keyframes ocnext{50%{background-image:url(${uiUrl('oc-dialog-next-2')});transform:translateY(2px)}}`,
 
+    // ---------- HDP O5: lệnh trận dạng danh sách chữ dọc kiểu Octopath (owner chọn 2026-12-22) ----------
+    // Màn ngang/desktop: cột tấm tối mảnh ở mép phải cảnh, ngang tầm quân mình; rê/chọn = dải vàng + bàn tay trỏ.
+    // Bảng con (kỹ năng, vật phẩm, phù) mở thành cột thứ hai bên trái cột lệnh. Màn dọc hẹp: hai cột ở đáy.
+    `.battle .cmdwrap:has(.cmds){left:auto;right:max(1.5vw,calc(var(--safe-r,0px) + 8px));top:50%;bottom:auto;transform:translateY(-46%);display:flex;flex-direction:row;align-items:center;gap:10px;justify-items:initial}`,
+    `.battle .cmds{display:flex;flex-direction:column;gap:3px;padding:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}`,
+    `.battle .cmds .bbtn{border:0;border-image:none;width:172px;height:34px;display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:0 10px 0 8px;background:linear-gradient(90deg,rgba(8,10,14,.86),rgba(8,10,14,.62));box-shadow:inset 0 -1px 0 rgba(232,199,122,.28),inset 3px 0 0 rgba(232,199,122,.18);color:${INK};position:relative;transition:transform .08s,background .08s}`,
+    `.battle .cmds .bbtn img{width:22px;height:22px;flex:none}`,
+    `.battle .cmds .bbtn span{position:static;font-size:14px;font-weight:600;letter-spacing:.02em;text-shadow:0 1px 1px #000;bottom:auto}`,
+    `.battle .cmds .bbtn:hover:not(:disabled),.battle .cmds .bbtn:focus-visible{${oc('oc-row-select', 30, 0, 30, 0)}color:${DARK};transform:translateX(-6px)}`,
+    `.battle .cmds .bbtn:hover:not(:disabled) span,.battle .cmds .bbtn:focus-visible span{color:${DARK};text-shadow:none}`,
+    `.battle .cmds .bbtn:hover:not(:disabled)::before,.battle .cmds .bbtn:focus-visible::before{content:'';position:absolute;left:-22px;top:50%;width:18px;height:18px;margin-top:-9px;${img('oc-cursor-1')}animation:occur .8s steps(1) infinite}`,
+    `.battle .cmds .bbtn:active:not(:disabled){transform:translateX(-6px) scale(.98)}`,
+    `.battle .cmds .bbtn:disabled{background:linear-gradient(90deg,rgba(8,10,14,.7),rgba(8,10,14,.45));color:#857f72}.battle .cmds .bbtn:disabled span{color:#8f887a}`,
+    `.battle .cmds .bbtn.auto{box-shadow:inset 0 -1px 0 rgba(94,234,255,.35)}.battle .cmds .bbtn.auto.on{filter:none;background:linear-gradient(90deg,rgba(20,60,70,.9),rgba(10,30,36,.7))}`,
+    `.battle .cmdsub{display:flex;flex-direction:column;flex-wrap:nowrap;gap:3px;padding:6px!important;max-height:min(62vh,420px);overflow:auto;border-radius:0!important;${oc('oc-frame-thin', 6)}background:rgba(8,10,14,.82)!important;background-clip:padding-box!important}`,
+    `.battle .cmdsub .btn{flex:none;min-width:200px;text-align:left;justify-content:flex-start}`,
+    // Điện thoại ngang: 7 hàng cao 44 px (vùng chạm tối thiểu) không vừa chiều cao → 2 cột ở góc dưới-phải.
+    `@media (max-height:460px){.battle .cmdwrap:has(.cmds){top:auto;bottom:calc(8px + var(--safe-b,0px));transform:none;align-items:flex-end}.battle .cmds{display:grid;grid-template-columns:repeat(2,124px);gap:3px}.battle .cmds .bbtn{width:124px;height:44px;padding:0 6px}.battle .cmds .bbtn span{font-size:13px}.battle .cmds .bbtn img{width:20px;height:20px}.battle .cmdsub{max-height:calc(100vh - 80px)}}`,
+    `@media (max-width:520px){.battle .cmdwrap:has(.cmds){left:50%;right:auto;top:auto;bottom:calc(10px + var(--safe-b,0px));transform:translateX(-50%);flex-direction:column-reverse}.battle .cmds{display:grid;grid-template-columns:1fr 1fr}.battle .cmds .bbtn{width:44vw;height:40px}}`,
     // ---------- G2: thẻ tên khu vực khi vào map ----------
     `.area-card{position:absolute;left:50%;top:22%;transform:translateX(-50%);width:min(640px,88vw);aspect-ratio:320/56;${img('area-title')}display:grid;place-items:center;pointer-events:none;z-index:30;animation:areacard 3.2s ease-out forwards;}`,
     `.area-card b{font-size:clamp(18px,3.4vw,28px);letter-spacing:.14em;color:#f6e7bd;text-shadow:0 2px 3px #000,0 0 8px rgba(0,0,0,.6);font-weight:700;}`,
