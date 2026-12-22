@@ -3,7 +3,8 @@ import { Content } from '../game/content.ts';
 import { GameWorld } from '../game/world.ts';
 import { Engine } from '../render/engine.ts';
 import { session } from '../state/app.ts';
-import { closeOverlay, fatal, loading, overlay } from '../state/ui.ts';
+import { Toasts } from './Toasts.tsx';
+import { backOverlay, fatal, loading, openOverlay, overlay } from '../state/ui.ts';
 import type { Direction } from '../world/coords.ts';
 import { Battle } from './Battle.tsx';
 import { Hud } from './Hud.tsx';
@@ -35,7 +36,11 @@ export function Game() {
     const held: Direction[] = [];
     const sync = () => w.setHeld(held.at(-1) ?? null);
     const down = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
+      if ((e.target as HTMLElement)?.tagName === 'INPUT') {
+        // Esc rời ô nhập trước, bấm lần nữa mới rời màn.
+        if (e.code === 'Escape') (e.target as HTMLElement).blur();
+        return;
+      }
       // Màn vườn tự xử lý phím (Esc lên mặt đất, mũi tên đổi tầng).
       if (session.character.value?.garden?.inside) return;
       const d = KEYS[e.code];
@@ -50,15 +55,15 @@ export function Game() {
         e.preventDefault();
         if (overlay.value.kind === 'none' && !session.character.value?.battle) w.primary();
       } else if (e.code === 'Escape' || e.code === 'Backspace') {
-        if (overlay.value.kind !== 'none') closeOverlay();
-        else overlay.value = { kind: 'menu', page: 'root' };
+        if (overlay.value.kind !== 'none') backOverlay();
+        else openOverlay({ kind: 'menu', page: 'root' });
       } else if (!session.character.value?.battle && (e.code === 'KeyI' || e.code === 'KeyU' || e.code === 'KeyP' || e.code === 'KeyJ')) {
         // P03 UXR-2: I túi đồ, U trang bị, P linh thú, J nhiệm vụ — bấm lại để đóng.
         const page = e.code === 'KeyI' ? 'bag' : e.code === 'KeyU' ? 'gear' : e.code === 'KeyP' ? 'pets' : 'quests';
         const o = overlay.value;
-        overlay.value = o.kind === 'menu' && o.page === page ? { kind: 'none' } : { kind: 'menu', page };
+        openOverlay(o.kind === 'menu' && o.page === page ? { kind: 'none' } : { kind: 'menu', page });
       } else if (e.code === 'KeyM') {
-        overlay.value = overlay.value.kind === 'none' ? { kind: 'menu', page: 'root' } : { kind: 'none' };
+        openOverlay(overlay.value.kind === 'none' ? { kind: 'menu', page: 'root' } : { kind: 'none' });
       }
     };
     const up = (e: KeyboardEvent) => {
@@ -104,6 +109,7 @@ export function Game() {
       {world && ch && <Battle world={world} ch={ch} />}
       {world && ch && <Overlays world={world} ch={ch} />}
       {world && ch?.garden?.inside && world.content.cat.garden && <GardenScreen world={world} ch={ch} />}
+      <Toasts />
       {fatal.value && (
         <div class="loading" data-testid="fatal" style={{ fontSize: 16, padding: 24, textAlign: 'center', lineHeight: 1.6 }}>
           {fatal.value}

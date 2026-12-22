@@ -198,6 +198,14 @@ function gearRank(cat: GearCatalog, g: GearItem): number {
   return g.plus + sub * 0.9;
 }
 
+/** Món trong túi có hơn món đang mặc của linh thú nào không (cùng ô, cùng sao; ô trống cũng tính là hơn). */
+export function betterForPets(cat: GearCatalog, ch: Character, g: GearItem, petIds: string[]): string[] {
+  return petIds.filter((id) => {
+    const cur = equippedOf(ch, id)[g.slot];
+    return !cur || gearRank(cat, g) > gearRank(cat, cur);
+  });
+}
+
 /** Món nên mặc cho từng ô để được bộ tốt nhất từ đồ trong túi; chỉ trả những ô cần đổi. */
 export function bestLoadout(cat: GearCatalog, ch: Character, petId: string, star: number): GearItem[] {
   const worn = equippedOf(ch, petId);

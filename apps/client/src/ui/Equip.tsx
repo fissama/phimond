@@ -4,7 +4,6 @@ import type { GameWorld } from '../game/world.ts';
 import { viName } from '../game/content.ts';
 import { GEAR_SLOTS, GEAR_STAT_VI, SLOT_VI, bagGear, bestLoadout, equippedOf, gearLabel, gearLineText, mergedLineTexts, previewStats, roundedAway, statText } from '../game/gear.ts';
 import { partyOf } from '../game/party.ts';
-import { overlay } from '../state/ui.ts';
 import { GearImg, petStarOf } from './GearParts.tsx';
 import { PetAnimated, PetPortrait } from './PetArt.tsx';
 import { Row, Screen } from './Screen.tsx';
@@ -16,7 +15,7 @@ const STAT_ICON: Record<string, string> = { hp: 'stat_hp', mp: 'stat_mp', atk: '
  * Màn Trang bị: chọn linh thú → ô → món. Cột phải luôn cho thấy chỉ số trước và sau khi mặc món đang chọn,
  * nên không phải tự cộng trừ. Chỉ liệt kê đồ đúng sao của linh thú (đồ N★ chỉ linh thú N★ mặc được).
  */
-export function Equip({ world, ch, petId, slot: slot0, from }: { world: GameWorld; ch: Character; petId?: string; slot?: string; from?: 'pets' }) {
+export function Equip({ world, ch, petId, slot: slot0 }: { world: GameWorld; ch: Character; petId?: string; slot?: string }) {
   const party = partyOf(ch);
   const pets = [...party, ...ch.pets.filter((p) => !p.retired && !(p as { held_by_mail?: string }).held_by_mail && !party.includes(p))];
   const [pid, setPid] = useState(petId ?? party[0]?.id ?? '');
@@ -27,10 +26,9 @@ export function Equip({ world, ch, petId, slot: slot0, from }: { world: GameWorl
   const [busy, setBusy] = useState(false);
   const p = pets.find((x) => x.id === pid) ?? pets[0];
   const cat = world.content.cat.gear;
-  const back = from === 'pets' ? { label: 'Linh thú', onClick: () => (overlay.value = { kind: 'menu', page: 'pets', pet: pid }) } : undefined;
   if (!p || !cat)
     return (
-      <Screen title="Trang bị" ch={ch} back={back}>
+      <Screen title="Trang bị" ch={ch}>
         <p class="s-none">Chưa có linh thú để mặc đồ.</p>
       </Screen>
     );
@@ -54,7 +52,7 @@ export function Equip({ world, ch, petId, slot: slot0, from }: { world: GameWorl
   };
   const lines = (g: GearItem) => [...mergedLineTexts(g.main), ...g.subs.map(gearLineText)].map((t) => <span key={t}>{t}</span>);
   return (
-    <Screen title="Trang bị" ch={ch} back={back} cls="s-equip" hints={[['← →', 'Đổi cột'], ['↑ ↓', 'Chọn'], ['Enter', 'Mặc'], ['Esc', 'Đóng']]}>
+    <Screen title="Trang bị" ch={ch} cls="s-equip" hints={[['← →', 'Đổi cột'], ['↑ ↓', 'Chọn'], ['Enter', 'Mặc'], ['Esc', 'Lùi lại']]}>
       <nav class="e-pets" aria-label="Linh thú">
         {pets.map((x: Pet) => (
           <button key={x.id} data-nav="row" class={`e-pet${x === p ? ' on' : ''}`} data-testid={`equip-pet-${x.id}`} title={viName(x.name)} onClick={() => (setPid(x.id), setSel(null), setZone('slots'))}>
@@ -91,8 +89,8 @@ export function Equip({ world, ch, petId, slot: slot0, from }: { world: GameWorl
             );
           })}
         </div>
-        <button class="btn" data-testid="gear-best" disabled={best.length === 0 || busy} title={best.length === 0 ? 'Đang mặc bộ tốt nhất từ đồ trong túi' : `Đổi ${best.length} ô`} onClick={() => void wearBest()}>
-          {best.length === 0 ? 'Đang mặc bộ tốt nhất' : `Mặc bộ tốt nhất (${best.length} ô)`}
+        <button class="btn" data-testid="gear-best" disabled={best.length === 0 || busy} title={best.length === 0 ? (wornList.length === 0 ? `Túi chưa có trang bị ${star}★` : 'Đang mặc bộ tốt nhất từ đồ trong túi') : `Đổi ${best.length} ô`} onClick={() => void wearBest()}>
+          {best.length === 0 ? (wornList.length === 0 ? 'Chưa có đồ để mặc' : 'Đang mặc bộ tốt nhất') : `Mặc bộ tốt nhất (${best.length} ô)`}
         </button>
       </section>
       <section class="s-list e-picks" data-testid="gear-pick">

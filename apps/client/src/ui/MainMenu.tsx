@@ -4,7 +4,7 @@ import { viName } from '../game/content.ts';
 import { partyOf } from '../game/party.ts';
 import { petXPNeed } from '../game/xp.ts';
 import { session } from '../state/app.ts';
-import { closeOverlay, mailUnclaimed, overlay, type Overlay } from '../state/ui.ts';
+import { closeOverlay, goOverlay, mailUnclaimed, type Overlay } from '../state/ui.ts';
 import { PetPortrait } from './PetArt.tsx';
 import { Screen } from './Screen.tsx';
 import { UkBar } from './UkBar.tsx';
@@ -14,7 +14,7 @@ type Page = Extract<Overlay, { kind: 'menu' }>['page'];
 
 /** Menu chính: lệnh bên trái, đội hình bên phải (nhìn một lần biết máu, cấp, còn bao nhiêu EXP). */
 export function MainMenu({ world, ch }: { world: GameWorld; ch: Character }) {
-  const go = (page: Page) => (overlay.value = { kind: 'menu', page });
+  const go = (page: Page) => goOverlay({ kind: 'menu', page });
   const img = (id: string) => (iconFor(id) ? <img src={iconFor(id)!} alt="" /> : undefined);
   const cmds: [Page, string, string, string, string?][] = [
     ['pets', 'Linh thú', 'menu-pet', 'root-pets', 'P'],
@@ -63,7 +63,7 @@ export function MainMenu({ world, ch }: { world: GameWorld; ch: Character }) {
               </span>
             );
             return (
-              <button key={p.id} class="m-pet" data-nav="cmd" onClick={() => (overlay.value = { kind: 'menu', page: 'pets', pet: p.id })}>
+              <button key={p.id} class="m-pet" data-nav="cmd" onClick={() => goOverlay({ kind: 'menu', page: 'pets', pet: p.id })}>
                 <PetPortrait species={p.species_id} bust size={84} />
                 <span>
                   <b>{viName(p.name)}</b>

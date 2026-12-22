@@ -7,7 +7,8 @@ import { npcDecor } from './quests.ts';
 import { spawnLabel } from './xp.ts';
 import { atlasPageUrls, prefetch, hd2dUrl } from '../render/assets.ts';
 import { settings } from '../state/settings.ts';
-import { battleResultOpen, closeOverlay, fatal, loading, mailUnclaimed, overlay, pushLog, toast } from '../state/ui.ts';
+import { noticeOf } from './notice.ts';
+import { battleResultOpen, closeOverlay, enhanceResult, fatal, loading, mailUnclaimed, openOverlay, overlay, pushLog, toast } from '../state/ui.ts';
 import { footstep, sfx } from '../ui/sound.ts';
 import { showAreaCard } from '../ui/areaCard.ts';
 import { chebyshev, type Cell, type Direction } from '../world/coords.ts';
@@ -145,8 +146,18 @@ export class GameWorld {
       if (e.type === 'mail_new') this.refreshMail();
       if (e.type === 'quest_complete' || e.type === 'quest_accept') sfx('level');
       else if (e.type === 'item_spend' || e.type === 'pet_heal') sfx('magic');
+      else if (e.type === 'gear_enhance') {
+        enhanceResult.value = { seq: (enhanceResult.value?.seq ?? 0) + 1, detail: e.detail ?? '', plus: e.amount ?? 0 };
+        sfx(e.detail === 'success' ? 'sparkle' : e.detail === 'drop' ? 'lose' : 'miss');
+      } else if (e.type === 'gear_forge') sfx('level');
+      else if (e.type === 'gear_equip') sfx('confirm');
       else if (e.type === 'currency_gain' && !b.presentation?.completed_battle) sfx('coin');
       pushLog(eventText(e), e.type === 'map_enter' ? 'area' : 'system');
+    }
+    // Đang mở màn quản lý thì khung chat bị che: báo kết quả bằng thông báo nổi.
+    if (overlay.value.kind !== 'none' && !ch.battle && !b.presentation?.completed_battle) {
+      const n = noticeOf(b.events, (e) => eventText(e as Parameters<typeof eventText>[0]));
+      if (n) toast(n.text, n.tone === 'bad' ? 4200 : 2600, n.tone, n.key);
     }
     if (!this.mover) return;
     if (ch.map_id !== this.mover.mapId) {
@@ -255,8 +266,8 @@ export class GameWorld {
     const npc = this.content.npcsOn(map.id).find((n) => chebyshev(n, c) <= 1);
     if (npc) return { label: 'Nói', run: () => void this.talk(npc.id) };
     const ped = map.pedestals.find((p) => chebyshev(p, c) <= 1);
-    if (ped) return { label: 'Chọn bệ', run: () => (overlay.value = { kind: 'pedestal', index: ped.index }) };
-    if (map.pillar && chebyshev(map.pillar, c) <= 1) return { label: 'Dùng trụ', run: () => (overlay.value = { kind: 'pillar' }) };
+    if (ped) return { label: 'Chọn bệ', run: () => openOverlay({ kind: 'pedestal', index: ped.index }) };
+    if (map.pillar && chebyshev(map.pillar, c) <= 1) return { label: 'Dùng trụ', run: () => openOverlay({ kind: 'pillar' }) };
     const well = this.gardenWell(map.id);
     if (well && chebyshev(well, c) <= 1) return { label: 'Xuống vườn', run: () => void this.enterGarden('well') };
     return null;
@@ -391,7 +402,7 @@ export class GameWorld {
     try {
       const r = await this.session.send(op, data);
       if (!r.ok) {
-        toast(r.message);
+        toast(r.message, 3200, 'bad', 'act');
         sfx('error');
         return false;
       }
@@ -463,12 +474,12 @@ export class GameWorld {
       case 'pedestal': {
         const ped = map.pedestals.find((q) => q.index === p.index);
         if (!ped) return;
-        return goTo(around(ped), () => (overlay.value = { kind: 'pedestal', index: ped.index }));
+        return goTo(around(ped), () => openOverlay({ kind: 'pedestal', index: ped.index }));
       }
       case 'pillar': {
         const pl = map.pillar;
         if (!pl) return;
-        return goTo(around(pl), () => (overlay.value = { kind: 'pillar' }));
+        return goTo(around(pl), () => openOverlay({ kind: 'pillar' }));
       }
       case 'spawn': {
         const s = map.wild_spawns.find((w) => w.id === p.id);
@@ -491,7 +502,7 @@ export class GameWorld {
     if (!ok) return;
     const n = this.content.cat.npcs[npcId]!;
     const line = n.dialogue || '…';
-    overlay.value = { kind: 'npc', npcId, line };
+    openOverlay({ kind: 'npc', npcId, line });
   }
 
   async chooseStarter(index: number): Promise<void> {

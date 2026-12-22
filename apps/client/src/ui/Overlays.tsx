@@ -5,9 +5,10 @@ import { currentMap } from '../game/world.ts';
 import { ELEMENT_VI, RACE_VI, ROLE_LABEL, ROLE_NOT_OPEN, STARTERS, viName } from '../game/content.ts';
 import { asset, hd2dUrl } from '../render/assets.ts';
 import { PRESETS, settings, settingsVolatile, updateSettings, type Quality } from '../state/settings.ts';
-import { closeOverlay, mailUnclaimed, overlay, type Overlay } from '../state/ui.ts';
+import { backOverlay, closeOverlay, goOverlay, overlay, trail, type Overlay } from '../state/ui.ts';
+import { Mailbox } from './Mail.tsx';
+import { useBack } from './useBack.ts';
 import { session } from '../state/app.ts';
-import type { MailItem } from '../net/session.ts';
 import { PetAnimated, PetPortrait } from './PetArt.tsx';
 import { UkBar } from './UkBar.tsx';
 import { petXPNeed } from '../game/xp.ts';
@@ -58,6 +59,7 @@ export function Overlays({ world, ch }: { world: GameWorld; ch: Character }) {
     <div class={`scrim ${bottom ? 'bottom' : full ? 'full' : ''}`} data-testid="overlay" onPointerDown={(e) => !bottom && e.target === e.currentTarget && closeOverlay()}>
       {/* Cùng một nút bọc cho cả hai kiểu để trạng thái của bảng NPC không mất khi đổi từ hội thoại sang cửa hàng. */}
       <div class={full ? 'scr-host' : `dialog skin-${skin} ${bottom ? 'bottom' : ''}`} role={full ? undefined : 'dialog'}>
+        {!bottom && !full && trail.value.length > 0 && <button class="s-back dlg" aria-label="Lùi lại" title="Lùi lại (Esc)" data-testid="overlay-back" onClick={backOverlay} />}
         {!bottom && !full && <button class="btn-close" aria-label="Đóng" data-testid="overlay-close" style={{ position: 'absolute', top: 2, right: 2, zIndex: 2 }} onClick={closeOverlay} />}
         {body}
       </div>
@@ -65,7 +67,7 @@ export function Overlays({ world, ch }: { world: GameWorld; ch: Character }) {
   );
 }
 
-const FULL_PAGES = new Set(['root', 'bag', 'gear', 'crystal']);
+const FULL_PAGES = new Set(['root', 'bag', 'gear', 'crystal', 'mail']);
 const FULL_ROLES = new Set(['shop', 'forge']);
 
 /** Khung (skin) theo loại bảng — xem PANELS trong skin.ts. */
@@ -78,7 +80,7 @@ function skinFor(o: ReturnType<() => typeof overlay.value>, npcTab: string | nul
 // ------------------------------------------------------------------ Menu
 function Menu({ o, world, ch }: { o: Extract<Overlay, { kind: 'menu' }>; world: GameWorld; ch: Character }) {
   if (o.page === 'pets') return <Pets world={world} ch={ch} />;
-  if (o.page === 'gear') return <Equip key={`${o.pet ?? ''}${o.slot ?? ''}`} world={world} ch={ch} petId={o.pet} slot={o.slot} from={o.from} />;
+  if (o.page === 'gear') return <Equip key={`${o.pet ?? ''}${o.slot ?? ''}`} world={world} ch={ch} petId={o.pet} slot={o.slot} />;
   if (o.page === 'bag') return <Bag world={world} ch={ch} />;
   if (o.page === 'quests') return <Quests world={world} ch={ch} />;
   if (o.page === 'mail') return <Mailbox world={world} ch={ch} />;
@@ -87,16 +89,6 @@ function Menu({ o, world, ch }: { o: Extract<Overlay, { kind: 'menu' }>; world: 
   return <MainMenu world={world} ch={ch} />;
 }
 
-/** Nút quay về trang trước trong menu (nút X luôn đóng hẳn). */
-function Back({ to, label }: { to: 'bag' | 'root'; label: string }) {
-  return (
-    <div class="row">
-      <button class="btn" data-testid="overlay-back" onClick={() => (overlay.value = { kind: 'menu', page: to })}>
-        ← {label}
-      </button>
-    </div>
-  );
-}
 
 const GENDER_VI: Record<string, string> = { male: '♂ Đực', female: '♀ Cái' };
 const speciesOf = (world: GameWorld, p: Pet) => world.content.cat.species[p.species_id] as unknown as { element?: string; race?: string; star?: number } | undefined;
@@ -305,6 +297,8 @@ function PetDetail({ world, ch, p, onBack }: { world: GameWorld; ch: Character; 
   const isMain = party[0] === p;
   const setParty = (list: Pet[]) => void world.intent('pet.party_set', { pet_ids: list.map((y) => y.id) });
   const [mode, setMode] = useState<'none' | 'rename' | 'release'>('none');
+  useBack(true, onBack);
+  useBack(mode !== 'none', () => setMode('none'));
   const [name, setName] = useState(viName(p.name));
   const cards = ch.inventory['rename_pet'] ?? 0;
   const cap = p.level >= levelCapOf(world, p);
@@ -445,92 +439,6 @@ function PetDetail({ world, ch, p, onBack }: { world: GameWorld; ch: Character; 
 }
 
 /** P19: hòm thư hệ thống — đồ chờ do túi đầy, thưởng nhiệm vụ dư, quà event/admin, mốc. Nhận trọn thư hoặc không. */
-function Mailbox({ world, ch }: { world: GameWorld; ch: Character }) {
-  const [list, setList] = useState<MailItem[] | null>(null);
-  const [err, setErr] = useState('');
-  const load = () =>
-    void session
-      .mailbox()
-      .then((r) => {
-        setList(r.mail);
-        mailUnclaimed.value = r.unclaimed;
-        setErr('');
-      })
-      .catch((e: Error) => setErr(e.message));
-  useEffect(load, [ch.revision]);
-  // P03 UXR-3: đính kèm hiện bằng ô vật phẩm + biểu tượng tiền, không phải chuỗi chữ.
-  const gold = iconFor('currency-gold');
-  const cry = iconFor('currency-crystal');
-  const attachView = (m: MailItem) => {
-    const a = m.attachments;
-    return (
-      <div class="mail-att">
-        {Object.entries(a.items ?? {}).map(([id, n]) => (
-          <span key={id} class={`bslot sm r${itemDef(world, id)?.rarity ?? 1}`} title={world.content.itemName(id)}>
-            {itemIcon(world, id) ? <img class="icon" src={itemIcon(world, id)!} alt="" /> : <span class="noicon">?</span>}
-            {n > 1 && <span class="qty">{n}</span>}
-          </span>
-        ))}
-        {a.gold ? (
-          <span class="coin">
-            {gold && <img src={gold} alt="" />}
-            {a.gold}
-          </span>
-        ) : null}
-        {a.crystals ? (
-          <span class="coin">
-            {cry && <img src={cry} alt="" />}
-            {a.crystals}
-          </span>
-        ) : null}
-      </div>
-    );
-  };
-  const attach = (m: MailItem) => {
-    const a = m.attachments;
-    const parts = Object.entries(a.items ?? {}).map(([id, n]) => `${world.content.itemName(id)} ×${n}`);
-    if (a.gold) parts.push(`${a.gold} vàng`);
-    if (a.crystals) parts.push(`${a.crystals} Tinh Thạch`);
-    if (a.pet_ids?.length) parts.push(`${a.pet_ids.length} linh thú chờ về kho`);
-    if (a.equipment_ids?.length) parts.push(`${a.equipment_ids.length} trang bị chờ về túi`);
-    for (const g of a.grant_pets ?? []) parts.push(`${world.content.speciesName(g.species_id)} Lv ${g.level}`);
-    return parts.join(' · ') || 'Không có đính kèm';
-  };
-  const open = (list ?? []).filter((m) => !m.claimed);
-  const done = (list ?? []).filter((m) => m.claimed);
-  return (
-    <>
-      <h2>Hòm thư</h2>
-      <p class="muted">Ô túi {ch.bag?.used ?? 0}/{ch.bag?.max ?? 48}. Thư không hết hạn; nhận được khi túi đủ chỗ.</p>
-      {err && <p class="muted">{err}</p>}
-      <div class="list" data-testid="mail-list">
-        {list === null && !err && <p class="muted">Đang tải…</p>}
-        {list !== null && open.length === 0 && <p class="muted">Không có thư chưa nhận.</p>}
-        {open.map((m) => (
-          <div class="item" key={m.id} data-testid={`mail-${m.id}`}>
-            <div class="grow">
-              <b>{m.title}</b>
-              {m.body && <div class="muted">{m.body}</div>}
-              {attachView(m)}
-              <div class="muted mail-sum">{attach(m)}</div>
-            </div>
-            <button class="btn small" data-testid={`mail-claim-${m.id}`} onClick={() => void world.intent('mail.claim', { mail_id: m.id }).then(load)}>
-              Nhận
-            </button>
-          </div>
-        ))}
-        {open.length > 1 && (
-          <button class="btn" data-testid="mail-claim-all" onClick={() => void world.intent('mail.claim_all', {}).then(load)}>
-            Nhận tất cả
-          </button>
-        )}
-        {done.length > 0 && <div class="muted">Đã nhận gần đây: {done.map((m) => m.title).join(' · ')}</div>}
-      </div>
-      <Back to="root" label="Menu" />
-    </>
-  );
-}
-
 function Quests({ world, ch }: { world: GameWorld; ch: Character }) {
   const views = questViews(ch, world.content);
   const mine = views.filter((v) => v.s && !v.s.claimed);
@@ -774,6 +682,7 @@ function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: str
     onTab(t);
   };
   useEffect(() => onTab(null), []);
+  useBack(tab !== null, () => setTab(null));
   if (!n) return null;
   const rules = (world.content.cat as unknown as { rules?: Rules }).rules ?? {};
   const roles = n.roles.filter((r) => r !== 'free' && r !== 'guide');
@@ -792,7 +701,7 @@ function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: str
         </div>
         <div class="nb-choices">
           {roles.map((r) => (
-            <button key={r} class="nb-choice" data-testid={`npc-role-${r}`} onClick={() => (r === 'teleport' ? (overlay.value = { kind: 'pillar' }) : setTab(r))}>
+            <button key={r} class="nb-choice" data-testid={`npc-role-${r}`} onClick={() => (r === 'teleport' ? goOverlay({ kind: 'pillar' }) : setTab(r))}>
               {ROLE_ICON[r] && iconFor(ROLE_ICON[r]) && <img class="icon" src={iconFor(ROLE_ICON[r])!} alt="" />}
               {ROLE_LABEL[r] ?? r}
             </button>
@@ -819,7 +728,7 @@ function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: str
             : [{ id: r, label: ROLE_LABEL[r] ?? r, testid: `npc-role-${r}`, on: false, onClick: () => setTab(r) }],
     );
     return (
-      <Screen title={n.name} sub={line} portrait={img} ch={ch} cls={tab === 'forge' ? 's-work' : ''} tabs={tabs} tail={<span class="s-cap-t">Túi {ch.bag?.used ?? 0}/{ch.bag?.max ?? 48} ô</span>} hints={[['↑ ↓', 'Chọn'], ['Q E', 'Đổi việc'], ['Enter', 'Xác nhận'], ['Esc', 'Tạm biệt']]}>
+      <Screen title={n.name} canBack sub={line} portrait={img} ch={ch} cls={tab === 'forge' ? 's-work' : ''} tabs={tabs} tail={<span class="s-cap-t">Túi {ch.bag?.used ?? 0}/{ch.bag?.max ?? 48} ô</span>} hints={[['↑ ↓', 'Chọn'], ['Q E', 'Đổi việc'], ['Enter', 'Xác nhận'], ['Esc', 'Lùi lại']]}>
         {tab === 'shop' ? (
           <div class="s-pass" data-testid="shop-panel">
             <ShopTrade world={world} ch={ch} npcId={npcId} mode={shop} />
@@ -844,7 +753,7 @@ function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: str
       {roles.length > 0 && (
         <div class="seg" style={{ marginBottom: 10 }}>
           {roles.map((r) => (
-            <button key={r} class={`tab ${tab === r ? 'on' : ''}`} data-testid={`npc-role-${r}`} onClick={() => (r === 'teleport' ? (overlay.value = { kind: 'pillar' }) : setTab(r))}>
+            <button key={r} class={`tab ${tab === r ? 'on' : ''}`} data-testid={`npc-role-${r}`} onClick={() => (r === 'teleport' ? goOverlay({ kind: 'pillar' }) : setTab(r))}>
               {ROLE_ICON[r] && iconFor(ROLE_ICON[r]) && <img class="icon" style={{ width: 22, height: 22, verticalAlign: -5, marginRight: 4 }} src={iconFor(ROLE_ICON[r])!} alt="" />}
               {ROLE_LABEL[r] ?? r}
             </button>

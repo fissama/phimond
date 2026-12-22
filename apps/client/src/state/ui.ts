@@ -27,28 +27,57 @@ export function pushLog(text: string, tab: LogLine['tab'] = 'system'): void {
 export interface Toast {
   id: number;
   text: string;
+  tone: Tone;
+  key?: string;
 }
+export type Tone = 'info' | 'good' | 'bad';
 export const toasts = signal<Toast[]>([]);
-export function toast(text: string, ms = 2200): void {
+/** Báo ngắn, luôn nổi trên mọi màn (Toasts trong Game.tsx). Cùng `key` thì câu mới thay câu cũ, không xếp chồng. */
+export function toast(text: string, ms = 2200, tone: Tone = 'info', key?: string): void {
   const id = nextId++;
   // Không lặp cùng thông báo đang hiện.
-  if (toasts.value.some((t) => t.text === text)) return;
-  toasts.value = [...toasts.value, { id, text }];
+  if (!key && toasts.value.some((t) => t.text === text)) return;
+  toasts.value = [...toasts.value.filter((t) => !key || t.key !== key).slice(-3), { id, text, tone, key }];
   setTimeout(() => (toasts.value = toasts.value.filter((t) => t.id !== id)), ms);
 }
 
 /** Lớp phủ đang mở trên world. Mọi lớp phủ đều dừng di chuyển (P01-R03). */
 export type Overlay =
   | { kind: 'none' }
-  | { kind: 'menu'; page: 'root' | 'pets' | 'gear' | 'bag' | 'quests' | 'mail' | 'crystal' | 'settings'; pet?: string; slot?: string; from?: 'pets' }
+  | { kind: 'menu'; page: 'root' | 'pets' | 'gear' | 'bag' | 'quests' | 'mail' | 'crystal' | 'settings'; pet?: string; slot?: string }
   | { kind: 'npc'; npcId: string; line: string }
   | { kind: 'pedestal'; index: number }
   | { kind: 'pillar' };
 
 export const overlay = signal<Overlay>({ kind: 'none' });
-export function closeOverlay(): void {
-  overlay.value = { kind: 'none' };
+/** Các màn đã đi qua, để Esc / nút lùi quay về đúng màn trước thay vì đóng hết. */
+export const trail = signal<Overlay[]>([]);
+/** Tầng con trong một màn (chi tiết linh thú, việc của NPC, hộp hỏi lại): tầng trên cùng nhận lệnh lùi trước. */
+export const innerBack = signal<{ run: () => void }[]>([]);
+/** Mở màn con; `parent` là màn sẽ quay về (mặc định: màn đang mở). */
+export function goOverlay(o: Overlay, parent: Overlay = overlay.value): void {
+  if (parent.kind !== 'none') trail.value = [...trail.value, parent];
+  overlay.value = o;
 }
+/** Mở thẳng (phím tắt, chạm trong cảnh): không có màn trước. */
+export function openOverlay(o: Overlay): void {
+  trail.value = [];
+  overlay.value = o;
+}
+export function closeOverlay(): void {
+  openOverlay({ kind: 'none' });
+}
+export function backOverlay(): void {
+  const inner = innerBack.value.at(-1);
+  if (inner) return inner.run();
+  const prev = trail.value.at(-1);
+  if (!prev) return closeOverlay();
+  trail.value = trail.value.slice(0, -1);
+  overlay.value = prev;
+}
+
+/** Kết quả lần cường hoá gần nhất (server trả): màn Cường hoá hiện ngay tại chỗ. */
+export const enhanceResult = signal<{ seq: number; detail: string; plus: number } | null>(null);
 
 /** Màn tải khi đổi map (null = ẩn). */
 export const loading = signal<string | null>(null);

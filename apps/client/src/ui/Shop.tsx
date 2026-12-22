@@ -54,7 +54,7 @@ export function CrystalShop({ world, ch }: { world: GameWorld; ch: Character }) 
   // Ngày theo giờ Việt Nam (khớp server); khác ngày thì bộ đếm cũ không còn tính.
   const today = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
   return (
-    <Screen title="Tiệm Tinh Thạch" sub="Tinh Thạch đến từ sự kiện, quà và các mốc. Đồ mua ở đây không bán, không giao dịch được." ch={ch} crystals hints={[['↑ ↓', 'Chọn'], ['Enter', 'Mua'], ['Esc', 'Đóng']]}>
+    <Screen cls="s-crystal" title="Tiệm Tinh Thạch" sub="Tinh Thạch đến từ sự kiện, quà và các mốc. Đồ mua ở đây không bán, không giao dịch được." ch={ch} crystals hints={[['↑ ↓', 'Chọn'], ['Enter', 'Mua'], ['Esc', 'Lùi lại']]}>
       <Trade
         world={world}
         entries={(shopsOf(world).crystal?.stock ?? []).map(({ item, price, daily_limit }) => {

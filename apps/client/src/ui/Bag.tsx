@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Character, GearItem } from '@phimond/protocol';
 import type { GameWorld } from '../game/world.ts';
 import { viName } from '../game/content.ts';
-import { SLOT_VI, bagGear, gearIconId, gearLabel, mergedLineTexts } from '../game/gear.ts';
+import { SLOT_VI, bagGear, betterForPets, gearIconId, gearLabel, mergedLineTexts } from '../game/gear.ts';
 import { ITEM_KIND_VI, ItemName, RARITY_VI, SlotQty, itemDef, itemDesc, itemIcon, num } from './items.tsx';
 import { GearFacts, petStarOf } from './GearParts.tsx';
 import { DetailHead, Row, Screen } from './Screen.tsx';
 import { PetPortrait } from './PetArt.tsx';
 import { iconFor } from './skin.ts';
+import { partyOf } from '../game/party.ts';
+import { useBack } from './useBack.ts';
 
 /** Nhóm lọc trong túi; thứ tự nhóm cũng là thứ tự xếp. */
 const BAG_TABS: { id: string; label: string; kinds: string[] | null }[] = [
@@ -20,6 +22,8 @@ const BAG_TABS: { id: string; label: string; kinds: string[] | null }[] = [
   { id: 'etc', label: 'Khác', kinds: [] },
 ];
 const tabOf = (kind: string) => BAG_TABS.find((t) => t.kinds?.includes(kind))?.id ?? 'etc';
+
+const MAX_DOTS = 8;
 
 type Sort = 'kind' | 'rarity' | 'name';
 type View = 'list' | 'grid';
@@ -88,6 +92,14 @@ export function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
   const isTp = !!cur && fxType(cur) === 'teleport';
   const why = u === null ? '' : u || (isTp && places.length === 0 ? 'chưa đến nơi nào khác' : '');
   const reset = () => (setConfirm(null), setTp(null));
+  useBack(confirm !== null || tp !== null, reset);
+  useFocusFirst(tp !== null);
+  // Trang bị: dòng chỉ số ngay dưới tên, mũi tên xanh khi hơn món linh thú trong đội đang mặc.
+  const party = partyOf(ch);
+  const upFor = (g: GearItem) => (world.content.cat.gear ? betterForPets(world.content.cat.gear, ch, g, party.filter((p) => petStarOf(world, p) === g.star).map((p) => p.id)) : []);
+  const freshCount = items.filter(([id, c]) => seen.isNew(id, c)).length;
+  // Nhận cả loạt đồ thì chấm nào cũng đỏ là vô nghĩa: đổi thành một câu đếm.
+  const dots = freshCount <= MAX_DOTS;
   const pick = (id: string) => (setSel(id), setSelGear(null), reset(), seen.mark(id));
   const pickGear = (id: string) => (setSelGear(id), reset());
   const nextSort = () => {
@@ -124,6 +136,7 @@ export function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
     >
       <section class="s-list">
         <EffectsLine ch={ch} />
+        {!dots && <p class="s-fresh" data-testid="bag-fresh">Có {freshCount} món mới từ lần xem trước.</p>}
         {view === 'list' ? (
           <div class="s-rows two" data-testid="bag-grid">
             {items.map(([id, c]) => (
@@ -135,12 +148,12 @@ export function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
                 name={world.content.itemName(id)}
                 rarity={itemDef(world, id)?.rarity ?? 1}
                 end={<SlotQtyAlways n={c} />}
-                dot={seen.isNew(id, c) ? `bag-new-${id}` : undefined}
+                dot={dots && seen.isNew(id, c) ? `bag-new-${id}` : undefined}
                 onClick={() => pick(id)}
               />
             ))}
             {gears.map((g) => (
-              <Row key={g.id} on={curGear?.id === g.id} testid={`bag-gear-${g.id}`} icon={img(iconFor(gearIconId(g.slot, g.star)))} name={gearLabel(g)} rarity={g.star} end={<small>{g.star}★</small>} onClick={() => pickGear(g.id)} />
+              <Row key={g.id} on={curGear?.id === g.id} testid={`bag-gear-${g.id}`} icon={img(iconFor(gearIconId(g.slot, g.star)))} name={gearLabel(g)} rarity={g.star} sub={gearBrief(g)} end={<GearEnd star={g.star} up={upFor(g).length > 0} />} onClick={() => pickGear(g.id)} />
             ))}
           </div>
         ) : (
@@ -149,7 +162,7 @@ export function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
               <button key={id} data-nav="row" class={`bslot r${itemDef(world, id)?.rarity ?? 1}${cur === id ? ' on' : ''}`} data-testid={`bag-${id}`} title={world.content.itemName(id)} onClick={() => pick(id)}>
                 {itemIcon(world, id) ? <img class="icon" src={itemIcon(world, id)!} alt="" /> : <span class="noicon">?</span>}
                 <SlotQty n={c} />
-                {seen.isNew(id, c) && <i class="newdot" data-testid={`bag-new-${id}`} />}
+                {dots && seen.isNew(id, c) && <i class="newdot" data-testid={`bag-new-${id}`} />}
               </button>
             ))}
             {gears.map((g) => (
@@ -199,7 +212,7 @@ export function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
               {tp === cur && (
                 <div class="d-picks" data-testid="teleport-places">
                   {places.map((m) => (
-                    <Row key={m} name={world.content.mapName(m)} testid={`teleport-${m}`} onClick={() => (setTp(null), void world.intent('item.use', { item_id: cur, map_id: m }))} />
+                    <Row key={m} act name={world.content.mapName(m)} testid={`teleport-${m}`} onClick={() => (setTp(null), void world.intent('item.use', { item_id: cur, map_id: m }))} />
                   ))}
                 </div>
               )}
@@ -249,6 +262,25 @@ export function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
   );
 }
 
+/** "Tấn công +2 và +5%, Phép +2 và +5%": đủ để phân biệt hai món cùng tên mà không phải bấm từng món. */
+const gearBrief = (g: GearItem) => [...mergedLineTexts(g.main), ...(g.subs.length ? [`${g.subs.length} dòng phụ`] : [])].join(', ');
+
+function GearEnd({ star, up }: { star: number; up: boolean }) {
+  return (
+    <small class="g-end">
+      {up && <i class="up" title="Hơn món linh thú trong đội đang mặc" aria-label="Hơn món đang mặc" />}
+      {star}★
+    </small>
+  );
+}
+
+/** Mở danh sách chọn bằng bàn phím thì đưa con trỏ vào mục đầu; dùng chuột hay chạm thì để yên. */
+function useFocusFirst(open: boolean) {
+  useEffect(() => {
+    if (open && document.activeElement?.matches(':focus-visible')) document.querySelector<HTMLElement>('.d-picks [data-nav]')?.focus();
+  }, [open]);
+}
+
 /** Trong danh sách luôn ghi số lượng (kể cả 1) để cột số thẳng hàng. */
 function SlotQtyAlways({ n }: { n: number }) {
   return n > 1 ? <SlotQty n={n} /> : <span class="qty">1</span>;
@@ -269,6 +301,8 @@ function Capacity({ used, max }: { used: number; max: number }) {
 /** Trang bị đang chọn trong túi: chỉ số, mặc cho linh thú đúng sao, bỏ. */
 function GearInBag({ world, ch, g }: { world: GameWorld; ch: Character; g: GearItem }) {
   const [mode, setMode] = useState<'none' | 'wear' | 'drop'>('none');
+  useBack(mode !== 'none', () => setMode('none'));
+  useFocusFirst(mode === 'wear');
   const pets = ch.pets.filter((p) => !p.retired && !(p as { held_by_mail?: string }).held_by_mail && petStarOf(world, p) === g.star);
   return (
     <>
@@ -281,6 +315,7 @@ function GearInBag({ world, ch, g }: { world: GameWorld; ch: Character; g: GearI
               return (
                 <Row
                   key={p.id}
+                  act
                   testid={`gear-wear-${g.id}-${p.id}`}
                   icon={<PetPortrait species={p.species_id} bust size={36} />}
                   name={viName(p.name)}

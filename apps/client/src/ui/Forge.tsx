@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { enhanceResult } from '../state/ui.ts';
 import type { Character } from '@phimond/protocol';
 import type { GameWorld } from '../game/world.ts';
 import { viName } from '../game/content.ts';
@@ -7,6 +8,7 @@ import { GearFacts, GearImg } from './GearParts.tsx';
 import { itemIcon, num } from './items.tsx';
 import { DetailHead, Row } from './Screen.tsx';
 import { iconFor } from './skin.ts';
+import { useBack } from './useBack.ts';
 
 /** P14 — bàn làm việc của Thợ Rèn Gorun: rèn, cường hoá, phân giải. Nằm trong khung `Screen` của NPC. */
 export type ForgeMode = 'forge' | 'enhance' | 'salvage';
@@ -135,8 +137,13 @@ function Enhance({ world, ch }: { world: GameWorld; ch: Character }) {
   const all = (ch.gear ?? []).filter((g) => !g.held_by_mail);
   const [sel, setSel] = useState<string>('');
   const [guard, setGuard] = useState(false);
+  // Kết quả chỉ hiện cho món vừa đập, từ lúc mở màn này.
+  const [since] = useState(enhanceResult.value?.seq ?? 0);
+  const [tried, setTried] = useState('');
   const g = all.find((x) => x.id === sel) ?? all[0];
   if (!g) return <p class="s-none">Chưa có trang bị nào. Rèn một món trước.</p>;
+  const last = enhanceResult.value;
+  const res = last && last.seq > since && tried === g.id ? last : null;
   const info = enhanceInfo(cat, g);
   const guardId = cat.enhance.guard_item;
   const need: Record<string, number> = info ? { [info.stone]: info.stones } : {};
@@ -151,12 +158,13 @@ function Enhance({ world, ch }: { world: GameWorld; ch: Character }) {
       <section class="s-list">
         <div class="s-rows">
           {all.map((x) => (
-            <Row key={x.id} on={x.id === g.id} testid={`enh-pick-${x.id}`} icon={<GearImg slot={x.slot} star={x.star} />} name={gearLabel(x)} rarity={x.star} sub={x.pet_id ? `${viName(ch.pets.find((p) => p.id === x.pet_id)?.name ?? '')} đang mặc` : 'Trong túi'} end={<small>{x.star}★</small>} onClick={() => setSel(x.id)} />
+            <Row key={x.id} on={x.id === g.id} testid={`enh-pick-${x.id}`} icon={<GearImg slot={x.slot} star={x.star} />} name={gearLabel(x)} rarity={x.star} sub={x.pet_id ? `${viName(ch.pets.find((p) => p.id === x.pet_id)?.name ?? '')} đang mặc` : `Trong túi, ${mergedLineTexts(x.main)[0] ?? ''}`} end={<small>{x.star}★</small>} onClick={() => setSel(x.id)} />
           ))}
         </div>
       </section>
       <aside class="s-detail">
         <div class="d-scroll">
+          {res && <i key={res.seq} class={`f-fx ${res.detail}`} aria-hidden="true" />}
           {!info ? (
             <>
               <GearFacts ch={ch} g={g} />
@@ -200,10 +208,16 @@ function Enhance({ world, ch }: { world: GameWorld; ch: Character }) {
             </div>
           )}
         </div>
+        {!info && res && (
+          <div class="d-act">
+            <EnhanceNote key={res.seq} detail={res.detail} plus={res.plus} />
+          </div>
+        )}
         {info && (
           <div class="d-act">
+            {res && <EnhanceNote key={res.seq} detail={res.detail} plus={res.plus} />}
             <Short ch={ch} gold={info.gold} />
-            <button class="btn primary" data-primary data-testid="enh-do" disabled={lacking} onClick={() => void world.intent('gear.enhance', useGuard ? { gear_id: g.id, guard: true } : { gear_id: g.id })}>
+            <button class="btn primary" data-primary data-testid="enh-do" disabled={lacking} onClick={() => (setTried(g.id), void world.intent('gear.enhance', useGuard ? { gear_id: g.id, guard: true } : { gear_id: g.id }))}>
               Cường hoá <Cost n={info.gold} />
             </button>
           </div>
@@ -213,11 +227,23 @@ function Enhance({ world, ch }: { world: GameWorld; ch: Character }) {
   );
 }
 
+/** Câu kết quả đứng ngay trên nút, giữ tới lần bấm sau. */
+function EnhanceNote({ detail, plus }: { detail: string; plus: number }) {
+  const text =
+    detail === 'success' ? `Thành công: +${plus - 1} lên +${plus}` : detail === 'drop' ? `Trượt: tụt từ +${plus + 1} về +${plus}` : detail === 'guarded' ? `Trượt: bùa bảo hộ giữ +${plus}` : `Trượt: vẫn giữ +${plus}`;
+  return (
+    <p class={`f-note ${detail}`} data-testid="enh-result" role="status">
+      {text}
+    </p>
+  );
+}
+
 function Salvage({ world, ch }: { world: GameWorld; ch: Character }) {
   const cat = world.content.cat.gear!;
   const list = bagGear(ch);
   const [sel, setSel] = useState<string>('');
   const [confirm, setConfirm] = useState(false);
+  useBack(confirm, () => setConfirm(false));
   const g = list.find((x) => x.id === sel) ?? list[0];
   if (!g) return <p class="s-none">Túi không có trang bị để phân giải. Đồ đang mặc phải tháo trước.</p>;
   const back = Object.entries(salvageReturn(cat, g));
@@ -226,7 +252,7 @@ function Salvage({ world, ch }: { world: GameWorld; ch: Character }) {
       <section class="s-list">
         <div class="s-rows">
           {list.map((x) => (
-            <Row key={x.id} on={x.id === g.id} testid={`salvage-pick-${x.id}`} icon={<GearImg slot={x.slot} star={x.star} />} name={gearLabel(x)} rarity={x.star} sub={SLOT_VI[x.slot]} end={<small>{x.star}★</small>} onClick={() => (setSel(x.id), setConfirm(false))} />
+            <Row key={x.id} on={x.id === g.id} testid={`salvage-pick-${x.id}`} icon={<GearImg slot={x.slot} star={x.star} />} name={gearLabel(x)} rarity={x.star} sub={`${SLOT_VI[x.slot]}, ${mergedLineTexts(x.main)[0] ?? ''}`} end={<small>{x.star}★</small>} onClick={() => (setSel(x.id), setConfirm(false))} />
           ))}
         </div>
       </section>

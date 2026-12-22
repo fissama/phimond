@@ -5,7 +5,7 @@ import { viName } from '../game/content.ts';
 import { currentGoal } from '../game/goal.ts';
 import { partyOf } from '../game/party.ts';
 import { settings } from '../state/settings.ts';
-import { battleResultOpen, closeOverlay, log, LOG_TABS, mailUnclaimed, overlay, pushLog, toasts, type LogTab } from '../state/ui.ts';
+import { backOverlay, battleResultOpen, log, LOG_TABS, mailUnclaimed, openOverlay, overlay, pushLog, type LogTab } from '../state/ui.ts';
 import type { Direction } from '../world/coords.ts';
 import { session } from '../state/app.ts';
 import { PetPortrait } from './PetArt.tsx';
@@ -71,7 +71,7 @@ export function Hud({ world, ch }: { world: GameWorld; ch: Character }) {
                 data-testid={i === 0 ? 'hud-pet-main' : 'hud-sub-pet'}
                 aria-label={`${viName(p.name)} cấp ${p.level}`}
                 title={`${viName(p.name)} · Lv ${p.level} · HP ${p.hp}/${p.max_hp} · MP ${p.mp}/${p.max_mp}${i === 0 ? ' · Ra trận' : ' · Dự bị'}`}
-                onClick={() => (overlay.value = { kind: 'menu', page: 'pets', pet: p.id })}
+                onClick={() => openOverlay({ kind: 'menu', page: 'pets', pet: p.id })}
               >
                 <div class={`uf-ring ${i === 0 ? 'l' : 's'}`}>
                   <PetPortrait species={p.species_id} size={i === 0 ? 52 : 32} bust />
@@ -96,7 +96,7 @@ export function Hud({ world, ch }: { world: GameWorld; ch: Character }) {
           </div>
         )}
         {goal && !compact && !inBattle && (
-          <div class="hud-goal" data-testid="hud-goal" role="button" title="Mở sổ nhiệm vụ (J)" onClick={() => (overlay.value = { kind: 'menu', page: 'quests' })}>
+          <div class="hud-goal" data-testid="hud-goal" role="button" title="Mở sổ nhiệm vụ (J)" onClick={() => openOverlay({ kind: 'menu', page: 'quests' })}>
             <b>
               <i class={`qbadge ${/báo cáo|Xong/.test(goal.detail) ? 'done' : /^Nhận/.test(goal.detail) ? 'new' : 'active'}`} />
               {goal.title}
@@ -138,7 +138,7 @@ export function Hud({ world, ch }: { world: GameWorld; ch: Character }) {
       {settings.value.dpad && <DPad world={world} />}
 
       <div class="hud-actions" hidden={!settings.value.dpad}>
-        <button class="round b" data-testid="btn-back" onClick={() => (overlay.value.kind === 'none' ? (overlay.value = { kind: 'menu', page: 'root' }) : closeOverlay())}>
+        <button class="round b" data-testid="btn-back" onClick={() => (overlay.value.kind === 'none' ? openOverlay({ kind: 'menu', page: 'root' }) : backOverlay())}>
           Trở về
         </button>
         <button class={`round a ${hint ? 'ready' : ''}`} data-testid="btn-select" onClick={() => world.primary()}>
@@ -147,13 +147,6 @@ export function Hud({ world, ch }: { world: GameWorld; ch: Character }) {
       </div>
 
       {!compact && <Chat />}
-      <div class="toasts" data-testid="toasts">
-        {toasts.value.map((t) => (
-          <div key={t.id} class="toast">
-            {t.text}
-          </div>
-        ))}
-      </div>
     </div>
   );
 }
@@ -267,7 +260,7 @@ function MenuFan({ garden, gardenCare }: { garden: (() => void) | null; gardenCa
   const [open, setOpen] = useState(false);
   const go = (page: 'pets' | 'bag' | 'quests' | 'settings' | 'mail' | 'crystal') => {
     setOpen(false);
-    overlay.value = { kind: 'menu', page };
+    openOverlay({ kind: 'menu', page });
   };
   return (
     <div class={`hud-menu ${open ? 'open' : ''}`}>

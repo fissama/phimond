@@ -2,7 +2,7 @@ import type { Character, GearItem, Pet } from '@phimond/protocol';
 import type { GameWorld } from '../game/world.ts';
 import { viName } from '../game/content.ts';
 import { GEAR_SLOTS, SLOT_VI, equippedOf, gearIconId, gearLabel, gearLineText, mergedLineTexts, petStar } from '../game/gear.ts';
-import { overlay } from '../state/ui.ts';
+import { goOverlay } from '../state/ui.ts';
 import { DetailHead } from './Screen.tsx';
 import { iconFor } from './skin.ts';
 
@@ -49,7 +49,7 @@ export function PetGear({ world, ch, p }: { world: GameWorld; ch: Character; p: 
         {GEAR_SLOTS.map((s) => {
           const g = worn[s];
           return (
-            <button key={s} class={`gear-slot${g ? '' : ' none'}`} data-testid={`gear-slot-${s}`} title={g ? gearLabel(g) : `${SLOT_VI[s]}: trống`} onClick={() => (overlay.value = { kind: 'menu', page: 'gear', pet: p.id, slot: s, from: 'pets' })}>
+            <button key={s} class={`gear-slot${g ? '' : ' none'}`} data-testid={`gear-slot-${s}`} title={g ? gearLabel(g) : `${SLOT_VI[s]}: trống`} onClick={() => goOverlay({ kind: 'menu', page: 'gear', pet: p.id, slot: s }, { kind: 'menu', page: 'pets', pet: p.id })}>
               <GearImg slot={s} star={star} dim={!g} />
               {g && g.plus > 0 && <span class="gs-name">+{g.plus}</span>}
               <span class="gs-slot">{SLOT_VI[s]}</span>

@@ -1,7 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import type { Character } from '@phimond/protocol';
-import { closeOverlay } from '../state/ui.ts';
+import { backOverlay, closeOverlay, trail } from '../state/ui.ts';
 import { Wallet } from './items.tsx';
 
 /**
@@ -12,11 +12,12 @@ import { Wallet } from './items.tsx';
  */
 export type ScreenTab = { id: string; label: string; testid?: string; on: boolean; onClick: () => void };
 
-export function Screen({ title, sub, portrait, back, ch, crystals, tabs, tail, hints, children, cls }: {
+export function Screen({ title, sub, portrait, canBack, ch, crystals, tabs, tail, hints, children, cls }: {
   title: string;
   sub?: string;
   portrait?: string | null;
-  back?: { label: string; onClick: () => void };
+  /** Hiện nút lùi dù không có màn trước (màn có tầng con, vd việc của NPC). */
+  canBack?: boolean;
   ch: Character;
   crystals?: boolean;
   tabs?: ScreenTab[];
@@ -36,11 +37,7 @@ export function Screen({ title, sub, portrait, back, ch, crystals, tabs, tail, h
   return (
     <div class={`scr ${cls ?? ''}`} ref={root} role="dialog" aria-label={title}>
       <header class="s-head">
-        {back && (
-          <button class="s-back" data-testid="overlay-back" onClick={back.onClick}>
-            {back.label}
-          </button>
-        )}
+        {(canBack || trail.value.length > 0) && <button class="s-back" data-testid="overlay-back" aria-label="Lùi lại" title="Lùi lại (Esc)" onClick={backOverlay} />}
         {portrait && <img class="s-portrait" src={portrait} alt="" />}
         <h2 data-testid="screen-title">{title}</h2>
         {sub && <p class="s-sub">{sub}</p>}
@@ -65,7 +62,7 @@ export function Screen({ title, sub, portrait, back, ch, crystals, tabs, tail, h
       )}
       <div class="s-body">{children}</div>
       <footer class="s-foot">
-        {(hints ?? [['↑ ↓', 'Chọn'], ['Enter', 'Xác nhận'], ['Esc', 'Đóng']]).map(([k, v]) => (
+        {(hints ?? [['↑ ↓', 'Chọn'], ['Enter', 'Xác nhận'], ['Esc', 'Lùi lại']]).map(([k, v]) => (
           <span key={k}>
             <kbd class="s-key">{k}</kbd> {v}
           </span>
@@ -79,7 +76,7 @@ export function Screen({ title, sub, portrait, back, ch, crystals, tabs, tail, h
  * Một hàng danh sách: icon, tên (màu độ hiếm), dòng phụ, giá trị bên phải. Hàng đang điều khiển = dải vàng + con trỏ (`on`).
  * Màn nhiều cột: cột không điều khiển dùng `held` (vạch vàng mảnh), để mỗi lúc chỉ có một dải vàng trên màn.
  */
-export function Row({ on, held, icon, name, rarity = 1, sub, end, dim, dot, onClick, testid, title, cls }: {
+export function Row({ on, held, icon, name, rarity = 1, sub, end, dim, dot, act, onClick, testid, title, cls }: {
   on?: boolean;
   held?: boolean;
   icon?: ComponentChildren;
@@ -89,13 +86,15 @@ export function Row({ on, held, icon, name, rarity = 1, sub, end, dim, dot, onCl
   end?: ComponentChildren;
   dim?: boolean;
   dot?: string;
+  /** Bấm là làm luôn (mặc, dịch chuyển…): phím mũi tên chỉ đưa tới, phải Enter mới làm. */
+  act?: boolean;
   onClick: () => void;
   testid?: string;
   title?: string;
   cls?: string;
 }) {
   return (
-    <button class={`s-row${on ? ' on' : held ? ' held' : ''}${dim ? ' dim' : ''} ${cls ?? ''}`} data-nav="row" data-testid={testid} title={title} aria-pressed={!!(on || held)} onClick={onClick}>
+    <button class={`s-row${on ? ' on' : held ? ' held' : ''}${dim ? ' dim' : ''} ${act ? ' act' : ''} ${cls ?? ''}`} data-nav={act ? 'cmd' : 'row'} data-testid={testid} title={title} aria-pressed={!!(on || held)} onClick={onClick}>
       <span class="s-ico">
         {icon}
         {dot && <i class="newdot" data-testid={dot} />}
