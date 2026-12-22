@@ -1,0 +1,11 @@
+# Chia việc vẽ map — owner chốt 2026-12-22
+
+| Ai | Vẽ gì |
+|---|---|
+| **Codex (image_gen)** | mốc map (landmark), vật trang trí (prop, decal, bóng), cây lá, nền xa (backdrop), portal/marker/FX, cảnh thử SCENE |
+| **Claude (vẽ bằng code)** | sàn (`floor`) và viền (`edge`) |
+
+- Luật cũ "cấm vẽ asset bằng code" vẫn áp cho Codex và mọi loại khác; chỉ mở ngoại lệ cho sàn và viền do Claude vẽ bằng `tools/art-gen/floors`.
+- Dải viền là bụi lá thì tính là **cây lá**, Codex vẽ: `NEW-tower-edge-01`, `REDRAW-astral-edge-03`.
+- Codex gặp hàng `floor`/`edge` khác: bỏ qua. SCENE lấy sàn và viền từ cột `best_candidate`.
+- Mọi asset vẫn chỉ là candidate cho tới khi owner duyệt. Lượt đầu của Claude: 108 asset, bảng xem `handoffs/review-flat/CLAUDE-FLOOR-EDGE-2026-12-22-{1..4}.png`, góc camera `…-scene.png`.
