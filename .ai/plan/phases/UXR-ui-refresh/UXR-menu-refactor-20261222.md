@@ -1,0 +1,57 @@
+# UXR — Làm lại màn túi đồ, trang bị, thợ rèn, cửa hàng (2026-12-22)
+
+Owner yêu cầu: "Review lại giao diện HUD của trang bị, túi vật phẩm và refactor cho giống game HD-2D hướng Octopath,
+dễ sử dụng, đẹp và thực tế; HUD hiện tại ở mọi chỗ nhìn rất tạm bợ". Bố cục HUD ngoài đồng **không đổi** (owner đã khoá).
+
+Ảnh trước/sau: [screens-20261222](screens-20261222/) (nửa trái hoặc nửa trên là bản cũ).
+
+## 1. Vì sao bản cũ trông tạm bợ
+
+1. Khung trắng 1 px quanh mọi thứ, như bản phác thảo.
+2. Ba bộ khung lẫn nhau: nút đỏ/vàng cũ, khung ảnh linh thú, bộ Octopath mới.
+3. Thợ Rèn có tới 4 hàng tab chồng nhau; hộp thoại đổi kích thước theo tab.
+4. Túi chỉ có ô icon, phải bấm từng ô mới biết tên.
+5. Mặc đồ không thấy chỉ số thay đổi thế nào.
+6. Điện thoại ngang: nút hành động bị cắt khỏi màn. Điện thoại dọc: bảng chi tiết nhìn xuyên xuống dưới.
+7. Chữ là font hệ thống; thẻ tên khu vực đè lên túi đồ.
+
+## 2. Bản mới
+
+| Màn | Thay đổi | Mã |
+|---|---|---|
+| Khung chung | Toàn màn hình, tên màn + ví + tab + gợi ý phím; mũi tên/WASD, Q/E đổi tab, Enter xác nhận, Esc đóng | `src/ui/Screen.tsx`, `menu.css` |
+| Túi đồ (I) | Danh sách có tên và số lượng; lọc, xếp; nút đổi sang **lưới** (nhớ lựa chọn) | `Bag.tsx` |
+| Trang bị (U, màn mới) | Linh thú → 6 ô → món mặc được → chỉ số trước/sau; "Mặc bộ tốt nhất" | `Equip.tsx` |
+| Thợ Rèn | Một hàng tab: Rèn, Cường hoá, Phân giải, Mua, Bán; giá vàng nằm trên nút | `Forge.tsx`, `Shop.tsx` |
+| Menu chính | Lệnh bên trái, đội hình bên phải | `MainMenu.tsx` |
+| Linh thú, nhiệm vụ, thư, cài đặt, dịch vụ NPC | Bỏ khung hộp, dùng chung nền, nút và dải chọn | `menu.css`, `skinOc.ts` |
+
+Font thân chữ: Alegreya 500/700 (OFL, `public/fonts/alegreya/OFL.txt`), đủ dấu tiếng Việt, khoảng 120 KB.
+Dải chọn vàng và con trỏ dùng lại art `hdp-ui-oc` đã duyệt; không vẽ asset mới.
+
+## 3. Lỗi tìm thấy và đã sửa
+
+- **MP cộng thẳng từ Dây chuyền hiện trên món nhưng server không cộng** (`character/stats.go`; test `TestNecklaceFlatMPCounts`).
+- **Chuồng Mở Rộng** không có nút Dùng trong túi.
+- Thẻ tên khu vực vẽ đè lên màn đang mở.
+- Bấm giữ nút lóe lại khung xanh cũ.
+- Điện thoại ngang: menu quạt dài hơn màn, Nhiệm vụ và Cài đặt nằm ngoài tầm bấm.
+
+## 4. Cách kiểm tra lại
+
+```bash
+cd apps/client && npm run check
+npx playwright test --project=chromium          # gồm gear.spec (cả luồng chỉ dùng bàn phím) và ui-gate 4 cỡ màn
+cd ../game-server && go test -race ./...
+```
+
+Kết quả 2026-12-22 (môi trường sandbox): vitest 86 đạt; e2e 31 đạt, 3 bỏ qua; ui-gate không lỗi ở 1280×720, 1024×768,
+390×844, 844×390; Go race kèm MySQL đạt.
+
+## 5. Còn nợ
+
+- Điện thoại ngang: D-pad 30 px, tab chat 24 px, nút tốc độ trận 34 px, nhỏ hơn chuẩn chạm 44 px. Có từ trước; ui-gate
+  đang bỏ qua có ghi chú vì HUD do owner khoá bố cục.
+- HUD ngoài đồng và thanh lệnh trong trận vẫn dùng khung cũ (nút tròn, nút ×1 xanh, khung bo tròn).
+- Icon chỉ số và nền màn là bản dùng lại, chưa có art riêng. Lớp nền là cảnh game làm tối.
+- Chưa có người chơi thật thử; mọi kiểm tra là tự động và nhìn ảnh.
