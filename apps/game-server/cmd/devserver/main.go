@@ -35,6 +35,10 @@ func main() {
 			}
 			catalog.Rules.EncounterWeights = append(catalog.Rules.EncounterWeights, n)
 		}
+		for id, m := range catalog.Maps { // trọng số riêng của map cũng phải nhường
+			m.EncounterWeights = nil
+			catalog.Maps[id] = m
+		}
 	}
 	// Chỉ dev/e2e: GAME_GARDEN_TIME_SCALE=N làm cây vườn chín nhanh gấp N lần (thử vòng chơi không phải chờ hàng phút).
 	if v := os.Getenv("GAME_GARDEN_TIME_SCALE"); v != "" && catalog.Garden != nil {

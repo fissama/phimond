@@ -188,6 +188,8 @@ type Map struct {
 	Spawns        []string          `json:"spawns"`
 	MinLevel      int               `json:"min_level"`
 	ArenaRequired int               `json:"arena_required"`
+	// EncounterWeights: trọng số số quái mỗi trận hoang của riêng map này (rỗng = rules.encounter_weights).
+	EncounterWeights []int `json:"encounter_weights,omitempty"`
 	Evidence
 	grid *world.Grid
 }
@@ -792,6 +794,18 @@ func (c *Catalog) validateMap(id string, m Map) error {
 	}
 	if err := m.ValidateZones(); err != nil {
 		return err
+	}
+	if len(m.EncounterWeights) > 0 {
+		total := 0
+		for _, w := range m.EncounterWeights {
+			if w < 0 {
+				return fmt.Errorf("map %s: encounter_weights không được âm", id)
+			}
+			total += w
+		}
+		if total == 0 || len(m.EncounterWeights) > 3 {
+			return fmt.Errorf("map %s: encounter_weights cần 1–3 trọng số, tổng > 0", id)
+		}
 	}
 	if !g.Walkable(m.SpawnDefault.X, m.SpawnDefault.Y) {
 		return fmt.Errorf("map %s: spawn_default bị chặn", id)

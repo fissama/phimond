@@ -16,6 +16,10 @@ func engine(t *testing.T) *Engine {
 	}
 	c.Rules.EncounterWeights = []int{1} // test cũ giả định encounter 1v1; nhiều quái có test riêng
 	// Nhân vật mới tinh chưa xong nhiệm vụ đầu nên luôn gặp 1 quái; test số quái cần luật thường.
+	for id, m := range c.Maps {
+		m.EncounterWeights = nil
+		c.Maps[id] = m
+	}
 	for id, q := range c.Quests {
 		q.WildPack = 0
 		c.Quests[id] = q

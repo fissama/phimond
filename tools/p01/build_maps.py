@@ -189,6 +189,7 @@ def forest_main():
         "kind": "mixed",
         "theme": "forest",
         "level": [1, 5],
+        "encounter_weights": [50, 50],  # map cho người mới: 1–2 quái mỗi trận (owner 2026-12-22)
         "grid": g,
         "spawn_default": {"x": 3, "y": 6, "face": "right"},
         "respawn_to": "emerald_forest_main_woods",
@@ -762,7 +763,7 @@ def export(m):
         "confidence": "designed",
         "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)",
     })
-    order = ["id", "name", "kind", "theme", "level", "min_level", "width", "height", "spawn_default", "respawn_to", "portals", "pillar",
+    order = ["id", "name", "kind", "theme", "level", "encounter_weights", "min_level", "width", "height", "spawn_default", "respawn_to", "portals", "pillar",
              "pedestals", "npcs", "spawn_zones", "wild_spawns", "walk", "layout", "facades", "backdrop", "confidence", "source"]
     return {k: out[k] for k in order if k in out}
 

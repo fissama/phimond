@@ -128,9 +128,12 @@ func (e *Engine) tutorialPack(c *Character) int {
 	return n
 }
 
-// encounterSize rolls how many wild monsters join the encounter, from rules.encounter_weights.
+// encounterSize rolls how many wild monsters join the encounter: trọng số của map nếu có, không thì rules.encounter_weights.
 func (e *Engine) encounterSize(c *Character) int {
-	w := e.Data.Rules.EncounterWeights
+	w := e.Data.Maps[c.MapID].EncounterWeights
+	if len(w) == 0 {
+		w = e.Data.Rules.EncounterWeights
+	}
 	total := 0
 	for _, v := range w {
 		total += max(0, v)
