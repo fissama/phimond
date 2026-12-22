@@ -15,6 +15,11 @@ func engine(t *testing.T) *Engine {
 		t.Fatal(err)
 	}
 	c.Rules.EncounterWeights = []int{1} // test cũ giả định encounter 1v1; nhiều quái có test riêng
+	// Nhân vật mới tinh chưa xong nhiệm vụ đầu nên luôn gặp 1 quái; test số quái cần luật thường.
+	for id, q := range c.Quests {
+		q.WildPack = 0
+		c.Quests[id] = q
+	}
 	// Test cũ giả định EXP không phụ thuộc chênh cấp; luật P15-D03 có test riêng (p15_test.go).
 	c.Rules.XPLevelDiff = content.XPLevelDiff{}
 	return NewEngine(c)

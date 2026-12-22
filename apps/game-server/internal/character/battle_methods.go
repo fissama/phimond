@@ -63,6 +63,9 @@ func (e *Engine) startBattleIn(c *Character, arena bool, contactZone string, con
 		if hasRole && zr.Pack > 0 {
 			count = zr.Pack // quái gác: luôn đánh một mình
 		}
+		if n := e.tutorialPack(c); n > 0 {
+			count = min(count, n)
+		}
 	}
 	units := []*battle.Unit{unit(p, "player")}
 	units[0].Rank = c.RNG.Next()
@@ -100,6 +103,29 @@ func (e *Engine) startBattleIn(c *Character, arena bool, contactZone string, con
 	b.Order = (&fight{e: e, b: b, round: b.Turn}).orderIDs()
 	c.Battle = b
 	return []Event{event("battle_start", "Encountered "+first.Name)}, nil
+}
+
+// tutorialPack: số quái tối đa do nhiệm vụ dạy đánh đặt ra (quest.wild_pack), 0 = không giới hạn.
+// Hết hiệu lực ngay khi đạt mục tiêu; nhiệm vụ còn khoá (chưa xong nhiệm vụ trước) thì chưa áp.
+func (e *Engine) tutorialPack(c *Character) int {
+	n := 0
+	for id, q := range e.Data.Quests {
+		if q.WildPack <= 0 {
+			continue
+		}
+		if st := c.Quests[id]; st != nil && (st.Claimed || st.Progress >= q.Count) {
+			continue
+		}
+		if q.Requires != "" {
+			if r := c.Quests[q.Requires]; r == nil || !r.Claimed {
+				continue
+			}
+		}
+		if n == 0 || q.WildPack < n {
+			n = q.WildPack
+		}
+	}
+	return n
 }
 
 // encounterSize rolls how many wild monsters join the encounter, from rules.encounter_weights.

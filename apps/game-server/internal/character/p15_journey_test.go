@@ -62,6 +62,7 @@ func runJourney(t *testing.T, share bool) journey {
 	k := withClock(e)
 	j := journey{Scenario: map[bool]string{false: "không share", true: "có share"}[share], ByLevel: map[string]int{}}
 	c := e.NewCharacter("journey", "Journey", 2026)
+	c.Quests["first_battle"] = &QuestState{Progress: 1, Claimed: true} // qua bài dạy đánh (luôn 1 quái)
 	j.GoldStart = c.Gold
 	starter := e.GiveStarter(c, "species_0021", 1) // bệ đá duy nhất ở Triệu Linh Điện
 	e.giftStarterAttack(c)

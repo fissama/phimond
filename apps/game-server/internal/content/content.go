@@ -314,6 +314,9 @@ type Quest struct {
 	Requires string `json:"requires,omitempty"`
 	// Giver: NPC giao nhiệm vụ; nhận phải đứng gần NPC này (báo cáo ở NPC nhiệm vụ nào cũng được).
 	Giver string `json:"giver,omitempty"`
+	// WildPack: số quái mỗi trận hoang tới khi đạt mục tiêu nhiệm vụ này, kể cả lúc chưa nhận (0 = theo encounter_weights).
+	// Dùng cho nhiệm vụ dạy đánh: người mới gặp một quái, không bị cả đàn làm khó.
+	WildPack int `json:"wild_pack,omitempty"`
 	Evidence
 }
 type Rules struct {
