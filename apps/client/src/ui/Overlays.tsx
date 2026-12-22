@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { Character, ItemDef, Pet } from '@phimond/protocol';
+import type { Character, Pet } from '@phimond/protocol';
 import type { GameWorld } from '../game/world.ts';
 import { currentMap } from '../game/world.ts';
-import { ELEMENT_VI, ITEM_DESC, RACE_VI, ROLE_LABEL, ROLE_NOT_OPEN, STARTERS, viName } from '../game/content.ts';
+import { ELEMENT_VI, RACE_VI, ROLE_LABEL, ROLE_NOT_OPEN, STARTERS, viName } from '../game/content.ts';
 import { asset, hd2dUrl } from '../render/assets.ts';
 import { PRESETS, settings, settingsVolatile, updateSettings, type Quality } from '../state/settings.ts';
-import { closeOverlay, mailUnclaimed, overlay } from '../state/ui.ts';
+import { closeOverlay, mailUnclaimed, overlay, type Overlay } from '../state/ui.ts';
 import { session } from '../state/app.ts';
 import type { MailItem } from '../net/session.ts';
 import { PetAnimated, PetPortrait } from './PetArt.tsx';
@@ -16,8 +16,14 @@ import { sfx, typeTick } from './sound.ts';
 import { MAX_PARTY, partyOf } from '../game/party.ts';
 import { npcLabel, questHint, questViews, type QuestDef, type QuestView } from '../game/quests.ts';
 import { useSignal } from '@preact/signals';
-import { BagGearActions, Forge, GearCard, PetGear } from './Gear.tsx';
-import { bagGear, gearIconId, gearLabel } from '../game/gear.ts';
+import { PetGear } from './GearParts.tsx';
+import { Equip } from './Equip.tsx';
+import { FORGE_MODES, Forge, type ForgeMode } from './Forge.tsx';
+import { CrystalShop, ShopTrade, type ShopMode } from './Shop.tsx';
+import { Bag } from './Bag.tsx';
+import { MainMenu } from './MainMenu.tsx';
+import { Screen, type ScreenTab } from './Screen.tsx';
+import { itemDef, itemIcon } from './items.tsx';
 import { childGeneration, lineage, synthChecks, usablePets, type RecipeDef, type SpeciesInfo } from '../game/breeding.ts';
 
 type Rules = { heal_cost?: number; learn_cost?: number; appraisal_cost?: number };
@@ -38,59 +44,47 @@ export function Overlays({ world, ch }: { world: GameWorld; ch: Character }) {
   const skin = skinFor(o, npcTab.value);
   // Hội thoại NPC mở bằng khung thấp ở đáy (cảnh vẫn nhìn thấy); chọn một dịch vụ thì mở bảng giữa như mọi bảng khác.
   const bottom = o.kind === 'npc' && npcTab.value === null;
+  // Màn quản lý phủ hết khung hình (Screen.tsx): túi, trang bị, menu, tiệm Tinh Thạch, cửa hàng và lò rèn của NPC.
+  const full = (o.kind === 'menu' && FULL_PAGES.has(o.page)) || (o.kind === 'npc' && FULL_ROLES.has(npcTab.value ?? ''));
+  const body = (
+    <>
+      {o.kind === 'menu' && <Menu o={o} world={world} ch={ch} />}
+      {o.kind === 'npc' && <NpcDialog key={o.npcId} npcId={o.npcId} line={o.line} world={world} ch={ch} onTab={(t) => (npcTab.value = t)} />}
+      {o.kind === 'pedestal' && <PedestalConfirm index={o.index} world={world} />}
+      {o.kind === 'pillar' && <PillarMenu world={world} ch={ch} />}
+    </>
+  );
   return (
-    <div class={`scrim ${bottom ? 'bottom' : ''}`} data-testid="overlay" onPointerDown={(e) => !bottom && e.target === e.currentTarget && closeOverlay()}>
-      <div class={`dialog skin-${skin} ${bottom ? 'bottom' : ''} ${(o.kind === 'menu' && o.page === 'bag') || (o.kind === 'npc' && npcTab.value === 'forge') ? 'wide' : ''}`} role="dialog">
-        {!bottom && <button class="btn-close" aria-label="Đóng" data-testid="overlay-close" style={{ position: 'absolute', top: 2, right: 2, zIndex: 2 }} onClick={closeOverlay} />}
-        {o.kind === 'menu' && <Menu page={o.page} world={world} ch={ch} />}
-        {o.kind === 'npc' && <NpcDialog key={o.npcId} npcId={o.npcId} line={o.line} world={world} ch={ch} onTab={(t) => (npcTab.value = t)} />}
-        {o.kind === 'pedestal' && <PedestalConfirm index={o.index} world={world} />}
-        {o.kind === 'pillar' && <PillarMenu world={world} ch={ch} />}
+    <div class={`scrim ${bottom ? 'bottom' : full ? 'full' : ''}`} data-testid="overlay" onPointerDown={(e) => !bottom && e.target === e.currentTarget && closeOverlay()}>
+      {/* Cùng một nút bọc cho cả hai kiểu để trạng thái của bảng NPC không mất khi đổi từ hội thoại sang cửa hàng. */}
+      <div class={full ? 'scr-host' : `dialog skin-${skin} ${bottom ? 'bottom' : ''}`} role={full ? undefined : 'dialog'}>
+        {!bottom && !full && <button class="btn-close" aria-label="Đóng" data-testid="overlay-close" style={{ position: 'absolute', top: 2, right: 2, zIndex: 2 }} onClick={closeOverlay} />}
+        {body}
       </div>
     </div>
   );
 }
 
+const FULL_PAGES = new Set(['root', 'bag', 'gear', 'crystal']);
+const FULL_ROLES = new Set(['shop', 'forge']);
+
 /** Khung (skin) theo loại bảng — xem PANELS trong skin.ts. */
 function skinFor(o: ReturnType<() => typeof overlay.value>, npcTab: string | null): string {
-  if (o.kind === 'menu') return ({ bag: 'bag', pets: 'pets', quests: 'quest', crystal: 'shop', settings: 'settings' } as Record<string, string>)[o.page] ?? 'large';
-  // P14: Lò rèn dùng quầy gỗ như cửa hàng.
-  if (o.kind === 'npc') return npcTab === 'shop' || npcTab === 'forge' ? 'shop' : npcTab === 'learn' ? 'learn' : npcTab ? 'large' : 'dialogue';
+  if (o.kind === 'menu') return ({ pets: 'pets', quests: 'quest', settings: 'settings' } as Record<string, string>)[o.page] ?? 'large';
+  if (o.kind === 'npc') return npcTab === 'learn' ? 'learn' : npcTab ? 'large' : 'dialogue';
   return 'confirm';
 }
 
 // ------------------------------------------------------------------ Menu
-function Menu({ page, world, ch }: { page: 'root' | 'pets' | 'bag' | 'quests' | 'mail' | 'crystal' | 'settings'; world: GameWorld; ch: Character }) {
-  const go = (p: typeof page) => (overlay.value = { kind: 'menu', page: p });
-  if (page === 'pets') return <Pets world={world} ch={ch} />;
-  if (page === 'bag') return <Bag world={world} ch={ch} />;
-  if (page === 'quests') return <Quests world={world} ch={ch} />;
-  if (page === 'mail') return <Mailbox world={world} ch={ch} />;
-  if (page === 'crystal') return <CrystalShop world={world} ch={ch} />;
-  if (page === 'settings') return <Settings />;
-  return (
-    <>
-      <h2>Menu</h2>
-      <div class="list">
-        <button class="btn" onClick={() => go('pets')}>Linh thú</button>
-        <button class="btn" onClick={() => go('bag')}>Túi đồ</button>
-        <button class="btn" onClick={() => go('quests')}>Nhiệm vụ</button>
-        <button class="btn" data-testid="menu-crystal" onClick={() => go('crystal')}>
-          Tiệm Tinh Thạch
-        </button>
-        <button class="btn" data-testid="menu-mail" onClick={() => go('mail')}>
-          Hòm thư{mailUnclaimed.value > 0 ? ` (${mailUnclaimed.value})` : ''}
-        </button>
-        <button class="btn" data-testid="menu-settings" onClick={() => go('settings')}>Cài đặt</button>
-        <button class="btn" data-testid="switch-char" onClick={() => { closeOverlay(); void session.leave(); }}>
-          Đổi nhân vật
-        </button>
-        <button class="btn danger" data-testid="logout" onClick={() => void session.logout().then(() => location.reload())}>
-          Đăng xuất
-        </button>
-      </div>
-    </>
-  );
+function Menu({ o, world, ch }: { o: Extract<Overlay, { kind: 'menu' }>; world: GameWorld; ch: Character }) {
+  if (o.page === 'pets') return <Pets world={world} ch={ch} />;
+  if (o.page === 'gear') return <Equip key={`${o.pet ?? ''}${o.slot ?? ''}`} world={world} ch={ch} petId={o.pet} slot={o.slot} from={o.from} />;
+  if (o.page === 'bag') return <Bag world={world} ch={ch} />;
+  if (o.page === 'quests') return <Quests world={world} ch={ch} />;
+  if (o.page === 'mail') return <Mailbox world={world} ch={ch} />;
+  if (o.page === 'crystal') return <CrystalShop world={world} ch={ch} />;
+  if (o.page === 'settings') return <Settings />;
+  return <MainMenu world={world} ch={ch} />;
 }
 
 /** Nút quay về trang trước trong menu (nút X luôn đóng hẳn). */
@@ -450,335 +444,6 @@ function PetDetail({ world, ch, p, onBack }: { world: GameWorld; ch: Character; 
   );
 }
 
-/** P19: mô tả item — ưu tiên catalog server, rồi bảng client. */
-const itemDef = (world: GameWorld, id: string) => world.content.cat.items[id] as ItemDef | undefined;
-const itemDesc = (world: GameWorld, id: string) => itemDef(world, id)?.description ?? ITEM_DESC[id] ?? '';
-const RARITY_VI = ['', 'Thường', 'Khá', 'Hiếm', 'Quý', 'Huyền thoại'];
-const ITEM_KIND_VI: Record<string, string> = {
-  heal: 'Hồi HP', mp: 'Hồi MP', cure: 'Thuốc giải', revive: 'Hồi sinh', capture: 'Phù bắt', breeding: 'Nguyên liệu dung hợp', blessing: 'Nguyên liệu chúc phúc',
-  forge_material: 'Nguyên liệu rèn', equip_enhance: 'Cường hoá trang bị', blueprint: 'Bản vẽ linh thú', exp_share: 'Chia EXP', exp_boost: 'Nhân EXP',
-  expansion: 'Mở rộng', utility: 'Tiện ích', quest: 'Nhiệm vụ',
-};
-/** Nhóm lọc trong túi; thứ tự nhóm cũng là thứ tự xếp ô. */
-const BAG_TABS: { id: string; label: string; kinds: string[] | null }[] = [
-  { id: 'all', label: 'Tất cả', kinds: null },
-  { id: 'use', label: 'Tiêu hao', kinds: ['heal', 'mp', 'cure', 'revive'] },
-  { id: 'seal', label: 'Phù bắt', kinds: ['capture'] },
-  { id: 'mat', label: 'Nguyên liệu', kinds: ['breeding', 'blessing', 'forge_material', 'equip_enhance', 'special_material', 'reroll'] },
-  { id: 'bp', label: 'Bản vẽ', kinds: ['blueprint'] },
-  { id: 'gear', label: 'Trang bị', kinds: [] },
-  { id: 'etc', label: 'Khác', kinds: [] },
-];
-const tabOf = (kind: string) => BAG_TABS.find((t) => t.kinds?.includes(kind))?.id ?? 'etc';
-
-/** Tên vật phẩm tô màu theo độ hiếm (thay nhãn chữ bên cạnh). */
-function ItemName({ world, id }: { world: GameWorld; id: string }) {
-  const r = itemDef(world, id)?.rarity ?? 1;
-  return <b class={`rn r${r}`}>{itemDef(world, id) ? world.content.itemName(id) : 'Vật phẩm cũ'}</b>;
-}
-
-/**
- * Túi đồ dạng lưới ô (kiểu MMO): mỗi ô một chồng, số lượng ở góc, viền và tên theo độ hiếm.
- * Chồng vượt giới hạn chiếm nhiều ô đúng như server tính "ô túi". Bấm ô → bảng chi tiết + thao tác.
- */
-function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
-  const [tab, setTab] = useState('all');
-  const [sel, setSel] = useState<string | null>(null);
-  const [confirm, setConfirm] = useState<string | null>(null);
-  const [tp, setTp] = useState<string | null>(null);
-  const [sortBy, setSortBy] = useState<'kind' | 'rarity' | 'name'>(() => (localStorage.getItem('phimond.bag.sort') as 'kind' | 'rarity' | 'name' | null) ?? 'kind');
-  const seen = useSeen(ch);
-  const hover = typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const [selGear, setSelGear] = useState<string | null>(null);
-  const pet = ch.pets.find((p) => p.id === ch.active_pet_id);
-  const fxType = (id: string) => String(itemDef(world, id)?.use?.effect?.type ?? '');
-  // Nút Dùng theo loại tác dụng (server vẫn kiểm lại). null = không có nút (đồ chỉ dùng trong trận, nguyên liệu…).
-  const usable = (id: string) => {
-    const it = itemDef(world, id);
-    if (!it || !it.use?.contexts?.includes('field')) return null;
-    const t = fxType(id);
-    if (t === 'heal_hp') return !pet ? null : pet.hp < pet.max_hp ? '' : 'HP đầy';
-    if (t === 'restore_mp') return !pet ? null : pet.mp < pet.max_mp ? '' : 'MP đầy';
-    if (t === 'revive') return !pet ? null : pet.hp <= 0 ? '' : 'Chưa gục';
-    if (t === 'expand_pet_storage' || t === 'learn_blueprint') return null;
-    return '';
-  };
-  // P19e: Phù Truyền Tống — chọn nơi đã từng đến (trừ map hiện tại và sảnh triệu hồi chỉ vào một lần).
-  const places = ((ch as unknown as { visited?: string[] }).visited ?? []).filter((m) => m !== ch.map_id && world.content.map(m) && world.content.map(m)?.kind !== 'transit_once');
-  const bag = ch.bag ?? { used: 0, max: 48 };
-  const bagCap = (world.content.cat as unknown as { rules?: { bag_slots_max?: number } }).rules?.bag_slots_max ?? 96;
-  const order = (id: string) => BAG_TABS.findIndex((t) => t.id === tabOf(itemDef(world, id)?.kind ?? ''));
-  const items = Object.entries(ch.inventory)
-    .filter(([, n]) => n > 0)
-    .sort(([a], [b]) => {
-      const rar = (itemDef(world, b)?.rarity ?? 1) - (itemDef(world, a)?.rarity ?? 1);
-      const name = world.content.itemName(a).localeCompare(world.content.itemName(b), 'vi');
-      return sortBy === 'rarity' ? rar || order(a) - order(b) || name : sortBy === 'name' ? name : order(a) - order(b) || rar || name;
-    });
-  // Ô: mỗi chồng tối đa stack_limit; một món nhiều chồng thì nhiều ô.
-  const cells: { id: string; n: number; first: boolean }[] = [];
-  for (const [id, n] of items) {
-    if (tab === 'gear' || (tab !== 'all' && tabOf(itemDef(world, id)?.kind ?? '') !== tab)) continue;
-    const st = Math.max(1, itemDef(world, id)?.stack_limit ?? 99);
-    for (let left = n, i = 0; left > 0; left -= st, i++) cells.push({ id, n: Math.min(st, left), first: i === 0 });
-  }
-  // P14: trang bị trong túi, mỗi món một ô (sao cao trước, rồi cấp cường hoá).
-  const gearCells = tab === 'all' || tab === 'gear' ? bagGear(ch).sort((a, b) => b.star - a.star || b.plus - a.plus || a.slot.localeCompare(b.slot)) : [];
-  const empty = tab === 'all' ? Math.max(0, bag.max - cells.length - gearCells.length) : 0;
-  const curGear = selGear ? bagGear(ch).find((g) => g.id === selGear) : undefined;
-  const locked = tab === 'all' && bag.max < bagCap ? Math.min(8, bagCap - bag.max) : 0;
-  const cur = sel && (ch.inventory[sel] ?? 0) > 0 ? sel : (cells[0]?.id ?? null);
-  const it = cur ? itemDef(world, cur) : undefined;
-  const r = it?.rarity ?? 1;
-  const n = cur ? (ch.inventory[cur] ?? 0) : 0;
-  const u = cur ? usable(cur) : null;
-  const canDrop = it ? it.discardable !== false : true;
-  const pick = (id: string) => {
-    setSel(id);
-    setSelGear(null);
-    setConfirm(null);
-    setTp(null);
-    seen.mark(id);
-  };
-  const SORT_VI = { kind: 'Loại', rarity: 'Độ hiếm', name: 'Tên' } as const;
-  const nextSort = () => {
-    const k = sortBy === 'kind' ? 'rarity' : sortBy === 'rarity' ? 'name' : 'kind';
-    setSortBy(k);
-    try {
-      localStorage.setItem('phimond.bag.sort', k);
-    } catch {
-      /* trình duyệt chặn lưu: chỉ đổi trong phiên */
-    }
-  };
-  return (
-    <>
-      <div class="bag-head">
-        <h2>Túi đồ</h2>
-        <span class={`bag-count${bag.used >= bag.max ? ' full' : ''}`} data-testid="bag-slots">
-          Ô túi: {bag.used}/{bag.max}
-          {bag.used >= bag.max ? ' · túi đầy' : ''}
-        </span>
-      </div>
-      <EffectsLine ch={ch} />
-      <div class="bag-tabs" role="tablist">
-        {BAG_TABS.map((t) => (
-          <button key={t.id} role="tab" class={`bag-tab${tab === t.id ? ' on' : ''}`} data-testid={`bag-tab-${t.id}`} onClick={() => setTab(t.id)}>
-            {t.label}
-          </button>
-        ))}
-        <button class="btn small bag-sort" data-testid="bag-sort" title="Đổi cách sắp xếp" onClick={nextSort}>
-          ⇅ {SORT_VI[sortBy]}
-        </button>
-      </div>
-      <div class="bag-body">
-        <div class="bag-grid" data-testid="bag-grid">
-          {cells.map((c, i) => (
-            <button
-              key={`${c.id}-${i}`}
-              class={`bslot r${itemDef(world, c.id)?.rarity ?? 1}${!curGear && cur === c.id ? ' on' : ''}`}
-              data-testid={c.first ? `bag-${c.id}` : undefined}
-              title={world.content.itemName(c.id)}
-              onClick={() => pick(c.id)}
-              onMouseEnter={hover && confirm === null && tp === null && !curGear ? () => setSel(c.id) : undefined}
-            >
-              {itemIcon(world, c.id) ? <img class="icon" src={itemIcon(world, c.id)!} alt="" /> : <span class="noicon">?</span>}
-              {c.first ? <SlotQty n={c.n} /> : c.n > 1 && <span class="qty">{c.n}</span>}
-              {c.first && seen.isNew(c.id, ch.inventory[c.id] ?? 0) && <i class="newdot" data-testid={`bag-new-${c.id}`} />}
-            </button>
-          ))}
-          {gearCells.map((g) => (
-            <button
-              key={g.id}
-              class={`bslot r${g.star}${curGear?.id === g.id ? ' on' : ''}`}
-              data-testid={`bag-gear-${g.id}`}
-              title={gearLabel(g)}
-              onClick={() => (setSelGear(g.id), setConfirm(null), setTp(null))}
-            >
-              {iconFor(gearIconId(g.slot, g.star)) ? <img class="icon" src={iconFor(gearIconId(g.slot, g.star))!} alt="" /> : <span class="noicon">?</span>}
-              {g.plus > 0 && <span class="qty">+{g.plus}</span>}
-            </button>
-          ))}
-          {Array.from({ length: empty }, (_, i) => (
-            <span key={`e${i}`} class="bslot empty" />
-          ))}
-          {Array.from({ length: locked }, (_, i) => (
-            <span key={`l${i}`} class="bslot locked" title="Dùng Túi Càn Khôn để mở thêm 8 ô" />
-          ))}
-          {cells.length === 0 && gearCells.length === 0 && tab !== 'all' && <p class="muted bag-none">{tab === 'gear' ? 'Chưa có trang bị trong túi. Rèn ở Thợ Rèn Gorun (Thương Phố).' : 'Không có vật phẩm nhóm này.'}</p>}
-        </div>
-        <aside class="bag-detail" data-testid="bag-detail">
-          {curGear ? (
-            <>
-              <GearCard ch={ch} g={curGear} world={world} />
-              <BagGearActions world={world} ch={ch} g={curGear} />
-            </>
-          ) : !cur || !it ? (
-            <p class="muted">{items.length === 0 ? 'Túi trống.' : 'Chọn một ô để xem chi tiết.'}</p>
-          ) : (
-            <>
-              <div class="bd-head">
-                <span class={`bslot big r${r}`}>{itemIcon(world, cur) && <img class="icon" src={itemIcon(world, cur)!} alt="" />}</span>
-                <div>
-                  <ItemName world={world} id={cur} />
-                  <div class={`rn r${r} bd-sub`}>
-                    {RARITY_VI[r] ?? ''} · {ITEM_KIND_VI[it.kind] ?? 'Vật phẩm'}
-                  </div>
-                </div>
-              </div>
-              <p class="bd-desc">{itemDesc(world, cur)}</p>
-              <div class="bd-meta">
-                <span>Số lượng: {n}</span>
-                {it.binding === 'bound' ? <span class="bound">Khóa · không giao dịch</span> : null}
-                {(it.sell_price ?? 0) > 0 ? <span>Bán NPC: {it.sell_price} vàng</span> : null}
-              </div>
-              {u !== null && (u !== '' || (fxType(cur) === 'teleport' && places.length === 0)) && (
-                <p class="bd-why" data-testid="use-why">
-                  Chưa dùng được: {u || 'chưa đến nơi nào khác để dịch chuyển'}.
-                </p>
-              )}
-              <div class="bd-actions">
-                {u !== null && (
-                  <button
-                    class="btn primary"
-                    data-testid={`use-${cur}`}
-                    disabled={u !== '' || (fxType(cur) === 'teleport' && places.length === 0)}
-                    title={u || undefined}
-                    onClick={() => (fxType(cur) === 'teleport' ? setTp(tp === cur ? null : cur) : void world.intent('item.use', { item_id: cur }))}
-                  >
-                    {fxType(cur) === 'teleport' ? 'Chọn nơi' : 'Dùng'}
-                  </button>
-                )}
-                {canDrop &&
-                  (confirm === cur ? (
-                    <>
-                      {n > 1 && (
-                        <button class="btn" data-testid={`discard-one-${cur}`} onClick={() => (setConfirm(null), void world.intent('item.discard', { item_id: cur, quantity: 1 }))}>
-                          Bỏ 1
-                        </button>
-                      )}
-                      <button class="btn danger" data-testid={`discard-confirm-${cur}`} onClick={() => (setConfirm(null), void world.intent('item.discard', { item_id: cur, quantity: n }))}>
-                        {n > 1 ? `Bỏ hết ${n}` : 'Bỏ thật?'}
-                      </button>
-                      <button class="btn" onClick={() => setConfirm(null)}>
-                        Hủy
-                      </button>
-                    </>
-                  ) : (
-                    <button class="btn danger" data-testid={`discard-${cur}`} onClick={() => setConfirm(cur)}>
-                      Bỏ
-                    </button>
-                  ))}
-              </div>
-              {tp === cur && (
-                <div class="row wrap" data-testid="teleport-places">
-                  {places.map((m) => (
-                    <button key={m} class="btn small" data-testid={`teleport-${m}`} onClick={() => (setTp(null), void world.intent('item.use', { item_id: cur, map_id: m }))}>
-                      {world.content.mapName(m)}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </>
-          )}
-        </aside>
-      </div>
-      <div class="bag-foot">
-        <span class="money">
-          <i class="coin" /> {ch.gold.toLocaleString('vi-VN')}
-        </span>
-        <span class="money" data-testid="bag-crystals">
-          <i class="cry" /> {ch.crystals ?? 0} Tinh Thạch
-        </span>
-      </div>
-    </>
-  );
-}
-
-/** P03-UK: chấm "mới" — nhớ số lượng đã xem của từng món (theo nhân vật, trong trình duyệt).
- *  Lần đầu mở túi: coi mọi thứ là đã xem. Món tăng số lượng so với lần xem trước → chấm đỏ tới khi chọn ô đó hoặc đóng túi. */
-function useSeen(ch: Character) {
-  const key = `phimond.bag.seen.${ch.id}`;
-  const [seen, setSeen] = useState<Record<string, number>>(() => {
-    try {
-      const raw = localStorage.getItem(key);
-      if (raw) return JSON.parse(raw) as Record<string, number>;
-    } catch {
-      /* hỏng hoặc bị chặn: coi như mới */
-    }
-    return { ...ch.inventory };
-  });
-  const latest = useRef(ch.inventory);
-  latest.current = ch.inventory;
-  useEffect(
-    () => () => {
-      // Đóng túi: mọi thứ coi như đã xem.
-      try {
-        localStorage.setItem(key, JSON.stringify(latest.current));
-      } catch {
-        /* bị chặn lưu */
-      }
-    },
-    [key],
-  );
-  return {
-    isNew: (id: string, n: number) => n > (seen[id] ?? 0),
-    mark: (id: string) => setSeen((o) => ({ ...o, [id]: ch.inventory[id] ?? 0 })),
-  };
-}
-
-/** Icon vật phẩm: theo trường icon của catalog (160 bản vẽ dùng chung 8 icon tộc), rồi theo id. */
-const itemIcon = (world: GameWorld, id: string) => iconFor((itemDef(world, id) as { icon?: string } | undefined)?.icon ?? id) ?? iconFor(id);
-
-const effectLabel = (kind: string, m: number) =>
-  kind === 'exp_share' ? 'Chia EXP' : kind === 'exp_boost' ? `Nhân ${m} EXP` : kind === 'gold_boost' ? `Thêm ${m - 100}% vàng` : kind === 'drop_boost' ? `Thêm ${m - 100}% rơi đồ` : kind;
-
-/** P19c: hiệu ứng chia/nhân EXP đang có (phút còn lại; đứng yên khi offline hoặc khi bị mức nhân cao hơn che). */
-function EffectsLine({ ch }: { ch: Character }) {
-  const fx = ch.effects ?? [];
-  if (fx.length === 0) return null;
-  return (
-    <div class="fx-chips" data-testid="effects">
-      {fx.map((f) => (
-        <span key={f.kind + f.multiplier} class={`fx-chip${f.running ? '' : ' paused'}`}>
-          {`${effectLabel(f.kind, f.multiplier)}: còn ${Math.ceil(f.remaining_ms / 60000)} phút${f.running ? '' : ' (tạm dừng)'}`}
-        </span>
-      ))}
-    </div>
-  );
-}
-
-/** P19c: quầy Tinh Thạch (mở từ menu, không cần NPC). Tinh Thạch chỉ có từ event, admin, mốc. */
-function CrystalShop({ world, ch }: { world: GameWorld; ch: Character }) {
-  const shops = (world.content.cat as unknown as { shops?: Record<string, { stock: { item: string; price: number; daily_limit?: number }[] }> }).shops ?? {};
-  const stock = shops.crystal?.stock ?? [];
-  const daily = (ch as unknown as { shop_daily?: { day?: string; count?: Record<string, number> } }).shop_daily;
-  // Ngày theo giờ Việt Nam (khớp server); khác ngày thì bộ đếm cũ không còn tính.
-  const today = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
-  return (
-    <>
-      <div class="bag-head">
-        <h2>Tiệm Tinh Thạch</h2>
-        <Wallet v={ch.crystals ?? 0} icon="currency-crystal" suffix="Tinh Thạch" testId="crystal-balance" />
-      </div>
-      <p class="muted crystal-note">Tinh Thạch nhận từ sự kiện, quà và các mốc; không đổi từ vàng. Đồ mua ở đây bị khóa (không bán, không giao dịch).</p>
-      <TradeGrid
-        world={world}
-        entries={stock.map(({ item, price, daily_limit }) => {
-          const used = daily?.day === today ? (daily.count?.[item] ?? 0) : 0;
-          return { id: item, price, have: ch.inventory[item] ?? 0, max: daily_limit ? Math.max(0, daily_limit - used) : undefined, note: daily_limit ? `Tối đa ${daily_limit}/ngày` : undefined };
-        })}
-        cur="crystal"
-        wallet={ch.crystals ?? 0}
-        verb="Mua"
-        testPrefix="crystal-buy"
-        empty="Tiệm chưa mở."
-        onDo={(id, q) => void world.intent('shop.buy', { item_id: id, quantity: q, npc_id: 'crystal' })}
-      />
-      <Back to="root" label="Menu" />
-    </>
-  );
-}
-
 /** P19: hòm thư hệ thống — đồ chờ do túi đầy, thưởng nhiệm vụ dư, quà event/admin, mốc. Nhận trọn thư hoặc không. */
 function Mailbox({ world, ch }: { world: GameWorld; ch: Character }) {
   const [list, setList] = useState<MailItem[] | null>(null);
@@ -1102,6 +767,8 @@ const ROLE_ICON: Record<string, string> = { appraise: 'npc_breeding', breed: 'np
 function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: string; world: GameWorld; ch: Character; onTab: (t: string | null) => void }) {
   const n = world.content.cat.npcs[npcId];
   const [tab, setTabState] = useState<string | null>(null);
+  const [forge, setForge] = useState<ForgeMode>('forge');
+  const [shop, setShop] = useState<ShopMode>('buy');
   const setTab = (t: string | null) => {
     setTabState(t);
     onTab(t);
@@ -1137,6 +804,34 @@ function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: str
       </div>
     );
   }
+  if (FULL_ROLES.has(tab)) {
+    // Một hàng nhóm cho cả NPC: mọi việc làm được ở đây nằm cạnh nhau (trước là 2–4 tầng tab chồng lên nhau).
+    const tabs = roles.flatMap((r): ScreenTab[] =>
+      r === 'forge'
+        ? FORGE_MODES.map(([m, label]) => ({ id: m, label, testid: `forge-mode-${m}`, on: tab === 'forge' && forge === m, onClick: () => (setForge(m), setTab('forge')) }))
+        : r === 'shop'
+          ? [
+              { id: 'buy', label: 'Mua', testid: 'shop-mode-buy', on: tab === 'shop' && shop === 'buy', onClick: () => (setShop('buy'), setTab('shop')) },
+              { id: 'sell', label: 'Bán', testid: 'shop-mode-sell', on: tab === 'shop' && shop === 'sell', onClick: () => (setShop('sell'), setTab('shop')) },
+            ]
+          : r === 'teleport' || ROLE_NOT_OPEN.has(r)
+            ? []
+            : [{ id: r, label: ROLE_LABEL[r] ?? r, testid: `npc-role-${r}`, on: false, onClick: () => setTab(r) }],
+    );
+    return (
+      <Screen title={n.name} sub={line} portrait={img} ch={ch} cls={tab === 'forge' ? 's-work' : ''} tabs={tabs} tail={<span class="s-cap-t">Túi {ch.bag?.used ?? 0}/{ch.bag?.max ?? 48} ô</span>} hints={[['↑ ↓', 'Chọn'], ['Q E', 'Đổi việc'], ['Enter', 'Xác nhận'], ['Esc', 'Tạm biệt']]}>
+        {tab === 'shop' ? (
+          <div class="s-pass" data-testid="shop-panel">
+            <ShopTrade world={world} ch={ch} npcId={npcId} mode={shop} />
+          </div>
+        ) : (
+          <div class="s-pass" data-testid="forge-panel">
+            <Forge world={world} ch={ch} mode={forge} />
+          </div>
+        )}
+      </Screen>
+    );
+  }
   return (
     <>
       <div class={`npc-head${tab ? " compact" : ""}`}>
@@ -1164,8 +859,6 @@ function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: str
           </button>
         </div>
       )}
-      {tab === 'shop' && <Shop world={world} ch={ch} npcId={npcId} />}
-      {tab === 'forge' && <Forge world={world} ch={ch} />}
       {tab === 'appraise' && <Appraise world={world} ch={ch} cost={rules.appraisal_cost ?? 5} />}
       {tab === 'breed' && <Breed world={world} ch={ch} />}
       {tab === 'learn' && <Learn world={world} ch={ch} />}
@@ -1460,179 +1153,6 @@ function Typed({ text }: { text: string }) {
       {n >= text.length && <span class="more" aria-hidden="true" />}
     </p>
   );
-}
-
-function Shop({ world, ch, npcId }: { world: GameWorld; ch: Character; npcId: string }) {
-  const [mode, setMode] = useState<'buy' | 'sell'>('buy');
-  const shops = (world.content.cat as unknown as { shops?: Record<string, { currency: string; stock: { item: string; price: number }[] }> }).shops ?? {};
-  const legacy = Object.values(world.content.cat.items)
-    .filter((i) => (i.price ?? 0) > 0)
-    .map((i) => ({ item: i.id, price: i.price ?? 0 }));
-  const stock = shops[npcId]?.stock ?? legacy;
-  const sellable = Object.entries(ch.inventory).filter(([id, n]) => {
-    const it = itemDef(world, id);
-    return n > 0 && it && it.binding !== 'bound' && (it.sell_price ?? 0) > 0;
-  });
-  return (
-    <div class="list" data-testid="shop-panel">
-      <div class="seg">
-        <button class={`tab ${mode === 'buy' ? 'on' : ''}`} data-testid="shop-mode-buy" onClick={() => setMode('buy')}>
-          Mua
-        </button>
-        <button class={`tab ${mode === 'sell' ? 'on' : ''}`} data-testid="shop-mode-sell" onClick={() => setMode('sell')}>
-          Bán
-        </button>
-        <Wallet v={ch.gold} icon="currency-gold" testId="shop-gold" />
-        <span class="muted">Ô túi {ch.bag?.used ?? 0}/{ch.bag?.max ?? 48}</span>
-      </div>
-      {mode === 'buy' ? (
-        <TradeGrid
-          key="buy"
-          world={world}
-          entries={stock.map(({ item, price }) => ({ id: item, price, have: ch.inventory[item] ?? 0 }))}
-          cur="gold"
-          wallet={ch.gold}
-          verb="Mua"
-          testPrefix="buy"
-          empty="Tiệm chưa có hàng."
-          onDo={(id, q) => void world.intent('shop.buy', { item_id: id, quantity: q, npc_id: npcId })}
-        />
-      ) : (
-        <TradeGrid
-          key="sell"
-          world={world}
-          entries={sellable.map(([id, n]) => ({ id, price: itemDef(world, id)?.sell_price ?? 0, have: n }))}
-          cur="gold"
-          wallet={ch.gold}
-          verb="Bán"
-          testPrefix="sell"
-          empty="Không có món nào bán được."
-          onDo={(id, q) => void world.intent('item.sell', { item_id: id, quantity: q, npc_id: npcId })}
-        />
-      )}
-    </div>
-  );
-}
-
-/** P03 UXR-3: lưới mua/bán chung (shop NPC, tiệm Tinh Thạch) — ô vật phẩm + bảng chi tiết có chọn số lượng và tổng tiền. */
-type TradeEntry = { id: string; price: number; have: number; note?: string; max?: number };
-function TradeGrid({ world, entries, cur: curName, wallet, verb, testPrefix, onDo, empty }: { world: GameWorld; entries: TradeEntry[]; cur: 'gold' | 'crystal'; wallet: number; verb: 'Mua' | 'Bán'; testPrefix: string; onDo: (id: string, qty: number) => void; empty: string }) {
-  const [sel, setSel] = useState<string | null>(null);
-  const [qty, setQty] = useState(1);
-  const e = entries.find((x) => x.id === sel) ?? entries[0];
-  const unit = curName === 'gold' ? 'vàng' : 'Tinh Thạch';
-  const coin = iconFor(curName === 'gold' ? 'currency-gold' : 'currency-crystal');
-  const buying = verb === 'Mua';
-  // Mua: giới hạn theo ví và giới hạn ngày; bán: theo số đang có.
-  const cap = e ? Math.max(1, Math.min(99, buying ? Math.min(e.max ?? 99, Math.floor(wallet / Math.max(1, e.price)) || 1) : e.have)) : 1;
-  const q = Math.min(qty, cap);
-  const total = e ? e.price * q : 0;
-  const can = !!e && (buying ? wallet >= total && (e.max ?? 1) > 0 : e.have >= q);
-  const it = e ? itemDef(world, e.id) : undefined;
-  const r = it?.rarity ?? 1;
-  const pick = (id: string) => {
-    setSel(id);
-    setQty(1);
-  };
-  return (
-    <div class={`bag-body trade${curName === 'crystal' ? ' wide-grid' : ''}`}>
-      <div class="bag-grid" data-testid={`${testPrefix}-grid`}>
-        {entries.map((x) => (
-          <button key={x.id} class={`bslot r${itemDef(world, x.id)?.rarity ?? 1}${e?.id === x.id ? ' on' : ''}`} data-testid={`${testPrefix}-slot-${x.id}`} title={world.content.itemName(x.id)} onClick={() => pick(x.id)}>
-            {itemIcon(world, x.id) ? <img class="icon" src={itemIcon(world, x.id)!} alt="" /> : <span class="noicon">?</span>}
-            {!buying && x.have > 1 && <span class="qty">{x.have}</span>}
-            {buying && <span class="tprice">{x.price}</span>}
-          </button>
-        ))}
-        {entries.length === 0 && <p class="muted bag-none">{empty}</p>}
-      </div>
-      {e && it && (
-        <aside class="bag-detail" data-testid={`${testPrefix}-detail`}>
-          <div class="bd-head">
-            <span class={`bslot big r${r}`}>{itemIcon(world, e.id) && <img class="icon" src={itemIcon(world, e.id)!} alt="" />}</span>
-            <div>
-              <ItemName world={world} id={e.id} />
-              <div class={`rn r${r} bd-sub`}>
-                {RARITY_VI[r] ?? ''} · {ITEM_KIND_VI[it.kind] ?? 'Vật phẩm'}
-              </div>
-            </div>
-          </div>
-          <p class="bd-desc">{itemDesc(world, e.id)}</p>
-          <div class="bd-meta">
-            <span>
-              {buying ? 'Giá' : 'Bán lại'}: {e.price} {unit}/món
-            </span>
-            <span>Đang có: {e.have}</span>
-            {e.note && <span>{e.note}</span>}
-          </div>
-          <div class="qty-row">
-            <div class="qctl">
-              <button class="qbtn minus" aria-label="Bớt" disabled={q <= 1} onClick={() => setQty(Math.max(1, q - 1))} />
-              <span class="qfield" data-testid={`${testPrefix}-qty`}>{q}</span>
-              <button class="qbtn plus" aria-label="Thêm" disabled={q >= cap} onClick={() => setQty(Math.min(cap, q + 1))} />
-            </div>
-            <button class="btn small qmax" disabled={q >= cap} onClick={() => setQty(cap)}>
-              Tối đa
-            </button>
-          </div>
-          <div class="trade-foot">
-            <div class="trade-total">
-              <span>Tổng</span>
-              {coin && <img src={coin} alt="" />}
-              <b class={buying && wallet < total ? 'short' : ''}>{total}</b>
-              <span class="muted">/ có {wallet}</span>
-            </div>
-            <div class="bd-actions">
-              <button class="btn primary" disabled={!can} data-testid={`${testPrefix}-${e.id}`} onClick={() => onDo(e.id, q)}>
-                {verb} {q > 1 ? `×${q}` : ''}
-              </button>
-            </div>
-          </div>
-        </aside>
-      )}
-    </div>
-  );
-}
-
-/** P03 UXR-5: chênh lệch gần nhất của một số (vàng, Tinh Thạch, số lượng) để hiện số bay/nháy. */
-function useDelta(v: number): { d: number; k: number } {
-  const prev = useRef(v);
-  const [st, setSt] = useState({ d: 0, k: 0 });
-  useEffect(() => {
-    if (v !== prev.current) {
-      const d = v - prev.current;
-      prev.current = v;
-      setSt((o) => ({ d, k: o.k + 1 }));
-      const t = setTimeout(() => setSt((o) => ({ ...o, d: 0 })), 900);
-      return () => clearTimeout(t);
-    }
-    return undefined;
-  }, [v]);
-  return st;
-}
-
-/** Ví (vàng/Tinh Thạch) có số bay +/- khi thay đổi. */
-function Wallet({ v, icon, suffix, testId }: { v: number; icon: string; suffix?: string; testId?: string }) {
-  const { d, k } = useDelta(v);
-  const src = iconFor(icon);
-  return (
-    <span class="wallet" data-testid={testId}>
-      {src && <img src={src} alt="" />}
-      <b key={k} class={d ? 'tick' : ''}>{v}</b>
-      {suffix ? ` ${suffix}` : null}
-      {d !== 0 && (
-        <i key={`f${k}`} class={`wfloat ${d > 0 ? 'up' : 'down'}`}>
-          {d > 0 ? `+${d}` : d}
-        </i>
-      )}
-    </span>
-  );
-}
-
-/** Ô túi: nháy khi số lượng đổi. */
-function SlotQty({ n }: { n: number }) {
-  const { d, k } = useDelta(n);
-  return n > 1 || d ? <span key={k} class={`qty${d ? ' bump' : ''}`}>{n}</span> : null;
 }
 
 /** Cấp tối đa theo Sao (P11: 60/70/80/90/100). */

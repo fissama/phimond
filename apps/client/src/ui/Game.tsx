@@ -52,9 +52,9 @@ export function Game() {
       } else if (e.code === 'Escape' || e.code === 'Backspace') {
         if (overlay.value.kind !== 'none') closeOverlay();
         else overlay.value = { kind: 'menu', page: 'root' };
-      } else if (!session.character.value?.battle && (e.code === 'KeyI' || e.code === 'KeyP' || e.code === 'KeyJ')) {
-        // P03 UXR-2: I túi đồ, P linh thú, J nhiệm vụ — bấm lại để đóng.
-        const page = e.code === 'KeyI' ? 'bag' : e.code === 'KeyP' ? 'pets' : 'quests';
+      } else if (!session.character.value?.battle && (e.code === 'KeyI' || e.code === 'KeyU' || e.code === 'KeyP' || e.code === 'KeyJ')) {
+        // P03 UXR-2: I túi đồ, U trang bị, P linh thú, J nhiệm vụ — bấm lại để đóng.
+        const page = e.code === 'KeyI' ? 'bag' : e.code === 'KeyU' ? 'gear' : e.code === 'KeyP' ? 'pets' : 'quests';
         const o = overlay.value;
         overlay.value = o.kind === 'menu' && o.page === page ? { kind: 'none' } : { kind: 'menu', page };
       } else if (e.code === 'KeyM') {
