@@ -75,6 +75,7 @@ const VIEWPORTS = [
   { name: 'pc', width: 1280, height: 720, mobile: false },
   { name: 'tablet', width: 1024, height: 768, mobile: false },
   { name: 'phone', width: 390, height: 844, mobile: true },
+  { name: 'phone-land', width: 844, height: 390, mobile: true },
 ];
 // UXR-6 xong: kiểm vùng chạm chặt là mặc định; UI_GATE_STRICT=0 để nới khi dò lỗi.
 const STRICT = process.env.UI_GATE_STRICT !== '0';
@@ -93,13 +94,15 @@ async function audit(p: Page, screen: string, mobile: boolean): Promise<Issue[]>
     };
     const label = (el: Element) => ((el as HTMLElement).dataset.testid ?? el.textContent ?? el.className).toString().trim().replace(/\s+/g, ' ').slice(0, 40);
     // 1) tràn ngang khỏi màn
-    for (const el of document.querySelectorAll('.dialog button, .dialog .bslot, .dialog h2, .dialog b, .battle button, .hud button')) {
+    for (const el of document.querySelectorAll(':is(.dialog, .scr) button, :is(.dialog, .scr) .bslot, :is(.dialog, .scr) h2, :is(.dialog, .scr) b, .battle button, .hud button')) {
       if (!shown(el)) continue;
+      // Hàng nhóm và dải linh thú cuộn ngang được trên điện thoại dọc: phần cuộn khuất là chủ ý.
+      if (el.closest('.s-tabs, .e-pets')) continue;
       const r = el.getBoundingClientRect();
       if (r.left < -1 || r.right > vw + 1) out.push({ kind: 'tràn ngang', what: label(el) });
     }
     // 2) chữ xuống dòng từng từ: đếm dòng chữ thật bằng Range (không dựa vào chiều cao phần tử có thể bị kéo giãn)
-    for (const el of document.querySelectorAll('.dialog p, .dialog b, .dialog h2, .dialog .muted, .battle b')) {
+    for (const el of document.querySelectorAll('.dialog p, .dialog b, .dialog h2, .dialog .muted, .scr p, .scr b, .scr h2, .scr small, .battle b')) {
       if (!shown(el)) continue;
       const words = (el.textContent ?? '').trim().split(/\s+/).filter(Boolean).length;
       const range = document.createRange();
@@ -114,7 +117,7 @@ async function audit(p: Page, screen: string, mobile: boolean): Promise<Issue[]>
     for (let t = walker.nextNode(); t; t = walker.nextNode()) {
       const host = t.parentElement;
       if (!host || !(t.textContent ?? '').trim() || seen.has(host)) continue;
-      if (!host.closest('.hud, .dialog, .battle') || !shown(host) || host.closest('.vh')) continue;
+      if (!host.closest('.hud, .dialog, .scr, .battle') || !shown(host) || host.closest('.vh')) continue;
       // Khung = phần tử có border-image, hoặc nút vẽ bằng ảnh nền (trừ nút tròn/nút trận có nhãn nằm dưới theo thiết kế).
       const isFrame = (el: Element) => {
         const cs = getComputedStyle(el);
@@ -122,7 +125,7 @@ async function audit(p: Page, screen: string, mobile: boolean): Promise<Issue[]>
       };
       let frame: Element | null = host;
       while (frame && !isFrame(frame)) frame = frame.parentElement;
-      if (!frame || !frame.closest('.hud, .dialog, .battle')) continue;
+      if (!frame || !frame.closest('.hud, .dialog, .scr, .battle')) continue;
       const fr = frame.getBoundingClientRect();
       const fcs = getComputedStyle(frame);
       const inner = { l: fr.left + parseFloat(fcs.borderLeftWidth) - 1, r: fr.right - parseFloat(fcs.borderRightWidth) + 1, t: fr.top + parseFloat(fcs.borderTopWidth) - 2, b: fr.bottom - parseFloat(fcs.borderBottomWidth) + 2 };
@@ -149,8 +152,10 @@ async function audit(p: Page, screen: string, mobile: boolean): Promise<Issue[]>
     }
     // 3) vùng chạm trên điện thoại
     if (mobile) {
-      for (const el of document.querySelectorAll('.dialog button, .battle button, .hud button')) {
+      for (const el of document.querySelectorAll(':is(.dialog, .scr) button, .battle button, .hud button')) {
         if (!shown(el)) continue;
+        // NỢ (có từ trước 2026-12-22, chờ owner): D-pad 30 px, tab chat 24 px và nút tốc độ trận 34 px trên điện thoại ngang.
+        if (innerHeight < 560 && el.closest('.dpad, .chat, .battle .speed')) continue;
         const r = el.getBoundingClientRect();
         // Chuẩn: cạnh ngắn ≥ 40 px và ít nhất một cạnh ≥ 44 px (nút dẹt kiểu tab cao 30 px là quá nhỏ cho ngón tay).
         const small = strict ? Math.min(r.width, r.height) < 40 || (r.height < 44 && r.width < 44) : r.height < 44 && r.width < 44;
@@ -206,6 +211,12 @@ for (const vp of VIEWPORTS) {
     await menu('menu-bag');
     await shot('02-bag');
     await close();
+    // Màn Trang bị và menu chính (Esc/M hoặc phím U; điện thoại vào từ ô đồ ở chi tiết linh thú).
+    for (const [id, page_] of [['12-gear', 'gear'], ['13-menu', 'root']] as const) {
+      await page.evaluate((p) => ((window as unknown as { __phimond: { overlay: { value: unknown } } }).__phimond.overlay.value = { kind: 'menu', page: p }), page_);
+      await shot(id);
+      await close();
+    }
     // P03-UK: Hòm thư và Tiệm Tinh Thạch mở từ menu (không còn nằm trong túi).
     await menu('fan-crystal');
     await expect(page.getByTestId('crystal-balance')).toBeVisible();

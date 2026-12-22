@@ -217,7 +217,7 @@ test('menu: chi tiết linh thú và dùng thuốc ngoài trận', async ({ page
   await page.getByTestId('overlay-close').click();
   await page.getByTestId('menu-open').click();
   await page.getByTestId('menu-bag').click();
-  await page.getByTestId('bag-potion').click(); // túi dạng lưới: chọn ô để hiện nút Dùng
+  await page.getByTestId('bag-potion').click(); // chọn món để hiện nút Dùng
   await expect(page.getByTestId('use-potion')).toBeDisabled(); // máu đầy
 });
 
@@ -256,7 +256,7 @@ test('NPC: tới gần, hội thoại, hồi phục; Thương Phố (cửa hàng
   await expect(page.getByTestId('npc-name')).toHaveText('Chủ Tạp Hóa Bao', { timeout: 20_000 });
   await page.getByTestId('npc-role-shop').click();
   await expect(page.locator('[data-testid^="buy-"]').first()).toBeVisible();
-  await page.getByTestId('npc-close').click();
+  await page.getByTestId('overlay-close').click();
   await walk(page, { x: 0, y: 6 }, 'city_palace_gate'); // về lại Hoàng Môn qua cổng trái chợ
   await walk(page, { x: 13, y: 2 }, 'city_royal_palace'); // cổng Vương Cung
   // Ngự Y ở Vương Cung hồi phục được.

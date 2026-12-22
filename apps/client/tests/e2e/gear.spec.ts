@@ -106,7 +106,7 @@ test('Thợ Rèn: rèn, cường hoá, phân giải; mặc đồ ở chi tiết 
   // Rèn Vuốt Đồng 1★ (vũ khí) rồi Nhẫn Đồng 1★.
   await openSmith(page);
   await expect(page.getByTestId('forge-name')).toHaveText('Vuốt Đồng');
-  await expect(page.getByTestId('need-ore_1')).toHaveText(/8\/2/);
+  await expect(page.getByTestId('need-ore_1')).toHaveText(/có 8\s*2/);
   await page.getByTestId('forge-do').click();
   await expect.poll(() => gearCount(page)).toBe(1);
   await page.getByTestId('forge-slot-ring').click();
@@ -135,11 +135,12 @@ test('Thợ Rèn: rèn, cường hoá, phân giải; mặc đồ ở chi tiết 
   const armor = (await ch(page)).gear.find((g) => g.slot === 'armor')!;
   const oreBefore = (await ch(page)).inventory.ore_1 ?? 0;
   await page.getByTestId('forge-mode-salvage').click();
+  await page.getByTestId(`salvage-pick-${armor.id}`).click();
   await page.getByTestId(`salvage-${armor.id}`).click();
   await page.getByTestId(`salvage-confirm-${armor.id}`).click();
   await expect.poll(() => gearCount(page)).toBe(2);
   expect((await ch(page)).inventory.ore_1).toBe(oreBefore + 1);
-  await page.getByTestId('npc-close').last().click();
+  await page.getByTestId('overlay-close').click();
 
   // Mặc vũ khí ở chi tiết linh thú: chỉ số Tấn công hiện phần cộng.
   const pet = (await ch(page)).active_pet_id;
@@ -172,4 +173,18 @@ test('Thợ Rèn: rèn, cường hoá, phân giải; mặc đồ ở chi tiết 
   await page.getByTestId(`gear-wear-${ring.id}-${pet}`).click();
   await expect.poll(async () => (await ch(page)).gear.find((g) => g.id === ring.id)?.pet_id).toBe(pet);
   await expect(page.getByTestId('bag-tab-gear')).toBeVisible();
+
+  // Chỉ dùng bàn phím: U mở màn Trang bị, tháo vũ khí bằng Enter, rồi "Mặc bộ tốt nhất" mặc lại.
+  await page.keyboard.press('KeyU');
+  await expect(page.getByTestId('gear-preview')).toBeVisible();
+  const before = Number(await page.getByTestId('gear-preview').locator('dd').nth(4).textContent());
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await ch(page)).gear.find((g) => g.id === weapon.id)?.pet_id ?? '').toBe('');
+  // Số xem trước đúng bằng số server trả sau khi mặc.
+  const then = Number(await page.getByTestId('gear-preview').locator('.up dd.then').first().textContent());
+  expect(then).toBe(before);
+  await page.getByTestId('gear-best').click();
+  await expect.poll(async () => (await ch(page)).gear.find((g) => g.id === weapon.id)?.pet_id).toBe(pet);
+  await expect(page.getByTestId('gear-best')).toBeDisabled();
 });
