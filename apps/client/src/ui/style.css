@@ -1597,3 +1597,13 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
 /* Thanh lệnh: dải tối mảnh viền vàng nhạt (bớt khối "viên thuốc" sáng). */
 .battle .cmds { background: linear-gradient(rgba(8, 10, 16, 0.55), rgba(6, 8, 12, 0.82)); border: 1px solid rgba(214, 190, 130, 0.45); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); }
 @media (max-height: 460px) { .battle .unit-bars .nm { font-size: 10px; } .battle .unit-bars .nm em, .battle .unit-bars .nm i { display: none; } }
+/* HDP O3 (so ảnh trận Octopath chính thức): màu trầm, sương ngang tầm đứng, tia nắng xiên rõ; tên chỉ hiện khi đang chọn
+   mục tiêu (Octopath chỉ bật hộp tên lúc ngắm) — đúng luật HUD trận: chỉ 2 thanh mảnh dưới mỗi con. */
+.battle .bg { filter: saturate(0.7) contrast(1.1) brightness(0.7) sepia(0.08); }
+.battle .vignette::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent 28%, rgba(196, 210, 222, 0.13) 52%, rgba(196, 210, 222, 0.06) 66%, transparent 84%); }
+.battle .scene::after { background:
+  linear-gradient(118deg, transparent 18%, rgba(255, 236, 190, 0.16) 24%, transparent 31%, transparent 40%, rgba(255, 236, 190, 0.12) 45%, transparent 51%, transparent 60%, rgba(255, 236, 190, 0.08) 64%, transparent 69%) !important; }
+.battle .unit-bars .nm { display: none; }
+.battle .fighter.targetable .unit-bars .nm, .battle .fighter:hover .unit-bars .nm { display: flex; }
+.battle .unit-bars { gap: 1px; }

@@ -52,14 +52,14 @@ const GRADE = {
       // Tilt-shift kiểu Octopath (HDP R3): dải nét hẹp quanh tầm mắt người chơi, ra xa mờ nhanh và mạnh.
       // Lấy mẫu đĩa xoắn ốc góc vàng (taps điểm) để mờ tròn đều, điểm sáng được nhân trọng số → đốm bokeh tròn.
       float d = abs(vUv.y - focus);
-      float amt = smoothstep(0.09, 0.45, d) * blur;
+      float amt = smoothstep(0.07, 0.42, d) * blur; // HDP O1: dải nét hẹp hơn (Octopath mờ mạnh trên/dưới)
       if (useDepth > 0.5) {
         // HDP A6: mờ theo độ sâu thật — vật đứng ngang người chơi luôn nét (kể cả thân cây/mái nhà cao ở mép trên),
         // nền xa và vật sát ống kính mờ. Giữ một phần dải tilt-shift để còn chất mô hình thu nhỏ.
         float vz = -perspectiveDepthToViewZ(texture2D(tDepth, vUv).x, camNear, camFar);
         float rel = (vz - focusDist) / focusDist;
-        float dAmt = rel > 0.0 ? smoothstep(0.1, 0.55, rel) : smoothstep(0.12, 0.4, -rel);
-        amt = max(dAmt, amt * 0.55) * blur;
+        float dAmt = rel > 0.0 ? smoothstep(0.08, 0.5, rel) : smoothstep(0.1, 0.38, -rel);
+        amt = max(dAmt, amt * 0.6) * blur;
       }
       vec3 c = texture2D(tDiffuse, vUv).rgb;
       if (amt > 0.001) {
@@ -86,10 +86,11 @@ const GRADE = {
       // Tách tông + tương phản: vùng tối ngả màu (xanh tím), vùng sáng ngả ấm — nét phối màu HD-2D.
       float lum = dot(c, vec3(0.299, 0.587, 0.114));
       c += shade * (1.0 - smoothstep(0.0, 0.55, lum)) + hi * smoothstep(0.5, 1.0, lum);
-      c = (c - 0.5) * contrast + 0.5;
+      // HDP O1: trục tương phản 0.42 → vùng tối bị đẩy sâu hơn vùng sáng (đổ khối mạnh kiểu Octopath).
+      c = max((c - 0.42) * contrast + 0.42, 0.0);
       c = c * (1.0 + 0.12 * smoothstep(0.6, 1.0, dot(c, vec3(0.299, 0.587, 0.114)))); // đẩy vùng sáng cho bloom/phát sáng
       vec2 q = vUv - 0.5;
-      c *= 1.0 - vig * smoothstep(0.25, 0.85, dot(q, q) * 2.2);
+      c *= 1.0 - vig * smoothstep(0.12, 0.8, dot(q, q) * 2.2);
       gl_FragColor = vec4(c, 1.0);
     }`,
 };
@@ -229,7 +230,7 @@ export class Post {
     this.bloom.enabled = q !== 'low';
     this.grade.uniforms.blur!.value = 1;
     // Trung bình ít điểm lấy mẫu hơn (nhẹ cho điện thoại) nhưng vẫn mờ đủ sâu để ra chất diorama.
-    this.grade.uniforms.rad!.value = q === 'high' ? 16 : 13;
+    this.grade.uniforms.rad!.value = q === 'high' ? 20 : 16;
     this.grade.uniforms.taps!.value = q === 'high' ? 28 : 18;
   }
 
@@ -252,7 +253,7 @@ export class Post {
     u.contrast!.value = l.contrast;
     (u.shade!.value as THREE.Vector3).set(l.shade[0], l.shade[1], l.shade[2]);
     (u.hi!.value as THREE.Vector3).set(l.hi[0], l.hi[1], l.hi[2]);
-    u.vig!.value = 0.5 + l.night * 0.2;
+    u.vig!.value = 0.72 + l.night * 0.12;
     // Ban đêm bloom mạnh hơn để đèn lồng tỏa sáng.
     this.bloom.strength = (this.quality === 'high' ? 0.34 : 0.2) + l.night * 0.35;
     this.bloom.threshold = 0.8 - l.night * 0.2;

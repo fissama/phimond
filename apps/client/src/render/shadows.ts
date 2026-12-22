@@ -23,11 +23,12 @@ export interface Sun {
 export function sunFor(hour: number, night: number): Sun {
   const a = Math.min(Math.PI, Math.max(0, ((hour - 6) / 12) * Math.PI));
   // Trưa bóng gần tròn dưới chân (1), sáng sớm/chiều muộn kéo dài dần, trần 2.6.
-  const stretch = Math.min(2.6, 1 + 1.6 * Math.pow(1 - Math.sin(a), 1.3));
-  const dx = -Math.cos(a);
+  // HDP O1: bóng luôn đổ xiên dài kiểu Octopath (trưa cũng ≥ 1.7), không co tròn dưới chân.
+  const stretch = Math.min(2.6, 1.7 + 0.9 * Math.pow(1 - Math.sin(a), 1.3));
+  const dx = Math.abs(Math.cos(a)) < 0.35 ? 0.35 * (Math.cos(a) <= 0 ? 1 : -1) : -Math.cos(a);
   const dz = -0.42;
   const n = Math.hypot(dx, dz);
-  return { dx: dx / n, dz: dz / n, stretch, alpha: 0.6 * (1 - 0.8 * night) };
+  return { dx: dx / n, dz: dz / n, stretch, alpha: 0.82 * (1 - 0.8 * night) };
 }
 
 /** Chiếu mặt phẳng sprite từ điểm chân xuống nền, dùng chung UV của khung đang phát. */
@@ -35,7 +36,7 @@ export class SpriteShadow extends THREE.Mesh<THREE.BufferGeometry, THREE.MeshBas
   constructor(source: THREE.Mesh) {
     const material = new THREE.MeshBasicMaterial({
       map: (source.material as THREE.MeshBasicMaterial).map,
-      color: 0x292443, transparent: true, depthWrite: false, fog: false,
+      color: 0x15121f, transparent: true, depthWrite: false, fog: false,
     });
     // Chỉ dùng alpha của atlas. Màu bóng không phụ thuộc màu áo hay màu lông.
     material.onBeforeCompile = (shader) => {
@@ -60,7 +61,7 @@ export class SpriteShadow extends THREE.Mesh<THREE.BufferGeometry, THREE.MeshBas
     this.matrix.elements[4] = sun.dx * length;
     this.matrix.elements[6] = sun.dz * length;
     this.matrixWorldNeedsUpdate = true;
-    this.material.opacity = sun.alpha * 0.78;
+    this.material.opacity = sun.alpha * 0.85;
   }
 
   sync(source: THREE.Mesh, bob = 0): void {

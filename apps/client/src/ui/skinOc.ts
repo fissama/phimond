@@ -117,6 +117,9 @@ export function octopathCss(): string[] {
     `.label-npc[data-role='heal'] span::before{display:block;background-image:url(${uiUrl('npc-role-heal')})}`,
     ...['learn', 'teleport', 'guild'].map((r) => `.label-npc[data-role='${r}'] span::before{display:block;background-image:url(${uiUrl('npc-role-service')})}`),
     `.label-npc .lq{width:12px;height:20px}`,
+    // HDP O2: NPC ở xa — tên ẩn, chỉ còn bong bóng nhỏ chứa biểu tượng vai trò (NPC không vai trò thì ẩn hẳn, trừ khi có dấu nhiệm vụ).
+    `.label-npc[data-far='1'] span{font-size:0;gap:0;padding:1px 2px;}`,
+    `.label-npc[data-far='1'][data-role=''] span{display:none}`,
     `.label-npc[data-q='new'] .lq{background-image:url(${uiUrl('mark-quest-new-1')});animation:lqbob 1.1s ease-in-out infinite,ocnew 1.1s steps(1) infinite;}`,
     `.label-npc[data-q='done'] .lq{display:block;background-image:url(${uiUrl('mark-quest-done-1')});animation:lqbob 1.1s ease-in-out infinite,ocdone 1.1s steps(1) infinite;}`,
     `.label-npc[data-q='active'] .lq{display:block;background-image:url(${uiUrl('mark-quest-active')});animation:none;}`,

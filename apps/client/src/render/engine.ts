@@ -11,7 +11,7 @@ import { buildScene, THEMES, type BuiltScene } from './scene.ts';
 import { blobShadow, CharacterSprite, foeRing, PetSprite, propSprite } from './sprites.ts';
 import type { Cell, Direction } from '../world/coords.ts';
 import { follow } from '../world/smooth.ts';
-import { setSpriteLightEnabled, setSpriteLightTone } from './spriteLight.ts';
+import { setSpriteLightEnabled, setSpriteLightTone, setSpritePixelScale } from './spriteLight.ts';
 import { attachBench, detachBench } from './bench.ts';
 
 export type Pick =
@@ -32,14 +32,16 @@ interface Actor {
  * (2026-12-15); xem lại camera cũ bằng `?cam=classic` hoặc `localStorage['phimond.cam'] = 'classic'`.
  */
 const CAMS = {
-  classic: { pitch: 0.5, dist: 19, fov: 24, topMargin: 3 },
+  classic: { pitch: 0.5, dist: 19, fov: 24, topMargin: 3, px: 2 },
   // Góc thấp hơn nhìn xa hơn về phía sau: giữ tâm camera xa mép trên map thêm một đoạn để không lộ khoảng trống ngoài map.
-  hd2d: { pitch: 0.42, dist: 15, fov: 30, topMargin: 5 },
+  hd2d: { pitch: 0.42, dist: 15, fov: 30, topMargin: 5, px: 2 },
+  // HDP O4 (bản thử, chờ owner chọn): tỉ lệ Octopath — camera xa và dốc hơn, nhân vật ~10% chiều cao màn, pixel khối 3×3.
+  octo: { pitch: 0.52, dist: 23, fov: 30, topMargin: 6, px: 3 },
 } as const;
 const CAM_KEY = ((): keyof typeof CAMS => {
   try {
     const q = new URLSearchParams(location.search).get('cam') ?? localStorage.getItem('phimond.cam');
-    return q === 'classic' ? 'classic' : 'hd2d';
+    return q === 'classic' || q === 'octo' ? q : 'hd2d';
   } catch {
     return 'hd2d';
   }
@@ -124,6 +126,7 @@ export class Engine {
     this.quality = q;
     const P = PRESETS[q];
     setSpriteLightEnabled(q !== 'low');
+    setSpritePixelScale(CAMS[CAM_KEY].px);
     textures.budget = P.textureBudgetMB * 1024 * 1024;
     this.renderer.shadowMap.enabled = P.shadows === 'real';
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -578,6 +581,9 @@ export class Engine {
       const near = d < 4.5;
       // NPC có nhiệm vụ luôn rõ để người chơi tìm thấy từ xa.
       n.label.style.opacity = near || n.label.dataset.q ? '1' : d < 8 ? '0.7' : '0.45';
+      // HDP O2 (Octopath không hiện tên NPC ở xa): ngoài tầm gần chỉ còn bong bóng biểu tượng vai trò/dấu nhiệm vụ.
+      const far = near ? '' : '1';
+      if (n.label.dataset.far !== far) n.label.dataset.far = far;
       n.label.style.fontSize = near ? '13px' : '11px';
       n.label.style.zIndex = near ? '2' : '1';
       const half = n.label.offsetWidth / 2 + 6;

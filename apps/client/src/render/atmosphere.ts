@@ -223,7 +223,7 @@ export function makeAtmosphere(
         const k = g.base * (0.96 + 0.06 * f);
         g.s.scale.set(k, k, 1);
       }
-      for (const s of shaftMeshes) (s.m.material as THREE.MeshBasicMaterial).opacity = Math.max(0, L.day * (0.2 + 0.08 * Math.sin(t * 0.5 + s.phase)));
+      for (const s of shaftMeshes) (s.m.material as THREE.MeshBasicMaterial).opacity = Math.max(0, L.day * (0.3 + 0.1 * Math.sin(t * 0.5 + s.phase)));
       if (motes && moteMat) {
         moteMat.opacity = indoor ? 0.55 : 0.2 + L.day * 0.25 + L.night * 0.15;
         const p = motes.geometry.getAttribute('position') as THREE.BufferAttribute;
