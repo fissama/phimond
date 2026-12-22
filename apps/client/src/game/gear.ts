@@ -175,6 +175,16 @@ export function previewStats(p: Pet, worn: GearItem[], next: GearItem[]): { key:
   });
 }
 
+/** Chỉ số có đổi % nhưng làm tròn xuống nên số không nhúc nhích ("Tấn công +0,8%"): nói ra để người chơi không tưởng là lỗi. */
+export function roundedAway(stats: { key: StatKey; now: number; then: number }[], worn: GearItem[], next: GearItem[]): string[] {
+  const a = gearTotals(worn);
+  const b = gearTotals(next);
+  return stats.flatMap(({ key, now, then }) => {
+    const d = (b.pct[key] ?? 0) - (a.pct[key] ?? 0);
+    return then === now && d !== 0 && (b.flat[key] ?? 0) === (a.flat[key] ?? 0) ? [`${GEAR_STAT_VI[key]} ${d > 0 ? '+' : '−'}${(Math.abs(d) / 100).toLocaleString('vi-VN', { maximumFractionDigits: 2 })}%`] : [];
+  });
+}
+
 /** Giá trị hiển thị của một chỉ số ("5,6%" cho bạo kích). */
 export const statText = (key: StatKey, v: number) => (key === 'crit' ? `${vi(v / 10)}%` : String(v));
 

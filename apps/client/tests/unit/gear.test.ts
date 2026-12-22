@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Character, GearCatalog, GearItem, type Pet } from '@phimond/protocol';
-import { bagGear, bestLoadout, enhanceInfo, equippedOf, gearLabel, gearLineText, mergedLineTexts, previewMain, previewStats, salvageReturn } from '../../src/game/gear.ts';
+import { bagGear, bestLoadout, enhanceInfo, equippedOf, gearLabel, gearLineText, mergedLineTexts, previewMain, previewStats, roundedAway, salvageReturn } from '../../src/game/gear.ts';
 
 // Dữ liệu thật (data/gear/gear.json), giống catalog server gửi.
 const cat = GearCatalog.parse(JSON.parse(readFileSync(new URL('../../../../data/gear/gear.json', import.meta.url), 'utf8')));
@@ -84,6 +84,14 @@ describe('màn Trang bị: xem trước chỉ số và bộ tốt nhất', () =>
     const r = previewStats(worn, [neck], []);
     expect(at(r, 'hp').then).toBe(240);
     expect(at(r, 'mp').then).toBe(65);
+  });
+  it('nâng % quá nhỏ bị làm tròn mất: nói rõ chỉ số nào', () => {
+    const a = item({ id: 'a', main: [L('atk', 'pct', 500), L('mag', 'pct', 500)] });
+    const b = item({ id: 'b', main: [L('atk', 'pct', 550), L('mag', 'pct', 700)] });
+    const p = pet({ attack: 10, magic: 100 });
+    const st = previewStats(p, [a], [b]);
+    expect(at(st, 'atk').then).toBe(at(st, 'atk').now);
+    expect(roundedAway(st, [a], [b])).toEqual(['Tấn công +0,5%']);
   });
   it('bạo kích tính từ mức nền 5%', () => {
     const ring = item({ id: 'r', slot: 'ring', main: [L('crit', 'pm', 12)] });

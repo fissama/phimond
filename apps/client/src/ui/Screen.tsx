@@ -75,9 +75,13 @@ export function Screen({ title, sub, portrait, back, ch, crystals, tabs, tail, h
   );
 }
 
-/** Một hàng danh sách: icon, tên (màu độ hiếm), dòng phụ, giá trị bên phải. Hàng đang chọn = dải vàng + con trỏ. */
-export function Row({ on, icon, name, rarity = 1, sub, end, dim, dot, onClick, testid, title, cls }: {
+/**
+ * Một hàng danh sách: icon, tên (màu độ hiếm), dòng phụ, giá trị bên phải. Hàng đang điều khiển = dải vàng + con trỏ (`on`).
+ * Màn nhiều cột: cột không điều khiển dùng `held` (vạch vàng mảnh), để mỗi lúc chỉ có một dải vàng trên màn.
+ */
+export function Row({ on, held, icon, name, rarity = 1, sub, end, dim, dot, onClick, testid, title, cls }: {
   on?: boolean;
+  held?: boolean;
   icon?: ComponentChildren;
   name: ComponentChildren;
   rarity?: number;
@@ -91,7 +95,7 @@ export function Row({ on, icon, name, rarity = 1, sub, end, dim, dot, onClick, t
   cls?: string;
 }) {
   return (
-    <button class={`s-row${on ? ' on' : ''}${dim ? ' dim' : ''} ${cls ?? ''}`} data-nav="row" data-testid={testid} title={title} aria-pressed={!!on} onClick={onClick}>
+    <button class={`s-row${on ? ' on' : held ? ' held' : ''}${dim ? ' dim' : ''} ${cls ?? ''}`} data-nav="row" data-testid={testid} title={title} aria-pressed={!!(on || held)} onClick={onClick}>
       <span class="s-ico">
         {icon}
         {dot && <i class="newdot" data-testid={dot} />}

@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import type { Character, GearItem, Pet } from '@phimond/protocol';
 import type { GameWorld } from '../game/world.ts';
 import { viName } from '../game/content.ts';
-import { GEAR_SLOTS, GEAR_STAT_VI, SLOT_VI, bagGear, bestLoadout, equippedOf, gearLabel, gearLineText, mergedLineTexts, previewStats, statText } from '../game/gear.ts';
+import { GEAR_SLOTS, GEAR_STAT_VI, SLOT_VI, bagGear, bestLoadout, equippedOf, gearLabel, gearLineText, mergedLineTexts, previewStats, roundedAway, statText } from '../game/gear.ts';
 import { partyOf } from '../game/party.ts';
 import { overlay } from '../state/ui.ts';
 import { GearImg, petStarOf } from './GearParts.tsx';
@@ -22,6 +22,8 @@ export function Equip({ world, ch, petId, slot: slot0, from }: { world: GameWorl
   const [pid, setPid] = useState(petId ?? party[0]?.id ?? '');
   const [slot, setSlot] = useState<string>(slot0 ?? 'weapon');
   const [sel, setSel] = useState<string | null>(null);
+  // Cột đang điều khiển: chỉ cột này có dải vàng, cột kia giữ dấu vạch mảnh.
+  const [zone, setZone] = useState<'slots' | 'picks'>('slots');
   const [busy, setBusy] = useState(false);
   const p = pets.find((x) => x.id === pid) ?? pets[0];
   const cat = world.content.cat.gear;
@@ -43,18 +45,19 @@ export function Equip({ world, ch, petId, slot: slot0, from }: { world: GameWorl
   const wornList = Object.values(worn);
   const nextList = pick && pick !== cur ? [...wornList.filter((g) => g.slot !== slot), pick] : wornList;
   const stats = previewStats(p, wornList, nextList);
+  const tiny = pick && pick !== cur ? roundedAway(stats, wornList, nextList) : [];
   const best = bestLoadout(cat, ch, p.id, star);
   const wearBest = async () => {
     setBusy(true);
     for (const g of best) await world.intent('gear.equip', { gear_id: g.id, pet_id: p.id });
     setBusy(false);
   };
-  const lines = (g: GearItem) => [...mergedLineTexts(g.main), ...g.subs.map(gearLineText)].join(', ');
+  const lines = (g: GearItem) => [...mergedLineTexts(g.main), ...g.subs.map(gearLineText)].map((t) => <span key={t}>{t}</span>);
   return (
     <Screen title="Trang bị" ch={ch} back={back} cls="s-equip" hints={[['← →', 'Đổi cột'], ['↑ ↓', 'Chọn'], ['Enter', 'Mặc'], ['Esc', 'Đóng']]}>
       <nav class="e-pets" aria-label="Linh thú">
         {pets.map((x: Pet) => (
-          <button key={x.id} data-nav="row" class={`e-pet${x === p ? ' on' : ''}`} data-testid={`equip-pet-${x.id}`} title={viName(x.name)} onClick={() => (setPid(x.id), setSel(null))}>
+          <button key={x.id} data-nav="row" class={`e-pet${x === p ? ' on' : ''}`} data-testid={`equip-pet-${x.id}`} title={viName(x.name)} onClick={() => (setPid(x.id), setSel(null), setZone('slots'))}>
             <PetPortrait species={x.species_id} bust size={48} />
             <span>
               <b>{viName(x.name)}</b>
@@ -74,7 +77,8 @@ export function Equip({ world, ch, petId, slot: slot0, from }: { world: GameWorl
             return (
               <Row
                 key={s}
-                on={s === slot}
+                on={s === slot && zone === 'slots'}
+                held={s === slot}
                 testid={`gear-slot-${s}`}
                 cls={g ? '' : 'none'}
                 icon={<GearImg slot={s} star={star} dim={!g} />}
@@ -82,7 +86,7 @@ export function Equip({ world, ch, petId, slot: slot0, from }: { world: GameWorl
                 rarity={g?.star ?? 1}
                 sub={SLOT_VI[s]}
                 end={spare > 0 ? <small title={`${spare} món trong túi mặc được`}>{spare} trong túi</small> : undefined}
-                onClick={() => (setSlot(s), setSel(null))}
+                onClick={() => (setSlot(s), setSel(null), setZone('slots'))}
               />
             );
           })}
@@ -95,7 +99,7 @@ export function Equip({ world, ch, petId, slot: slot0, from }: { world: GameWorl
         <h3>{SLOT_VI[slot]}</h3>
         <div class="s-rows">
           {list.map((g) => (
-            <Row key={g.id} on={g === pick} testid={`gear-pick-${g.id}`} icon={<GearImg slot={g.slot} star={g.star} />} name={gearLabel(g)} rarity={g.star} sub={lines(g)} end={g === cur ? <small>Đang mặc</small> : undefined} onClick={() => setSel(g.id)} />
+            <Row key={g.id} on={g === pick && zone === 'picks'} held={g === pick} testid={`gear-pick-${g.id}`} icon={<GearImg slot={g.slot} star={g.star} />} name={gearLabel(g)} rarity={g.star} sub={lines(g)} end={g === cur ? <small>Đang mặc</small> : undefined} onClick={() => (setSel(g.id), setZone('picks'))} />
           ))}
         </div>
         {list.length === 0 && <p class="s-none">Chưa có {(SLOT_VI[slot] ?? '').toLowerCase()} {star}★. Rèn ở Thợ Rèn Gorun, Thương Phố.</p>}
@@ -124,6 +128,11 @@ export function Equip({ world, ch, petId, slot: slot0, from }: { world: GameWorl
               </div>
             ))}
           </dl>
+          {tiny.length > 0 && (
+            <p class="e-tiny" data-testid="gear-tiny">
+              {tiny.join(', ')}: chưa đủ để tròn thêm 1 điểm.
+            </p>
+          )}
         </div>
         <div class="d-act">
           {pick && pick !== cur && (
