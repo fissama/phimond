@@ -187,4 +187,31 @@ test('Thợ Rèn: rèn, cường hoá, phân giải; mặc đồ ở chi tiết 
   await page.getByTestId('gear-best').click();
   await expect.poll(async () => (await ch(page)).gear.find((g) => g.id === weapon.id)?.pet_id).toBe(pet);
   await expect(page.getByTestId('gear-best')).toBeDisabled();
+
+  // Mọi cỡ màn: chỉ một dải vàng, 6 ô không bị nút che, chữ chỉ số không bị cắt hay bị nhãn "Đang mặc" đè.
+  for (const [width, height] of [[1280, 720], [844, 390], [390, 844]] as const) {
+    await page.setViewportSize({ width, height });
+    for (const id of ['gear-slot-weapon', `gear-pick-${weapon.id}`]) {
+      await page.getByTestId(id).click();
+      await expect(page.locator('.s-equip .s-row.on')).toHaveCount(1);
+      await expect(page.getByTestId(id)).toHaveClass(/ on/);
+      const bad = await page.evaluate(() => {
+        const box = (e: Element) => e.getBoundingClientRect();
+        const out: string[] = [];
+        const best = box(document.querySelector('[data-testid=gear-best]')!);
+        for (const r of document.querySelectorAll('.e-slots .s-row')) if (box(r).bottom > best.top + 1) out.push(`ô bị nút che: ${r.textContent}`);
+        for (const r of document.querySelectorAll('.e-picks .s-row')) {
+          const tag = r.querySelector('.s-end');
+          for (const t of r.querySelectorAll('.s-txt small span')) {
+            const a = box(t);
+            if (a.right > box(t.parentElement!).right + 1) out.push(`chữ bị cắt: ${t.textContent}`);
+            const b = tag && box(tag);
+            if (b && a.right > b.left && b.right > a.left && a.bottom > b.top + 2 && b.bottom > a.top + 2) out.push(`nhãn đè chữ: ${t.textContent}`);
+          }
+        }
+        return out;
+      });
+      expect(bad, `${width}×${height} ${id}`).toEqual([]);
+    }
+  }
 });
