@@ -8,6 +8,8 @@ import (
 
 	"phimond/server/internal/content"
 	"phimond/server/internal/mail"
+
+	"phimond/server/internal/pet"
 )
 
 // P14 — trang bị pet: rèn, mặc/tháo theo sao, chỉ số vào trận, cường hoá tụt cấp, phân giải, kế thừa cấp khi
@@ -476,5 +478,18 @@ func TestBreedingStripsParentsGear(t *testing.T) {
 	child := c.Pets[len(c.Pets)-1]
 	if child.Gear != nil {
 		t.Fatal("con không kế thừa trang bị")
+	}
+}
+
+// Phần cộng thẳng MP của dây chuyền phải vào MP tối đa (trước 2026-12-22 chỉ phần % được tính, thẻ đồ vẫn ghi "MP +4").
+func TestNecklaceFlatMPCounts(t *testing.T) {
+	e := engine(t)
+	c := veteran(e, "mp", "Dây", 9)
+	p := c.Pets[0]
+	base := p.MaxMP
+	p.Gear = &pet.GearBonus{FlatMilli: map[string]int{"mp": 4000}, PctBP: map[string]int{"mp": 250}}
+	e.Recalculate(p)
+	if want := (base + 4) * 10250 / 10000; p.MaxMP != want {
+		t.Fatalf("MP tối đa %d, muốn %d (gốc %d)", p.MaxMP, want, base)
 	}
 }

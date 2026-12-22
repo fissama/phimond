@@ -115,8 +115,8 @@ func (e *Engine) Recalculate(p *pet.Pet) {
 	}
 	hp := e.equippedMilli(p, "hp") / 1000
 	p.MaxHP = int(max(1, hp))
-	_, mpPct := gearMods(p, "mp")
-	p.MaxMP = int(int64(maxMPFor(s, p.Level)) * max(0, 10000+mpPct) / 10000)
+	mpFlat, mpPct := gearMods(p, "mp")
+	p.MaxMP = int((int64(maxMPFor(s, p.Level))*1000 + mpFlat) * max(0, 10000+mpPct) / 10000 / 1000)
 	p.Attack = int(e.permanentMilli(p, "atk") / 1000)
 	p.Magic = int(e.permanentMilli(p, "mag") / 1000)
 	p.Defense = int(e.permanentMilli(p, "def") / 1000)
