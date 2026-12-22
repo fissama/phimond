@@ -47,16 +47,37 @@ Dải chọn vàng và con trỏ dùng lại art `hdp-ui-oc` đã duyệt; khôn
 - Chi tiết linh thú: "Kháng trạng thái" không còn bị cắt. Linh thú, Nhiệm vụ, Hòm thư, Cài đặt dùng chung lề với Túi đồ.
 - `gear.spec.ts` kiểm ở 3 cỡ màn: đúng một dải vàng, ô không bị nút che, chữ không bị cắt hay bị nhãn đè.
 
+### Vòng 3, chơi thử với server thật (cùng ngày)
+
+Chơi từ tài khoản mới: nhận thư, túi gần đầy, rèn, cường hoá, mua bán, mặc đồ, bằng chuột và phím. Tìm ra và đã sửa:
+
+| # | Lỗi | Cách sửa |
+|---|---|---|
+| 1 | Hòm thư có quà thì chữ gãy từng từ, nút Nhận đè quà | Viết lại thành màn đầy đủ (`Mail.tsx`): danh sách thư, quà có tên và số lượng, nhận xong sang thư kế |
+| 2 | Thông báo bị ẩn dưới màn mới; rèn, mua, mặc, cường hoá im lặng | Lớp `Toasts` nằm ngoài HUD; `game/notice.ts` gộp sự kiện server thành một câu. Cường hoá báo tại chỗ, có hiệu ứng và âm |
+| 3 | Mũi tên tự mặc đồ (và có thể tự dùng phù) | Hàng bấm-là-làm dùng `<Row act>`: mũi tên chỉ đưa tới, Enter mới làm |
+| 4 | Chưa mặc gì vẫn ghi "Đang mặc bộ tốt nhất" | "Chưa có đồ để mặc" |
+| 5 | Esc đóng hết; Esc trong ô nhập không tác dụng | `goOverlay`/`openOverlay`/`backOverlay` + `useBack`; có nút lùi trên màn cho điện thoại |
+| 6–8 | Tiêu đề bị cắt, chỉ số dính nhau, số vàng xếp dọc, gợi ý phím ngoài màn | `menu.css` |
+| 9 | Chấm đỏ khắp túi sau khi nhận nhiều đồ | Quá 8 món mới thì thay bằng câu "Có N món mới" |
+| 10 | Đồ cùng tên không phân biệt được | Dòng chỉ số dưới tên; mũi tên xanh khi hơn món linh thú trong đội đang mặc |
+
+Quy ước khi thêm màn mới: mở màn con bằng `goOverlay`, mở từ cảnh hoặc phím tắt bằng `openOverlay`; tầng con (hỏi lại,
+chi tiết) gọi `useBack`; hàng thực hiện ngay một việc phải có `act`.
+Mỗi lỗi có kiểm tra tương ứng trong `tests/e2e/menu-play.spec.ts` (ảnh ở `test-results/menu-play/`).
+
 ## 4. Cách kiểm tra lại
 
 ```bash
 cd apps/client && npm run check
-npx playwright test --project=chromium          # gồm gear.spec (cả luồng chỉ dùng bàn phím) và ui-gate 4 cỡ màn
+npx playwright test --project=chromium --workers=1   # gồm gear.spec (cả luồng chỉ dùng bàn phím) và ui-gate 4 cỡ màn
 cd ../game-server && go test -race ./...
 ```
 
 Kết quả 2026-12-22 (môi trường sandbox): vitest 87 đạt; e2e 31 đạt, 3 bỏ qua (vòng 2: lượt chạy song song có 2 test quá giờ do máy ảo chậm — `garden:75`, `smoke:179`; chạy lại riêng đều đạt); ui-gate không lỗi ở 1280×720, 1024×768,
 390×844, 844×390; Go race kèm MySQL đạt.
+
+Kết quả vòng 3: vitest 96 đạt; e2e chạy một luồng 32 đạt, 3 bỏ qua, 0 rớt (15 phút). Server không đổi ở vòng 3.
 
 ## 5. Còn nợ
 
