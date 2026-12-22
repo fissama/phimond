@@ -26,7 +26,7 @@ export function gearLineText(l: GearLine): string {
   return `${name} +${l.value}`;
 }
 
-/** Gộp các dòng cùng chỉ số thành một: "Tấn công +2 +5%" (dòng chính % kèm phần cộng thẳng). */
+/** Gộp các dòng cùng chỉ số thành một: "Tấn công +2 và +5%" (dòng chính % kèm phần cộng thẳng). */
 export function mergedLineTexts(lines: GearLine[]): string[] {
   const order: string[] = [];
   const by = new Map<string, GearLine[]>();
@@ -36,7 +36,7 @@ export function mergedLineTexts(lines: GearLine[]): string[] {
   }
   return order.map((stat) => {
     const ls = by.get(stat)!.slice().sort((a, b) => (a.kind === 'flat' ? -1 : b.kind === 'flat' ? 1 : 0));
-    return `${GEAR_STAT_VI[stat] ?? stat} ${ls.map((l) => gearLineText(l).replace(/^.* \+/, '+')).join(' ')}`;
+    return `${GEAR_STAT_VI[stat] ?? stat} ${ls.map((l) => gearLineText(l).replace(/^.* \+/, '+')).join(' và ')}`;
   });
 }
 
@@ -132,4 +132,69 @@ export function compareLines(cur: GearItem | undefined, next: GearItem): string[
     out.push(`${GEAR_STAT_VI[stat] ?? stat} ${fmt(x?.value ?? 0)} → ${fmt(y?.value ?? 0)}`);
   }
   return out;
+}
+
+// ------------------------------------------------------------------ Xem trước chỉ số khi đổi đồ
+
+/** Tỉ lệ bạo kích nền của mọi linh thú, phần nghìn (server combat_cast.go: 50 + critBonus). */
+const CRIT_BASE_PM = 50;
+export const STAT_ORDER = ['hp', 'mp', 'atk', 'mag', 'def', 'spd', 'status_resistance', 'crit'] as const;
+export type StatKey = (typeof STAT_ORDER)[number];
+
+type Totals = { flat: Record<string, number>; pct: Record<string, number>; crit: number };
+export function gearTotals(list: GearItem[]): Totals {
+  const t: Totals = { flat: {}, pct: {}, crit: 0 };
+  for (const g of list)
+    for (const l of [...g.main, ...g.subs]) {
+      if (l.stat === 'crit') t.crit += l.value;
+      else if (l.kind === 'pct') t.pct[l.stat] = (t.pct[l.stat] ?? 0) + l.value;
+      else t.flat[l.stat] = (t.flat[l.stat] ?? 0) + l.value;
+    }
+  return t;
+}
+
+/** Áp trang bị theo P11 F04: (chỉ số + cộng thẳng) × (1 + %). */
+const applied = (base: number, t: Totals, k: string) => Math.floor(((base + (t.flat[k] ?? 0)) * (10000 + (t.pct[k] ?? 0))) / 10000);
+
+/**
+ * Chỉ số hiện tại và chỉ số nếu mặc `next` (danh sách món đầy đủ sau khi đổi). Số hiện tại lấy từ server; số sau = hiện tại
+ * + chênh lệch tính cùng một công thức cho hai bộ đồ, nên chỉ có thể lệch 1 điểm do làm tròn.
+ */
+export function previewStats(p: Pet, worn: GearItem[], next: GearItem[]): { key: StatKey; now: number; then: number }[] {
+  const a = gearTotals(worn);
+  const b = gearTotals(next);
+  const perm: Record<string, number> = { atk: p.attack, mag: p.magic, def: p.defense, spd: p.speed, status_resistance: p.status_resistance };
+  // HP/MP server chỉ gửi số đã gồm đồ: suy ngược chỉ số nền.
+  const strip = (max: number, k: string) => Math.ceil((max * 10000) / (10000 + (a.pct[k] ?? 0))) - (a.flat[k] ?? 0);
+  perm.hp = strip(p.max_hp, 'hp');
+  perm.mp = strip(p.max_mp, 'mp');
+  return STAT_ORDER.map((key) => {
+    if (key === 'crit') return { key, now: CRIT_BASE_PM + a.crit, then: CRIT_BASE_PM + b.crit };
+    const now = key === 'hp' ? p.max_hp : key === 'mp' ? p.max_mp : (p.gear?.stats?.[key] ?? perm[key]!);
+    return { key, now, then: now + applied(perm[key]!, b, key) - applied(perm[key]!, a, key) };
+  });
+}
+
+/** Giá trị hiển thị của một chỉ số ("5,6%" cho bạo kích). */
+export const statText = (key: StatKey, v: number) => (key === 'crit' ? `${vi(v / 10)}%` : String(v));
+
+/** So hai món cùng ô, cùng sao: cấp cường hoá quyết định dòng chính, rồi tới tổng dòng phụ (so với mức tối đa của sao). */
+function gearRank(cat: GearCatalog, g: GearItem): number {
+  const m = cat.stars[g.star - 1]?.sub_max;
+  const sub = g.subs.reduce((n, l) => {
+    const cap = l.kind === 'pct' ? m?.pct_bp : l.kind === 'pm' ? m?.pm : m?.flat;
+    return n + (cap ? l.value / cap : 0);
+  }, 0);
+  return g.plus + sub * 0.9;
+}
+
+/** Món nên mặc cho từng ô để được bộ tốt nhất từ đồ trong túi; chỉ trả những ô cần đổi. */
+export function bestLoadout(cat: GearCatalog, ch: Character, petId: string, star: number): GearItem[] {
+  const worn = equippedOf(ch, petId);
+  const bag = bagGear(ch).filter((g) => g.star === star);
+  return GEAR_SLOTS.flatMap((s) => {
+    const top = bag.filter((g) => g.slot === s).sort((a, b) => gearRank(cat, b) - gearRank(cat, a))[0];
+    const cur = worn[s];
+    return top && (!cur || gearRank(cat, top) > gearRank(cat, cur)) ? [top] : [];
+  });
 }

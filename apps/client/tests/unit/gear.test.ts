@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { Character, GearCatalog, GearItem } from '@phimond/protocol';
-import { bagGear, enhanceInfo, equippedOf, gearLabel, gearLineText, mergedLineTexts, previewMain, salvageReturn } from '../../src/game/gear.ts';
+import { Character, GearCatalog, GearItem, type Pet } from '@phimond/protocol';
+import { bagGear, bestLoadout, enhanceInfo, equippedOf, gearLabel, gearLineText, mergedLineTexts, previewMain, previewStats, salvageReturn } from '../../src/game/gear.ts';
 
 // Dữ liệu thật (data/gear/gear.json), giống catalog server gửi.
 const cat = GearCatalog.parse(JSON.parse(readFileSync(new URL('../../../../data/gear/gear.json', import.meta.url), 'utf8')));
@@ -24,7 +24,7 @@ describe('trang bị P14: khớp số server', () => {
       { stat: 'hp', kind: 'flat', value: 16 },
       { stat: 'mp', kind: 'flat', value: 4 },
     ]);
-    expect(mergedLineTexts(previewMain(cat, 'weapon', 1))).toEqual(['Tấn công +2 +5%', 'Phép +2 +5%']);
+    expect(mergedLineTexts(previewMain(cat, 'weapon', 1))).toEqual(['Tấn công +2 và +5%', 'Phép +2 và +5%']);
     expect(previewMain(cat, 'amulet', 2)[0]).toEqual({ stat: 'status_resistance', kind: 'flat', value: 10 });
     expect(previewMain(cat, 'ring', 1)[0]).toEqual({ stat: 'crit', kind: 'pm', value: 10 });
   });
@@ -66,5 +66,36 @@ describe('so sánh trước/sau (P14-R03)', () => {
     const b = item({ id: 'g2', plus: 3, main: [{ stat: 'atk', kind: 'pct', value: 575 }, { stat: 'mag', kind: 'pct', value: 575 }], subs: [] });
     expect(compareLines(a, b)).toEqual(['Tấn công +5% → +5,8%', 'Phép +5% → +5,8%']);
     expect(compareLines(undefined, item({ slot: 'ring', main: [{ stat: 'crit', kind: 'pm', value: 10 }] }))).toEqual(['Bạo kích +0% → +1%']);
+  });
+});
+
+describe('màn Trang bị: xem trước chỉ số và bộ tốt nhất', () => {
+  const L = (stat: string, kind: string, value: number) => ({ stat, kind, value });
+  const pet = (o: Partial<Pet> = {}) => ({ id: 'p1', attack: 100, magic: 50, defense: 40, speed: 30, status_resistance: 20, max_hp: 240, max_mp: 65, gear: null, ...o }) as unknown as Pet;
+  const sword = item({ id: 'w', main: [L('atk', 'pct', 500), L('atk', 'flat', 2)] });
+  const at = (r: ReturnType<typeof previewStats>, k: string) => r.find((x) => x.key === k)!;
+  it('mặc món mới: (chỉ số + cộng thẳng) × (1 + %)', () => {
+    expect(at(previewStats(pet(), [], [sword]), 'atk')).toEqual({ key: 'atk', now: 100, then: 107 }); // (100+2)×1,05 = 107,1
+    expect(at(previewStats(pet(), [], [sword]), 'mag')).toEqual({ key: 'mag', now: 50, then: 50 });
+  });
+  it('tháo dây chuyền: HP/MP trở về đúng số trước khi mặc', () => {
+    const neck = item({ id: 'n', slot: 'necklace', main: [L('hp', 'pct', 500), L('hp', 'flat', 16), L('mp', 'pct', 250), L('mp', 'flat', 4)] });
+    const worn = pet({ max_hp: Math.floor(((240 + 16) * 10500) / 10000), max_mp: Math.floor(((65 + 4) * 10250) / 10000) });
+    const r = previewStats(worn, [neck], []);
+    expect(at(r, 'hp').then).toBe(240);
+    expect(at(r, 'mp').then).toBe(65);
+  });
+  it('bạo kích tính từ mức nền 5%', () => {
+    const ring = item({ id: 'r', slot: 'ring', main: [L('crit', 'pm', 12)] });
+    expect(at(previewStats(pet(), [], [ring]), 'crit')).toEqual({ key: 'crit', now: 50, then: 62 });
+  });
+  it('bộ tốt nhất: chỉ đổi ô có món hơn, bỏ qua đồ khác sao', () => {
+    const c = (gear: GearItem[]) => ({ gear }) as unknown as Character;
+    const w3 = item({ id: 'w3', plus: 3, pet_id: 'p1' });
+    const w6 = item({ id: 'w6', plus: 6 });
+    const w9 = item({ id: 'w9', plus: 9, star: 2 });
+    const ring = item({ id: 'r', slot: 'ring' });
+    expect(bestLoadout(cat, c([w3, w6, w9, ring]), 'p1', 1).map((g) => g.id)).toEqual(['w6', 'r']);
+    expect(bestLoadout(cat, c([{ ...w6, pet_id: 'p1' }, { ...w3, pet_id: '' }]), 'p1', 1)).toEqual([]);
   });
 });
