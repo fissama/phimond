@@ -37,6 +37,16 @@ Dải chọn vàng và con trỏ dùng lại art `hdp-ui-oc` đã duyệt; khôn
 - Bấm giữ nút lóe lại khung xanh cũ.
 - Điện thoại ngang: menu quạt dài hơn màn, Nhiệm vụ và Cài đặt nằm ngoài tầm bấm.
 
+### Vòng 2, sau khi owner xem ảnh (cùng ngày)
+
+- Màn Trang bị: hai dải vàng ở hai cột đè nhau. Nay chỉ cột **đang điều khiển** có dải vàng (`on`), cột kia giữ vạch
+  vàng mảnh (`held`). Thêm màn nhiều cột thì theo đúng luật này.
+- Điện thoại ngang: đủ 6 ô, nút "Mặc bộ tốt nhất" không che Bùa hộ mệnh. Điện thoại dọc: dải linh thú chỉ còn hình.
+- Mỗi chỉ số của món nằm gọn một cụm, không ngắt giữa chừng. Nâng cấp bị làm tròn mất thì ghi rõ
+  ("Tấn công +0,75%: chưa đủ để tròn thêm 1 điểm").
+- Chi tiết linh thú: "Kháng trạng thái" không còn bị cắt. Linh thú, Nhiệm vụ, Hòm thư, Cài đặt dùng chung lề với Túi đồ.
+- `gear.spec.ts` kiểm ở 3 cỡ màn: đúng một dải vàng, ô không bị nút che, chữ không bị cắt hay bị nhãn đè.
+
 ## 4. Cách kiểm tra lại
 
 ```bash
@@ -45,7 +55,7 @@ npx playwright test --project=chromium          # gồm gear.spec (cả luồng 
 cd ../game-server && go test -race ./...
 ```
 
-Kết quả 2026-12-22 (môi trường sandbox): vitest 86 đạt; e2e 31 đạt, 3 bỏ qua; ui-gate không lỗi ở 1280×720, 1024×768,
+Kết quả 2026-12-22 (môi trường sandbox): vitest 87 đạt; e2e 31 đạt, 3 bỏ qua (vòng 2: lượt chạy song song có 2 test quá giờ do máy ảo chậm — `garden:75`, `smoke:179`; chạy lại riêng đều đạt); ui-gate không lỗi ở 1280×720, 1024×768,
 390×844, 844×390; Go race kèm MySQL đạt.
 
 ## 5. Còn nợ
