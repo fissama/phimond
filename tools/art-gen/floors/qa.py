@@ -18,7 +18,7 @@ w=(0,)
 for a,b in itertools.combinations(L,2):
     if a.split('-')[0]==b.split('-')[0]: w=max(w,(round(float(xc(L[a],L[b])),3),a,b))
 json.dump(Q,open(D+'/qa_all.json','w'),indent=1)
-print(len(Q),'asset; màu',min(q['colors'] for q in Q.values()),max(q['colors'] for q in Q.values()),'| wrap_x max',max((q['wrap_x'],n) for n,q in Q.items()),'| wrap_y max',max((q.get('wrap_y',0),n) for n,q in Q.items()),'| xc max',w,'| lề nhỏ nhất',min(min(q['margin_top_bottom']) for q in Q.values() if 'margin_top_bottom' in q))
+print(len(Q),'asset; màu',min(q['colors'] for q in Q.values()),max(q['colors'] for q in Q.values()),'| wrap_x max',max((q['wrap_x'],n) for n,q in Q.items()),'| wrap_y max',max((q.get('wrap_y',0),n) for n,q in Q.items()),'| xc max',w,'| lề nhỏ nhất',min(min(q['margin_top_bottom']) for q in Q.values() if 'margin_top_bottom' in q) if any('margin_top_bottom' in q for q in Q.values()) else '-')
 print([ (n,q['wrap_x'],q.get('wrap_y')) for n,q in Q.items() if '-floor' in n and max(q['wrap_x'],q['wrap_y'])>1.25])
 
 E=[(q['seam_mae'],round(float(q['wrap_x']),2),n) for n,q in Q.items() if '-edge' in n];print(sorted(E)[-8:])

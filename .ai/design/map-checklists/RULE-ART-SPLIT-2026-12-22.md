@@ -7,5 +7,5 @@
 
 - Luật cũ "cấm vẽ asset bằng code" vẫn áp cho Codex và mọi loại khác; chỉ mở ngoại lệ cho sàn và viền do Claude vẽ bằng `tools/art-gen/floors`.
 - Dải viền là bụi lá thì tính là **cây lá**, Codex vẽ: `NEW-tower-edge-01`, `REDRAW-astral-edge-03`.
-- Codex gặp hàng `floor`/`edge` khác: bỏ qua. SCENE lấy sàn và viền từ cột `best_candidate`.
-- Mọi asset vẫn chỉ là candidate cho tới khi owner duyệt. Lượt đầu của Claude: 108 asset, bảng xem `handoffs/review-flat/CLAUDE-FLOOR-EDGE-2026-12-22-{1..4}.png`, góc camera `…-scene.png`.
+- Codex gặp hàng `floor`/`edge`/`tile` khác (trừ `gd-seal-strip`): bỏ qua. SCENE lấy sàn và viền từ cột `best_candidate`.
+- Mọi asset vẫn chỉ là candidate cho tới khi owner duyệt. Lượt đầu của Claude: 115 asset, bảng xem `handoffs/review-flat/CLAUDE-FLOOR-EDGE-2026-12-22-{1..5}.png`, góc camera `…-scene.png`.
