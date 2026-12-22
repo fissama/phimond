@@ -62,3 +62,14 @@ D01–D08 ở [P15-scope.md §0](P15-scope.md). Thêm trong S02–S03 (đề xu�
 - `b1bb15396` feat(p15-s02,s03): dải cấp toàn thế giới, thưởng quái gác/mật thất, quái không bị trần sao
 - `a8f8fd59a` test(p15-s02,s04): đo chiến đấu bằng engine, hành trình account sạch, công cụ kinh tế/nhịp luyện
 - commit tài liệu này: S02–S04, closure, master plan
+
+## Bổ sung 2026-12-22 — trận cho người mới (owner chốt)
+
+- **Nhiệm vụ đầu chỉ gặp 1 quái** (`data/quests/quests.json`, `first_battle.wild_pack = 1`): áp tới khi thắng trận đầu, kể cả
+  lúc chưa nhận nhiệm vụ. Mục đích là dạy cách đánh.
+- **Bìa Rừng 1–2 quái, tỉ lệ 50/50** (`encounter_weights` trong `data/maps/p01/emerald_forest_main_woods.json`). Map không khai
+  báo vẫn theo luật chung 40% hai quái, 60% ba quái.
+- Lý do: Sa Hạt Lv1 gặp 3 Hoa Tinh mất trung bình 23 lượt, còn 27% máu, thua 9% (mô phỏng 400 trận). Gặp 1–2 quái: khoảng 5 lượt,
+  thắng 100%.
+- Tiến độ không đổi: hành trình tới lần dung hợp đầu vẫn 254 trận (126 trận khi có chia EXP), trước và sau thay đổi.
+- Kiểm: `go test ./internal/character -run 'TestFirst'`; hành trình: `P15_JOURNEY=1 go test ./internal/character -run TestP15Journey -v`.
