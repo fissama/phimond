@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// P02 — trận đấu trên server thật (devserver). Chạy ở cặp cổng luật thật (2–3 quái) như test chọn mục tiêu.
+// P02 — trận đấu trên server thật (devserver). Chạy ở cặp cổng luật thật; trận đầu của người mới luôn 1 quái (quest.wild_pack).
 test.use({ baseURL: 'http://127.0.0.1:5187' });
 
 type BattleView = { id: string; turn: number; units: { id: string; side: string; hp: number; mp: number; max_mp: number }[] } | undefined;
@@ -62,7 +62,8 @@ test('đo tải ảnh và khung hình pet ở trận đầu', async ({ page }) =
   }
   await page.getByTestId('battle-speed').click();
   await page.getByTestId('act-attack').click();
-  await page.getByTestId('foe-target').first().click();
+  // Một quái thì đánh luôn, không hỏi mục tiêu.
+  await expect(page.getByTestId('foe-target')).toHaveCount(0);
   await expect.poll(() => page.evaluate(() =>
     (window as unknown as { __phimondBench(): { firstStrikeMs: number | null } }).__phimondBench().firstStrikeMs
   )).toBeGreaterThan(0);

@@ -149,15 +149,45 @@ test.use({ baseURL: 'http://127.0.0.1:5187' });
 test('nhiều quái: chọn mục tiêu rồi đánh trúng đúng quái đó', async ({ page }) => {
   await register(page);
   await chooseStarter(page);
-  const spawn = await page.evaluate(() => {
+  test.setTimeout(240_000);
+  // Qua bài dạy đánh (nhiệm vụ đầu, luôn 1 quái) rồi mới gặp nhiều quái.
+  await actUntil(page, { kind: 'npc', id: 'forest_guide' }, page.getByTestId('npc-close'));
+  await page.getByTestId('npc-role-quest').click();
+  await page.getByTestId('quest-accept-first_battle').click();
+  await page.getByTestId('npc-close').click();
+  const spawns = await page.evaluate(() => {
     const w = (window as unknown as { __phimond: { world: { content: { map(id: string): { wild_spawns: { id: string }[] } } } } }).__phimond.world;
-    return w.content.map('emerald_forest_main_woods').wild_spawns[0]!.id;
+    return w.content.map('emerald_forest_main_woods').wild_spawns.map((x) => x.id);
   });
-  await actUntil(page, { kind: 'spawn', id: spawn }, page.getByTestId('battle'));
-  await expect(page.getByTestId('battle')).toBeVisible();
-  const n = await page.getByTestId('battle-enemy').count();
-  expect(n).toBeGreaterThanOrEqual(2); // encounter hoang: 2–3 quái cùng loài
-  expect(n).toBeLessThanOrEqual(3);
+  await actUntil(page, { kind: 'spawn', id: spawns[0] }, page.getByTestId('battle'));
+  await expect(page.getByTestId('battle-enemy')).toHaveCount(1);
+  await page.getByTestId('battle-speed').click();
+  await page.getByTestId('act-auto').click();
+  await expect(page.getByTestId('battle-result')).toContainText('Chiến thắng', { timeout: 90_000 });
+  await expect(page.getByTestId('battle')).toHaveCount(0, { timeout: 15_000 });
+  await page.evaluate(() => localStorage.setItem('phimond.battle.auto', '0')); // Tự động được nhớ sang trận sau: tắt để đánh tay
+  // Bìa Rừng: 1 hoặc 2 quái, một nửa mỗi loại. Gặp 1 thì chạy, thử con khác.
+  let n = 0;
+  for (let i = 0; i < 12 && n < 2; i++) {
+    // Con vừa đánh (hoặc chạm phải dọc đường) đang ẩn: chọn con còn hiện, hết thì chờ hồi.
+    let id: string | undefined;
+    await expect
+      .poll(async () => {
+        id = await page.evaluate((ids) => {
+          const c = (window as unknown as { __phimond: { session: { character: { value: { spawn_hidden?: Record<string, number> } } } } }).__phimond.session.character.value;
+          return ids.find((x) => !((c.spawn_hidden ?? {})[x]! > Date.now()));
+        }, spawns);
+        return id;
+      }, { timeout: 60_000 })
+      .toBeTruthy();
+    await actUntil(page, { kind: 'spawn', id }, page.getByTestId('battle'));
+    await expect(page.getByTestId('battle')).toBeVisible();
+    n = await page.getByTestId('battle-enemy').count();
+    if (n > 1) break;
+    await page.getByTestId('act-flee').click();
+    await expect(page.getByTestId('battle')).toHaveCount(0, { timeout: 15_000 });
+  }
+  expect(n).toBe(2);
   await page.getByTestId('act-attack').click();
   await expect(page.getByTestId('aim-bar')).toBeVisible();
   await expect(page.getByTestId('foe-target')).toHaveCount(n);
@@ -192,6 +222,7 @@ test.describe('vòng chơi đầu (luật thật)', () => {
     });
     await actUntil(page, { kind: 'spawn', id: spawn }, page.getByTestId('battle'));
     await expect(page.getByTestId('battle')).toBeVisible();
+    await expect(page.getByTestId('battle-enemy')).toHaveCount(1); // bài dạy đánh: luôn 1 quái
     await page.getByTestId('battle-speed').click(); // ×2
     await page.getByTestId('act-auto').click();
     await expect(page.getByTestId('battle-result')).toContainText('Chiến thắng', { timeout: 100_000 });
