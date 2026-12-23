@@ -78,9 +78,9 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 		if b.Arena || !e.Data.Species[enemy.SpeciesID].Catchable {
 			return nil, battleErr("cannot_capture", "Không thể bắt mục tiêu này")
 		}
-		// P03: kho đầy thì chặn trước khi tốn phù.
-		if err := e.petRoom(c, 1); err != nil {
-			return nil, battleErr("pet_storage_full", err.Error())
+		// P16-D04/D07: bắt ra trứng, trứng cần 1 ô túi; đầy thì chặn trước khi tốn phù và lượt.
+		if err := e.eggRoom(c); err != nil {
+			return nil, battleErr("bag_full", err.Error())
 		}
 		var err error
 		if seal, err = e.captureSeal(c, d.ItemID, enemy.Pet); err != nil {
@@ -171,21 +171,13 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 				emit(event("item_spend", "Used "+seal.Name))
 			}
 			if b.RNG.Float() < chance {
-				p := enemy.Pet
-				// Bắt được: tạo hồ sơ tăng trưởng mới theo xác suất P11, thưởng kế thừa 0, không có kỹ năng.
-				p.Grades = rollGrades(&c.RNG)
-				p.Level = min(p.Level, e.levelCap(p)) // quái tầng cao hơn trần sao (P15-D05) về trần khi thành pet
-				ratio := float64(enemy.HP) / float64(max(1, enemy.MaxHP))
-				e.Recalculate(p)
-				p.HP = max(1, int(math.Ceil(ratio*float64(p.MaxHP))))
-				p.MP = min(enemy.MP, p.MaxMP)
-				c.Pets = append(c.Pets, p)
+				p := e.captureEgg(c, enemy.Pet).Pet
 				enemy.HP = 0 // rời sân; XP vẫn tính như quái bị hạ
 				if !anyAlive(foes) {
 					b.Result = "capture"
 				}
 				e.progress(c, "pet_capture", p.SpeciesID)
-				emit(Event{Type: "pet_capture", ActorID: player.ID, TargetID: enemy.ID, Message: p.Name + " joined your ranch. Visit the keeper for appraisal."})
+				emit(Event{Type: "pet_capture", ActorID: player.ID, TargetID: enemy.ID, Message: p.Name + " joined as an egg in your bag"})
 			} else {
 				emit(event("capture_failed", "The beast broke free"))
 			}

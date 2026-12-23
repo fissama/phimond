@@ -289,16 +289,16 @@ func TestP15WildAboveStarCapAndCaptureClamps(t *testing.T) {
 	c.Battle.RNG.State = 1
 	c.Inventory["capture_seal"] = 200
 	c.Level = 200 // tỉ lệ bắt theo chênh cấp trainer–quái
-	n := len(c.Pets)
-	for i := 0; c.Battle != nil && len(c.Pets) == n && i < 150; i++ {
+	n := len(c.Eggs)
+	for i := 0; c.Battle != nil && len(c.Eggs) == n && i < 150; i++ {
 		command(t, e, c, "battle.action", map[string]any{"battle_id": c.Battle.ID, "turn": c.Battle.Turn, "choice": "capture", "target_id": wild.ID})
 	}
-	if len(c.Pets) != n+1 {
+	if len(c.Eggs) != n+1 {
 		t.Skip("lần bắt không trúng với hạt giống này")
 	}
-	got := c.Pets[len(c.Pets)-1]
-	if cap := e.Data.Rules.LevelCap(1); got.Level != cap {
-		t.Fatalf("pet 1★ bắt từ quái Lv120 phải về trần %d, có %d", cap, got.Level)
+	// P16-D04: bắt ra trứng Lv1, cấp hoang dã không còn mang theo.
+	if got := c.Eggs[len(c.Eggs)-1].Pet; got.Level != 1 {
+		t.Fatalf("trứng bắt từ quái Lv120 phải là Lv1, có %d", got.Level)
 	}
 }
 

@@ -5,6 +5,7 @@ import { viName } from '../game/content.ts';
 import { SLOT_VI, bagGear, betterForPets, gearIconId, gearLabel, mergedLineTexts } from '../game/gear.ts';
 import { ITEM_KIND_VI, ItemName, RARITY_VI, lowerFirst, SlotQty, itemDef, itemDesc, itemIcon, num } from './items.tsx';
 import { GearFacts, petStarOf } from './GearParts.tsx';
+import { EggInBag, EggRow, eggIcon, eggName } from './Eggs.tsx';
 import { DetailHead, Row, Screen } from './Screen.tsx';
 import { PetPortrait } from './PetArt.tsx';
 import { iconFor } from './skin.ts';
@@ -19,6 +20,7 @@ const BAG_TABS: { id: string; label: string; kinds: string[] | null }[] = [
   { id: 'mat', label: 'Nguyên liệu', kinds: ['breeding', 'blessing', 'forge_material', 'equip_enhance', 'special_material', 'reroll'] },
   { id: 'bp', label: 'Bản vẽ', kinds: ['blueprint'] },
   { id: 'gear', label: 'Trang bị', kinds: [] },
+  { id: 'egg', label: 'Trứng', kinds: [] },
   { id: 'etc', label: 'Khác', kinds: [] },
 ];
 const tabOf = (kind: string) => BAG_TABS.find((t) => t.kinds?.includes(kind))?.id ?? 'etc';
@@ -54,6 +56,7 @@ export function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
   const [tab, setTab] = useState('all');
   const [sel, setSel] = useState<string | null>(null);
   const [selGear, setSelGear] = useState<string | null>(null);
+  const [selEgg, setSelEgg] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<string | null>(null);
   const [tp, setTp] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<Sort>(() => stored('phimond.bag.sort', ['kind', 'rarity', 'name'], 'kind'));
@@ -76,7 +79,7 @@ export function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
   const places = ((ch as unknown as { visited?: string[] }).visited ?? []).filter((m) => m !== ch.map_id && world.content.map(m) && world.content.map(m)?.kind !== 'transit_once');
   const bag = ch.bag ?? { used: 0, max: 48 };
   const order = (id: string) => BAG_TABS.findIndex((t) => t.id === tabOf(itemDef(world, id)?.kind ?? ''));
-  const inTab = (id: string) => tab === 'all' || (tab !== 'gear' && tabOf(itemDef(world, id)?.kind ?? '') === tab);
+  const inTab = (id: string) => tab === 'all' || (tab !== 'gear' && tab !== 'egg' && tabOf(itemDef(world, id)?.kind ?? '') === tab);
   const items = Object.entries(ch.inventory)
     .filter(([id, n]) => n > 0 && inTab(id))
     .sort(([a], [b]) => {
@@ -86,8 +89,11 @@ export function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
     });
   // P14: trang bị trong túi (sao cao trước, rồi cấp cường hoá).
   const gears = tab === 'all' || tab === 'gear' ? bagGear(ch).sort((a, b) => b.star - a.star || b.plus - a.plus || a.slot.localeCompare(b.slot)) : [];
-  const curGear = gears.find((g) => g.id === selGear) ?? (items.length === 0 ? gears[0] : undefined);
-  const cur = curGear ? null : sel && items.some(([id]) => id === sel) ? sel : (items[0]?.[0] ?? null);
+  // P16: trứng, sao cao trước.
+  const eggs = tab === 'all' || tab === 'egg' ? [...ch.eggs].sort((a, b) => b.pet.star - a.pet.star || a.pet.name.localeCompare(b.pet.name, 'vi')) : [];
+  const curEgg = eggs.find((g) => g.id === selEgg) ?? (items.length === 0 && gears.length === 0 ? eggs[0] : undefined);
+  const curGear = curEgg ? undefined : (gears.find((g) => g.id === selGear) ?? (items.length === 0 ? gears[0] : undefined));
+  const cur = curEgg || curGear ? null : sel && items.some(([id]) => id === sel) ? sel : (items[0]?.[0] ?? null);
   const it = cur ? itemDef(world, cur) : undefined;
   const n = cur ? (ch.inventory[cur] ?? 0) : 0;
   const u = cur ? usable(cur) : null;
@@ -102,8 +108,9 @@ export function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
   const freshCount = items.filter(([id, c]) => seen.isNew(id, c)).length;
   // Nhận cả loạt đồ thì chấm nào cũng đỏ là vô nghĩa: đổi thành một câu đếm.
   const dots = freshCount <= MAX_DOTS;
-  const pick = (id: string) => (setSel(id), setSelGear(null), reset(), seen.mark(id));
-  const pickGear = (id: string) => (setSelGear(id), reset());
+  const pick = (id: string) => (setSel(id), setSelGear(null), setSelEgg(null), reset(), seen.mark(id));
+  const pickGear = (id: string) => (setSelGear(id), setSelEgg(null), reset());
+  const pickEgg = (id: string) => (setSelEgg(id), reset());
   const nextSort = () => {
     const k: Sort = sortBy === 'kind' ? 'rarity' : sortBy === 'rarity' ? 'name' : 'kind';
     setSortBy(k);
@@ -115,7 +122,7 @@ export function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
     store('phimond.bag.view', v);
   };
   const img = (src: string | null) => (src ? <img src={src} alt="" /> : <span class="noicon">?</span>);
-  const emptyText = tab === 'gear' ? 'Chưa có trang bị trong túi. Rèn ở Thợ Rèn Gorun, Thương Phố.' : tab === 'all' ? 'Túi trống. Đánh quái hoặc ghé cửa hàng để có đồ.' : 'Chưa có vật phẩm nhóm này.';
+  const emptyText = tab === 'egg' ? 'Chưa có trứng. Bắt linh thú ngoài đồng sẽ được trứng.' : tab === 'gear' ? 'Chưa có trang bị trong túi. Rèn ở Thợ Rèn Gorun, Thương Phố.' : tab === 'all' ? 'Túi trống. Đánh quái hoặc ghé cửa hàng để có đồ.' : 'Chưa có vật phẩm nhóm này.';
   return (
     <Screen
       title="Túi đồ"
@@ -157,6 +164,9 @@ export function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
             {gears.map((g) => (
               <Row key={g.id} on={curGear?.id === g.id} testid={`bag-gear-${g.id}`} icon={img(iconFor(gearIconId(g.slot, g.star)))} name={gearLabel(g)} rarity={g.star} sub={gearBrief(g)} end={<GearEnd star={g.star} up={upFor(g).length > 0} />} onClick={() => pickGear(g.id)} />
             ))}
+            {eggs.map((g) => (
+              <EggRow key={g.id} world={world} g={g} on={curEgg?.id === g.id} onClick={() => pickEgg(g.id)} />
+            ))}
           </div>
         ) : (
           <div class="s-grid" data-testid="bag-grid">
@@ -173,13 +183,20 @@ export function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
                 {g.plus > 0 && <span class="qty">+{g.plus}</span>}
               </button>
             ))}
+            {eggs.map((g) => (
+              <button key={g.id} data-nav="row" class={`bslot r${g.pet.star}${curEgg?.id === g.id ? ' on' : ''}`} data-testid={`egg-${g.id}`} title={eggName(g)} onClick={() => pickEgg(g.id)}>
+                {img(eggIcon(world, g))}
+              </button>
+            ))}
             {tab === 'all' && Array.from({ length: Math.max(0, bag.max - bag.used) }, (_, i) => <span key={`e${i}`} class="bslot empty" />)}
           </div>
         )}
-        {items.length === 0 && gears.length === 0 && <p class="s-none">{emptyText}</p>}
+        {items.length === 0 && gears.length === 0 && eggs.length === 0 && <p class="s-none">{emptyText}</p>}
       </section>
       <aside class="s-detail" data-testid="bag-detail">
-        {curGear ? (
+        {curEgg ? (
+          <EggInBag key={curEgg.id} world={world} g={curEgg} />
+        ) : curGear ? (
           <GearInBag key={curGear.id} world={world} ch={ch} g={curGear} />
         ) : cur && it ? (
           <>

@@ -51,6 +51,10 @@ func withLevel(username string, initial func(string) (json.RawMessage, error)) f
 			for _, q := range []string{"first_battle", "first_capture", "meet_rowan", "field_training", "first_steps", "elder_tamo", "wolf_hunt", "to_gate", "report_tessa"} {
 				quests[q] = &character.QuestState{Progress: 1, Claimed: true}
 			}
+			// Tên có "trung": để ngỏ nhiệm vụ ấp trứng đầu tiên (P16-S01); còn lại coi như đã ấp.
+			if !strings.Contains(username, "trung") {
+				quests["first_hatch"] = &character.QuestState{Progress: 1, Claimed: true}
+			}
 			if c["quests"], err = json.Marshal(quests); err != nil {
 				return nil, err
 			}

@@ -28,6 +28,11 @@ func (e *Engine) MigrateLegacy(c *Character) bool {
 			changed = true
 		}
 	}
+	for _, g := range c.Eggs {
+		if e.migratePet(g.Pet) {
+			changed = true
+		}
+	}
 	if e.migrateXPCurve(c) {
 		changed = true
 	}

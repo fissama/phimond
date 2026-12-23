@@ -61,6 +61,8 @@ export function questHint(v: QuestView, content: Content): string {
       return `Đi tới ${content.mapName(q.target ?? '')}`;
     case 'pet_breed':
       return `Dung hợp ra linh thú${q.target_star ? ` ${q.target_star}★` : ''} ở ${npcLabel(content, 'pet_master')} · ${prog}`;
+    case 'pet_hatch':
+      return `Ấp trứng ở ${npcLabel(content, 'pet_hatch')} · ${prog}`;
     default:
       return `Tiến độ ${prog}`;
   }
@@ -73,7 +75,7 @@ export interface NpcDecor {
 }
 
 /** Vai trò chính để tô màu tên NPC (ưu tiên chức năng người chơi cần tìm) và huy hiệu nhiệm vụ. */
-const ROLE_ORDER = ['quest', 'shop', 'forge', 'heal', 'learn', 'teleport', 'guild'];
+const ROLE_ORDER = ['quest', 'shop', 'forge', 'hatch', 'heal', 'learn', 'teleport', 'guild'];
 export function npcDecor(ch: Character, content: Content): Record<string, NpcDecor> {
   const out: Record<string, NpcDecor> = {};
   for (const [id, n] of Object.entries(content.cat.npcs as Record<string, { roles?: string[] }>)) {
@@ -91,6 +93,7 @@ export function npcDecor(ch: Character, content: Content): Record<string, NpcDec
     if (v.available) mark(v.q.giver, 'new');
     else if (v.ready) mark(v.q.giver, 'done');
     else if (v.s && !v.s.claimed && v.q.kind === 'talk_npc') mark(v.q.target, 'active');
+    else if (v.s && !v.s.claimed && v.q.kind === 'pet_hatch') mark('pet_hatch', 'active');
   }
   return out;
 }

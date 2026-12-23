@@ -243,11 +243,11 @@ func TestE1GiftBoxAndPetChest(t *testing.T) {
 	for star := 1; star <= 4; star++ {
 		id := fmt.Sprintf("pet_chest_%d", star)
 		c.Inventory[id] = 1
-		n := len(c.Pets)
+		n := len(c.Eggs)
 		command(t, e, c, "item.use", map[string]any{"item_id": id})
-		p := c.Pets[len(c.Pets)-1]
+		p := c.Eggs[len(c.Eggs)-1].Pet // P16: rương ra trứng
 		sp := e.Data.Species[p.SpeciesID]
-		if len(c.Pets) != n+1 || sp.Star != star || sp.Class == "special" || !sp.Catchable || p.Level != 1 || c.Inventory[id] != 0 {
+		if len(c.Eggs) != n+1 || sp.Star != star || sp.Class == "special" || !sp.Catchable || p.Level != 1 || c.Inventory[id] != 0 {
 			t.Fatalf("Rương %d★ mở ra %s (%d★ %s) Lv%d", star, p.SpeciesID, sp.Star, sp.Class, p.Level)
 		}
 	}

@@ -597,6 +597,7 @@ def city_pet_room():
         ],
         "npcs": [
             {"id": "pet_master", "x": 9, "y": 3, "face": "down"},
+            {"id": "pet_hatch", "x": 4, "y": 4, "face": "down"},
             {"id": "pet_shop", "x": 13, "y": 4, "face": "down"},
         ],
         "spawn_zones": [],

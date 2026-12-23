@@ -1,6 +1,7 @@
 package character
 
 import (
+	"fmt"
 	"phimond/server/internal/content"
 	"phimond/server/internal/pet"
 )
@@ -58,4 +59,18 @@ func (e *Engine) petXP(p *pet.Pet, xp int) {
 	if p.Level != level {
 		e.Recalculate(p)
 	}
+}
+
+// appraise: trả phí và lộ bậc tăng trưởng của p (linh thú hoặc trứng). Chỗ gọi đã kiểm NPC.
+func (e *Engine) appraise(c *Character, p *pet.Pet) ([]Event, error) {
+	if p.Appraised {
+		return nil, fmt.Errorf("%s đã được giám định", p.Name)
+	}
+	cost := e.Data.Rules.AppraisalCost
+	if c.Gold < cost {
+		return nil, fmt.Errorf("Không đủ vàng: giám định cần %d vàng", cost)
+	}
+	c.Gold -= cost
+	p.Appraised = true
+	return []Event{event("pet_appraise", p.Name+": đã lộ bậc tăng trưởng"), currencyEvent("gold", -cost, "pet.appraise", p.ID, c.Gold, fmt.Sprintf("Trả %d vàng phí giám định", cost))}, nil
 }

@@ -287,8 +287,8 @@ func TestCaptureConsumesSealAndRollsFreshGrades(t *testing.T) {
 	if c.Inventory["capture_seal"] != before-1 {
 		t.Fatal("seal not consumed")
 	}
-	if len(c.Pets) == 2 {
-		got := c.Pets[1]
+	if len(c.Eggs) == 1 {
+		got := c.Eggs[0].Pet
 		if len(got.Grades) != 6 || got.Appraised || len(got.Skills) != 0 || len(got.Bonus) != 0 {
 			t.Fatalf("pet bắt được: grades=%v appraised=%v skills=%v", got.Grades, got.Appraised, got.Skills)
 		}

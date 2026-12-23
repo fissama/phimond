@@ -420,3 +420,14 @@ body, button, input, select, textarea { font-family: var(--font-text); font-size
 .scr .s-row:not(.on) .r-have { color: var(--gold); } .scr .s-row:not(.on) .r-known { color: var(--good); }
 .r-maps { list-style: none; margin: 0; padding: 10px 0 0 !important; display: grid; gap: 5px; font-size: 15.5px; }
 .r-maps li { border-bottom: 1px solid rgba(243, 234, 211, 0.08); padding-bottom: 5px; }
+/* --- P16: trứng --- */
+.egg-grades { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; padding-top: 12px !important; font-size: 15.5px; }
+.egg-grades > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
+.egg-grades dt { color: var(--dim); }
+.egg-born { display: grid; justify-items: center; align-content: start; gap: 8px; text-align: center; }
+.egg-stage { width: 100%; height: 148px; display: grid; place-items: center; overflow: hidden; animation: eggpop 0.45s ease-out; }
+.egg-stage .sprite { image-rendering: pixelated; }
+.egg-born-name { font-family: var(--font-title); font-size: 21px; color: var(--gold); }
+@keyframes eggpop { from { filter: brightness(3); opacity: 0.2; } to { filter: none; opacity: 1; } }
+@media (max-height: 559px) { .egg-grades { font-size: 14px; gap: 2px 12px; padding-top: 6px !important; } .egg-grades > div { min-height: 24px; } .egg-stage { height: 124px; } .egg-born { gap: 4px; } }
+@media (prefers-reduced-motion: reduce) { .egg-stage { animation: none; } }

@@ -84,7 +84,7 @@ export const STARTERS: Record<string, { name: string; blurb: string }> = {
 export const ELEMENT_VI: Record<string, string> = { earth: 'Thổ', water: 'Thủy', wind: 'Phong', fire: 'Hỏa', neutral: 'Vô', light: 'Quang', dark: 'Ám' };
 export const RACE_VI: Record<string, string> = { plant: 'Thực vật', insect: 'Côn trùng', beast: 'Thú', undead: 'Bất tử', dragon: 'Rồng', fish: 'Thủy tộc', bird: 'Phi cầm', demon: 'Ma', spirit: 'Linh' };
 export const ITEM_DESC: Record<string, string> = {
-  capture_seal: 'Dùng trong trận để bắt linh thú hoang. Quái càng yếu máu càng dễ bắt.',
+  capture_seal: 'Dùng trong trận để bắt linh thú hoang. Quái càng yếu máu càng dễ bắt. Bắt được sẽ là trứng.',
   potion: 'Hồi 120 HP cho linh thú. Dùng được trong và ngoài trận.',
   ether: 'Hồi 30 MP cho linh thú. Dùng được trong và ngoài trận.',
   synthesis_soul: 'Nguyên liệu dung hợp linh thú ở Lão Sư Haru (Phòng thú cưng), cần công thức.',
@@ -94,6 +94,7 @@ export const ITEM_DESC: Record<string, string> = {
 export const ROLE_LABEL: Record<string, string> = {
   forge: 'Lò rèn',
   appraise: 'Giám định',
+  hatch: 'Ấp trứng',
   breed: 'Dung hợp',
   heal: 'Hồi phục',
   shop: 'Cửa hàng',
@@ -177,7 +178,7 @@ export function eventText(e: BattleEvent, unitName: (id?: string) => string = ()
       if (!/^Used |binding seal/.test(e.message)) return e.message; // câu tiếng Việt trọn vẹn từ server
       return e.message.includes('binding seal') ? 'Dùng một Phù Phong Ấn' : `Dùng ${viName(e.message.replace(/^Used /, ''))}`;
     case 'pet_capture':
-      return `Bắt được ${viName(e.message.split(' joined')[0] ?? '')}!`;
+      return `Bắt được ${viName(e.message.split(' joined')[0] ?? '')}! Trứng đã vào túi`;
     case 'capture_failed':
       return 'Thú hoang đã thoát ra';
     case 'battle_win':

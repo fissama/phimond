@@ -515,7 +515,7 @@ func (e *Engine) gearSalvage(c *Character, d Intent) ([]Event, error) {
 	}
 	back := e.salvageReturn(g)
 	c.Gear = removeGear(c.Gear, g)
-	if need := inventory.Need(c.Inventory, e.Data.Items, back, e.bagCapacity(c), gearBagSlots(c)); need > 0 {
+	if need := inventory.Need(c.Inventory, e.Data.Items, back, e.bagCapacity(c), bagInstanceSlots(c)); need > 0 {
 		return nil, errBagFull(need)
 	}
 	inventory.Add(c.Inventory, back)

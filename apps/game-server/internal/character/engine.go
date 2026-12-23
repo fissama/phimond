@@ -104,13 +104,23 @@ func (e *Engine) Snapshot(c *Character) map[string]any {
 	if out["visited"] == nil {
 		out["visited"] = []string{}
 	}
-	for _, p := range out["pets"].([]any) {
+	hide := func(p any) { // chưa giám định: không lộ tư chất và kế thừa
 		m := p.(map[string]any)
 		if !m["appraised"].(bool) {
 			for _, k := range []string{"grades", "credit", "bonus_milli"} {
 				delete(m, k)
 			}
 		}
+	}
+	for _, p := range out["pets"].([]any) {
+		hide(p)
+	}
+	if eggs, ok := out["eggs"].([]any); ok {
+		for _, g := range eggs {
+			hide(g.(map[string]any)["pet"])
+		}
+	} else {
+		out["eggs"] = []any{}
 	}
 	if b, ok := out["battle"].(map[string]any); ok {
 		for _, k := range []string{"rng", "seed", "commands", "events", "wild"} {

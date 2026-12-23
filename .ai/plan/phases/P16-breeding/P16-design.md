@@ -1,6 +1,6 @@
 # P16 — Thiết kế: dung hợp, độ cộng, trứng
 
-- **Ngày:** 2026-12-23. **Trạng thái: owner duyệt 2026-12-23**, gồm cả các mục [đề xuất]. Chưa có code.
+- **Ngày:** 2026-12-23. **Trạng thái: owner duyệt 2026-12-23**, gồm cả các mục [đề xuất]. S01 xong code.
 - **Nguồn:** [master spec P16](../../PHIMOND_MASTER_SPEC.md), P10-D06…D37, [P11 formulas](../P11-stats/P11-formulas.md), P13 behavior contract §1, P19 D30/D32, P19e D36-8/D36-10, [P20 scope](../P20-recipe/P20-scope.md).
 - Mục ghi **[đề xuất]** do Claude đặt và owner đã duyệt cùng bản này; là số khởi điểm, chỉnh được sau khi chơi thử.
 - Vườn Căn Mạch Linh Viên thuộc P16-R01 nhưng có tài liệu riêng ở `docs/garden/`.
@@ -216,8 +216,8 @@ Dùng khung `Screen` có sẵn, theo kiểu Octopath hiện tại.
 
 | Bước | Nội dung | Ghi chú |
 |---|---|---|
-| S01 | Trứng, ô túi, bắt ra trứng, ấp, nhiệm vụ ấp đầu | Phát hành riêng được |
-| S02 | `plus`, trần cấp, nâng sao ra trứng, nguyên liệu theo bậc, Lá, sửa kỹ năng kế thừa | Chờ P20 xong danh mục công thức (cùng sửa `starup.go`, `Overlays.tsx`) |
+| S01 | Trứng, ô túi, bắt ra trứng, ấp, nhiệm vụ ấp đầu | **Xong 2026-12-23** trên nhánh `p16-s01-eggs` ([bàn giao](P16-S01-20261223.md)); phát hành cùng S02 |
+| S02 | `plus`, trần cấp, nâng sao ra trứng, nguyên liệu theo bậc, Lá, sửa kỹ năng kế thừa | Làm được: P20 đã xong danh mục công thức |
 | S03 | Cường hoá, thần thú, tắt `pet.strengthen` | |
 | S04 | Tẩy, trả về trứng, tách, lưu trữ bố mẹ | |
 | S05 | Đo lại hành trình từ account sạch, review gameplay, closure | |

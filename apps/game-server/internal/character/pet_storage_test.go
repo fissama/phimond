@@ -26,21 +26,7 @@ func TestPetStorageCapBlocksNewPets(t *testing.T) {
 		t.Fatalf("snapshot kho: %v", snap)
 	}
 	fillStorage(e, c)
-	// Rương Linh Thú: kho đầy thì không mở, không mất rương.
-	c.Inventory["pet_chest_1"] = 1
-	mustRefuse(t, e, c, "item.use", map[string]any{"item_id": "pet_chest_1"}, "Kho linh thú đầy (30/30)")
-	if c.Inventory["pet_chest_1"] != 1 {
-		t.Fatal("không được mất rương")
-	}
-	// Bắt: chặn trước khi tốn phù.
-	c.MapID = "emerald_forest_main_woods"
-	command(t, e, c, "world.encounter", nil)
-	seal := c.Inventory["capture_seal"]
-	mustRefuse(t, e, c, "battle.action", map[string]any{"battle_id": c.Battle.ID, "turn": 1, "choice": "capture"}, "Kho linh thú đầy")
-	if c.Inventory["capture_seal"] != seal {
-		t.Fatal("kho đầy: không được tốn phù")
-	}
-	c.Battle = nil
+	// P16: rương và bắt thú ra trứng nên không cần chỗ kho; kho đầy chặn lúc ấp (egg_test.go).
 	// Thư tặng linh thú: chờ tới khi có chỗ, nhận trọn hoặc không.
 	m := mail.NewMemory()
 	if err := m.Insert(mail.Draft{ID: "gp", CharacterID: c.ID, Kind: mail.KindAdmin, SourceKey: "admin:gp", Title: "Quà", MustDeliver: true,
@@ -85,8 +71,10 @@ func TestPetStorageOverCapKeepsExistingPets(t *testing.T) {
 	}
 	// Vẫn chơi bình thường (đặt đội, xem), chỉ không nhận thêm.
 	command(t, e, c, "pet.party_set", map[string]any{"pet_ids": []string{c.Pets[0].ID, c.Pets[1].ID}})
-	c.Inventory["pet_chest_1"] = 1
-	mustRefuse(t, e, c, "item.use", map[string]any{"item_id": "pet_chest_1"}, "Kho linh thú đầy (41/30)")
+	c.Party = []string{c.Pets[0].ID}
+	g := giveEgg(e, c, "species_0001")
+	atHatcher(t, e, c)
+	mustRefuse(t, e, c, "egg.hatch", map[string]any{"egg_id": g.ID}, "Kho linh thú đầy (41/30)")
 }
 
 func TestRenamePetNeedsCardAndValidName(t *testing.T) {

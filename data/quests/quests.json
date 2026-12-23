@@ -21,7 +21,7 @@
  "first_capture": {
   "id": "first_capture",
   "name": "Người bạn đầu tiên",
-  "description": "Làm yếu và bắt một linh thú hoang.",
+  "description": "Làm yếu và bắt một linh thú hoang. Bắt được sẽ nhận trứng trong túi; ấp ở Phòng thú cưng khi bạn tới kinh thành.",
   "kind": "pet_capture",
   "target": "",
   "count": 1,
@@ -151,6 +151,23 @@
   "giver": "gate_captain",
   "confidence": "reconstructed",
   "source": "Phimond v1.0.0 chuỗi nhiệm vụ Đợt A (thiết kế mới, không phải dữ liệu lịch sử)"
+ },
+ "first_hatch": {
+  "id": "first_hatch",
+  "name": "Tiếng Gõ Trong Vỏ",
+  "description": "Trứng trong túi của bạn sắp nở rồi. Mang tới Ấp Sư Nimu ở Phòng thú cưng, đi qua Điền Trang Lục Dã. Chưa có trứng thì bắt một linh thú hoang.",
+  "kind": "pet_hatch",
+  "target": "",
+  "count": 1,
+  "gold": 80,
+  "xp": 80,
+  "items": {
+   "potion": 3
+  },
+  "requires": "report_tessa",
+  "giver": "sq_board",
+  "confidence": "designed",
+  "source": "P16-S01 (owner duyệt 2026-12-23): dẫn người chơi tới chỗ ấp trứng đầu tiên"
  },
  "haru_blueprint": {
   "id": "haru_blueprint",

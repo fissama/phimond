@@ -97,6 +97,10 @@ export const Pet = z
   .passthrough();
 export type Pet = z.infer<typeof Pet>;
 
+/** P16: trứng trong túi (1 ô mỗi quả). pet = linh thú Lv1 bên trong; tư chất ẩn tới khi giám định. */
+export const Egg = z.object({ id: z.string(), source: z.string().optional().default(''), pet: Pet }).passthrough();
+export type Egg = z.infer<typeof Egg>;
+
 /** P14: một dòng chỉ số trang bị (kind: pct = điểm cơ bản, flat = cộng thẳng, pm = phần nghìn). */
 export const GearLine = z.object({ stat: z.string(), kind: z.string(), value: z.number() }).passthrough();
 export type GearLine = z.infer<typeof GearLine>;
@@ -204,6 +208,8 @@ export const Character = z
     garden: GardenState.nullable().optional().default(null),
     /** P14: mọi trang bị (đang mặc: pet_id; chờ thư: held_by_mail; còn lại nằm trong túi, mỗi món 1 ô). */
     gear: list(GearItem),
+    /** P16: trứng chưa ấp. */
+    eggs: list(Egg),
     /** P03: kho linh thú (max 0 = không giới hạn). */
     pet_storage: z.object({ used: z.number(), max: z.number() }).optional().default({ used: 0, max: 0 }),
   })

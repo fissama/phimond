@@ -143,12 +143,12 @@ func runJourney(t *testing.T, share bool) journey {
 					}
 				}
 			}
-			n := len(c.Pets)
+			n := len(c.Eggs)
 			if _, err := e.Apply(c, "battle.action", mustJSON(d)); err != nil {
 				t.Fatalf("trận %d: %v", j.Battles, err)
 			}
-			if len(c.Pets) > n && captureIdx >= 0 {
-				p := c.Pets[len(c.Pets)-1]
+			if len(c.Eggs) > n && captureIdx >= 0 {
+				p := c.Eggs[len(c.Eggs)-1].Pet
 				parents[captureIdx] = p.ID
 				gender = p.Gender
 				j.Captures++
@@ -180,6 +180,12 @@ func runJourney(t *testing.T, share bool) journey {
 		if parents[idx] == "" {
 			t.Fatalf("%s: không bắt được %s sau 400 trận", j.Scenario, wantSpecies[idx])
 		}
+	}
+	// P16: bắt ra trứng; mang cả hai tới Ấp Sư Nimu rồi mới luyện (Lv1).
+	atHatcher(t, e, c)
+	c.Party, c.ActivePetID = []string{starter.ID}, starter.ID
+	for len(c.Eggs) > 0 {
+		command(t, e, c, "egg.hatch", map[string]any{"egg_id": c.Eggs[0].ID})
 	}
 	// 2) Luyện hai bố mẹ tới cấp công thức.
 	low := func() (*petRef, int) {

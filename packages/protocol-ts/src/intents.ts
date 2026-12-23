@@ -16,6 +16,10 @@ export interface IntentMap {
   'pillar.travel': { map_id: string };
   'npc.interact': { npc_id: string };
   'pet.appraise': { pet_id: string };
+  /** P16: trứng. hatch/appraise phải đứng kề Ấp Sư Nimu. */
+  'egg.hatch': { egg_id: string };
+  'egg.appraise': { egg_id: string };
+  'egg.discard': { egg_id: string };
   'pet.activate': { pet_id: string };
   /** v1.0.1: đặt đội hình (1–3 linh thú); phần tử đầu thành con chính. */
   'pet.party_set': { pet_ids: string[] };

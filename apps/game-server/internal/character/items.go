@@ -14,9 +14,9 @@ import (
 func (e *Engine) bagCapacity(c *Character) int { return inventory.Capacity(c.BagSlots, e.Data.Rules) }
 
 // bagUsed: số ô đang dùng.
-// Trang bị chưa mặc chiếm mỗi món 1 ô (P14).
+// Trang bị chưa mặc (P14) và trứng (P16) chiếm mỗi món 1 ô.
 func (e *Engine) bagUsed(c *Character) int {
-	return inventory.SlotsUsed(c.Inventory, e.Data.Items, gearBagSlots(c))
+	return inventory.SlotsUsed(c.Inventory, e.Data.Items, bagInstanceSlots(c))
 }
 
 // errBagFull báo cần thêm bao nhiêu ô.
@@ -110,7 +110,7 @@ func (e *Engine) shopBuy(c *Character, d Intent) ([]Event, error) {
 	if c.Gold < cost {
 		return nil, fmt.Errorf("Không đủ vàng")
 	}
-	if need := inventory.Need(c.Inventory, e.Data.Items, map[string]int{it.ID: d.Quantity}, e.bagCapacity(c), gearBagSlots(c)); need > 0 {
+	if need := inventory.Need(c.Inventory, e.Data.Items, map[string]int{it.ID: d.Quantity}, e.bagCapacity(c), bagInstanceSlots(c)); need > 0 {
 		return nil, errBagFull(need)
 	}
 	c.Gold -= cost
@@ -143,7 +143,7 @@ func (e *Engine) crystalBuy(c *Character, d Intent) ([]Event, error) {
 	if c.Crystals < cost {
 		return nil, fmt.Errorf("Không đủ Tinh Thạch")
 	}
-	if need := inventory.Need(c.Inventory, e.Data.Items, map[string]int{it.ID: d.Quantity}, e.bagCapacity(c), gearBagSlots(c)); need > 0 {
+	if need := inventory.Need(c.Inventory, e.Data.Items, map[string]int{it.ID: d.Quantity}, e.bagCapacity(c), bagInstanceSlots(c)); need > 0 {
 		return nil, errBagFull(need)
 	}
 	c.Crystals -= cost

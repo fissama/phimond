@@ -24,6 +24,7 @@ import { FORGE_MODES, Forge, type ForgeMode } from './Forge.tsx';
 import { CrystalShop, ShopTrade, type ShopMode } from './Shop.tsx';
 import { Bag } from './Bag.tsx';
 import { Recipes } from './Recipes.tsx';
+import { Hatchery } from './Eggs.tsx';
 import { MainMenu } from './MainMenu.tsx';
 import { Screen, type ScreenTab } from './Screen.tsx';
 import { itemDef, itemIcon } from './items.tsx';
@@ -70,7 +71,7 @@ export function Overlays({ world, ch }: { world: GameWorld; ch: Character }) {
 }
 
 const FULL_PAGES = new Set(['root', 'bag', 'recipes', 'gear', 'crystal', 'mail']);
-const WORK_ROLES = new Set(['shop', 'forge']);
+const WORK_ROLES = new Set(['shop', 'forge', 'hatch']);
 
 /** Khung (skin) theo loại bảng — xem PANELS trong skin.ts. */
 function skinFor(o: ReturnType<() => typeof overlay.value>): string {
@@ -97,7 +98,7 @@ const GENDER_VI: Record<string, string> = { male: '♂ Đực', female: '♀ Cá
 const speciesOf = (world: GameWorld, p: Pet) => world.content.cat.species[p.species_id] as unknown as { element?: string; race?: string; star?: number } | undefined;
 
 /** P03 S01b: icon hệ + tộc + giới tính, gọn trên một dòng (chữ đầy đủ ở tooltip). */
-function PetTags({ world, p, text = false }: { world: GameWorld; p: Pet; text?: boolean }) {
+export function PetTags({ world, p, text = false }: { world: GameWorld; p: Pet; text?: boolean }) {
   const sp = speciesOf(world, p);
   const el = sp?.element;
   const race = sp?.race;
@@ -214,7 +215,7 @@ function Pets({ world, ch }: { world: GameWorld; ch: Character }) {
             {Array.from({ length: MAX_PARTY - party.length }, (_, k) => (
               <div key={`e${k}`} class="pcard empty">
                 <span>Vị trí trống</span>
-                <small class="muted">{reserve.length ? 'Chọn "Vào đội" ở kho bên dưới' : 'Bắt thêm linh thú ngoài đồng'}</small>
+                <small class="muted">{reserve.length ? 'Chọn "Vào đội" ở kho bên dưới' : 'Ấp trứng ở Phòng thú cưng'}</small>
               </div>
             ))}
           </div>
@@ -272,6 +273,14 @@ export function StarRow({ n, size = 22 }: { n: number; size?: number }) {
   return <img class="star-row" src={src} alt={`${k} sao`} style={{ width: size * 4, height: size * 4, margin: `-${size * 1.1}px 0` }} />;
 }
 
+/** Huy hiệu một bậc tăng trưởng (D → Perfect). */
+export function GradeMedal({ g }: { g?: string }) {
+  return g ? (
+    <span class={`medal ${MEDAL_TIER[g] ?? 'low'} grade g-${g}`} title={`Bậc tăng trưởng ${g}`}>
+      {g === 'Perfect' ? 'P' : g}
+    </span>
+  ) : null;
+}
 const MEDAL_TIER: Record<string, string> = { D: 'low', C: 'low', B: 'mid', A: 'mid', S: 'high', SS: 'high', Perfect: 'perfect' };
 
 /** Màn chi tiết linh thú: sân khấu theo hệ, chỉ số + bậc, kỹ năng, trang bị, thao tác. */
@@ -289,11 +298,7 @@ function PetDetail({ world, ch, p, onBack }: { world: GameWorld; ch: Character; 
   const grades = p.grades as Record<string, string> | undefined;
   const grade = (k: string) => {
     const g = p.appraised ? grades?.[k] : undefined;
-    return g ? (
-      <span class={`medal ${MEDAL_TIER[g] ?? 'low'} grade g-${g}`} title={`Bậc tăng trưởng ${g}`}>
-        {g === 'Perfect' ? 'P' : g}
-      </span>
-    ) : null;
+    return g ? <GradeMedal g={g} /> : null;
   };
   const party = partyOf(ch);
   const inParty = party.includes(p);
@@ -457,7 +462,7 @@ function Quests({ world, ch }: { world: GameWorld; ch: Character }) {
   const map = currentMap.value;
   // NPC cần gặp: chưa nhận → người giao; đã xong → người giao (báo cáo); talk_npc → mục tiêu.
   const claimed = !!cur?.s?.claimed;
-  const npcId = cur && !claimed ? (!cur.s || cur.ready ? cur.q.giver : cur.q.kind === 'talk_npc' ? cur.q.target : undefined) : undefined;
+  const npcId = cur && !claimed ? (!cur.s || cur.ready ? cur.q.giver : cur.q.kind === 'talk_npc' ? cur.q.target : cur.q.kind === 'pet_hatch' ? 'pet_hatch' : undefined) : undefined;
   const npc = npcId ? (world.content.cat.npcs[npcId] as { map_id?: string } | undefined) : undefined;
   const here = !!npc && !!map && npc.map_id === map.id;
   const go = () => {
@@ -677,7 +682,7 @@ function Settings() {
 }
 
 // ------------------------------------------------------------------ NPC
-const ROLE_ICON: Record<string, string> = { appraise: 'npc_breeding', breed: 'npc_breeding', forge: 'gear_weapon_3', heal: 'npc_healer', shop: 'npc_shop', learn: 'npc_skill', quest: 'npc_quest', teleport: 'npc_teleport', guild: 'npc_guild', arena_info: 'npc_arena' };
+const ROLE_ICON: Record<string, string> = { appraise: 'npc_breeding', hatch: 'npc_breeding', breed: 'npc_breeding', forge: 'gear_weapon_3', heal: 'npc_healer', shop: 'npc_shop', learn: 'npc_skill', quest: 'npc_quest', teleport: 'npc_teleport', guild: 'npc_guild', arena_info: 'npc_arena' };
 
 function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: string; world: GameWorld; ch: Character; onTab: (t: string | null) => void }) {
   const n = world.content.cat.npcs[npcId];
@@ -730,7 +735,7 @@ function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: str
               { id: 'buy', label: 'Mua', testid: 'shop-mode-buy', on: tab === 'shop' && shop === 'buy', onClick: () => (setShop('buy'), setTab('shop')) },
               { id: 'sell', label: 'Bán', testid: 'shop-mode-sell', on: tab === 'shop' && shop === 'sell', onClick: () => (setShop('sell'), setTab('shop')) },
             ]
-          : r === 'teleport' || ROLE_NOT_OPEN.has(r)
+          : r === 'teleport' || r === 'hatch' || ROLE_NOT_OPEN.has(r)
             ? []
             : [{ id: r, label: ROLE_LABEL[r] ?? r, testid: `npc-role-${r}`, on: false, onClick: () => setTab(r) }],
     );
@@ -739,6 +744,10 @@ function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: str
         {tab === 'shop' ? (
           <div class="s-pass" data-testid="shop-panel">
             <ShopTrade world={world} ch={ch} npcId={npcId} mode={shop} />
+          </div>
+        ) : tab === 'hatch' ? (
+          <div class="s-pass" data-testid="hatch-panel">
+            <Hatchery world={world} ch={ch} cost={rules.appraisal_cost ?? 5} />
           </div>
         ) : (
           <div class="s-pass" data-testid="forge-panel">

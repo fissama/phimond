@@ -127,6 +127,8 @@ type Character struct {
 	PetSlots int `json:"pet_slots,omitempty"`
 	// Gear: mọi trang bị của nhân vật (P14), mỗi món một bản thể. Món chưa mặc chiếm 1 ô túi.
 	Gear []*GearItem `json:"gear,omitempty"`
+	// Eggs: trứng chưa ấp (P16), mỗi trứng chiếm 1 ô túi.
+	Eggs []*Egg `json:"eggs,omitempty"`
 	// box: hòm thư trong giao dịch đang áp (không lưu).
 	box mail.Tx
 }
@@ -202,6 +204,8 @@ type Intent struct {
 	GearSlot string `json:"gear_slot,omitempty"`
 	Star     int    `json:"star,omitempty"`
 	Guard    bool   `json:"guard,omitempty"`
+	// P16: trứng.
+	EggID string `json:"egg_id,omitempty"`
 }
 
 // Engine is the orchestrator over the content catalog. Methods on *Engine

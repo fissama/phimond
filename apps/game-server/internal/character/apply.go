@@ -155,15 +155,13 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 		if err != nil {
 			return nil, err
 		}
-		if p.Appraised {
-			return nil, fmt.Errorf("%s đã được giám định", p.Name)
-		}
-		if c.Gold < e.Data.Rules.AppraisalCost {
-			return nil, fmt.Errorf("Không đủ vàng: giám định cần %d vàng", e.Data.Rules.AppraisalCost)
-		}
-		c.Gold -= e.Data.Rules.AppraisalCost
-		p.Appraised = true
-		return []Event{event("pet_appraise", p.Name+": đã lộ bậc tăng trưởng"), currencyEvent("gold", -e.Data.Rules.AppraisalCost, "pet.appraise", p.ID, c.Gold, fmt.Sprintf("Trả %d vàng phí giám định", e.Data.Rules.AppraisalCost))}, nil
+		return e.appraise(c, p)
+	case "egg.hatch":
+		return e.hatchEgg(c, d.EggID)
+	case "egg.appraise":
+		return e.appraiseEgg(c, d.EggID)
+	case "egg.discard":
+		return e.discardEgg(c, d.EggID)
 	case "pet.activate":
 		p, err := findPet(c, d.PetID)
 		if err != nil {

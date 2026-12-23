@@ -153,13 +153,16 @@ func (e *Engine) itemUse(c *Character, d Intent) ([]Event, error) {
 		if len(pool) == 0 {
 			return nil, fmt.Errorf("Rương rỗng")
 		}
-		if err := e.petRoom(c, 1); err != nil {
+		// Trừ rương trước để ô của rương cuối chứa được trứng (copy-on-success: bị từ chối thì rương còn).
+		if err := inventory.Remove(c.Inventory, it.ID, 1); err != nil {
+			return nil, err
+		}
+		if err := e.eggRoom(c); err != nil {
 			return nil, err
 		}
 		sid := pool[c.RNG.Int(len(pool))]
-		p := e.newPet(c, sid, 1, rollGrades(&c.RNG))
-		c.Pets = append(c.Pets, p)
-		ev = append(ev, event("pet_gain", fmt.Sprintf("%s đã về trang trại", p.Name)))
+		p := e.addEgg(c, e.newPet(c, sid, 1, rollGrades(&c.RNG)), EggChest).Pet
+		return []Event{event("item_spend", "Used "+it.Name), event("egg_gain", fmt.Sprintf("Nhận trứng %s %d★", p.Name, p.Star))}, nil
 	default:
 		return nil, fmt.Errorf("Không dùng được vật phẩm này")
 	}
