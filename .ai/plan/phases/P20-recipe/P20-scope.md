@@ -1,6 +1,6 @@
 # P20 — Scope: bản vẽ, học công thức, nguồn rơi theo map
 
-- **Ngày:** 2026-12-23. **Trạng thái: owner duyệt 2026-12-23** (gồm bảng loài theo nhánh §3b). S01–S05 xong; còn S06.
+- **Ngày:** 2026-12-23. **Trạng thái: owner duyệt 2026-12-23** (gồm bảng loài theo nhánh §3b). S01–S06 xong; chờ owner chơi thử để đóng ([review](P20-review.md)).
 - **Nguồn yêu cầu:** [master spec P20-R01…R07](../../PHIMOND_MASTER_SPEC.md), P10-D23, P19 D30/D31/D35.
 
 ## 1. Quyết định owner (2026-12-23)
@@ -16,6 +16,7 @@
 | P20-D07 | Một số nhiệm vụ phụ thưởng **ngẫu nhiên** bản vẽ 2★ hoặc 3★ | — |
 | P20-D08 | Mật Thất Cổ Thành và Mật Thất Thế Thụ rơi 4★ **cao hơn mật tầng một chút** (0,15% là đề xuất, chỉnh trong dữ liệu) | — |
 | P20-D09 | Mật tầng là **map ẩn, quái mạnh hơn** tầng thường cùng cấp | — |
+| P20-D10 | Bản vẽ **5★ và thần thú chỉ từ sự kiện** (và admin gửi); tiệm Tinh Thạch **không bán** | Phần "bản vẽ 5★" của D30 |
 
 ### Cách hiểu D05 (owner sửa nếu sai)
 
@@ -27,7 +28,7 @@
 | Mê Thành | Bất Tử Mê Tầng (tầng thường) | 4★ | D05 |
 | Mật thất | 4 mật thất/mật tầng của bốn tháp | 4★ | — |
 
-5★ và thần thú: không rơi, chỉ shop Tinh Thạch / sự kiện / admin (D30, giữ nguyên).
+5★ và thần thú: không rơi, không bán, chỉ sự kiện / admin (D10).
 
 ## 2. Nguồn bản vẽ
 
@@ -92,7 +93,7 @@ Luật chi tiết (đề xuất):
 - **S03 Nguồn rơi:** thêm loại entry "bản vẽ ngẫu nhiên theo sao" (tương tự entry hạt vườn), thay các bảng `bp_*` lọc theo loài; bật cho 11 map đang chạy, map mới lấy nhóm từ bảng nguồn khi dựng. Validator: đúng sao theo nhóm map, không 5★/thần thú.
 - **S04 Giao diện:** nút Học trong túi; danh mục công thức (đã học, chưa học, rơi ở map nào); bàn dung hợp đọc công thức mới.
 - **S05 Nhiệm vụ:** lưu nhánh khởi đầu; hai loại thưởng mới (bản vẽ theo nhánh, bản vẽ ngẫu nhiên chưa học); điều kiện cấp nhân vật cho nhiệm vụ; chuỗi 2★ ở Sa Mạc → Haru; "Rễ và cành" đổi thành dung hợp ra pet 2★. Mốc 3★/4★ chỉ ghi dữ liệu thiết kế, làm khi dựng map.
-- **S06 Nguồn 5★ và kiểm chứng:** shop Tinh Thạch, sự kiện, admin; review gameplay (R07).
+- **S06 Nguồn 5★ và kiểm chứng:** sự kiện, admin (D10: không bán ở tiệm Tinh Thạch); review gameplay (R07).
 
 **Không làm:** trứng, ấp nở, cường hoá, độ cộng, tách trứng (P16); giao dịch bản vẽ (P08); preview/planner nâng cao; công thức 28 thần thú chỉ chuẩn bị dữ liệu, thao tác thuộc P16.
 
@@ -116,7 +117,7 @@ Luật chi tiết (đề xuất):
 | S03 Nguồn rơi | **Xong 2026-12-23, đã push.** Entry `blueprint_star` trong `data/drops/drops.json`; 11 map đang chạy dùng chung bảng `blueprint_1` (1,5%). Server chặn sai sao so với nhóm map; tháp/mật thất thêm vào `mapBlueprintStar` (`content/drops.go`) khi dựng map |
 | S04 Giao diện | **Xong 2026-12-23.** Menu → Công thức (`ui/Recipes.tsx`, `game/recipes.ts`): 160 loài theo sao và thần thú, đã học / có bản vẽ / chưa có, cách dung hợp, nơi có bản vẽ, học thẳng tại đây. Map rơi lấy từ `blueprint_maps` do server suy từ bảng rơi (không gửi tỉ lệ), nên map mới tự hiện khi gắn bảng |
 | S05 Nhiệm vụ | **Mốc 2★ xong 2026-12-23, đã push.** `haru_blueprint` "Dấu Khắc Trên Cát" (Aven, nhân vật Lv20) → Haru tặng → "Rễ và cành" cần ra pet 2★. Quest có `min_level`, `target_star`, `gift_blueprint {star, by: starter|random}`. Nhánh ở `rules.json` → `starter_branches` (đã có sẵn 3★, 4★). Mốc 3★/4★ và nhiệm vụ phụ ngẫu nhiên: chỉ cần thêm dữ liệu quest khi dựng map |
-| S06 Nguồn 5★, review R07 | Chưa làm |
+| S06 Nguồn 5★, review R07 | **Xong 2026-12-23.** Server từ chối khởi động nếu bản vẽ 5★/thần thú có nguồn khác event/admin (`content/items.go`), hoặc nếu sự kiện đặt `created_before` (chưa hỗ trợ, trước đây bị bỏ qua im lặng). Test: `TestHighBlueprintOnlyFromEvents`. [Review](P20-review.md) |
 
 **Đã bỏ:** `data/recipes/recipes.json`, `Quest.recipe`, dung hợp theo hai loài cố định. Save cũ: công thức cũ đổi thành bản vẽ đã học của loài đích; nhánh khởi đầu suy từ linh thú đầu tiên (kể cả đã thả hay đã dung hợp); không suy được thì nhiệm vụ tặng bản vẽ 2★ ngẫu nhiên (`migrateRecipes`).
 
