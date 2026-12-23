@@ -457,6 +457,8 @@ export const Catalog = z
         trainer_xp_curve: z.object({ a: z.number(), p: z.number() }).nullable().optional().default(null),
         trainer_level_cap: z.number().optional().default(0),
         level_caps: list(z.number()),
+        /** P20: điều kiện và phí nâng sao; gold/souls[i] cho đích (i+1)★. */
+        star_up: z.object({ min_level: z.number(), gold: list(z.number()), souls: list(z.number()) }).optional(),
       })
       .passthrough()
       .optional(),

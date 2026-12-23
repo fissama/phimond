@@ -173,6 +173,8 @@ type Intent struct {
 	ParentA   string `json:"parent_a"`
 	ParentB   string `json:"parent_b"`
 	RecipeID  string `json:"recipe_id"`
+	// TargetSpecies: loài đích khi nâng sao theo công thức đã học (P20-S02); trống = công thức cũ RecipeID.
+	TargetSpecies string `json:"target_species,omitempty"`
 	Blessing  int    `json:"blessing"`
 	QuestID   string `json:"quest_id"`
 	ItemID    string `json:"item_id"`

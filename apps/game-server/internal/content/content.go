@@ -9,6 +9,7 @@ import (
 	"os"
 	"path"
 	"phimond/server/internal/world"
+	"slices"
 	"sort"
 )
 
@@ -384,7 +385,16 @@ type Rules struct {
 	ZoneRoles map[string]ZoneRole `json:"zone_roles,omitempty"`
 	// XPLevelDiff (P15-D03): EXP mỗi quái nhân theo chênh cấp quái − pet của từng pet nhận EXP.
 	XPLevelDiff XPLevelDiff `json:"xp_level_diff"`
+	// StarUp (P20-S02): điều kiện và chi phí nâng sao theo công thức đã học.
+	StarUp StarUp `json:"star_up"`
 	Evidence
+}
+
+// StarUp: cấp tối thiểu của hai bố mẹ; Gold/Souls[i] là phí khi đích là (i+1)★ (ô 1★ không dùng).
+type StarUp struct {
+	MinLevel int   `json:"min_level"`
+	Gold     []int `json:"gold"`
+	Souls    []int `json:"souls"`
 }
 
 // XPTier: tham số đường cong EXP một bậc.
@@ -733,6 +743,9 @@ func (c *Catalog) validateEffects() error {
 	}
 	if r.WinMPBP < 0 || r.WinMPBP > 10000 {
 		return fmt.Errorf("rules.win_mp_bp không hợp lệ")
+	}
+	if s := r.StarUp; s.MinLevel < 1 || len(s.Gold) != 5 || len(s.Souls) != 5 || slices.Min(s.Gold) < 0 || slices.Min(s.Souls) < 0 {
+		return fmt.Errorf("rules.star_up cần min_level ≥ 1 và gold/souls đủ 5 bậc sao, không âm")
 	}
 	if d := r.XPLevelDiff; d.FullWithin < 0 || d.StepPct < 0 || d.ZeroBeyond < d.FullWithin {
 		return fmt.Errorf("rules.xp_level_diff không hợp lệ")

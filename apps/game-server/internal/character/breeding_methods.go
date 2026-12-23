@@ -40,6 +40,9 @@ func (e *Engine) breed(c *Character, d Intent) ([]Event, error) {
 	if err := e.near(c, "breed"); err != nil {
 		return nil, err
 	}
+	if d.TargetSpecies != "" {
+		return e.starUp(c, d)
+	}
 	r, ok := e.Data.Recipes[d.RecipeID]
 	if !ok || !has(c.Recipes, r.ID) {
 		return nil, fmt.Errorf("Chưa mở bản vẽ dung hợp này")
@@ -73,29 +76,11 @@ func (e *Engine) breed(c *Character, d Intent) ([]Event, error) {
 	if d.Blessing < 0 || d.Blessing > 1 {
 		return nil, fmt.Errorf("Lá Chúc Phúc chỉ dùng 0 hoặc 1")
 	}
-	if c.Gold < r.GoldCost || c.Inventory["synthesis_soul"] < r.SoulCost || c.Inventory["blessing_leaf"] < d.Blessing {
-		return nil, fmt.Errorf("Thiếu vàng hoặc nguyên liệu: cần %d vàng, %d Hồn Hợp Thành%s", r.GoldCost, r.SoulCost, map[bool]string{true: ", 1 Lá Chúc Phúc", false: ""}[d.Blessing > 0])
+	if err := fusionCost(c, r.GoldCost, r.SoulCost, d.Blessing); err != nil {
+		return nil, err
 	}
 	child := e.Inherit(c, a, b, r.Result, d.Blessing)
-	var gearEv []Event
-	if r.ConsumeParents {
-		a.Retired = true
-		b.Retired = true
-		// P14-R02: dung hợp tự tháo đồ của bố mẹ về túi, phần thiếu chỗ vào hòm thư.
-		var err error
-		if gearEv, err = e.stripGear(c, []*pet.Pet{a, b}, "breed:"+a.ID+":"+b.ID); err != nil {
-			return nil, err
-		}
-	}
-	c.Gold -= r.GoldCost
-	c.Inventory["synthesis_soul"] -= r.SoulCost
-	c.Inventory["blessing_leaf"] -= d.Blessing
-	c.Pets = append(c.Pets, child)
-	if c.ActivePetID == a.ID || c.ActivePetID == b.ID || c.ActivePetID == "" {
-		c.ActivePetID = child.ID
-	}
-	e.progress(c, "pet_breed", child.SpeciesID)
-	return append([]Event{event("pet_breed", fmt.Sprintf("%s thế hệ %d ra đời; bố mẹ được lưu trong phả hệ.", child.Name, child.Generation)), currencyEvent("gold", -r.GoldCost, "breeding", r.ID, c.Gold, fmt.Sprintf("Trả %d vàng phí dung hợp", r.GoldCost)), event("item_spend", "Đã dùng nguyên liệu dung hợp")}, gearEv...), nil
+	return e.finishFusion(c, a, b, child, r.ID, r.ConsumeParents, r.GoldCost, r.SoulCost, d.Blessing)
 }
 
 // CaptureChance returns the capture success probability for the wild pet at
