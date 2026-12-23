@@ -24,6 +24,7 @@ export const THEMES: Record<string, { indoor?: boolean; sky: number; fog: [numbe
   deep_forest: { sky: 0x4f6b58, fog: [0x547c77, 18.5, 32], ambient: 0.7, sun: 0.85, sunColor: 0xd6f0d0, tint: 0xc8dcc4, ground: 0xb5c9b0 },
   beach: { sky: 0x9fd2f2, fog: [0xbfe0ee, 24, 60], ambient: 1.5, sun: 1.9, sunColor: 0xfff6e6, tint: 0xffffff, ground: 0xffffff },
   desert: { sky: 0xf5efdd, fog: [0xecd2a2, 24, 56], ambient: 1.45, sun: 1.9, sunColor: 0xfff2e0, tint: 0xffffff, ground: 0xffffff },
+  windrock: { sky: 0xd9d8cc, fog: [0xc6d2de, 24, 58], ambient: 1.4, sun: 1.75, sunColor: 0xf6f7ff, tint: 0xffffff, ground: 0xffffff },
   city: { sky: 0x8ec3ef, fog: [0xc4dcef, 30, 70], ambient: 1.0, sun: 1.25, sunColor: 0xfff4e2, tint: 0xffffff, ground: 0xffffff },
 };
 
@@ -700,6 +701,9 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
     } else if (theme === 'desert') {
       add({ id: 'desert-boulder-02', ax: -0.94, ay: -1.06, h: 0.2, maxW: 0.24, tint: 0xc8b8a8, par: 0.08 });
       add({ id: 'desert-cactus-02', ax: 0.96, ay: -1.06, h: 0.2, maxW: 0.2, tint: 0xc4bca8, par: 0.06 });
+    } else if (theme === 'windrock') {
+      add({ id: 'windrock-tuft-02', ax: -0.95, ay: -1.04, h: 0.2, maxW: 0.2, tint: 0xb8c0cc, par: 0.08 });
+      add({ id: 'windrock-tuft-01', ax: 0.95, ay: -1.05, h: 0.2, maxW: 0.2, tint: 0xb8c0cc, par: 0.06 });
     } else if (theme === 'hall') {
       add({ id: 'fg-hall-curtain', ax: -1.03, ay: 0.55, h: 0.46, maxW: 0.14 });
       add({ id: 'fg-hall-curtain', ax: 1.03, ay: 0.55, h: 0.46, maxW: 0.14, flip: true });

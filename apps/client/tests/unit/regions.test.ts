@@ -7,9 +7,9 @@ const root = fileURLToPath(new URL('../../../../', import.meta.url));
 const assets = JSON.parse(readFileSync(`${root}apps/client/public/hd2d/assets.json`, 'utf8')) as Record<string, unknown>;
 const maps = readdirSync(`${root}data/maps/p01`).map((f) => JSON.parse(readFileSync(`${root}data/maps/p01/${f}`, 'utf8')) as { id: string; theme: string; layout: string[]; npcs: { id: string }[] });
 
-describe('vùng Bãi biển và Sa Mạc', () => {
+describe('vùng Bãi biển, Sa Mạc và Mỏm Đá Gió', () => {
   const regions = maps.filter((m) => isRegion(m.theme));
-  it('đủ 5 map biển + 6 map sa mạc', () => expect(regions.length).toBe(11));
+  it('đủ 5 map biển + 6 map sa mạc + 6 map núi', () => expect(regions.length).toBe(17));
   it('mọi ký tự vật cản đều có ảnh trong client', () => {
     for (const m of regions)
       for (const ch of new Set(m.layout.join(''))) {

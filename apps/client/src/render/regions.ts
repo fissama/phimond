@@ -3,11 +3,11 @@ import type { MapDef } from '@phimond/protocol';
 import { asset, hd2dUrl, ownedClone, textures } from './assets.ts';
 
 /**
- * Vùng Bãi biển và Sa Mạc (dựng 2026-12-23): bảng ký tự → asset, lớp sàn mép tự nhiên (splat), mặt biển động, nền xa,
+ * Vùng Bãi biển, Sa Mạc và Mỏm Đá Gió (dựng 2026-12-23): bảng ký tự → asset, lớp sàn mép tự nhiên (splat), mặt biển động, nền xa,
  * cổng vòm và cây đá ngoài rìa map. Lưới đi vẫn là của server; mọi thứ ở đây chỉ để nhìn.
  */
-export type RegionTheme = 'beach' | 'desert';
-export const isRegion = (theme: string): theme is RegionTheme => theme === 'beach' || theme === 'desert';
+export type RegionTheme = 'beach' | 'desert' | 'windrock';
+export const isRegion = (theme: string): theme is RegionTheme => theme === 'beach' || theme === 'desert' || theme === 'windrock';
 
 /** Ký tự bố cục riêng của vùng (tools/p01/regions.py). `x` = thân vật rộng, chặn nhưng không vẽ. */
 const PROPS: Record<RegionTheme, Record<string, string[]>> = {
@@ -59,6 +59,31 @@ const PROPS: Record<RegionTheme, Record<string, string[]>> = {
     G: ['desert-chasm-ravine-02'],
     f: ['desert-tumbleweed-01', 'desert-tumbleweed-02', 'desert-small-skull', 'desert-small-ribs'],
   },
+  windrock: {
+    T: ['windrock-spire-pillar-tall-01'],
+    t: ['windrock-wind-flag'],
+    b: ['windrock-tuft-01', 'windrock-tuft-02'],
+    r: ['windrock-boulder-snow-02'],
+    D: ['windrock-range-serrated-ridge'],
+    M: ['windrock-bridge-stone-abutment'],
+    P: ['windrock-trail-cairn'],
+    S: ['windrock-ancient-stele'],
+    A: ['windrock-stone-stairs'],
+    u: ['windrock-path-switchback-ledge'],
+    n: ['windrock-signpost-blank'],
+    H: ['windrock-camp-tent'],
+    W: ['windrock-camp-windchime'],
+    L: ['windrock-camp-lantern'],
+    X: ['windrock-supply-crate'],
+    k: ['windrock-supply-keg'],
+    q: ['windrock-firewood-stack'],
+    o: ['windrock-supply-basket'],
+    y: ['windrock-wooden-fence'],
+    s: ['windrock-snow-sled'],
+    c: ['windrock-camp-pot'],
+    B: ['windrock-bedroll'],
+    f: ['windrock-tuft-03', 'windrock-tuft-04', 'windrock-tuft-05', 'windrock-tuft-06'],
+  },
 };
 /** Mốc của từng map (`E`). */
 const LANDMARK: Record<string, string> = {
@@ -68,6 +93,12 @@ const LANDMARK: Record<string, string> = {
   desert_hulu_tribe: 'desert-hulu-gourd-pavilion',
   desert_barren_sands: 'desert-barren-compass-cairn',
   desert_disaster_sands: 'desert-disaster-fossil-chasm',
+  windrock_mountain_camp: 'windrock-camp-stone-door-hut',
+  windrock_mountain_stone_bridge: 'windrock-bridge-stone-abutment',
+  windrock_mountain_howling_canyon: 'windrock-canyon-whistling-rock',
+  windrock_mountain_mountain_range: 'windrock-range-serrated-ridge',
+  windrock_mountain_mountain_path: 'windrock-path-switchback-ledge',
+  windrock_mountain_summit: 'windrock-summit-wind-cairn',
 };
 export function regionProps(theme: string, ch: string, mapId: string): string[] | null {
   if (!isRegion(theme)) return null;
@@ -86,6 +117,11 @@ export const PALMS: Record<string, [number, number]> = {
 /** Sàn nền (phủ cả map) và màu nhân; bãi cát ấm/lạnh theo map. */
 export function regionFloor(theme: RegionTheme, mapId: string): { id: string; tint: number } {
   if (theme === 'desert') return { id: 'desert-sand-soft', tint: mapId === 'desert_disaster_sands' ? 0xf2d6bc : 0xffffff };
+  if (theme === 'windrock') {
+    // Càng lên cao càng nhiều tuyết: trại, cầu và hẻm lát phiến đá; sống núi, sơn đạo và đỉnh là đá vỉa bám tuyết.
+    const high = mapId === 'windrock_mountain_mountain_range' || mapId === 'windrock_mountain_mountain_path' || mapId === 'windrock_mountain_summit';
+    return { id: high ? 'windrock-ground-snow' : 'windrock-ground-slab', tint: 0xffffff };
+  }
   const warm = mapId === 'treasure_beach_west_beach' || mapId === 'treasure_beach_prosperity_island';
   return { id: 'sand-dry-cool', tint: mapId === 'treasure_beach_deep_sea' ? 0xdfe4e4 : warm ? 0xffecc4 : 0xfff6e2 };
 }
@@ -102,6 +138,18 @@ export const REGION_SCALE: Record<string, number> = {
   'desert-cactus-dead': 0.68,
   'desert-ruins-pillar': 0.85,
   'pier-post': 0.62,
+  'windrock-camp-lantern': 0.5,
+  'windrock-supply-keg': 0.78,
+  'windrock-supply-crate': 0.85,
+  'windrock-supply-basket': 0.55,
+  'windrock-firewood-stack': 0.8,
+  'windrock-bedroll': 0.5,
+  'windrock-camp-pot': 0.7,
+  'windrock-signpost-blank': 0.8,
+  'windrock-camp-windchime': 0.85,
+  'windrock-snow-sled': 0.75,
+  'windrock-boulder-snow-02': 0.8,
+  'windrock-wooden-fence': 0.9,
 };
 /** Hố sụt nằm trong mặt đất: không đổ bóng, không mờ đi khi người chơi đứng sau. */
 export const REGION_FLAT = new Set(['desert-chasm-ravine-02']);
@@ -113,6 +161,12 @@ const DECALS: Record<string, [string, number, number, number][]> = {
   desert_hulu_tribe: [['desert-decal-footprints', 18.5, 6.2, 0.7], ['desert-decal-pottery-shards', 11.6, 10.4, 0.7], ['desert-decal-wind-sand-02', 8, 8, 0.9], ['desert-decal-pebbles-desert', 27, 6.6, 0.8]],
   desert_barren_sands: [['desert-decal-wind-sand-01', 16, 6, 1], ['desert-decal-wind-sand-02', 22, 8.4, 1], ['desert-decal-bones-scatter', 13.5, 9.6, 0.8], ['desert-decal-wind-sand-01', 26, 9.4, 0.8], ['desert-decal-pebbles-desert', 9, 6.4, 0.9]],
   desert_disaster_sands: [['desert-decal-cracked-earth-patch', 13, 6.8, 1.1], ['desert-decal-cracked-earth-patch', 21.5, 6.2, 1], ['desert-decal-bones-scatter', 8.5, 6.6, 0.9], ['desert-decal-cracked-earth-patch', 26, 9, 0.9], ['desert-decal-sandstone-rubble', 18, 5, 0.8]],
+  windrock_mountain_camp: [['windrock-decal-snow-scatter-01', 5.5, 9.4, 0.8], ['windrock-decal-moss-stone-fragments-01', 24, 4.4, 0.7], ['windrock-decal-snow-drift-01', 18, 10.7, 0.8], ['windrock-decal-snow-chips-02', 11.5, 7.4, 0.8]],
+  windrock_mountain_stone_bridge: [['windrock-decal-rock-fissure-01', 10, 9, 0.9], ['windrock-decal-moss-seam-02', 27, 8.6, 0.8], ['windrock-decal-snow-scatter-01', 6, 9, 0.8], ['windrock-decal-moss-stone-fragments-01', 24.5, 4.6, 0.7]],
+  windrock_mountain_howling_canyon: [['windrock-decal-rock-fissure-01', 14, 4.8, 1], ['windrock-decal-moss-stone-fragments-01', 27, 9.4, 0.9], ['windrock-decal-ice-chips-01', 20, 9.6, 0.7], ['windrock-decal-moss-seam-02', 6, 9, 0.8]],
+  windrock_mountain_mountain_range: [['windrock-decal-snow-drift-01', 9, 9.4, 1], ['windrock-decal-ice-patch-01', 23.5, 4.8, 0.7], ['windrock-decal-snow-footprints-03', 27.5, 6.2, 0.7], ['windrock-decal-snow-scatter-01', 17, 9.6, 0.9]],
+  windrock_mountain_mountain_path: [['windrock-decal-snow-footprints-04', 18, 8, 0.7], ['windrock-decal-snow-drift-01', 25, 4.8, 0.9], ['windrock-decal-ice-patch-02', 9, 9.6, 0.7], ['windrock-decal-rock-fissure-01', 15.5, 5, 0.8]],
+  windrock_mountain_summit: [['windrock-decal-ice-patch-01', 21, 4.8, 0.8], ['windrock-decal-snow-drift-01', 16, 9.2, 1.1], ['windrock-decal-ice-chips-01', 9.5, 7, 0.7], ['windrock-decal-snow-footprints-03', 24, 6.4, 0.7], ['windrock-decal-snow-drift-01', 27, 9, 0.9]],
 };
 const DECOR_BEACH: Record<string, [string, number, number, number][]> = Object.fromEntries(
   // Decal Bãi biển do Codex đang vẽ (EXTRA-beach-decal-01..06): có trong assets.json là tự hiện.
@@ -245,7 +299,7 @@ export function dressRegion(c: RegionCtx): (dt: number) => void {
   };
 
   /** Dải nền xa đứng, lặp ngang, đáy ở độ cao `y`. */
-  const band = (id: string, z: number, y: number, ppu: number, color: number, shift = 0) => {
+  const band = (id: string, z: number, y: number, ppu: number, color: number, shift = 0, gain = 1) => {
     const a = asset(id);
     if (!a || !c.backdrop) return;
     c.jobs.push(
@@ -259,7 +313,7 @@ export function dressRegion(c: RegionCtx): (dt: number) => void {
         tex.wrapT = THREE.ClampToEdgeWrapping;
         tex.needsUpdate = true;
         const geo = new THREE.PlaneGeometry(span, h);
-        const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.04, color, fog: false });
+        const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.04, color: new THREE.Color(color).multiplyScalar(gain), fog: false });
         const m = new THREE.Mesh(geo, mat);
         m.position.set(W / 2, y + h / 2, z);
         m.renderOrder = -2;
@@ -273,6 +327,15 @@ export function dressRegion(c: RegionCtx): (dt: number) => void {
     ticks.push(makeSea(c, front));
     band('sea-islands-far', -9, -0.55, 64, 0xffffff, hash(W, map.id.length) * 0.8);
     boardwalk();
+  } else if (theme === 'windrock') {
+    splat('windrock-ground-gravel', (ch) => ch === ':', 0.004, 0.8, 0.2);
+    splat('windrock-ground-path', (ch) => ch === ',', 0.006, 0.9);
+    band('windrock-peaks-mid', -2.2, c.elev(0, -2.2) - 0.3, 128, 0xf2f1ee, hash(W, map.id.length) * 0.9, 1.7);
+    band('windrock-peaks-wall-far', -10, c.elev(0, -10) + 0.2, 50, 0xf0f2f6, hash(map.id.length, W) * 0.7, 1.15);
+    const tick = abyss();
+    if (tick) ticks.push(tick);
+    ropeBridge();
+    if (c.fx) ticks.push(windSnow());
   } else {
     splat('desert-sand-packed', (ch) => ch === ',', 0.004, 0.9);
     splat('desert-flagstone', (ch) => ch === ':', 0.006, 0.7, 0.2);
@@ -280,20 +343,23 @@ export function dressRegion(c: RegionCtx): (dt: number) => void {
     band('desert-horizon-gradient-02', -7, c.elev(0, -7) + 0.4, 40, 0xf2ece2, 0.3);
   }
 
-  for (const [id, x, z, s] of (theme === 'desert' ? DECALS : DECOR_BEACH)[map.id] ?? []) c.jobs.push(c.decal(id, x, z, s));
+  for (const [id, x, z, s] of (theme === 'beach' ? DECOR_BEACH : DECALS)[map.id] ?? []) c.jobs.push(c.decal(id, x, z, s));
 
   // Rìa map: đá, cọ, xương rồng thưa ở hai bên và mép trước để không lộ khoảng trống.
-  const side = theme === 'beach' ? ['palm-01', 'shore-rock-large', 'palm-03', 'seagrass', 'shore-rock-medium', 'palm-02'] : ['desert-boulder-02', 'desert-cactus-tall', 'desert-small-rock-01', 'desert-boulder-03', 'desert-cactus-02', 'desert-sand-dune-medium'];
-  const low = theme === 'beach' ? ['seagrass', 'shore-rock-small', 'seagrass', 'driftwood', 'seagrass'] : ['desert-small-rock-02', 'desert-small-cactus-02', 'desert-small-rock-03', 'desert-small-cactus-01', 'desert-tumbleweed-01'];
+  const rock = theme === 'windrock';
+  const side = rock ? ['windrock-boulder-snow-02', 'windrock-spire-pillar-tall-01', 'windrock-tuft-02', 'windrock-range-serrated-ridge', 'windrock-tuft-01', 'windrock-boulder-snow-02'] : theme === 'beach' ? ['palm-01', 'shore-rock-large', 'palm-03', 'seagrass', 'shore-rock-medium', 'palm-02'] : ['desert-boulder-02', 'desert-cactus-tall', 'desert-small-rock-01', 'desert-boulder-03', 'desert-cactus-02', 'desert-sand-dune-medium'];
+  const low = rock ? ['windrock-tuft-01', 'windrock-tuft-03', 'windrock-tuft-05', 'windrock-tuft-02', 'windrock-tuft-06'] : theme === 'beach' ? ['seagrass', 'shore-rock-small', 'seagrass', 'driftwood', 'seagrass'] : ['desert-small-rock-02', 'desert-small-cactus-02', 'desert-small-rock-03', 'desert-small-cactus-01', 'desert-tumbleweed-01'];
   const pick = (l: string[], x: number, y: number) => l[Math.floor(hash(x * 3 + 7, y * 5 + 1) * l.length)]!;
   for (let y = 2; y < H; y++)
     for (let x = -9; x < W + 9; x++) {
-      if (at(x, y) === '~') continue;
+      if (at(x, y) === '~' || (rock && (at(x - 1, y) === '~' || at(x + 1, y) === '~'))) continue;
       const out = x < 0 || x >= W;
       const r = hash(x + 211, y + 87);
       if (out && y < H - 2 && r < 0.16) c.place(pick(side, x, y), x, y, { jitter: true });
       else if (y >= H - 2 && (x + y * 3) % 2 === 0 && r < 0.42) c.place(pick(low, x, y), x, y, { jitter: true, decor: true });
     }
+  // Gờ trên vách: đá và khóm cỏ, chừa phía trên biển mây.
+  if (rock) for (let x = -8; x < W + 8; x += 2) if (hash(x, 5) < 0.6 && at(x, 0) !== '~' && at(x + 1, 0) !== '~') c.place(pick(['windrock-tuft-02', 'windrock-boulder-snow-02', 'windrock-tuft-01', 'windrock-tuft-05', 'windrock-spire-pillar-tall-01'], x, 0), x, 0.4, { jitter: true });
   if (theme === 'desert') for (let x = -8; x < W + 8; x += 2) if (hash(x, 5) < 0.42) c.place(pick(['desert-cactus-01', 'desert-small-rock-02', 'desert-boulder-02', 'desert-cactus-02', 'desert-small-cactus-03'], x, 0), x, 0.4, { jitter: true });
 
   for (const p of map.portals ?? []) if (p.rect) gate(p.rect as [number, number, number, number]);
@@ -303,7 +369,7 @@ export function dressRegion(c: RegionCtx): (dt: number) => void {
   /** Cổng vòm đứng sau vùng chạm; lòng vòm có màn sáng thở nhẹ. */
   function gate([x, y, w]: [number, number, number, number]): void {
     const cx = x + w / 2;
-    const own = theme === 'beach' ? 'beach-portal-active' : 'desert-portal-active';
+    const own = `${theme}-portal-active`;
     const has = !!asset(own);
     if (has) c.place(own, cx - 0.5, y - 0.45);
     else for (const s of [-1, 1]) c.place('pier-post', cx - 0.5 + s * 1.15, y - 0.45);
@@ -319,7 +385,7 @@ export function dressRegion(c: RegionCtx): (dt: number) => void {
         const swirl = 0.5 + 0.5 * Math.sin(Math.atan2(v, u) * 3 + r * 9);
         const edge = Math.min(1, (1 - Math.abs(u)) * 3) * Math.min(1, j / 6) * Math.min(1, (47 - j) / 9);
         const k = Math.max(0, 1 - r) * edge * (0.55 + 0.45 * swirl);
-        g.fillStyle = theme === 'beach' ? `rgba(120,235,240,${k})` : `rgba(255,205,120,${k})`;
+        g.fillStyle = theme !== 'desert' ? `rgba(${rock ? '150,210,255' : '120,235,240'},${k})` : `rgba(255,205,120,${k})`;
         g.fillRect(i, j, 1, 1);
       }
     const tex = new THREE.CanvasTexture(cv);
@@ -341,6 +407,195 @@ export function dressRegion(c: RegionCtx): (dt: number) => void {
     const pg = new THREE.PlaneGeometry(2.6, 1.7);
     const pm = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.22, fog: false });
     flat(pg, pm, cx, 0.045, y + 0.75, 3);
+  }
+
+  /**
+   * Khe vực / biển mây (ô `~`): mặt nằm tính theo khoảng cách tới mép. Mép bắc lộ vách đá tối dần xuống đáy; ở Đỉnh Thiên Phong
+   * đáy là mây sáng. Một lớp sương trôi phía trên cho có chiều sâu.
+   */
+  function abyss(): ((dt: number) => void) | null {
+    if (!layout.some((r) => r.includes('~'))) return null;
+    const open = at(0, 5) === '~'; // vực mở ra ngoài mép map
+    const R = 32;
+    const x0 = open ? -M : 0;
+    const w = W - x0;
+    const h = open ? front : H;
+    const cell = (x: number, z: number) => /[~=]/.test(at(x, z)) && (z < H || open);
+    const sd = signedDistance(cell, x0, 0, w, Math.ceil(h), 4);
+    const nx = w * R;
+    const nz = Math.round(h * R);
+    const col = document.createElement('canvas');
+    col.width = nx;
+    col.height = nz;
+    const mist = document.createElement('canvas');
+    mist.width = 256;
+    mist.height = 128;
+    const mg = mist.getContext('2d')!;
+    const mi = mg.createImageData(256, 128);
+    const wrap = (x: number, y: number, f: number) => {
+      const u = x / 256;
+      return noise((x / 256) * f, y / 26) * (1 - u) + noise((x / 256 - 1) * f, y / 26) * u;
+    };
+    for (let j = 0; j < 128; j++)
+      for (let i = 0; i < 256; i++) {
+        const n = wrap(i, j, 7) * 0.65 + wrap((i + 40) % 256, j * 2.3, 15) * 0.35;
+        const q = Math.floor(Math.max(0, n - 0.42) * 14) / 14;
+        mi.data.set([222, 234, 246, Math.min(255, q * 520)], (j * 256 + i) * 4);
+      }
+    mg.putImageData(mi, 0, 0);
+    const uT = { value: 0 };
+    c.jobs.push(
+      (async () => {
+        const face = await textures.get(hd2dUrl('windrock-cliff-face'), { repeat: true });
+        const img = face.image as CanvasImageSource & { width: number; height: number };
+        const fc = document.createElement('canvas');
+        fc.width = 512;
+        fc.height = 256;
+        const fg = fc.getContext('2d')!;
+        fg.drawImage(img, 0, 0, 512, 256);
+        const fd = fg.getImageData(0, 0, 512, 256).data;
+        const g = col.getContext('2d')!;
+        const out = g.createImageData(nx, nz);
+        const top = new Int32Array(nx).fill(-1); // hàng px của mép bắc theo từng cột
+        for (let j = 0; j < nz; j++)
+          for (let i = 0; i < nx; i++) {
+            const d = sd.data[Math.min(sd.nz - 1, j >> 3) * sd.nx + Math.min(sd.nx - 1, i >> 3)]!;
+            const e = d + 0.1 + (noise(i / 24, j / 20) - 0.5) * 0.8 + (noise(i / 7, j / 7) - 0.5) * 0.24;
+            const k = (j * nx + i) * 4;
+            if (e <= 0) {
+              top[i] = -1;
+              continue;
+            }
+            if (top[i]! < 0) top[i] = j;
+            const depth = (j - top[i]!) / R; // ô, tính từ mép bắc xuống
+            const f = ((Math.min(255, Math.floor(depth * 104)) & ~1) * 512 + ((i * 4) & 510)) * 4;
+            const deep = open ? [150, 176, 204] : [10, 11, 16];
+            // Mây: bốn nấc sáng, cụm kéo ngang.
+            const cloud = open ? noise(i / 90, j / 26) * 0.5 + noise(i / 34, j / 11 + 9) * 0.3 + noise(i / 11, j / 5 + 3) * 0.2 : 0;
+            const base = cloud > 0.6 ? [236, 242, 248] : cloud > 0.52 ? [214, 226, 238] : cloud > 0.44 ? [188, 206, 226] : deep;
+            // Vách: mép bắc lộ nhiều nhất, hai bên và mép nam chỉ lộ một gờ; tối dần theo nấc cho hợp pixel art.
+            const north = 1 - depth / (open ? 3.4 : 4.6);
+            const side = open ? 0 : (1 - (e + (noise(i / 9, j / 9) - 0.5) * 0.5) / 1.25) * 0.8;
+            const step = Math.ceil(Math.max(0, north, side) * 8) / 8;
+            const onWall = step > 0 && !(open && top[i] === 0);
+            const rim = e < 0.13;
+            for (let q = 0; q < 3; q++) {
+              const v = onWall ? fd[f + q]! * (0.35 + 0.65 * step) * step + base[q]! * (1 - step) : base[q]!;
+              out.data[k + q] = Math.min(255, rim ? v * 0.55 + (open ? 60 : 16) : v);
+            }
+            out.data[k + 3] = 255;
+          }
+        g.putImageData(out, 0, 0);
+        const tex = new THREE.CanvasTexture(col);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.magFilter = THREE.NearestFilter;
+        const o = { map: tex, alphaTest: 0.5 };
+        flat(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial(o), x0 + w / 2, 0.01, h / 2);
+        c.disposables.push(tex);
+        // Sương trôi, cắt đúng theo miệng vực (mặt nạ lấy từ kênh alpha của ảnh vực).
+        const mt = new THREE.CanvasTexture(mist);
+        mt.colorSpace = THREE.SRGBColorSpace;
+        mt.wrapS = mt.wrapT = THREE.RepeatWrapping;
+        mt.magFilter = THREE.NearestFilter;
+        const mm = new THREE.ShaderMaterial({
+          transparent: true,
+          depthWrite: false,
+          uniforms: { uM: { value: mt }, uA: { value: tex }, uT, uS: { value: new THREE.Vector2(w / 9, h / 5) }, uK: { value: open ? 0.95 : 0.14 } },
+          vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+          fragmentShader: `uniform sampler2D uM,uA; uniform float uT,uK; uniform vec2 uS; varying vec2 vU;
+            void main(){ if(texture2D(uA,vU).a<.5) discard;
+              vec4 a=texture2D(uM,vU*uS+vec2(-uT*.016,0.)); vec4 b=texture2D(uM,vU*uS*.6+vec2(-uT*.028,.4));
+              gl_FragColor=vec4(mix(a.rgb,b.rgb,.5),max(a.a,b.a*.8)*uK);
+              #include <colorspace_fragment>
+            }`,
+        });
+        flat(new THREE.PlaneGeometry(w, h), mm, x0 + w / 2, 0.016, h / 2, 1);
+        c.disposables.push(mt);
+      })(),
+    );
+    return (dt) => {
+      uT.value += dt;
+    };
+  }
+
+  /** Cầu treo bắc ngang khe (ô `=`): ván xếp dọc theo lối đi, dây thừng và cọc hai bên. */
+  function ropeBridge(): void {
+    const cells: [number, number][] = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (at(x, y) === '=') cells.push([x, y]);
+    if (!cells.length) return;
+    const xa = Math.min(...cells.map((k) => k[0])) - 0.1;
+    const xb = Math.max(...cells.map((k) => k[0])) + 1.1;
+    const za = Math.min(...cells.map((k) => k[1])) + 0.1;
+    const zb = Math.max(...cells.map((k) => k[1])) + 1;
+    c.jobs.push(
+      (async () => {
+        const tex = await textures.get(hd2dUrl('beach-boardwalk'), { repeat: true });
+        const geo = new THREE.PlaneGeometry(xb - xa, zb - za);
+        const uv = geo.getAttribute('uv') as THREE.BufferAttribute;
+        for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getY(i) * (zb - za)) / 4, (uv.getX(i) * (xb - xa)) / 4);
+        const o = { map: tex, color: 0xd8c4ac };
+        flat(geo, c.lit ? new THREE.MeshLambertMaterial(o) : new THREE.MeshBasicMaterial(o), (xa + xb) / 2, 0.03, (za + zb) / 2, 2);
+        flat(new THREE.PlaneGeometry(xb - xa - 1.6, 0.34), new THREE.MeshBasicMaterial({ color: 0x1a1512 }), (xa + xb) / 2, 0.022, zb + 0.12, 2);
+      })(),
+    );
+    // Dây: hai sợi võng mỗi bên, vẽ bằng ống mảnh để đọc được ở góc camera này.
+    const mat = new THREE.MeshBasicMaterial({ color: 0x8a6a44 });
+    c.disposables.push(mat);
+    const posts = [xa + 0.25, (xa + xb) / 2, xb - 0.25];
+    for (const z of [za + 0.05, zb - 0.05]) {
+      for (const x of posts) c.place('pier-post', x - 0.5, z - 0.55, { decor: true });
+      for (const y of [0.55, 0.95])
+        for (let i = 0; i < 2; i++) {
+          const a = new THREE.Vector3(posts[i]!, y, z);
+          const b = new THREE.Vector3(posts[i + 1]!, y, z);
+          const m = a.clone().lerp(b, 0.5).setY(y - 0.22);
+          const geo = new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, m, b), 14, 0.028, 5);
+          const t = new THREE.Mesh(geo, mat);
+          group.add(t);
+          c.disposables.push(geo);
+        }
+    }
+  }
+
+  /** Tuyết bay ngang theo gió; càng lên cao càng dày. */
+  function windSnow(): (dt: number) => void {
+    const amount = map.id.endsWith('summit') ? 190 : /range|path/.test(map.id) ? 120 : 45;
+    const n = Math.max(12, Math.round(amount * c.decor));
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 8;
+    const g = cv.getContext('2d')!;
+    g.fillStyle = '#fff';
+    g.fillRect(2, 2, 4, 4);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.magFilter = tex.minFilter = THREE.NearestFilter;
+    const pos = new Float32Array(n * 3);
+    const sp = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      pos.set([hash(i, 1) * (W + 12) - 6, hash(i, 2) * 5, hash(i, 3) * (H + 2) - 1], i * 3);
+      sp[i] = 0.7 + hash(i, 4) * 0.8;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const mat = new THREE.PointsMaterial({ map: tex, size: 0.13, transparent: true, alphaTest: 0.4, depthWrite: false, opacity: 0.85, color: 0xf4f9ff });
+    const pts = new THREE.Points(geo, mat);
+    pts.frustumCulled = false;
+    pts.renderOrder = 44;
+    group.add(pts);
+    c.disposables.push(geo, mat, tex);
+    let t = 0;
+    return (dt) => {
+      t += dt;
+      const gust = 1 + 0.6 * Math.max(0, Math.sin(t * 0.5)) + 0.25 * Math.sin(t * 1.7);
+      for (let i = 0; i < n; i++) {
+        pos[i * 3]! -= dt * 2.6 * sp[i]! * gust;
+        pos[i * 3 + 1]! -= dt * 0.75 * sp[i]!;
+        if (pos[i * 3]! < -6 || pos[i * 3 + 1]! < 0) {
+          pos[i * 3] = Math.random() * (W + 14) - 2;
+          pos[i * 3 + 1] = 3 + Math.random() * 2.5;
+        }
+      }
+      geo.getAttribute('position').needsUpdate = true;
+    };
   }
 
   /** Cầu gỗ: mặt ván cao hơn mặt nước một chút, cọc hai bên. */

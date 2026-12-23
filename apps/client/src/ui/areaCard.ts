@@ -16,6 +16,7 @@ export function areaSubtitle(map: Pick<MapDef, 'kind' | 'theme' | 'level'>): str
   if (t === 'forest' || t === 'deep_forest') return 'Rừng';
   if (t === 'beach') return 'Bến cảng an toàn';
   if (t === 'desert') return 'Thành cổ an toàn';
+  if (t === 'windrock') return 'Trại núi an toàn';
   if (t === 'arena') return 'Đấu trường';
   return '';
 }

@@ -30,6 +30,7 @@ const STYLES: Record<string, Style> = {
   forest: { base: [0.64, 0.74, 0.74], dapple: 0.17, rMin: 0.9, rMax: 2.2, warm: [1, 0.98, 0.8] },
   beach: { base: [0.86, 0.88, 0.95], dapple: 0.05, rMin: 2, rMax: 4, warm: [1, 0.99, 0.92] },
   desert: { base: [0.84, 0.82, 0.88], dapple: 0.05, rMin: 2, rMax: 4.2, warm: [1, 0.98, 0.88] },
+  windrock: { base: [0.84, 0.87, 0.95], dapple: 0.05, rMin: 2, rMax: 4.2, warm: [1, 0.99, 0.95] },
   deep_forest: { base: [0.6, 0.68, 0.78], dapple: 0.15, rMin: 0.9, rMax: 2.1, warm: [0.9, 1, 0.9] },
 };
 
@@ -78,8 +79,18 @@ export function makeLightMask(group: THREE.Group, o: LightMaskOpts): LightMask {
   }
   for (const l of o.lamps) pool(l.x, l.z, (l.size ?? 2) * 1.1, 0.9);
   // Bãi biển / Sa Mạc: cảnh mở, lớp nhân kéo dài ra ngoài map (mép ảnh = màu nền) để không lộ cạnh map trên mặt cát.
-  const open = o.theme === 'beach' || o.theme === 'desert';
+  const open = o.theme === 'beach' || o.theme === 'desert' || o.theme === 'windrock';
   if (open) {
+    // Vệt nắng chạm mép thì tan dần, không bị cắt thành đường thẳng.
+    const fade = 2.5 * PPU;
+    const b = rgb(st.base).slice(4, -1);
+    for (const [from, to] of [[0, fade], [cw, cw - fade]] as const) {
+      const gr = g.createLinearGradient(from, 0, to, 0);
+      gr.addColorStop(0, `rgba(${b},1)`);
+      gr.addColorStop(1, `rgba(${b},0)`);
+      g.fillStyle = gr;
+      g.fillRect(Math.min(from, to), 0, fade, ch);
+    }
     g.strokeStyle = rgb(st.base);
     g.lineWidth = 2;
     g.strokeRect(0, 0, cw, ch);

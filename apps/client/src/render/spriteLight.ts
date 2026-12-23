@@ -222,6 +222,7 @@ const TONES: Record<string, { sun: V3; shade: V3; flat: number }> = {
   city: { sun: [1.12, 1.05, 0.94], shade: [0.76, 0.8, 0.95], flat: 0.85 },
   beach: { sun: [1.12, 1.06, 0.95], shade: [0.8, 0.86, 0.98], flat: 0.9 },
   desert: { sun: [1.14, 1.05, 0.9], shade: [0.82, 0.78, 0.9], flat: 0.9 },
+  windrock: { sun: [1.08, 1.06, 1.02], shade: [0.78, 0.84, 0.98], flat: 0.9 },
   arena: { sun: [1.12, 1.05, 0.94], shade: [0.76, 0.8, 0.95], flat: 0.85 },
   hall: { sun: [1.06, 1.03, 0.97], shade: [0.84, 0.85, 0.96], flat: 0.85 },
   room: { sun: [1.02, 0.97, 0.9], shade: [0.84, 0.82, 0.86], flat: 0.7 },
