@@ -1,6 +1,6 @@
 # P20 — Scope: bản vẽ, học công thức, nguồn rơi theo map
 
-- **Ngày:** 2026-12-23. **Trạng thái: owner duyệt 2026-12-23** (gồm bảng loài theo nhánh §3b). S01, S02, S03, S05 xong; còn phần còn lại của S04 và S06.
+- **Ngày:** 2026-12-23. **Trạng thái: owner duyệt 2026-12-23** (gồm bảng loài theo nhánh §3b). S01–S05 xong; còn S06.
 - **Nguồn yêu cầu:** [master spec P20-R01…R07](../../PHIMOND_MASTER_SPEC.md), P10-D23, P19 D30/D31/D35.
 
 ## 1. Quyết định owner (2026-12-23)
@@ -114,7 +114,7 @@ Luật chi tiết (đề xuất):
 | S01 Học bản vẽ | **Xong 2026-12-23, đã push.** Quyền lưu ở `Character.blueprints` (loài đích). Nút Học trong túi. Tắt `recipe.learn` 30 vàng. Test: `blueprint_test.go`, `blueprint.spec.ts` |
 | S02 Công thức theo loài đích | **Xong 2026-12-23, đã push.** `breeding.synthesize` nhận `target_species`; luật ở `character/starup.go`, phí và cấp ở `rules.json` → `star_up` (20 vàng, 1 Hồn Hợp Thành mọi bậc như công thức cũ; P16 chỉnh). Ra thẳng pet Lv1, chưa có trứng (P16). Bản vẽ 1★ và thần thú: học được, bàn dung hợp ghi "dùng được ở bản sau". Test: `starup_test.go`, `breeding.test.ts`, `blueprint.spec.ts` |
 | S03 Nguồn rơi | **Xong 2026-12-23, đã push.** Entry `blueprint_star` trong `data/drops/drops.json`; 11 map đang chạy dùng chung bảng `blueprint_1` (1,5%). Server chặn sai sao so với nhóm map; tháp/mật thất thêm vào `mapBlueprintStar` (`content/drops.go`) khi dựng map |
-| S04 Giao diện | Nút Học và bàn dung hợp xong. **Còn:** danh mục công thức (đã học / chưa học / rơi ở đâu) |
+| S04 Giao diện | **Xong 2026-12-23.** Menu → Công thức (`ui/Recipes.tsx`, `game/recipes.ts`): 160 loài theo sao và thần thú, đã học / có bản vẽ / chưa có, cách dung hợp, nơi có bản vẽ, học thẳng tại đây. Map rơi lấy từ `blueprint_maps` do server suy từ bảng rơi (không gửi tỉ lệ), nên map mới tự hiện khi gắn bảng |
 | S05 Nhiệm vụ | **Mốc 2★ xong 2026-12-23, đã push.** `haru_blueprint` "Dấu Khắc Trên Cát" (Aven, nhân vật Lv20) → Haru tặng → "Rễ và cành" cần ra pet 2★. Quest có `min_level`, `target_star`, `gift_blueprint {star, by: starter|random}`. Nhánh ở `rules.json` → `starter_branches` (đã có sẵn 3★, 4★). Mốc 3★/4★ và nhiệm vụ phụ ngẫu nhiên: chỉ cần thêm dữ liệu quest khi dựng map |
 | S06 Nguồn 5★, review R07 | Chưa làm |
 
