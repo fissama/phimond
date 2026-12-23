@@ -150,13 +150,31 @@ async function audit(p: Page, screen: string, mobile: boolean): Promise<Issue[]>
         }
       }
     }
+    // Chữ trên nút luôn một dòng và không bị cắt.
+    for (const el of document.querySelectorAll<HTMLElement>('.btn')) {
+      if (!shown(el) || el.closest('.cmdsub')) continue;
+      const t = document.createRange();
+      t.selectNodeContents(el);
+      const tr = t.getBoundingClientRect();
+      const br = el.getBoundingClientRect();
+      if (tr.width > br.width + 1 || tr.height > br.height + 1) out.push({ kind: 'chữ tràn nút', what: label(el) });
+    }
     // 3) vùng chạm trên điện thoại
     if (mobile) {
       for (const el of document.querySelectorAll(':is(.dialog, .scr) button, .battle button, .hud button')) {
         if (!shown(el)) continue;
-        // NỢ (có từ trước 2026-12-22, chờ owner): D-pad 30 px, tab chat 24 px và nút tốc độ trận 34 px trên điện thoại ngang.
-        if (innerHeight < 560 && el.closest('.dpad, .chat, .battle .speed')) continue;
-        const r = el.getBoundingClientRect();
+        // Đo vùng nhận chạm THẬT (hình vẽ + phần nới bằng ::after trong skinBtn.ts): dò từ tâm ra bốn phía xem điểm nào còn thuộc nút.
+        const box = el.getBoundingClientRect();
+        const cx = box.left + box.width / 2;
+        const cy = box.top + box.height / 2;
+        // HUD nằm dưới hộp thoại đang mở thì không bấm được, không tính.
+        if (el.closest('.hud') && document.elementFromPoint(cx, cy)?.closest('button') !== el) continue;
+        const reach = (dx: number, dy: number) => {
+          let n = 0;
+          while (n < 60 && document.elementFromPoint(cx + dx * (n + 1), cy + dy * (n + 1))?.closest('button') === el) n++;
+          return n;
+        };
+        const r = { width: Math.max(box.width, reach(-1, 0) + reach(1, 0) + 1), height: Math.max(box.height, reach(0, -1) + reach(0, 1) + 1) };
         // Chuẩn: cạnh ngắn ≥ 40 px và ít nhất một cạnh ≥ 44 px (nút dẹt kiểu tab cao 30 px là quá nhỏ cho ngón tay).
         const small = strict ? Math.min(r.width, r.height) < 40 || (r.height < 44 && r.width < 44) : r.height < 44 && r.width < 44;
         if (small) out.push({ kind: 'vùng chạm < 44px', what: `${label(el)} ${Math.round(r.width)}×${Math.round(r.height)}` });
@@ -208,6 +226,27 @@ for (const vp of VIEWPORTS) {
       await page.keyboard.press('Escape');
       await expect(page.getByTestId('quest-detail')).toHaveCount(0);
     }
+    // Bộ nút (2026-12-23): menu quạt không mục nào bị nút khác hay khung chat che; cài đặt; dịch vụ NPC.
+    await page.getByTestId('menu-open').click();
+    await shot('14-menu-quat');
+    const hidden = await page.evaluate(() =>
+      [...document.querySelectorAll('.hud-menu .fan .rbtn')]
+        .filter((b) => {
+          const r = b.getBoundingClientRect();
+          return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('button') !== b || r.bottom > innerHeight;
+        })
+        .map((b) => b.getAttribute('aria-label')),
+    );
+    expect(hidden, 'mục menu quạt bị che').toEqual([]);
+    await page.getByTestId('menu-settings').click();
+    await shot('15-settings');
+    await close();
+    await page.evaluate(() => ((window as unknown as { __phimond: { overlay: { value: unknown } } }).__phimond.overlay.value = { kind: 'npc', npcId: 'forest_guide', line: 'Chào bạn' }));
+    await page.getByTestId('npc-role-quest').click();
+    await shot('16-npc-quest');
+    await page.getByTestId('npc-role-heal').click();
+    await shot('17-npc-heal');
+    await page.getByTestId('overlay-close').or(page.getByTestId('npc-close')).first().click();
     await menu('menu-bag');
     await shot('02-bag');
     await close();
