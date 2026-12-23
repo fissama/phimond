@@ -1,5 +1,8 @@
 # HDP — Vẽ lại toàn bộ nhân vật người theo tỉ lệ Octopath (chr-octo)
 
+> **ĐÃ HUỶ 2026-12-23 theo quyết định của owner. Không vẽ tiếp, không cài vào game.** Giữ bộ nhân vật gốc.
+> Thông số tỉ lệ trong file này sai so với Octopath thật; lý do ở `HDP-plan-20261215.md`, mục 2026-12-23.
+
 Người vẽ: **Codex**. Người duyệt và cài: Claude. Ngày đặt: 2026-12-23.
 Owner muốn: pixel to, mặt rõ, đúng chất HD-2D Octopath Traveler, cho nhân vật chính **và mọi NPC** (đổi tỉ lệ thì phải đổi cả làng).
 Style bible: `.ai/design/hd2d-art-master-plan.md`. Chỗ nào khác nhau thì file này thắng **cho riêng lô này**
