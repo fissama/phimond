@@ -7,6 +7,7 @@
   17,
   18
  ],
+ "min_level": 17,
  "width": 36,
  "height": 13,
  "spawn_default": {
@@ -74,34 +75,34 @@
   {
    "id": "z1",
    "rect": [
-    14,
-    5,
-    8,
-    5
+    16,
+    3,
+    12,
+    8
    ],
    "species": [
     "species_0071"
    ],
    "level": 17,
    "spread": 1,
-   "max_alive": 3,
-   "respawn_s": 30
+   "max_alive": 6,
+   "respawn_s": 12
   },
   {
    "id": "z2",
    "rect": [
-    5,
     4,
-    8,
-    6
+    3,
+    12,
+    8
    ],
    "species": [
     "species_0072"
    ],
    "level": 17,
    "spread": 1,
-   "max_alive": 3,
-   "respawn_s": 30
+   "max_alive": 7,
+   "respawn_s": 12
   }
  ],
  "wild_spawns": [
@@ -109,49 +110,105 @@
    "id": "desert_hulu_tribe:z1:0",
    "zone": "z1",
    "species_id": "species_0071",
-   "x": 14,
+   "x": 19,
    "y": 9,
-   "respawn_s": 30
+   "respawn_s": 12
   },
   {
    "id": "desert_hulu_tribe:z1:1",
    "zone": "z1",
    "species_id": "species_0071",
-   "x": 18,
-   "y": 6,
-   "respawn_s": 30
+   "x": 16,
+   "y": 4,
+   "respawn_s": 12
   },
   {
    "id": "desert_hulu_tribe:z1:2",
    "zone": "z1",
    "species_id": "species_0071",
-   "x": 20,
+   "x": 22,
    "y": 9,
-   "respawn_s": 30
+   "respawn_s": 12
+  },
+  {
+   "id": "desert_hulu_tribe:z1:3",
+   "zone": "z1",
+   "species_id": "species_0071",
+   "x": 19,
+   "y": 4,
+   "respawn_s": 12
+  },
+  {
+   "id": "desert_hulu_tribe:z1:4",
+   "zone": "z1",
+   "species_id": "species_0071",
+   "x": 16,
+   "y": 10,
+   "respawn_s": 12
+  },
+  {
+   "id": "desert_hulu_tribe:z1:5",
+   "zone": "z1",
+   "species_id": "species_0071",
+   "x": 25,
+   "y": 9,
+   "respawn_s": 12
   },
   {
    "id": "desert_hulu_tribe:z2:0",
    "zone": "z2",
    "species_id": "species_0072",
-   "x": 8,
-   "y": 4,
-   "respawn_s": 30
+   "x": 6,
+   "y": 5,
+   "respawn_s": 12
   },
   {
    "id": "desert_hulu_tribe:z2:1",
    "zone": "z2",
    "species_id": "species_0072",
-   "x": 12,
-   "y": 4,
-   "respawn_s": 30
+   "x": 7,
+   "y": 9,
+   "respawn_s": 12
   },
   {
    "id": "desert_hulu_tribe:z2:2",
    "zone": "z2",
    "species_id": "species_0072",
-   "x": 11,
+   "x": 10,
+   "y": 5,
+   "respawn_s": 12
+  },
+  {
+   "id": "desert_hulu_tribe:z2:3",
+   "zone": "z2",
+   "species_id": "species_0072",
+   "x": 13,
+   "y": 4,
+   "respawn_s": 12
+  },
+  {
+   "id": "desert_hulu_tribe:z2:4",
+   "zone": "z2",
+   "species_id": "species_0072",
+   "x": 13,
    "y": 9,
-   "respawn_s": 30
+   "respawn_s": 12
+  },
+  {
+   "id": "desert_hulu_tribe:z2:5",
+   "zone": "z2",
+   "species_id": "species_0072",
+   "x": 4,
+   "y": 9,
+   "respawn_s": 12
+  },
+  {
+   "id": "desert_hulu_tribe:z2:6",
+   "zone": "z2",
+   "species_id": "species_0072",
+   "x": 10,
+   "y": 9,
+   "respawn_s": 12
   }
  ],
  "walk": "36#/36#/1#22.4#8.1#/1#5.1#2.2#1.5#1.4#6.3#4.1#/5#12.1#13.5#/1#34.1#/1#34.1#/1#34.1#/1#5.1#14.1#6.1#6.1#/1#26.2#1.1#4.1#/1#6.1#3.1#6.2#2.1#2.1#9.1#/36#/36#",

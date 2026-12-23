@@ -4,6 +4,8 @@ package main
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
 	"log"
 	"os"
 	"os/signal"
@@ -15,6 +17,38 @@ import (
 	"strings"
 	"syscall"
 )
+
+// levelStore: chỉ dev/e2e — tài khoản tên "lvNN..." tạo nhân vật ở cấp NN để thử map có khóa cấp.
+type levelStore struct{ *devstore.Store }
+
+func (s levelStore) OpenSlot(ctx context.Context, token string, slot int, initial func(string) (json.RawMessage, error)) (string, error) {
+	info, err := s.AccountInfo(ctx, token)
+	if err != nil {
+		return "", err
+	}
+	return s.Store.OpenSlot(ctx, token, slot, withLevel(info.Username, initial))
+}
+
+func (s levelStore) Register(ctx context.Context, username, password string, initial func(string) (json.RawMessage, error)) (string, string, error) {
+	return s.Store.Register(ctx, username, password, withLevel(username, initial))
+}
+
+func withLevel(username string, initial func(string) (json.RawMessage, error)) func(string) (json.RawMessage, error) {
+	level := 0
+	_, _ = fmt.Sscanf(username, "lv%d", &level)
+	return func(id string) (json.RawMessage, error) {
+		raw, err := initial(id)
+		if err != nil || level < 1 {
+			return raw, err
+		}
+		var c map[string]json.RawMessage
+		if err = json.Unmarshal(raw, &c); err != nil {
+			return nil, err
+		}
+		c["level"] = json.RawMessage(strconv.Itoa(level))
+		return json.Marshal(c)
+	}
+}
 
 func main() {
 	dataDir := os.Getenv("GAME_DATA_DIR")
@@ -66,7 +100,7 @@ func main() {
 	if g := os.Getenv("GAME_DEV_GRANT_ADDR"); g != "" {
 		go serveGrant(g, store)
 	}
-	if err = transport.Run(ctx, transport.New(store, character.NewEngine(catalog)), addr); err != nil {
+	if err = transport.Run(ctx, transport.New(levelStore{store}, character.NewEngine(catalog)), addr); err != nil {
 		log.Fatal(err)
 	}
 }

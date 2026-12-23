@@ -7,6 +7,7 @@
   18,
   19
  ],
+ "min_level": 18,
  "width": 34,
  "height": 13,
  "spawn_default": {
@@ -44,50 +45,50 @@
   {
    "id": "z1",
    "rect": [
-    19,
-    4,
-    6,
-    6
+    20,
+    3,
+    10,
+    8
    ],
    "species": [
     "species_0074"
    ],
    "level": 18,
    "spread": 1,
-   "max_alive": 2,
-   "respawn_s": 30
+   "max_alive": 5,
+   "respawn_s": 12
   },
   {
    "id": "z2",
    "rect": [
     12,
-    4,
-    6,
-    6
+    3,
+    8,
+    8
    ],
    "species": [
     "species_0075"
    ],
    "level": 18,
    "spread": 1,
-   "max_alive": 2,
-   "respawn_s": 30
+   "max_alive": 4,
+   "respawn_s": 12
   },
   {
    "id": "z3",
    "rect": [
-    4,
-    5,
-    7,
-    5
+    3,
+    3,
+    9,
+    8
    ],
    "species": [
     "species_0076"
    ],
    "level": 18,
    "spread": 1,
-   "max_alive": 2,
-   "respawn_s": 30
+   "max_alive": 5,
+   "respawn_s": 12
   }
  ],
  "wild_spawns": [
@@ -95,49 +96,113 @@
    "id": "desert_barren_sands:z1:0",
    "zone": "z1",
    "species_id": "species_0074",
-   "x": 22,
-   "y": 9,
-   "respawn_s": 30
+   "x": 20,
+   "y": 5,
+   "respawn_s": 12
   },
   {
    "id": "desert_barren_sands:z1:1",
    "zone": "z1",
    "species_id": "species_0074",
-   "x": 19,
+   "x": 20,
+   "y": 10,
+   "respawn_s": 12
+  },
+  {
+   "id": "desert_barren_sands:z1:2",
+   "zone": "z1",
+   "species_id": "species_0074",
+   "x": 28,
    "y": 9,
-   "respawn_s": 30
+   "respawn_s": 12
+  },
+  {
+   "id": "desert_barren_sands:z1:3",
+   "zone": "z1",
+   "species_id": "species_0074",
+   "x": 24,
+   "y": 9,
+   "respawn_s": 12
+  },
+  {
+   "id": "desert_barren_sands:z1:4",
+   "zone": "z1",
+   "species_id": "species_0074",
+   "x": 23,
+   "y": 5,
+   "respawn_s": 12
   },
   {
    "id": "desert_barren_sands:z2:0",
    "zone": "z2",
    "species_id": "species_0075",
    "x": 17,
-   "y": 6,
-   "respawn_s": 30
+   "y": 4,
+   "respawn_s": 12
   },
   {
    "id": "desert_barren_sands:z2:1",
    "zone": "z2",
    "species_id": "species_0075",
    "x": 12,
-   "y": 7,
-   "respawn_s": 30
+   "y": 4,
+   "respawn_s": 12
+  },
+  {
+   "id": "desert_barren_sands:z2:2",
+   "zone": "z2",
+   "species_id": "species_0075",
+   "x": 13,
+   "y": 10,
+   "respawn_s": 12
+  },
+  {
+   "id": "desert_barren_sands:z2:3",
+   "zone": "z2",
+   "species_id": "species_0075",
+   "x": 17,
+   "y": 9,
+   "respawn_s": 12
   },
   {
    "id": "desert_barren_sands:z3:0",
    "zone": "z3",
    "species_id": "species_0076",
-   "x": 8,
-   "y": 9,
-   "respawn_s": 30
+   "x": 7,
+   "y": 10,
+   "respawn_s": 12
   },
   {
    "id": "desert_barren_sands:z3:1",
    "zone": "z3",
    "species_id": "species_0076",
-   "x": 8,
+   "x": 7,
    "y": 5,
-   "respawn_s": 30
+   "respawn_s": 12
+  },
+  {
+   "id": "desert_barren_sands:z3:2",
+   "zone": "z3",
+   "species_id": "species_0076",
+   "x": 3,
+   "y": 5,
+   "respawn_s": 12
+  },
+  {
+   "id": "desert_barren_sands:z3:3",
+   "zone": "z3",
+   "species_id": "species_0076",
+   "x": 3,
+   "y": 10,
+   "respawn_s": 12
+  },
+  {
+   "id": "desert_barren_sands:z3:4",
+   "zone": "z3",
+   "species_id": "species_0076",
+   "x": 10,
+   "y": 9,
+   "respawn_s": 12
   }
  ],
  "walk": "34#/34#/1#32.1#/1#12.2#2.4#2.1#9.1#/1#5.4#16.1#2.5#/1#32.1#/1#32.1#/1#32.1#/1#6.1#8.1#2.1#2.1#10.1#/1#3.2#27.1#/1#9.3#4.2#2.1#2.4#5.1#/34#/34#",

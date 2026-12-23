@@ -200,7 +200,7 @@ func TestFarmPetRoomAndArenaPortals(t *testing.T) {
 	// Huyết Chiến Đài cần cấp 10 (min_level của map).
 	c.MapID, c.X, c.Y = "city_square", 4, 2
 	c.Level = 3
-	mustFail(t, e, c, "world.portal", map[string]any{"portal_id": "square_to_arena"}, "Cần cấp 10")
+	mustFail(t, e, c, "world.portal", map[string]any{"portal_id": "square_to_arena"}, "Cần nhân vật cấp 10")
 	c.Level = 10
 	command(t, e, c, "world.portal", map[string]any{"portal_id": "square_to_arena"})
 	if c.MapID != "city_deathmatch_arena" || c.X != 6 || c.Y != 6 {

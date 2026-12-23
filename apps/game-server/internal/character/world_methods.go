@@ -79,6 +79,18 @@ func (e *Engine) move(c *Character, dir string) ([]Event, error) {
 	return []Event{}, nil
 }
 
+// mapGate: khóa vào map theo cấp NGƯỜI CHƠI (min_level của map; cấp linh thú không tính — owner chốt 2026-12-23).
+// Mọi đường vào chủ động đều qua đây: cổng, trụ đá, cuộn dịch chuyển. Hồi sinh sau khi thua thì không chặn.
+func (e *Engine) mapGate(c *Character, dest content.Map) error {
+	if c.Level < dest.MinLevel {
+		return fmt.Errorf("Cần nhân vật cấp %d để vào %s (bạn đang cấp %d)", dest.MinLevel, dest.Name, c.Level)
+	}
+	if c.ArenaTier < dest.ArenaRequired {
+		return fmt.Errorf("Chưa đủ bậc đấu trường để vào %s", dest.Name)
+	}
+	return nil
+}
+
 func (e *Engine) portal(c *Character, id string) ([]Event, error) {
 	m := e.Data.Maps[c.MapID]
 	for _, p := range m.Portals {
@@ -102,8 +114,8 @@ func (e *Engine) portal(c *Character, id string) ([]Event, error) {
 			to, arrive = r.To, r.Arrive
 		}
 		dest := e.Data.Maps[to]
-		if c.Level < dest.MinLevel || c.ArenaTier < dest.ArenaRequired {
-			return nil, fmt.Errorf("Cần cấp %d để vào %s", dest.MinLevel, dest.Name)
+		if err := e.mapGate(c, dest); err != nil {
+			return nil, err
 		}
 		return e.placeAt(c, to, arrive), nil
 	}
@@ -168,6 +180,9 @@ func (e *Engine) pillarTravel(c *Character, mapID string) ([]Event, error) {
 		}
 		if c.Level < d.MinLevel {
 			return nil, fmt.Errorf("Cần cấp %d", d.MinLevel)
+		}
+		if err := e.mapGate(c, e.Data.Maps[d.Map]); err != nil {
+			return nil, err
 		}
 		return append([]Event{event("teleport", "Thủy tinh dịch chuyển phát sáng")}, e.placeAt(c, d.Map, *d.Arrive)...), nil
 	}

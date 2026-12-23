@@ -123,6 +123,9 @@ func (e *Engine) itemUse(c *Character, d Intent) ([]Event, error) {
 			if !ok || !has(c.Visited, dest) || m.Kind == "transit_once" {
 				return nil, fmt.Errorf("Chỉ dịch chuyển được tới nơi đã từng đến")
 			}
+			if err := e.mapGate(c, m); err != nil {
+				return nil, err
+			}
 		} else if !has(c.Visited, townMap) {
 			return nil, fmt.Errorf("Bạn chưa tới Quảng Trường lần nào")
 		}

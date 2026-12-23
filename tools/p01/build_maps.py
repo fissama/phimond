@@ -189,6 +189,7 @@ def forest_main():
         "kind": "mixed",
         "theme": "forest",
         "level": [1, 5],
+        "lane": [[(3, 6), (12, 6), (12, 7), (32, 7)]],
         "encounter_weights": [50, 50],  # map cho người mới: 1–2 quái mỗi trận (owner 2026-12-22)
         "grid": g,
         "spawn_default": {"x": 3, "y": 6, "face": "right"},
@@ -207,9 +208,9 @@ def forest_main():
         # P15-D02/D07: mỗi bãi một loài, một cấp (quái trong bãi chênh ≤ 1 cấp), cấp tăng dần theo hướng đi vào rừng.
         "spawn_zones": [
             {"id": "z1", "rect": [19, 3, 6, 7], "species": ["species_0022"], "level": 1, "spread": 1,
-             "max_alive": 2, "respawn_s": 25},
+             "max_alive": 3, "respawn_s": 12},
             {"id": "z2", "rect": [25, 3, 6, 7], "species": ["species_0023"], "level": 3, "spread": 1,
-             "max_alive": 2, "respawn_s": 25},
+             "max_alive": 3, "respawn_s": 12},
         ],
         "backdrop": "forest-wall-far",
     }
@@ -236,6 +237,7 @@ def forest_deep():
         "kind": "field",
         "theme": "deep_forest",
         "level": [5, 10],
+        "lane": [[(1, 6), (10, 6), (10, 8), (24, 8), (24, 5), (36, 5)]],
         "grid": g,
         "spawn_default": {"x": 3, "y": 6, "face": "right"},
         "respawn_to": "emerald_forest_main_woods",
@@ -253,9 +255,9 @@ def forest_deep():
         ],
         "spawn_zones": [
             # P15-D02/D07: Lam Lang ở bãi đầu cho nhiệm vụ "wolf_hunt"; bãi sau cấp cao hơn.
-            {"id": "z1", "rect": [8, 3, 9, 7], "species": ["species_0074"], "level": 5, "spread": 1, "max_alive": 3, "respawn_s": 30},
-            {"id": "z2", "rect": [19, 3, 8, 7], "species": ["species_0111"], "level": 7, "spread": 1, "max_alive": 3, "respawn_s": 30},
-            {"id": "z3", "rect": [28, 3, 7, 7], "species": ["species_0112"], "level": 9, "spread": 1, "max_alive": 2, "respawn_s": 30},
+            {"id": "z1", "rect": [8, 3, 9, 7], "species": ["species_0074"], "level": 5, "spread": 1, "max_alive": 5, "respawn_s": 12},
+            {"id": "z2", "rect": [19, 3, 8, 7], "species": ["species_0111"], "level": 7, "spread": 1, "max_alive": 5, "respawn_s": 12},
+            {"id": "z3", "rect": [28, 3, 7, 7], "species": ["species_0112"], "level": 9, "spread": 1, "max_alive": 4, "respawn_s": 12},
         ],
         "backdrop": "forest-wall-far",
     }
@@ -669,22 +671,51 @@ def walk_rows(m) -> list[str]:
     return rows
 
 
+def lane_cells(m) -> set:
+    """Lối đi không quái (`lane`: các đường gấp khúc): đi xuyên map mà không bị kéo vào trận ngoài ý muốn."""
+    out = set()
+    for line in m.get("lane") or []:
+        for (x0, y0), (x1, y1) in zip(line, line[1:]):
+            n = max(abs(x1 - x0), abs(y1 - y0))
+            out |= {(x0 + (x1 - x0) * i // (n or 1), y0 + (y1 - y0) * i // (n or 1)) for i in range(n + 1)}
+    return out
+
+
 def spawn_points(m, rows):
-    """Điểm quái cố định trong vùng: chọn ổn định, cách nhau ≥3 ô."""
-    out = []
+    """Điểm quái cố định: cách nhau ≥3 ô (đứng cạnh con này không chạm con kia), cách lối đi ≥2, cách NPC/cổng ≥3.
+    Thử nhiều cách xếp ổn định theo seed, lấy cách đầu tiên đủ `max_alive`."""
+    out, taken = [], []
+    cheb = lambda a, b: max(abs(a[0] - b[0]), abs(a[1] - b[1]))
+    lane = lane_cells(m)
+    keep = [(n["x"], n["y"]) for n in m["npcs"]]
+    for p in m["portals"]:
+        x, y, w, h = p["rect"]
+        keep += [(xx, yy) for yy in range(y, y + h) for xx in range(x, x + w)]
+    if m.get("arrivals"):
+        keep += m["arrivals"]
     for z in m["spawn_zones"]:
         x0, y0, w, h = z["rect"]
-        rng = random.Random(f"{m['id']}:{z['id']}")
-        cells = [(x, y) for y in range(y0, y0 + h) for x in range(x0, x0 + w) if rows[y][x] == "."]
-        rng.shuffle(cells)
-        pts = []
-        for c in cells:
-            if all(max(abs(c[0] - p[0]), abs(c[1] - p[1])) >= 3 for p in pts):
-                pts.append(c)
-            if len(pts) == z["max_alive"]:
+        cells = [(x, y) for y in range(y0, y0 + h) for x in range(x0, x0 + w) if rows[y][x] == "."
+                 and all(cheb((x, y), l) >= 2 for l in lane) and all(cheb((x, y), k) >= 3 for k in keep)
+                 and all(cheb((x, y), t) >= 3 for t in taken)]
+        best = []
+        for seed in range(400):
+            rng = random.Random(f"{m['id']}:{z['id']}:{seed}")
+            order = cells[:]
+            rng.shuffle(order)
+            pts = []
+            for c in order:
+                if all(cheb(c, p) >= 3 for p in pts):
+                    pts.append(c)
+                if len(pts) == z["max_alive"]:
+                    break
+            if len(pts) > len(best):
+                best = pts
+            if len(best) == z["max_alive"]:
                 break
-        assert len(pts) == z["max_alive"], f"{m['id']}/{z['id']}: chỉ đặt được {len(pts)} điểm"
-        for i, (x, y) in enumerate(pts):
+        assert len(best) == z["max_alive"], f"{m['id']}/{z['id']}: chỉ đặt được {len(best)}/{z['max_alive']} điểm"
+        taken += best
+        for i, (x, y) in enumerate(best):
             out.append({"id": f"{m['id']}:{z['id']}:{i}", "zone": z["id"], "species_id": z["species"][i % len(z["species"])],
                         "x": x, "y": y, "respawn_s": z["respawn_s"]})
     return out
@@ -729,6 +760,26 @@ def check(all_maps):
         for s in spawn_points(m, rows):
             if (s["x"], s["y"]) not in seen:
                 errs.append(f"{m['id']}/{s['id']}: điểm quái bị cô lập")
+        # Map có `lane`: đi từ điểm xuất hiện tới mọi cổng và NPC mà không chạm con quái nào.
+        if m.get("lane"):
+            hot = {(s["x"] + dx, s["y"] + dy) for s in spawn_points(m, rows) for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
+            safe, q = {(sd["x"], sd["y"])}, deque([(sd["x"], sd["y"])])
+            if (sd["x"], sd["y"]) in hot:
+                errs.append(f"{m['id']}: spawn_default nằm trong tầm quái")
+            while q:
+                x, y = q.popleft()
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    n = (x + dx, y + dy)
+                    if n not in safe and n not in hot and ok(*n):
+                        safe.add(n)
+                        q.append(n)
+            for p in m["portals"]:
+                x, y, pw, ph = p["rect"]
+                if not any((xx, yy) in safe for yy in range(y, y + ph) for xx in range(x, x + pw)):
+                    errs.append(f"{m['id']}/{p['id']}: không có lối tới cổng tránh được quái")
+            for n in m["npcs"]:
+                if not any((n["x"] + dx, n["y"] + dy) in safe for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
+                    errs.append(f"{m['id']}/{n['id']}: không có lối tới NPC tránh được quái")
     # điểm đến của cổng: đi được, không nằm trong/kề vùng cổng của map đích
     by = {m["id"]: m for m in all_maps}
     arrivals = []
@@ -760,7 +811,7 @@ def check(all_maps):
 def export(m):
     g: Grid = m["grid"]
     rows = walk_rows(m)
-    out = {k: v for k, v in m.items() if k not in ("grid",)}
+    out = {k: v for k, v in m.items() if k not in ("grid", "lane", "arrivals")}
     out.update({
         "width": g.w,
         "height": g.h,

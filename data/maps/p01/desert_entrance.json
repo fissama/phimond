@@ -7,6 +7,7 @@
   15,
   16
  ],
+ "min_level": 15,
  "width": 36,
  "height": 13,
  "spawn_default": {
@@ -59,50 +60,50 @@
   {
    "id": "z1",
    "rect": [
-    17,
-    4,
-    6,
-    6
+    21,
+    3,
+    10,
+    8
    ],
    "species": [
     "species_0002"
    ],
    "level": 15,
    "spread": 1,
-   "max_alive": 2,
-   "respawn_s": 30
+   "max_alive": 5,
+   "respawn_s": 12
   },
   {
    "id": "z2",
    "rect": [
-    11,
-    4,
-    6,
-    6
+    13,
+    3,
+    8,
+    8
    ],
    "species": [
     "species_0005"
    ],
    "level": 15,
    "spread": 1,
-   "max_alive": 2,
-   "respawn_s": 30
+   "max_alive": 4,
+   "respawn_s": 12
   },
   {
    "id": "z3",
    "rect": [
-    5,
     4,
-    6,
-    6
+    3,
+    9,
+    8
    ],
    "species": [
     "species_0007"
    ],
    "level": 15,
    "spread": 1,
-   "max_alive": 2,
-   "respawn_s": 30
+   "max_alive": 5,
+   "respawn_s": 12
   }
  ],
  "wild_spawns": [
@@ -110,49 +111,113 @@
    "id": "desert_entrance:z1:0",
    "zone": "z1",
    "species_id": "species_0002",
-   "x": 18,
-   "y": 7,
-   "respawn_s": 30
+   "x": 25,
+   "y": 9,
+   "respawn_s": 12
   },
   {
    "id": "desert_entrance:z1:1",
    "zone": "z1",
    "species_id": "species_0002",
-   "x": 21,
+   "x": 29,
    "y": 4,
-   "respawn_s": 30
+   "respawn_s": 12
+  },
+  {
+   "id": "desert_entrance:z1:2",
+   "zone": "z1",
+   "species_id": "species_0002",
+   "x": 22,
+   "y": 9,
+   "respawn_s": 12
+  },
+  {
+   "id": "desert_entrance:z1:3",
+   "zone": "z1",
+   "species_id": "species_0002",
+   "x": 30,
+   "y": 10,
+   "respawn_s": 12
+  },
+  {
+   "id": "desert_entrance:z1:4",
+   "zone": "z1",
+   "species_id": "species_0002",
+   "x": 21,
+   "y": 5,
+   "respawn_s": 12
   },
   {
    "id": "desert_entrance:z2:0",
    "zone": "z2",
    "species_id": "species_0005",
-   "x": 15,
-   "y": 8,
-   "respawn_s": 30
+   "x": 19,
+   "y": 9,
+   "respawn_s": 12
   },
   {
    "id": "desert_entrance:z2:1",
    "zone": "z2",
    "species_id": "species_0005",
+   "x": 18,
+   "y": 4,
+   "respawn_s": 12
+  },
+  {
+   "id": "desert_entrance:z2:2",
+   "zone": "z2",
+   "species_id": "species_0005",
    "x": 13,
-   "y": 5,
-   "respawn_s": 30
+   "y": 10,
+   "respawn_s": 12
+  },
+  {
+   "id": "desert_entrance:z2:3",
+   "zone": "z2",
+   "species_id": "species_0005",
+   "x": 14,
+   "y": 4,
+   "respawn_s": 12
   },
   {
    "id": "desert_entrance:z3:0",
    "zone": "z3",
    "species_id": "species_0007",
-   "x": 6,
-   "y": 7,
-   "respawn_s": 30
+   "x": 4,
+   "y": 9,
+   "respawn_s": 12
   },
   {
    "id": "desert_entrance:z3:1",
    "zone": "z3",
    "species_id": "species_0007",
+   "x": 9,
+   "y": 4,
+   "respawn_s": 12
+  },
+  {
+   "id": "desert_entrance:z3:2",
+   "zone": "z3",
+   "species_id": "species_0007",
+   "x": 7,
+   "y": 9,
+   "respawn_s": 12
+  },
+  {
+   "id": "desert_entrance:z3:3",
+   "zone": "z3",
+   "species_id": "species_0007",
+   "x": 10,
+   "y": 9,
+   "respawn_s": 12
+  },
+  {
+   "id": "desert_entrance:z3:4",
+   "zone": "z3",
+   "species_id": "species_0007",
    "x": 6,
    "y": 4,
-   "respawn_s": 30
+   "respawn_s": 12
   }
  ],
  "walk": "36#/36#/1#34.1#/1#8.1#3.3#4.2#3.5#5.1#/5#2.1#3.1#18.6#/1#23.1#10.1#/1#34.1#/1#34.1#/1#9.1#2.1#21.1#/1#34.1#/1#4.3#9.3#4.1#3.1#6.1#/36#/36#",

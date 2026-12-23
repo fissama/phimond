@@ -1,11 +1,15 @@
 package character
 
-import "testing"
+import (
+	"fmt"
+	"testing"
+)
 
 // Bãi biển + Sa Mạc (2026-12-23): từ trụ Quảng Trường đi hết 11 map bằng đúng cổng P12, thua trận về map an toàn của vùng.
 func TestRegionRoutes(t *testing.T) {
 	e := engine(t)
 	c := veteran(e, "t", "T", 20)
+	c.Level = 20
 	step := func(portal, want string) {
 		t.Helper()
 		m := e.Data.Maps[c.MapID]
@@ -68,6 +72,48 @@ func TestRegionRoutes(t *testing.T) {
 		}
 		if !heal {
 			t.Fatalf("%s thiếu NPC hồi máu", m.RespawnTo)
+		}
+	}
+}
+
+// Khóa vào map theo cấp người chơi (owner 2026-12-23): cổng, trụ đá và cuộn dịch chuyển đều chặn; cấp pet không tính.
+func TestRegionPlayerLevelGate(t *testing.T) {
+	e := engine(t)
+	c := veteran(e, "t", "T", 9)
+	for _, p := range c.Pets {
+		p.Level = 60 // pet cao cấp không mở được map
+	}
+	c.MapID, c.X, c.Y = "city_square", 24, 8
+	mustFail(t, e, c, "pillar.travel", map[string]any{"map_id": "treasure_beach_east_beach"}, "Cần nhân vật cấp 10")
+	mustFail(t, e, c, "pillar.travel", map[string]any{"map_id": "desert_entrance"}, "Cần nhân vật cấp 15")
+	c.Level = 15
+	command(t, e, c, "pillar.travel", map[string]any{"map_id": "desert_entrance"})
+	c.MapID, c.X, c.Y = "desert_shicheng_ruins", 13, 10
+	mustFail(t, e, c, "world.portal", map[string]any{"portal_id": "ruins_to_sealed"}, "Cần nhân vật cấp 16")
+	c.Level = 16
+	command(t, e, c, "world.portal", map[string]any{"portal_id": "ruins_to_sealed"})
+	c.Level, c.MapID, c.X, c.Y = 15, "city_square", 15, 6
+	c.Inventory["teleport_scroll"] = 1
+	mustFail(t, e, c, "item.use", map[string]any{"item_id": "teleport_scroll", "map_id": "desert_sealed_land"}, "Cần nhân vật cấp 16")
+	for id, m := range e.Data.Maps {
+		if (m.Theme == "beach" || m.Theme == "desert") && len(m.WildSpawns) > 0 {
+			if m.MinLevel != m.Level[0] || len(m.WildSpawns) < 12 {
+				t.Fatalf("%s: min_level %d (cần %d), %d điểm quái (cần ≥ 12)", id, m.MinLevel, m.Level[0], len(m.WildSpawns))
+			}
+		}
+	}
+}
+
+// Quái riêng từng nhân vật: 100 người đứng cùng một map, ai cũng đánh được đúng con đó ngay cả khi 99 người kia vừa hạ nó.
+func TestHundredPlayersShareNoSpawns(t *testing.T) {
+	e := engine(t)
+	w := e.Data.Maps["desert_entrance"].WildSpawns[0]
+	for i := 0; i < 100; i++ {
+		c := veteran(e, fmt.Sprintf("p%d", i), "P", 15)
+		c.MapID, c.X, c.Y = "desert_entrance", w.X, w.Y
+		command(t, e, c, "world.encounter", map[string]any{"spawn_id": w.ID})
+		if c.Battle == nil || c.Battle.SpawnID != w.ID {
+			t.Fatalf("người chơi %d không gặp được quái %s", i, w.ID)
 		}
 	}
 }
