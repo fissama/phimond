@@ -67,3 +67,7 @@ Cách thử: engine thật, 3 pet khởi đầu đi săn từ Lv10 tới Lv20 qu
 Mô phỏng (`tools/p15/pacing_sim.py`, 50 giây/trận): 1★ tới Lv20 1,8 giờ, Lv60 24 giờ; 5★ tới Lv20 2,5 giờ, Lv100 134 giờ. Số giờ trong P15-S04 là trước thay đổi này.
 Đông người (mô phỏng, trận 35 giây): một bãi 8 con chịu khoảng 30 người cùng cấp trước khi phải chờ; cả map 24 con khoảng 90 người.
 Giới hạn: trạng thái bãi nằm trong bộ nhớ (server một bản sao); khởi động lại thì quái hiện đủ.
+
+**Owner chốt 2026-12-23 chiều:**
+- EXP quái giữ tạm mức 40% từ Lv10. Owner chơi thử khi xong hết rồi mới chỉnh (`battle_xp_ramp.pct` trong `data/balance/rules.json`).
+- "Thấy người chơi khác trên map, ai đang đánh" và tách kênh khi map đông: để phase nhiều người chơi (P06), chưa làm bây giờ. Nền có sẵn: `internal/transport/field.go` đã theo dõi kết nối theo map và đẩy khung `field`.
