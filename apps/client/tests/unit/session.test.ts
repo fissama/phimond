@@ -30,7 +30,7 @@ class FakeSocket implements SocketLike {
 }
 
 const char = (rev: number, x = 0) => ({
-  id: 'c1', name: 'An', level: 1, map_id: 'm', x, y: 0, revision: rev, pets: [], inventory: {}, recipes: [], quests: {},
+  id: 'c1', name: 'An', level: 1, map_id: 'm', x, y: 0, revision: rev, pets: [], inventory: {}, quests: {},
 });
 const state = (id: string, rev: number, x = 0, events: unknown[] = []) => ({
   op: 'state', request_id: id, sequence: rev, data: { character: char(rev, x), events },

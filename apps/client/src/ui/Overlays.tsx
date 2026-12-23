@@ -25,7 +25,7 @@ import { Bag } from './Bag.tsx';
 import { MainMenu } from './MainMenu.tsx';
 import { Screen, type ScreenTab } from './Screen.tsx';
 import { itemDef, itemIcon } from './items.tsx';
-import { candidates, childGeneration, lineage, starUpRecipes, synthChecks, usablePets, type RecipeDef, type SpeciesInfo } from '../game/breeding.ts';
+import { candidates, childGeneration, lineage, starUpRecipes, synthChecks, usablePets, type SpeciesInfo } from '../game/breeding.ts';
 
 type Rules = { heal_cost?: number; learn_cost?: number; appraisal_cost?: number };
 
@@ -443,7 +443,7 @@ function Quests({ world, ch }: { world: GameWorld; ch: Character }) {
   const views = questViews(ch, world.content);
   const mine = views.filter((v) => v.s && !v.s.claimed);
   const done = views.filter((v) => v.s?.claimed);
-  const next = views.find((v) => v.available);
+  const next = views.find((v) => v.available) ?? views.find((v) => v.needLevel);
   const open = next ? [...mine, next] : mine;
   // P03-UK: tab theo trạng thái. Dữ liệu hiện chỉ có một chuỗi nhiệm vụ chính nên không tách Chính/Phụ/Hằng ngày.
   const [tab, setTab] = useState<'open' | 'done'>('open');
@@ -463,7 +463,7 @@ function Quests({ world, ch }: { world: GameWorld; ch: Character }) {
   };
   const n = cur?.q.count ?? 1;
   const prog = claimed ? n : Math.min(cur?.s?.progress ?? 0, n);
-  const state = (v: QuestView) => (v.s?.claimed ? 'claimed' : !v.s ? 'new' : v.ready ? 'done' : 'active');
+  const state = (v: QuestView) => (v.s?.claimed ? 'claimed' : v.needLevel ? 'active' : !v.s ? 'new' : v.ready ? 'done' : 'active');
   const giver = cur?.q.giver;
   const giverImg = giver ? iconFor(`bust-${giver}`) : null;
   return (
@@ -508,7 +508,7 @@ function Quests({ world, ch }: { world: GameWorld; ch: Character }) {
             <div class="qsec">Mục tiêu</div>
             <div class="qobj">
               <i class={`qcheck${claimed || cur.ready ? ' on' : ''}`} />
-              <span class="qhint">{claimed ? 'Đã hoàn thành' : !cur.s ? `Gặp ${npcLabel(world.content, cur.q.giver) || 'NPC nhiệm vụ'} để nhận` : cur.ready ? 'Xong — báo cáo ở NPC nhiệm vụ để nhận thưởng' : questHint(cur, world.content)}</span>
+              <span class="qhint">{claimed ? 'Đã hoàn thành' : !cur.s ? `${cur.needLevel ? `Lên cấp nhân vật ${cur.needLevel}, rồi gặp` : 'Gặp'} ${npcLabel(world.content, cur.q.giver) || 'NPC nhiệm vụ'} để nhận` : cur.ready ? 'Xong — báo cáo ở NPC nhiệm vụ để nhận thưởng' : questHint(cur, world.content)}</span>
               <em class="qprog">
                 {prog}/{n}
               </em>
@@ -536,6 +536,8 @@ function Quests({ world, ch }: { world: GameWorld; ch: Character }) {
 
 function QuestReward({ world, q }: { world: GameWorld; q: QuestDef }) {
   const items = Object.entries(q.items ?? {});
+  const bp = q.gift_blueprint;
+  const bpText = bp ? `Bản vẽ ${bp.star}★ ${bp.by === 'starter' ? 'theo linh thú khởi đầu' : 'ngẫu nhiên'}` : '';
   const slot = (key: string, icon: string | null, qty: number, label: string, r = 1) => (
     <span key={key} class={`bslot sm r${r}`} title={label}>
       {icon ? <img class="icon" src={icon} alt="" /> : <span class="noicon">?</span>}
@@ -547,8 +549,9 @@ function QuestReward({ world, q }: { world: GameWorld; q: QuestDef }) {
       {q.gold ? slot('gold', iconFor('currency-gold'), q.gold, `${q.gold} vàng`) : null}
       {q.xp ? slot('xp', iconFor('stat_experience'), q.xp, `${q.xp} EXP`) : null}
       {items.map(([id, n]) => slot(id, itemIcon(world, id), n, `${world.content.itemName(id)} ×${n}`, itemDef(world, id)?.rarity ?? 1))}
+      {bp ? slot('bp', iconFor('bp_race_plant'), 1, bpText, bp.star) : null}
       <span class="qrw-text">
-        {[q.gold ? `${q.gold} vàng` : '', q.xp ? `${q.xp} EXP` : '', ...items.map(([id, n]) => `${world.content.itemName(id)} ×${n}`)].filter(Boolean).join(' · ')}
+        {[q.gold ? `${q.gold} vàng` : '', q.xp ? `${q.xp} EXP` : '', ...items.map(([id, n]) => `${world.content.itemName(id)} ×${n}`), bpText].filter(Boolean).join(' · ')}
       </span>
     </div>
   );
@@ -821,11 +824,9 @@ function Lineage({ world, ch, p }: { world: GameWorld; ch: Character; p: Pet }) 
 
 /** P03-R04: dung hợp ở Lão Sư Haru — bàn thờ hai ô bố mẹ hai bên vòng kết quả; chọn con từ dải ứng viên, điều kiện và chi phí đọc một lượt. */
 function Breed({ world, ch }: { world: GameWorld; ch: Character }) {
-  const recipes = world.content.cat.recipes as unknown as Record<string, RecipeDef>;
   const species = world.content.cat.species as unknown as Record<string, SpeciesInfo & { element?: string }>;
-  // P20: công thức học từ bản vẽ (nâng sao theo loài đích), sau đó tới công thức cũ.
-  const { ready: starUps, later } = starUpRecipes(ch.blueprints, species, world.content.cat.rules?.star_up);
-  const known = [...starUps, ...(ch.recipes ?? []).map((id) => recipes[id]).filter((r): r is RecipeDef => !!r)];
+  // P20: công thức học từ bản vẽ (nâng sao theo loài đích).
+  const { ready: known, later } = starUpRecipes(ch.blueprints, species, world.content.cat.rules?.star_up);
   const laterNote = later.length > 0 && (
     <p class="muted altar-later" data-testid="breed-later">
       {later.length} công thức 1★ hoặc thần thú đã học sẽ dùng được ở bản sau.
@@ -847,9 +848,8 @@ function Breed({ world, ch }: { world: GameWorld; ch: Character }) {
         {laterNote}
       </div>
     );
-  const candA = candidates(r, 'a', pets, bId, species);
-  const candB = candidates(r, 'b', pets, aId, species);
-  const su = r.star_up;
+  const candA = candidates(r, pets, bId, species);
+  const candB = candidates(r, pets, aId, species);
   const starOf = (id: string) => species[id]?.star ?? 1;
   const a = candA.find((p) => p.id === aId);
   const b = candB.find((p) => p.id === bId);
@@ -857,21 +857,21 @@ function Breed({ world, ch }: { world: GameWorld; ch: Character }) {
   const missing = checks.filter((c) => !c.ok);
   const ready = missing.length === 0;
   const reset = () => (setA(''), setB(''), setConfirm(false));
-  // Ô bố/mẹ: linh thú đã chọn đứng trên nền theo hệ; trống thì là hình bóng loài cần có.
-  const Seat = ({ p, need, role }: { p: Pet | undefined; need: string; role: string }) => (
+  // Ô bố/mẹ: linh thú đã chọn đứng trên nền theo hệ; trống thì ghi sao cần có.
+  const Seat = ({ p, role }: { p: Pet | undefined; role: string }) => (
     <div class={`altar-seat ${p ? 'filled' : ''}`}>
       <span class="altar-role">{role}</span>
-      <div class={`altar-slot stage-${species[p?.species_id ?? need]?.element ?? 'neutral'}`}>
-        {p ? <PetAnimated species={p.species_id} size={96} /> : su ? <b class="altar-any">{su.from}★</b> : <span class="altar-ghost"><PetPortrait species={need} bust size={64} /></span>}
+      <div class={`altar-slot stage-${species[p?.species_id ?? '']?.element ?? 'neutral'}`}>
+        {p ? <PetAnimated species={p.species_id} size={96} /> : <b class="altar-any">{r.from}★</b>}
       </div>
-      <b class="altar-name">{p ? viName(p.name) : su ? `Một linh thú ${su.from}★` : sp(need)}</b>
+      <b class="altar-name">{p ? viName(p.name) : `Một linh thú ${r.from}★`}</b>
       <small class={`altar-meta ${p && p.level < r.min_level ? 'short' : ''}`}>{p ? `Lv ${p.level} / ${r.min_level}` : `Cần Lv ${r.min_level}+`}</small>
     </div>
   );
-  // Dải ứng viên: mọi con đúng loài; con chưa đủ cấp vẫn hiện (mờ) để người chơi biết mình còn thiếu gì.
+  // Dải ứng viên: mọi con đúng sao; con chưa đủ cấp vẫn hiện (mờ) để người chơi biết mình còn thiếu gì.
   const Strip = ({ list, cur, set, side }: { list: Pet[]; cur: string; set: (v: string) => void; side: 'a' | 'b' }) => (
     <div class="altar-strip" role="listbox" aria-label={side === 'a' ? 'Chọn con chính' : 'Chọn con phụ'}>
-      {list.length === 0 && <span class="muted">Chưa có {su ? `linh thú ${su.from}★ nào` : sp(side === 'a' ? r.parent_a : r.parent_b)}</span>}
+      {list.length === 0 && <span class="muted">Chưa có linh thú {r.from}★ nào</span>}
       {list.map((p) => {
         const low = p.level < r.min_level;
         return (
@@ -879,9 +879,9 @@ function Breed({ world, ch }: { world: GameWorld; ch: Character }) {
             key={p.id}
             role="option"
             aria-selected={cur === p.id}
-            class={`bslot altar-cand ${cur === p.id ? 'on' : ''} ${low ? 'low' : ''} ${su && species[p.species_id]?.race === su.race ? 'kin' : ''}`}
+            class={`bslot altar-cand ${cur === p.id ? 'on' : ''} ${low ? 'low' : ''} ${species[p.species_id]?.race === r.race ? 'kin' : ''}`}
             data-testid={`breed-${side}-${p.id}`}
-            title={`${viName(p.name)} · Lv ${p.level}${low ? ` (cần Lv ${r.min_level})` : ''}${su && species[p.species_id]?.race === su.race ? ` · tộc ${RACE_VI[su.race] ?? su.race}` : ''}`}
+            title={`${viName(p.name)} · Lv ${p.level}${low ? ` (cần Lv ${r.min_level})` : ''}${species[p.species_id]?.race === r.race ? ` · tộc ${RACE_VI[r.race] ?? r.race}` : ''}`}
             onClick={() => (set(cur === p.id ? '' : p.id), setConfirm(false))}
           >
             <PetPortrait species={p.species_id} bust size={40} />
@@ -905,7 +905,7 @@ function Breed({ world, ch }: { world: GameWorld; ch: Character }) {
         </div>
       )}
       <div class={`altar-stage ${ready ? 'ready' : ''}`}>
-        <Seat p={a} need={r.parent_a} role="Con chính" />
+        <Seat p={a} role="Con chính" />
         <div class="altar-core">
           <div class="altar-ring">
             <PetPortrait species={r.result} bust size={72} />
@@ -913,7 +913,7 @@ function Breed({ world, ch }: { world: GameWorld; ch: Character }) {
           <b class="altar-name">{sp(r.result)}</b>
           <small class="altar-meta">{starOf(r.result)}★ · Lv 1{a && b ? ` · thế hệ ${childGeneration(a, b)}` : ''}</small>
         </div>
-        <Seat p={b} need={r.parent_b} role="Con phụ" />
+        <Seat p={b} role="Con phụ" />
       </div>
       <div class="altar-picks">
         <Strip list={candA} cur={aId} set={setA} side="a" />
@@ -954,20 +954,14 @@ function Breed({ world, ch }: { world: GameWorld; ch: Character }) {
       {confirm && a && b ? (
         <div class="pd-confirm danger" data-testid="breed-confirm">
           <p>
-            {r.consume_parents ? (
-              <>
-                <b>{viName(a.name)}</b> và <b>{viName(b.name)}</b> sẽ rời đội và không dùng lại được. Cả hai vẫn ghi trong phả hệ của {sp(r.result)} mới.
-                {ch.gear.some((g) => g.pet_id === a.id || g.pet_id === b.id) ? ' Trang bị của chúng về túi.' : ''}
-              </>
-            ) : (
-              'Bố mẹ được giữ lại.'
-            )}
+            <b>{viName(a.name)}</b> và <b>{viName(b.name)}</b> sẽ rời đội và không dùng lại được. Cả hai vẫn ghi trong phả hệ của {sp(r.result)} mới.
+            {ch.gear.some((g) => g.pet_id === a.id || g.pet_id === b.id) ? ' Trang bị của chúng về túi.' : ''}
           </p>
           <div class="row">
             <button class="btn" onClick={() => setConfirm(false)}>
               Thôi
             </button>
-            <button class="btn danger" data-testid="breed-ok" onClick={() => void world.intent('breeding.synthesize', { ...(su ? { target_species: r.result } : { recipe_id: r.id }), parent_a: a.id, parent_b: b.id, blessing: bless ? 1 : 0 }).then(reset)}>
+            <button class="btn danger" data-testid="breed-ok" onClick={() => void world.intent('breeding.synthesize', { target_species: r.result, parent_a: a.id, parent_b: b.id, blessing: bless ? 1 : 0 }).then(reset)}>
               Dung hợp
             </button>
           </div>
@@ -1184,7 +1178,10 @@ function QuestDesk({ world, ch, npcId }: { world: GameWorld; ch: Character; npcI
   // Người giao: chỉ nhiệm vụ của NPC này (đủ điều kiện). Báo cáo: nhiệm vụ đã xong nhận thưởng ở bất kỳ NPC nhiệm vụ nào.
   const views = questViews(ch, world.content).filter((v) => v.ready || (v.s && !v.s.claimed && v.q.giver === npcId) || (v.available && (v.q.giver ?? npcId) === npcId));
   if (views.length === 0) {
-    const next = questViews(ch, world.content).find((v) => v.available);
+    const all = questViews(ch, world.content);
+    const locked = all.find((v) => v.needLevel && v.q.giver === npcId);
+    if (locked) return <p class="muted">Ta có việc cho bạn khi nhân vật đạt cấp {locked.needLevel}: {locked.q.name}.</p>;
+    const next = all.find((v) => v.available);
     return <p class="muted">{next ? `Hiện ta không có việc cho bạn. ${next.q.name}: gặp ${npcLabel(world.content, next.q.giver)}.` : 'Hiện ta không có việc cho bạn.'}</p>;
   }
   return (

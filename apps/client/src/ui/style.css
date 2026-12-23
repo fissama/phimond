@@ -148,7 +148,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 .dialog { position: relative; width: min(560px, 100%); max-height: min(86vh, 640px); overflow: auto; padding: 4px 6px; }
 /* Khung kim loại dày hơn vùng 9-slice nên nội dung phải lùi vào để không đè lên khung (đánh giá L2). */
 .dialog.skin-large, .dialog.skin-settings, .dialog.skin-confirm, .dialog.skin-bag { padding: 30px 38px; }
-.dialog.skin-large .list .btn { width: 100%; }
+.dialog.skin-large .list > .btn { width: 100%; } /* chỉ nút đứng riêng (Hồi phục); nút trong hàng giữ cỡ chữ */
 .dialog.skin-large h2, .dialog.skin-settings h2 { text-align: center; padding-right: 0; }
 .dialog > h2, .dialog .npc-head { padding-right: 36px; }
 .dialog h2 { margin: 0 0 8px; font-size: 18px; color: var(--gold); }
@@ -413,6 +413,10 @@ button:disabled { opacity: 0.45; cursor: default; }
 .st-bar em { font-style: normal; color: var(--muted); }
 .st-bar i { display: block; height: 7px; border-radius: 4px; background: linear-gradient(90deg, #e9b94f, #ffe29a); box-shadow: 0 0 4px rgba(255, 210, 120, 0.5); }
 .dialog .item.quest { align-items: flex-start; }
+/* Thẻ nhiệm vụ ở NPC không bấm được cả hàng: không tô dải chọn, để chữ thưởng luôn đọc rõ. */
+.dialog .list .item.quest:hover { border-image: none !important; background: rgba(243, 234, 211, 0.05); color: #f3ead3; }
+.dialog .list .item.quest:hover .muted { color: #c8bfa6; }
+.dialog .list .item.quest:hover::before { content: none; }
 .qhint { margin-top: 3px; font-size: 12.5px; color: #9fe3ff; }
 .qrw { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .qrw span { font-size: 11.5px; padding: 0 6px; border-radius: 8px; background: rgba(255, 226, 154, 0.14); color: #ffe29a; }

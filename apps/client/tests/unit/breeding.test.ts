@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import type { Character, Pet } from '@phimond/protocol';
 import { candidates, childGeneration, lineage, starUpRecipes, synthChecks, type RecipeDef } from '../../src/game/breeding.ts';
 
-const r: RecipeDef = { id: 'x', parent_a: 'sa', parent_b: 'sb', result: 'sa', min_level: 20, min_player_level: 1, opposite_gender: false, same_star: false, cross_race: false, consume_parents: true, soul_cost: 1, gold_cost: 20 };
+const r: RecipeDef = { id: 'x', result: 'sc', from: 1, race: 'plant', min_level: 20, soul_cost: 1, gold_cost: 20 };
 const pet = (o: Partial<Pet>) => ({ id: 'p', species_id: 'sa', name: 'A', level: 20, gender: 'male', star: 1, generation: 1, parents: [], ...o }) as unknown as Pet;
 const ch = (o: Partial<Character> = {}) => ({ level: 10, gold: 100, inventory: { synthesis_soul: 1 }, pets: [], ...o }) as unknown as Character;
-const species = { sa: { name: 'Hoa Loa', race: 'plant' }, sb: { name: 'Hoa Tinh', race: 'plant' } };
+const species = { sa: { name: 'Hoa Loa', race: 'insect', star: 1 }, sb: { name: 'Hoa Tinh', race: 'plant', star: 1 } };
 const miss = (cs: { ok: boolean; text: string }[]) => cs.filter((c) => !c.ok).map((c) => c.text);
 
 describe('P03-R04 điều kiện dung hợp (owner 2026-12-15: bản vẽ + cấp + vật phẩm)', () => {
@@ -20,13 +20,8 @@ describe('P03-R04 điều kiện dung hợp (owner 2026-12-15: bản vẽ + cấ
     const m = miss(synthChecks(r, a, b, ch({ gold: 5, inventory: {} }), species, 1));
     expect(m).toEqual(['Loa Con cần Lv 20', 'Vàng', 'Hồn Hợp Thành', 'Lá Chúc Phúc']);
   });
-  it('luật giới tính chỉ xét khi bản vẽ bật', () => {
-    const a = pet({ id: 'a' });
-    const b = pet({ id: 'b', species_id: 'sb' });
-    expect(miss(synthChecks({ ...r, opposite_gender: true }, a, b, ch(), species, 0))).toEqual(['Một đực, một cái']);
-  });
   it('chưa chọn bố mẹ', () => {
-    expect(miss(synthChecks(r, undefined, undefined, ch(), species, 0))).toEqual(['Chọn con chính (Hoa Loa)', 'Chọn con phụ (Hoa Tinh)', 'Cả hai Lv 20+']);
+    expect(miss(synthChecks(r, undefined, undefined, ch(), species, 0))).toEqual(['Chọn con chính (1★)', 'Chọn con phụ (1★)', 'Một con tộc Thực vật', 'Cả hai Lv 20+']);
   });
   it('thế hệ và phả hệ', () => {
     const g1 = pet({ id: 'g1' });
@@ -59,8 +54,8 @@ describe('P20-S02 nâng sao theo công thức đã học', () => {
   });
   it('chỉ hiện đúng sao, cùng tộc với đích đứng trước', () => {
     const pets = [pet({ id: '1', species_id: 'b1', level: 40 }), pet({ id: '2', species_id: 'p1', level: 20 }), pet({ id: '3', species_id: 'p2' }), pet({ id: '4', species_id: 'p1', level: 25 })];
-    expect(candidates(up, 'a', pets, '', sp).map((p) => p.id)).toEqual(['4', '2', '1']);
-    expect(candidates(up, 'b', pets, '4', sp).map((p) => p.id)).toEqual(['2', '1']);
+    expect(candidates(up, pets, '', sp).map((p) => p.id)).toEqual(['4', '2', '1']);
+    expect(candidates(up, pets, '4', sp).map((p) => p.id)).toEqual(['2', '1']);
   });
   it('cần ít nhất một con cùng tộc với đích', () => {
     const a = pet({ id: 'a', species_id: 'b1' });

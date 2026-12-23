@@ -29,8 +29,8 @@ export interface IntentMap {
   'pet.heal': Record<string, never>;
   /** v1.0.0: dùng thuốc ngoài trận (mặc định linh thú đang theo). */
   'item.use': { item_id: string; pet_id?: string; map_id?: string };
-  /** P20: target_species = nâng sao theo công thức đã học; recipe_id = công thức cũ (chỉ gửi một trong hai). */
-  'breeding.synthesize': { parent_a: string; parent_b: string; recipe_id?: string; target_species?: string; blessing: 0 | 1 };
+  /** P20: nâng sao ra target_species theo công thức đã học. */
+  'breeding.synthesize': { parent_a: string; parent_b: string; target_species: string; blessing: 0 | 1 };
   'quest.accept': { quest_id: string };
   'quest.claim': { quest_id: string };
   /** P19: npc_id chọn quầy (thiếu = NPC shop gần nhất); "crystal" = quầy Tinh Thạch (mở từ menu). */

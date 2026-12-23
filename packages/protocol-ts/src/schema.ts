@@ -183,7 +183,6 @@ export const Character = z
     revision: z.number().int(),
     pets: list(Pet),
     inventory: rec(z.number()),
-    recipes: list(z.string()),
     /** P20: loài đích đã học công thức từ bản vẽ (theo nhân vật). */
     blueprints: list(z.string()),
     quests: rec(z.object({ progress: z.number(), claimed: z.boolean() }).passthrough()),
@@ -443,7 +442,6 @@ export const Catalog = z
     items: rec(ItemDef),
     /** P19: quầy theo NPC (khóa = id NPC) và quầy Tinh Thạch ("crystal"). */
     shops: rec(z.object({ currency: z.string(), where: z.string().optional(), stock: list(z.object({ item: z.string(), price: z.number(), daily_limit: z.number().optional() }).passthrough()) }).passthrough()),
-    recipes: rec(z.object({ id: z.string(), name: z.string() }).passthrough()),
     quests: rec(z.object({ id: z.string(), name: z.string() }).passthrough()),
     /** Căn Mạch Linh Viên; thiếu = server chưa có vườn. */
     garden: GardenCatalog.optional(),

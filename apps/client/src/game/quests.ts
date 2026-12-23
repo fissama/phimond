@@ -13,6 +13,9 @@ export interface QuestDef {
   items?: Record<string, number>;
   requires?: string;
   giver?: string;
+  min_level?: number;
+  target_star?: number;
+  gift_blueprint?: { star: number; by: 'starter' | 'random' };
 }
 export interface QuestView {
   q: QuestDef;
@@ -20,6 +23,8 @@ export interface QuestView {
   ready: boolean;
   /** Chưa nhận và đã đủ điều kiện (xong nhiệm vụ trước). */
   available: boolean;
+  /** Đã xong nhiệm vụ trước nhưng nhân vật chưa đủ cấp: cấp cần có. */
+  needLevel?: number;
 }
 
 /** Trạng thái chuỗi nhiệm vụ theo thứ tự dữ liệu (server kiểm lại requires/giver khi nhận). */
@@ -28,7 +33,8 @@ export function questViews(ch: Character, content: Content): QuestView[] {
   return quests.map((q) => {
     const s = ch.quests[q.id] as QuestView['s'];
     const prevDone = !q.requires || !!ch.quests[q.requires]?.claimed;
-    return { q, s, ready: !!s && !s.claimed && s.progress >= (q.count ?? 1), available: !s && prevDone };
+    const low = ch.level < (q.min_level ?? 0);
+    return { q, s, ready: !!s && !s.claimed && s.progress >= (q.count ?? 1), available: !s && prevDone && !low, needLevel: !s && prevDone && low ? q.min_level : undefined };
   });
 }
 
@@ -53,6 +59,8 @@ export function questHint(v: QuestView, content: Content): string {
       return `Nói chuyện với ${npcLabel(content, q.target)}`;
     case 'reach_map':
       return `Đi tới ${content.mapName(q.target ?? '')}`;
+    case 'pet_breed':
+      return `Dung hợp ra linh thú${q.target_star ? ` ${q.target_star}★` : ''} ở ${npcLabel(content, 'pet_master')} · ${prog}`;
     default:
       return `Tiến độ ${prog}`;
   }

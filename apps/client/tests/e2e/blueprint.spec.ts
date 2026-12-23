@@ -9,12 +9,12 @@ type C = { id: string; map_id: string; gold: number; inventory: Record<string, n
 type W = { __phimond: { world: { act(a: unknown): void }; session: { character: { value: C } } } };
 const ch = (p: Page) => p.evaluate(() => (window as unknown as W).__phimond.session.character.value);
 
-async function newPlayer(page: Page): Promise<void> {
+async function newPlayer(page: Page, prefix = 'bv'): Promise<void> {
   await page.addInitScript(() => {
     if (!localStorage.getItem('phimond.settings.v1')) localStorage.setItem('phimond.settings.v1', JSON.stringify({ quality: 'low', fps: 60, dpad: true, hud: 'full', time: 'day' }));
   });
   await page.goto('/');
-  const user = `bv${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
+  const user = `${prefix}${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
   await page.getByTestId('username').fill(user);
   await page.getByTestId('password').fill('matkhau-e2e-12345');
   await page.getByTestId('register').click();
@@ -39,6 +39,29 @@ async function gift(page: Page, request: APIRequestContext, what: object): Promi
   await page.getByTestId('menu-open').click();
   await page.getByTestId('fan-mail').click();
   await page.locator('[data-testid^="mail-claim-devgrant"]').first().click();
+}
+
+/** Ra Quảng Trường bằng lối vườn rồi qua trụ đá. */
+async function travel(page: Page, to: string): Promise<void> {
+  const act = (a: unknown) => page.evaluate((x) => (window as unknown as W).__phimond.world.act(x), a);
+  await page.getByTestId('menu-open').click();
+  await page.getByTestId('menu-garden').click();
+  await page.getByTestId('garden-leave').click({ timeout: 20_000 });
+  await arrive(page, 'city_square');
+  await act({ kind: 'pillar' });
+  await page.getByTestId(`travel-${to}`).click({ timeout: 30_000 });
+  await arrive(page, to);
+}
+async function arrive(page: Page, map: string): Promise<void> {
+  await expect.poll(async () => (await ch(page)).map_id, { timeout: 40_000 }).toBe(map);
+  await expect(page.getByTestId('loading')).toHaveCount(0, { timeout: 30_000 });
+}
+const go = (page: Page, a: unknown) => page.evaluate((x) => (window as unknown as W).__phimond.world.act(x), a);
+async function toHaru(page: Page): Promise<void> {
+  await travel(page, 'city_farm');
+  await go(page, { kind: 'ground', cell: { x: 33, y: 6 } });
+  await arrive(page, 'city_pet_room');
+  await go(page, { kind: 'npc', id: 'pet_master' });
 }
 
 test('Học bản vẽ từ túi: mất một bản, bản trùng giữ nguyên', async ({ page, request }) => {
@@ -75,22 +98,7 @@ test('Nâng sao ở Lão Sư Haru: Tiên Chưởng + Lam Lang ra Trúc Linh 2★
   }
   await page.keyboard.press('Escape');
 
-  // Ra Quảng Trường bằng lối vườn, qua trụ tới Điền Trang rồi vào Phòng thú cưng.
-  const act = (a: unknown) => page.evaluate((x) => (window as unknown as W).__phimond.world.act(x), a);
-  const at = (m: string) => expect.poll(async () => (await ch(page)).map_id, { timeout: 30_000 }).toBe(m);
-  await page.getByTestId('menu-open').click();
-  await page.getByTestId('menu-garden').click();
-  await page.getByTestId('garden-leave').click({ timeout: 20_000 });
-  await at('city_square');
-  await expect(page.getByTestId('loading')).toHaveCount(0, { timeout: 20_000 });
-  await act({ kind: 'pillar' });
-  await page.getByTestId('travel-city_farm').click({ timeout: 30_000 });
-  await at('city_farm');
-  await expect(page.getByTestId('loading')).toHaveCount(0, { timeout: 20_000 });
-  await act({ kind: 'ground', cell: { x: 33, y: 6 } });
-  await at('city_pet_room');
-  await expect(page.getByTestId('loading')).toHaveCount(0, { timeout: 20_000 });
-  await act({ kind: 'npc', id: 'pet_master' });
+  await toHaru(page);
   await page.getByTestId('npc-role-breed').click({ timeout: 30_000 });
 
   const pets = (await ch(page)).pets;
@@ -113,4 +121,55 @@ test('Nâng sao ở Lão Sư Haru: Tiên Chưởng + Lam Lang ra Trúc Linh 2★
     await page.waitForTimeout(500);
     await page.screenshot({ path: `${process.env.SHOT}/su-3-phone.png` });
   }
+});
+
+test('Nhiệm vụ Lv20: Aven → Haru tặng bản vẽ theo pet khởi đầu → Rễ và cành ra 2★', async ({ page, request }) => {
+  test.setTimeout(300_000);
+  await newPlayer(page, 'lv20'); // devserver: cấp 20, đã xong chuỗi tới Quản Sự Tessa
+  await expect(page.getByTestId('hud-goal')).toContainText('Dấu Khắc Trên Cát');
+  await gift(page, request, { pets: [{ species_id: 'species_0109', level: 20 }, { species_id: 'species_0074', level: 20 }] });
+  await expect.poll(async () => (await ch(page)).pets.length).toBe(3);
+  await page.getByTestId('overlay-close').click();
+
+  await travel(page, 'desert_entrance');
+  for (let i = 0; i < 4 && (await ch(page)).map_id !== 'desert_shicheng_ruins'; i++) {
+    await go(page, { kind: 'ground', cell: { x: 2, y: 6 } });
+    await page.waitForTimeout(6000);
+    if (await page.getByTestId('act-flee').count()) await page.getByTestId('act-flee').click().catch(() => undefined);
+  }
+  await arrive(page, 'desert_shicheng_ruins');
+  await go(page, { kind: 'npc', id: 'desert_aven' });
+  await page.getByTestId('npc-role-quest').click({ timeout: 40_000 });
+  await expect(page.getByTestId('quest-rewards').first()).toContainText('Bản vẽ 2★ theo linh thú khởi đầu');
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/q-1-aven.png` });
+  await page.getByTestId('quest-accept-haru_blueprint').click();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('hud-goal')).toContainText('Haru');
+
+  await toHaru(page);
+  await page.getByTestId('npc-role-quest').click({ timeout: 40_000 });
+  await page.getByTestId('quest-claim-haru_blueprint').click();
+  await expect.poll(async () => (await ch(page)).inventory['bp_species_0117'] ?? 0).toBe(1); // Sa Hạt → Độc Giác Trùng
+  await page.getByTestId('quest-accept-next_generation').click();
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/q-2-haru.png` });
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('i');
+  await page.getByTestId('bag-bp_species_0117').click();
+  await page.getByTestId('use-bp_species_0117').click();
+  await expect.poll(async () => (await ch(page)).blueprints).toEqual(['species_0117']);
+  await page.keyboard.press('Escape');
+
+  await go(page, { kind: 'npc', id: 'pet_master' });
+  await page.getByTestId('npc-role-breed').click({ timeout: 30_000 });
+  const pets = (await ch(page)).pets.filter((p) => p.level === 20);
+  await page.getByTestId(`breed-a-${pets.find((p) => p.species_id === 'species_0109')!.id}`).click();
+  await page.getByTestId(`breed-b-${pets.find((p) => p.species_id === 'species_0074')!.id}`).click();
+  await page.getByTestId('breed-go').click();
+  await page.getByTestId('breed-ok').click();
+  await expect.poll(async () => (await ch(page)).pets.some((p) => !p.retired && p.species_id === 'species_0117')).toBe(true);
+  await page.getByTestId('npc-role-quest').click();
+  await page.getByTestId('quest-claim-next_generation').click();
+  await expect(page.getByTestId('quest-claim-next_generation')).toHaveCount(0);
 });

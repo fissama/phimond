@@ -27,7 +27,7 @@ export class Content {
   readonly grids = new Map<string, Grid>();
 
   constructor(readonly cat: Catalog) {
-    for (const kind of ['species', 'items', 'skills', 'statuses', 'recipes'] as const) {
+    for (const kind of ['species', 'items', 'skills', 'statuses'] as const) {
       const src = cat[kind] as Record<string, { name: string }>;
       for (const [id, v] of Object.entries(src)) {
         const vi = tr(kind, id, v.name);

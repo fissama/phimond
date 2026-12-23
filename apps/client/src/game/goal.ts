@@ -20,7 +20,9 @@ export function currentGoal(ch: Character, content: Content): { title: string; d
   if (ready) return { title: ready.q.name, detail: 'Xong — báo cáo ở NPC nhiệm vụ gần nhất để nhận thưởng' };
   const active = views.find((v) => v.s && !v.s.claimed);
   if (active) return { title: active.q.name, detail: questHint(active, content) };
-  const next = views.find((v) => v.available && v.q.kind !== 'pet_breed');
+  const next = views.find((v) => v.available);
   if (next) return { title: next.q.name, detail: `Nhận nhiệm vụ: gặp ${npcLabel(content, next.q.giver) || 'NPC nhiệm vụ'}` };
-  return { title: 'Hoàn thành Đợt A', detail: 'Luyện linh thú, bắt thêm bạn mới — Điền Trang mở ở bản sau' };
+  const soon = views.find((v) => v.needLevel);
+  if (soon) return { title: soon.q.name, detail: `Lên cấp nhân vật ${soon.needLevel} (đang cấp ${ch.level}), rồi gặp ${npcLabel(content, soon.q.giver)}` };
+  return { title: 'Tự do khám phá', detail: 'Luyện linh thú, săn bản vẽ và bắt thêm bạn mới' };
 }
