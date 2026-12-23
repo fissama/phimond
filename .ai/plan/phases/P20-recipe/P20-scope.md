@@ -111,15 +111,15 @@ Luật chi tiết (đề xuất):
 
 | Bước | Trạng thái |
 |---|---|
-| S01 Học bản vẽ | **Xong 2026-12-23, chưa push.** Quyền lưu ở `Character.blueprints` (loài đích). Nút Học trong túi. Tắt `recipe.learn` 30 vàng. Test: `blueprint_test.go`, `blueprint.spec.ts` |
-| S02 Công thức theo loài đích | **Xong 2026-12-23, chưa push.** `breeding.synthesize` nhận `target_species`; luật ở `character/starup.go`, phí và cấp ở `rules.json` → `star_up` (20 vàng, 1 Hồn Hợp Thành mọi bậc như công thức cũ; P16 chỉnh). Ra thẳng pet Lv1, chưa có trứng (P16). Bản vẽ 1★ và thần thú: học được, bàn dung hợp ghi "dùng được ở bản sau". Test: `starup_test.go`, `breeding.test.ts`, `blueprint.spec.ts` |
-| S03 Nguồn rơi | **Xong 2026-12-23, chưa push.** Entry `blueprint_star` trong `data/drops/drops.json`; 11 map đang chạy dùng chung bảng `blueprint_1` (1,5%). Server chặn sai sao so với nhóm map; tháp/mật thất thêm vào `mapBlueprintStar` (`content/drops.go`) khi dựng map |
+| S01 Học bản vẽ | **Xong 2026-12-23, đã push.** Quyền lưu ở `Character.blueprints` (loài đích). Nút Học trong túi. Tắt `recipe.learn` 30 vàng. Test: `blueprint_test.go`, `blueprint.spec.ts` |
+| S02 Công thức theo loài đích | **Xong 2026-12-23, đã push.** `breeding.synthesize` nhận `target_species`; luật ở `character/starup.go`, phí và cấp ở `rules.json` → `star_up` (20 vàng, 1 Hồn Hợp Thành mọi bậc như công thức cũ; P16 chỉnh). Ra thẳng pet Lv1, chưa có trứng (P16). Bản vẽ 1★ và thần thú: học được, bàn dung hợp ghi "dùng được ở bản sau". Test: `starup_test.go`, `breeding.test.ts`, `blueprint.spec.ts` |
+| S03 Nguồn rơi | **Xong 2026-12-23, đã push.** Entry `blueprint_star` trong `data/drops/drops.json`; 11 map đang chạy dùng chung bảng `blueprint_1` (1,5%). Server chặn sai sao so với nhóm map; tháp/mật thất thêm vào `mapBlueprintStar` (`content/drops.go`) khi dựng map |
 | S04 Giao diện | Nút Học và bàn dung hợp xong. **Còn:** danh mục công thức (đã học / chưa học / rơi ở đâu) |
-| S05 Nhiệm vụ | **Mốc 2★ xong 2026-12-23, chưa push.** `haru_blueprint` "Dấu Khắc Trên Cát" (Aven, nhân vật Lv20) → Haru tặng → "Rễ và cành" cần ra pet 2★. Quest có `min_level`, `target_star`, `gift_blueprint {star, by: starter|random}`. Nhánh ở `rules.json` → `starter_branches` (đã có sẵn 3★, 4★). Mốc 3★/4★ và nhiệm vụ phụ ngẫu nhiên: chỉ cần thêm dữ liệu quest khi dựng map |
+| S05 Nhiệm vụ | **Mốc 2★ xong 2026-12-23, đã push.** `haru_blueprint` "Dấu Khắc Trên Cát" (Aven, nhân vật Lv20) → Haru tặng → "Rễ và cành" cần ra pet 2★. Quest có `min_level`, `target_star`, `gift_blueprint {star, by: starter|random}`. Nhánh ở `rules.json` → `starter_branches` (đã có sẵn 3★, 4★). Mốc 3★/4★ và nhiệm vụ phụ ngẫu nhiên: chỉ cần thêm dữ liệu quest khi dựng map |
 | S06 Nguồn 5★, review R07 | Chưa làm |
 
 **Đã bỏ:** `data/recipes/recipes.json`, `Quest.recipe`, dung hợp theo hai loài cố định. Save cũ: công thức cũ đổi thành bản vẽ đã học của loài đích; nhánh khởi đầu suy từ linh thú đầu tiên (kể cả đã thả hay đã dung hợp); không suy được thì nhiệm vụ tặng bản vẽ 2★ ngẫu nhiên (`migrateRecipes`).
 
 **Thử nhanh:** tài khoản devserver tên bắt đầu bằng `lv20` tạo nhân vật Lv20 đã xong chuỗi tới Quản Sự Tessa.
 
-**Ghi nhận cho P02/P05:** chạy khỏi trận khi đứng sát con quái khác thì vào trận mới ngay (bãi 24 con). Cân nhắc cho vài giây miễn chạm sau khi chạy. Test `smoke` "nhiều quái" thỉnh thoảng rớt vì vậy.
+**Miễn chạm sau khi Chạy (owner 2026-12-23):** đứng sát quái khác không bị kéo vào trận mới trong 2 giây, đếm từ lúc màn trận đóng; nhân vật nháy nhẹ. Tự bấm vào một con thì đánh ngay; thắng/bắt/thua không áp dụng để cày liền mạch. Chỉ ở client: `apps/client/src/game/fleeGrace.ts` (`FLEE_GRACE_MS`).
