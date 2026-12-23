@@ -20,6 +20,12 @@ export interface IntentMap {
   'egg.hatch': { egg_id: string };
   'egg.appraise': { egg_id: string };
   'egg.discard': { egg_id: string };
+  /** P16: tẩy tư chất; có stat = Đá Tẩy Đơn, không có = Đá Tẩy Tư Chất (cả sáu). */
+  'egg.reroll': { egg_id: string; stat?: string };
+  /** P16: Phù Phân Linh — trứng dung hợp về lại hai bố mẹ. */
+  'egg.split': { egg_id: string };
+  /** P16: Phù Hoàn Noãn — linh thú về trứng. */
+  'pet.to_egg': { pet_id: string };
   'pet.activate': { pet_id: string };
   /** v1.0.1: đặt đội hình (1–3 linh thú); phần tử đầu thành con chính. */
   'pet.party_set': { pet_ids: string[] };
@@ -29,12 +35,13 @@ export interface IntentMap {
   'pet.release': { pet_id: string };
   /** P03: đổi tên bằng Thẻ Đặt Tên (2–16 ký tự). */
   'pet.rename': { pet_id: string; name: string };
-  'pet.strengthen': { pet_id: string; donor_id: string };
   'pet.heal': Record<string, never>;
   /** v1.0.0: dùng thuốc ngoài trận (mặc định linh thú đang theo). */
   'item.use': { item_id: string; pet_id?: string; map_id?: string };
-  /** P20: nâng sao ra target_species theo công thức đã học. */
+  /** P16: nâng sao hoặc ghép thần thú ra trứng target_species theo công thức đã học. */
   'breeding.synthesize': { parent_a: string; parent_b: string; target_species: string; blessing: 0 | 1 };
+  /** P16: cường hoá — parent_a là con chính (giữ loài), parent_b cùng sao. */
+  'breeding.reinforce': { parent_a: string; parent_b: string; blessing: 0 | 1 };
   'quest.accept': { quest_id: string };
   'quest.claim': { quest_id: string };
   /** P19: npc_id chọn quầy (thiếu = NPC shop gần nhất); "crystal" = quầy Tinh Thạch (mở từ menu). */

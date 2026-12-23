@@ -24,11 +24,12 @@ import { FORGE_MODES, Forge, type ForgeMode } from './Forge.tsx';
 import { CrystalShop, ShopTrade, type ShopMode } from './Shop.tsx';
 import { Bag } from './Bag.tsx';
 import { Recipes } from './Recipes.tsx';
-import { Hatchery } from './Eggs.tsx';
+import { Hatchery, NEST_MODES, Return, type NestMode } from './Eggs.tsx';
+import { FUSION_MODES, Fusion } from './Fusion.tsx';
 import { MainMenu } from './MainMenu.tsx';
 import { Screen, type ScreenTab } from './Screen.tsx';
 import { itemDef, itemIcon } from './items.tsx';
-import { candidates, childGeneration, lineage, starUpRecipes, synthChecks, usablePets, type SpeciesInfo } from '../game/breeding.ts';
+import { levelCap, lineage, type FusionMode, type Kin } from '../game/fusion.ts';
 
 type Rules = { heal_cost?: number; learn_cost?: number; appraisal_cost?: number };
 
@@ -71,7 +72,7 @@ export function Overlays({ world, ch }: { world: GameWorld; ch: Character }) {
 }
 
 const FULL_PAGES = new Set(['root', 'bag', 'recipes', 'gear', 'crystal', 'mail']);
-const WORK_ROLES = new Set(['shop', 'forge', 'hatch']);
+const WORK_ROLES = new Set(['shop', 'forge', 'hatch', 'breed']);
 
 /** Khung (skin) theo loại bảng — xem PANELS trong skin.ts. */
 function skinFor(o: ReturnType<() => typeof overlay.value>): string {
@@ -324,7 +325,7 @@ function PetDetail({ world, ch, p, onBack }: { world: GameWorld; ch: Character; 
             </div>
             <div class="pd-plate">
               <b>Lv {p.level}</b>
-              {(p.strengthening ?? 0) > 0 && <em>+{p.strengthening}</em>}
+              {p.plus > 0 && <em data-testid="pet-plus">+{p.plus}</em>}
             </div>
             <span class={`pd-main ${inParty ? '' : 'home'}`} data-testid="pet-role">
               {isMain ? 'Ra trận' : inParty ? 'Dự bị' : 'Trong kho'}
@@ -689,6 +690,8 @@ function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: str
   const [tab, setTabState] = useState<string | null>(null);
   const [forge, setForge] = useState<ForgeMode>('forge');
   const [shop, setShop] = useState<ShopMode>('buy');
+  const [fuse, setFuse] = useState<FusionMode>('star');
+  const [nest, setNest] = useState<NestMode>('hatch');
   const setTab = (t: string | null) => {
     setTabState(t);
     onTab(t);
@@ -725,30 +728,36 @@ function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: str
       </div>
     );
   }
+  // Một hàng nhóm cho cả NPC: mọi việc làm được ở đây nằm cạnh nhau (trước là 2–4 tầng tab chồng lên nhau).
+  const tabs = roles.flatMap((r): ScreenTab[] =>
+    r === 'forge'
+      ? FORGE_MODES.map(([m, label]) => ({ id: m, label, testid: `forge-mode-${m}`, on: tab === 'forge' && forge === m, onClick: () => (setForge(m), setTab('forge')) }))
+      : r === 'shop'
+        ? [
+            { id: 'buy', label: 'Mua', testid: 'shop-mode-buy', on: tab === 'shop' && shop === 'buy', onClick: () => (setShop('buy'), setTab('shop')) },
+            { id: 'sell', label: 'Bán', testid: 'shop-mode-sell', on: tab === 'shop' && shop === 'sell', onClick: () => (setShop('sell'), setTab('shop')) },
+          ]
+        : r === 'breed'
+          ? FUSION_MODES.map(([m, label]) => ({ id: m, label, testid: `fuse-mode-${m}`, on: tab === 'breed' && fuse === m, onClick: () => (setFuse(m), setTab('breed')) }))
+          : r === 'hatch'
+            ? NEST_MODES.map(([m, label]) => ({ id: m, label, testid: `nest-mode-${m}`, on: tab === 'hatch' && nest === m, onClick: () => (setNest(m), setTab('hatch')) }))
+            : WORK_ROLES.has(tab) && (r === 'teleport' || ROLE_NOT_OPEN.has(r))
+              ? []
+              : [{ id: r, label: ROLE_LABEL[r] ?? r, testid: `npc-role-${r}`, on: tab === r, onClick: () => (r === 'teleport' ? goOverlay({ kind: 'pillar' }) : setTab(r)) }],
+  );
   if (WORK_ROLES.has(tab)) {
-    // Một hàng nhóm cho cả NPC: mọi việc làm được ở đây nằm cạnh nhau (trước là 2–4 tầng tab chồng lên nhau).
-    const tabs = roles.flatMap((r): ScreenTab[] =>
-      r === 'forge'
-        ? FORGE_MODES.map(([m, label]) => ({ id: m, label, testid: `forge-mode-${m}`, on: tab === 'forge' && forge === m, onClick: () => (setForge(m), setTab('forge')) }))
-        : r === 'shop'
-          ? [
-              { id: 'buy', label: 'Mua', testid: 'shop-mode-buy', on: tab === 'shop' && shop === 'buy', onClick: () => (setShop('buy'), setTab('shop')) },
-              { id: 'sell', label: 'Bán', testid: 'shop-mode-sell', on: tab === 'shop' && shop === 'sell', onClick: () => (setShop('sell'), setTab('shop')) },
-            ]
-          : r === 'teleport' || r === 'hatch' || ROLE_NOT_OPEN.has(r)
-            ? []
-            : [{ id: r, label: ROLE_LABEL[r] ?? r, testid: `npc-role-${r}`, on: false, onClick: () => setTab(r) }],
-    );
     return (
-      <Screen title={n.name} canBack sub={line} portrait={img} ch={ch} cls={tab === 'forge' ? 's-work' : ''} tabs={tabs} tail={<span class="s-cap-t">Túi {ch.bag?.used ?? 0}/{ch.bag?.max ?? 48} ô</span>} hints={[['↑ ↓', 'Chọn'], ['Q E', 'Đổi việc'], ['Enter', 'Xác nhận'], ['Esc', 'Lùi lại']]}>
+      <Screen title={n.name} canBack sub={line} portrait={img} ch={ch} cls={tab === 'forge' ? 's-work' : tab === 'breed' ? 's-work s-fuse' : ''} tabs={tabs} tail={<span class="s-cap-t">Túi {ch.bag?.used ?? 0}/{ch.bag?.max ?? 48} ô</span>} hints={[['↑ ↓', 'Chọn'], ['Q E', 'Đổi việc'], ['Enter', 'Xác nhận'], ['Esc', 'Lùi lại']]}>
         {tab === 'shop' ? (
           <div class="s-pass" data-testid="shop-panel">
             <ShopTrade world={world} ch={ch} npcId={npcId} mode={shop} />
           </div>
         ) : tab === 'hatch' ? (
           <div class="s-pass" data-testid="hatch-panel">
-            <Hatchery world={world} ch={ch} cost={rules.appraisal_cost ?? 5} />
+            {nest === 'hatch' ? <Hatchery world={world} ch={ch} cost={rules.appraisal_cost ?? 5} /> : <Return world={world} ch={ch} />}
           </div>
+        ) : tab === 'breed' ? (
+          <Fusion key={fuse} world={world} ch={ch} mode={fuse} />
         ) : (
           <div class="s-pass" data-testid="forge-panel">
             <Forge world={world} ch={ch} mode={forge} />
@@ -757,7 +766,7 @@ function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: str
       </Screen>
     );
   }
-  // Dịch vụ còn lại (nhiệm vụ, hồi phục, giám định, dung hợp, học kỹ năng): cùng khung với lò rèn/cửa hàng;
+  // Dịch vụ còn lại (nhiệm vụ, hồi phục, giám định, học kỹ năng): cùng khung với lò rèn/cửa hàng;
   // NPC đứng ở cột phải để màn không trống và người chơi luôn biết đang nói chuyện với ai.
   const bust = iconFor(`bust-${npcId}`);
   return (
@@ -766,14 +775,13 @@ function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: str
       canBack
       ch={ch}
       cls={`s-svc svc-${tab}`}
-      tabs={roles.map((r) => ({ id: r, label: ROLE_LABEL[r] ?? r, testid: `npc-role-${r}`, on: tab === r, onClick: () => (r === 'teleport' ? goOverlay({ kind: 'pillar' }) : setTab(r)) }))}
+      tabs={tabs}
       hints={[['Q E', 'Đổi việc'], ['Esc', 'Lùi lại']]}
     >
       <section class="svc-main">
         {ROLE_NOT_OPEN.has(tab) && <p class="s-none">Chức năng {ROLE_LABEL[tab]} chưa mở ở bản này.</p>}
         {tab === 'heal' && <Heal world={world} ch={ch} cost={rules.heal_cost ?? 0} />}
         {tab === 'appraise' && <Appraise world={world} ch={ch} cost={rules.appraisal_cost ?? 5} />}
-        {tab === 'breed' && <Breed world={world} ch={ch} />}
         {tab === 'learn' && <Learn world={world} ch={ch} />}
         {tab === 'quest' && <QuestDesk world={world} ch={ch} npcId={npcId} />}
       </section>
@@ -815,16 +823,16 @@ function Heal({ world, ch, cost }: { world: GameWorld; ch: Character; cost: numb
   );
 }
 
-/** P03-R05: phả hệ — thế hệ, bố mẹ, ông bà (đọc từ chính dữ liệu linh thú, kể cả con đã dung hợp/thả). */
+/** P03-R05: phả hệ — thế hệ, bố mẹ, ông bà (bố mẹ đã rời tay lấy từ ch.ancestors). */
 function Lineage({ world, ch, p }: { world: GameWorld; ch: Character; p: Pet }) {
   const { parents, grand } = lineage(ch, p);
   const gen = p.generation ?? 1;
-  const Node = ({ x, role }: { x: Pet | null; role: string }) => (
+  const Node = ({ x, role }: { x: Kin | null; role: string }) => (
     <span class="lin-node">
       {x ? <PetPortrait species={x.species_id} bust size={32} /> : <i class="lin-empty" />}
       <span>
         <small class="muted">{role}</small>
-        <b>{x ? `${viName(x.name)} · Lv ${x.level}` : 'Không rõ'}</b>
+        <b>{x ? `${viName(x.name)}${x.plus ? ` +${x.plus}` : ''} · Lv ${x.level}` : 'Không rõ'}</b>
       </span>
     </span>
   );
@@ -837,8 +845,8 @@ function Lineage({ world, ch, p }: { world: GameWorld; ch: Character; p: Pet }) 
       ) : (
         <div class="lin" data-testid="pet-lineage">
           <div class="lin-row">
-            <Node x={parents[0] ?? null} role="Con chính" />
-            <Node x={parents[1] ?? null} role="Con phụ" />
+            <Node x={parents[0] ?? null} role="Bố mẹ" />
+            <Node x={parents[1] ?? null} role="Bố mẹ" />
           </div>
           {grand.some(Boolean) && (
             <div class="lin-row small">
@@ -850,166 +858,6 @@ function Lineage({ world, ch, p }: { world: GameWorld; ch: Character; p: Pet }) 
         </div>
       )}
     </>
-  );
-}
-
-/** P03-R04: dung hợp ở Lão Sư Haru — bàn thờ hai ô bố mẹ hai bên vòng kết quả; chọn con từ dải ứng viên, điều kiện và chi phí đọc một lượt. */
-function Breed({ world, ch }: { world: GameWorld; ch: Character }) {
-  const species = world.content.cat.species as unknown as Record<string, SpeciesInfo & { element?: string }>;
-  // P20: công thức học từ bản vẽ (nâng sao theo loài đích).
-  const { ready: known, later } = starUpRecipes(ch.blueprints, species, world.content.cat.rules?.star_up);
-  const laterNote = later.length > 0 && (
-    <p class="muted altar-later" data-testid="breed-later">
-      {later.length} công thức 1★ hoặc thần thú đã học sẽ dùng được ở bản sau.
-    </p>
-  );
-  const [rid, setRid] = useState(known[0]?.id ?? '');
-  const r = known.find((x) => x.id === rid) ?? known[0];
-  const pets = usablePets(ch);
-  const [aId, setA] = useState('');
-  const [bId, setB] = useState('');
-  const [bless, setBless] = useState(0);
-  const [confirm, setConfirm] = useState(false);
-  const sp = (id: string) => viName(species[id]?.name ?? id);
-  if (!r)
-    return (
-      <div class="altar-empty" data-testid="breed-panel">
-        <p>Bạn chưa có công thức nào dung hợp được.</p>
-        <p class="muted">Học bản vẽ 2★ trở lên trong Túi đồ, rồi mang hai linh thú kém đích một sao tới đây.</p>
-        <button class="btn" data-testid="breed-recipes" onClick={() => goOverlay({ kind: 'menu', page: 'recipes' })}>
-          Xem danh mục công thức
-        </button>
-        {laterNote}
-      </div>
-    );
-  const candA = candidates(r, pets, bId, species);
-  const candB = candidates(r, pets, aId, species);
-  const starOf = (id: string) => species[id]?.star ?? 1;
-  const a = candA.find((p) => p.id === aId);
-  const b = candB.find((p) => p.id === bId);
-  const checks = synthChecks(r, a, b, ch, species, bless);
-  const missing = checks.filter((c) => !c.ok);
-  const ready = missing.length === 0;
-  const reset = () => (setA(''), setB(''), setConfirm(false));
-  // Ô bố/mẹ: linh thú đã chọn đứng trên nền theo hệ; trống thì ghi sao cần có.
-  const Seat = ({ p, role }: { p: Pet | undefined; role: string }) => (
-    <div class={`altar-seat ${p ? 'filled' : ''}`}>
-      <span class="altar-role">{role}</span>
-      <div class={`altar-slot stage-${species[p?.species_id ?? '']?.element ?? 'neutral'}`}>
-        {p ? <PetAnimated species={p.species_id} size={96} /> : <b class="altar-any">{r.from}★</b>}
-      </div>
-      <b class="altar-name">{p ? viName(p.name) : `Một linh thú ${r.from}★`}</b>
-      <small class={`altar-meta ${p && p.level < r.min_level ? 'short' : ''}`}>{p ? `Lv ${p.level} / ${r.min_level}` : `Cần Lv ${r.min_level}+`}</small>
-    </div>
-  );
-  // Dải ứng viên: mọi con đúng sao; con chưa đủ cấp vẫn hiện (mờ) để người chơi biết mình còn thiếu gì.
-  const Strip = ({ list, cur, set, side }: { list: Pet[]; cur: string; set: (v: string) => void; side: 'a' | 'b' }) => (
-    <div class="altar-strip" role="listbox" aria-label={side === 'a' ? 'Chọn con chính' : 'Chọn con phụ'}>
-      {list.length === 0 && <span class="muted">Chưa có linh thú {r.from}★ nào</span>}
-      {list.map((p) => {
-        const low = p.level < r.min_level;
-        return (
-          <button
-            key={p.id}
-            role="option"
-            aria-selected={cur === p.id}
-            class={`bslot altar-cand ${cur === p.id ? 'on' : ''} ${low ? 'low' : ''} ${species[p.species_id]?.race === r.race ? 'kin' : ''}`}
-            data-testid={`breed-${side}-${p.id}`}
-            title={`${viName(p.name)} · Lv ${p.level}${low ? ` (cần Lv ${r.min_level})` : ''}${species[p.species_id]?.race === r.race ? ` · tộc ${RACE_VI[r.race] ?? r.race}` : ''}`}
-            onClick={() => (set(cur === p.id ? '' : p.id), setConfirm(false))}
-          >
-            <PetPortrait species={p.species_id} bust size={40} />
-            <em>{p.level}</em>
-          </button>
-        );
-      })}
-    </div>
-  );
-  const leaf = ch.inventory['blessing_leaf'] ?? 0;
-  return (
-    <div class="altar" data-testid="breed-panel">
-      {known.length > 1 && (
-        <div class="altar-recipes" role="tablist" aria-label="Bản vẽ đã mở">
-          {known.map((x) => (
-            <button key={x.id} role="tab" aria-selected={x.id === r.id} class={`tab ${x.id === r.id ? 'on' : ''}`} data-testid={`breed-recipe-${x.id}`} onClick={() => (setRid(x.id), reset())}>
-              <img src={iconFor(`bp_race_${species[x.result]?.race ?? 'beast'}`) ?? ''} alt="" class="tab-ico" />
-              {sp(x.result)} {starOf(x.result)}★
-            </button>
-          ))}
-        </div>
-      )}
-      <div class={`altar-stage ${ready ? 'ready' : ''}`}>
-        <Seat p={a} role="Con chính" />
-        <div class="altar-core">
-          <div class="altar-ring">
-            <PetPortrait species={r.result} bust size={72} />
-          </div>
-          <b class="altar-name">{sp(r.result)}</b>
-          <small class="altar-meta">{starOf(r.result)}★ · Lv 1{a && b ? ` · thế hệ ${childGeneration(a, b)}` : ''}</small>
-        </div>
-        <Seat p={b} role="Con phụ" />
-      </div>
-      <div class="altar-picks">
-        <Strip list={candA} cur={aId} set={setA} side="a" />
-        <Strip list={candB} cur={bId} set={setB} side="b" />
-      </div>
-      <div class="altar-req" data-testid="breed-checks" aria-label="Yêu cầu">
-        <span class="req ok" title="Bản vẽ đã mở">
-          <img src={iconFor(`bp_race_${species[r.result]?.race ?? 'beast'}`) ?? ''} alt="" />
-          Bản Vẽ · {sp(r.result)}
-          <i class="qcheck on" aria-hidden="true" />
-        </span>
-        {checks
-          .filter((c) => c.kind === 'level' || c.kind === 'rule')
-          .map((c) => (
-            <span key={c.text} class={`req ${c.ok ? 'ok' : 'miss'}`}>
-              <i class={c.ok ? 'qcheck on' : 'altar-x'} aria-hidden="true">{c.ok ? '' : '✕'}</i>
-              <span class="sr-only">{c.ok ? 'Đủ: ' : 'Thiếu: '}</span>
-              {c.text}
-            </span>
-          ))}
-        {checks
-          .filter((c) => c.kind === 'cost')
-          .map((c) => (
-            <span key={c.text} class={`req ${c.ok ? 'ok' : 'miss'}`} title={`${c.text}: cần ${c.need}, đang có ${c.have}`}>
-              {c.icon === 'gold' ? <i class="coin" /> : <img src={iconFor(c.icon ?? '') ?? ''} alt="" />}
-              <span class="sr-only">{c.text}</span>
-              <b>{c.need}</b>
-              <small>/ {c.have}</small>
-            </span>
-          ))}
-        <label class={`req toggle ${bless ? 'on' : ''}`} title="Thêm 1 Lá Chúc Phúc: con lai kế thừa chỉ số bố mẹ tốt hơn">
-          <input type="checkbox" class="sr-only" checked={bless > 0} onChange={(e) => (setBless((e.target as HTMLInputElement).checked ? 1 : 0), setConfirm(false))} />
-          <i class={`qcheck ${bless ? 'on' : ''}`} aria-hidden="true" />
-          <img src={iconFor('blessing_leaf') ?? ''} alt="" />
-          {bless ? '' : <>Lá Chúc Phúc <small>/ {leaf}</small></>}
-        </label>
-      </div>
-      {confirm && a && b ? (
-        <div class="pd-confirm danger" data-testid="breed-confirm">
-          <p>
-            <b>{viName(a.name)}</b> và <b>{viName(b.name)}</b> sẽ rời đội và không dùng lại được. Cả hai vẫn ghi trong phả hệ của {sp(r.result)} mới.
-            {ch.gear.some((g) => g.pet_id === a.id || g.pet_id === b.id) ? ' Trang bị của chúng về túi.' : ''}
-          </p>
-          <div class="row">
-            <button class="btn" onClick={() => setConfirm(false)}>
-              Thôi
-            </button>
-            <button class="btn danger" data-testid="breed-ok" onClick={() => void world.intent('breeding.synthesize', { target_species: r.result, parent_a: a.id, parent_b: b.id, blessing: bless ? 1 : 0 }).then(reset)}>
-              Dung hợp
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div class="altar-go">
-          <span class="muted" aria-live="polite">{ready ? `Hai con sẽ hợp thành ${sp(r.result)}.` : !a ? 'Chọn con chính từ dải bên trái.' : !b ? 'Chọn con phụ từ dải bên phải.' : missing[0]!.kind === 'cost' ? `Thiếu ${missing[0]!.text}: cần ${missing[0]!.need}, đang có ${missing[0]!.have}.` : `${missing[0]!.text}.`}</span>
-          <button class="btn primary" data-testid="breed-go" disabled={!ready} onClick={() => setConfirm(true)}>
-            Dung hợp
-          </button>
-        </div>
-      )}
-      {laterNote}
-    </div>
   );
 }
 
@@ -1103,8 +951,8 @@ function Typed({ text }: { text: string }) {
   );
 }
 
-/** Cấp tối đa theo Sao (P11: 60/70/80/90/100). */
-const levelCapOf = (world: GameWorld, p: Pet) => [60, 70, 80, 90, 100][Math.max(1, Math.min(5, (world.content.cat.species[p.species_id] as unknown as { star?: number } | undefined)?.star ?? p.star ?? 1)) - 1]!;
+/** Cấp tối đa: trần gốc theo Sao cộng độ cộng (P16). */
+const levelCapOf = (world: GameWorld, p: Pet) => levelCap(world.content.cat.rules?.level_caps, speciesOf(world, p)?.star ?? p.star, p.plus);
 type SkillDef = { name: string; kind?: string; element?: string; mp?: number; cooldown?: number; learn_level?: number; power_pm?: number; description?: string; rank_policy?: string };
 /** Kỹ năng dùng chung mọi loài học được (đồng bộ server: skills_learn.go). */
 const COMMON_SKILLS = ['strike', 'heal', 'guard'];

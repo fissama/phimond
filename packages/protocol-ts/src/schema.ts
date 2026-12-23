@@ -64,7 +64,10 @@ export const Pet = z
     gender: z.string().optional().default(''),
     star: z.number().optional().default(1),
     appraised: z.boolean().optional().default(false),
-    strengthening: z.number().optional().default(0),
+    /** P16: độ cộng 0–99, nâng trần cấp (trần gốc theo sao + plus). */
+    plus: z.number().optional().default(0),
+    /** P11: tín dụng dòng dõi từng chỉ số (phân số n/d); chỉ gửi khi đã giám định. */
+    credit: rec(z.object({ n: z.string(), d: z.string() })).optional(),
     retired: z.boolean().optional().default(false),
     skills: list(z.string()),
     /** Bậc kỹ năng (chỉ ghi khi > 1). */
@@ -100,6 +103,27 @@ export type Pet = z.infer<typeof Pet>;
 /** P16: trứng trong túi (1 ô mỗi quả). pet = linh thú Lv1 bên trong; tư chất ẩn tới khi giám định. */
 export const Egg = z.object({ id: z.string(), source: z.string().optional().default(''), pet: Pet }).passthrough();
 export type Egg = z.infer<typeof Egg>;
+
+export const Ancestor = z.object({ species_id: z.string(), name: z.string(), level: z.number(), star: z.number(), plus: z.number().optional().default(0), parents: list(z.string()) }).passthrough();
+export type Ancestor = z.infer<typeof Ancestor>;
+
+/** P16: số của ba kiểu ghép (data/balance/rules.json "fusion"). Mảng đánh số theo [sao của kết quả − 1]. */
+const FusionCost = z.object({ gold: z.number(), soul: z.string(), leaf: z.string() });
+export const FusionRules = z
+  .object({
+    min_level: z.number(),
+    plus_max: z.number(),
+    plus_bonus_max: list(z.number()),
+    gold: list(z.number()),
+    soul: list(z.string()),
+    leaf: list(z.string()),
+    special: rec(FusionCost),
+    leaf_min_grade: z.string(),
+    /** [sao − 1][cấp] → phần góp thưởng của một bố mẹ, đơn vị 1/1000; server tính sẵn. */
+    plus_milli: list(list(z.number())),
+  })
+  .passthrough();
+export type FusionRules = z.infer<typeof FusionRules>;
 
 /** P14: một dòng chỉ số trang bị (kind: pct = điểm cơ bản, flat = cộng thẳng, pm = phần nghìn). */
 export const GearLine = z.object({ stat: z.string(), kind: z.string(), value: z.number() }).passthrough();
@@ -210,6 +234,8 @@ export const Character = z
     gear: list(GearItem),
     /** P16: trứng chưa ấp. */
     eggs: list(Egg),
+    /** P16: bố mẹ và ông bà (đã rời tay) của linh thú/trứng đang giữ. */
+    ancestors: rec(Ancestor),
     /** P03: kho linh thú (max 0 = không giới hạn). */
     pet_storage: z.object({ used: z.number(), max: z.number() }).optional().default({ used: 0, max: 0 }),
   })
@@ -456,6 +482,8 @@ export const Catalog = z
     /** P14: trang bị pet; thiếu = server chưa mở trang bị. */
     gear: GearCatalog.optional(),
     /** P20-S04: sao → id map đang rơi bản vẽ sao đó (không kèm tỉ lệ); thiếu = server cũ. */
+    /** P16: cặp ghép ra thần thú (thứ tự không quan trọng). */
+    special_recipes: list(z.object({ target: z.string(), parents: z.tuple([z.string(), z.string()]) })),
     blueprint_maps: rec(list(z.string())).optional(),
     /** Luật chung (data/balance/rules.json). Client chỉ đọc phần EXP (P15) để hiển thị thanh EXP đúng server. */
     rules: z
@@ -465,8 +493,7 @@ export const Catalog = z
         trainer_xp_curve: z.object({ a: z.number(), p: z.number() }).nullable().optional().default(null),
         trainer_level_cap: z.number().optional().default(0),
         level_caps: list(z.number()),
-        /** P20: điều kiện và phí nâng sao; gold/souls[i] cho đích (i+1)★. */
-        star_up: z.object({ min_level: z.number(), gold: list(z.number()), souls: list(z.number()) }).optional(),
+        fusion: FusionRules.optional(),
         /** P20-S05: loài khởi đầu → sao → loài của bản vẽ nhiệm vụ tặng. */
         starter_branches: rec(rec(z.string())).optional(),
       })

@@ -26,6 +26,6 @@ describe('P20-S05 nhiệm vụ có cấp tối thiểu', () => {
   it('đủ cấp thì nhận được; Rễ và cành mở sau khi nhận bản vẽ', () => {
     expect(questViews(ch(20), content)[0]!.available).toBe(true);
     const g = currentGoal(ch(20, { a: { progress: 1, claimed: true }, b: { progress: 0, claimed: false } }), content);
-    expect(g).toEqual({ title: 'Rễ và cành', detail: 'Dung hợp ra linh thú 2★ ở Haru · 0/1' });
+    expect(g).toEqual({ title: 'Rễ và cành', detail: 'Dung hợp ra trứng 2★ ở Haru · 0/1' });
   });
 });

@@ -431,3 +431,41 @@ body, button, input, select, textarea { font-family: var(--font-text); font-size
 @keyframes eggpop { from { filter: brightness(3); opacity: 0.2; } to { filter: none; opacity: 1; } }
 @media (max-height: 559px) { .egg-grades { font-size: 14px; gap: 2px 12px; padding-top: 6px !important; } .egg-grades > div { min-height: 24px; } .egg-stage { height: 124px; } .egg-born { gap: 4px; } }
 @media (prefers-reduced-motion: reduce) { .egg-stage { animation: none; } }
+
+/* P16 — bàn dung hợp: các ô chọn phía trên, danh sách cho ô đang chọn bên dưới. */
+.fu-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-bottom: 10px; }
+.fu-slots.duo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fu-slot { appearance: none; border: 1px solid var(--line); background: rgba(243, 234, 211, 0.04); color: var(--cream); text-align: left; display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 64px; padding: 6px 10px; }
+.fu-slot:hover { background: rgba(232, 199, 122, 0.1); }
+.fu-slot.on { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+.fu-art { width: 48px; height: 48px; display: grid; place-items: center; }
+.fu-art .portrait { border: 0; background-color: transparent; }
+.fu-art i { width: 28px; height: 28px; border: 2px dashed rgba(232, 199, 122, 0.45); transform: rotate(45deg); }
+.fu-txt { display: grid; min-width: 0; }
+.fu-txt b { font-weight: 700; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fu-txt small { color: var(--dim); font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fu-txt small.bad { color: var(--bad); }
+.fu-slot:not(.full) b { color: var(--dim); font-weight: 500; }
+.s-row:not(.on) .fu-max { color: var(--gold); }
+.fu-empty { justify-items: start; align-items: flex-start; }
+.fu-cost { display: grid; gap: 4px; font-size: 15.5px; }
+.fu-cost > span { display: flex; align-items: center; gap: 8px; }
+.fu-cost img { width: 26px; height: 26px; image-rendering: pixelated; object-fit: contain; }
+.fu-cost .bad { color: var(--bad); }
+.fu-leaf { appearance: none; border: 1px solid var(--line); background: none; color: var(--cream); text-align: left; display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 4px 10px; font-size: 15.5px; margin-top: 4px; }
+.fu-leaf small { display: block; color: var(--dim); font-size: 13.5px; }
+.fu-leaf:hover { background: rgba(232, 199, 122, 0.1); } .fu-leaf.on { border-color: var(--gold); }
+.r-pairs { display: grid; gap: 2px; }
+.egg-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding-top: 6px; }
+.egg-stats .btn { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+@media (max-height: 559px) {
+  .s-fuse .d-scroll > h3 { display: none; } .s-fuse .fu-cost { padding-top: 6px; } .s-fuse .d-facts { gap: 3px; font-size: 14px; } .s-fuse .d-facts > div { padding-bottom: 2px; } .s-fuse .d-note { font-size: 13px; padding-top: 0 !important; line-height: 1.2; }
+  .egg-stats .btn { padding: 0 8px; font-size: 14.5px; gap: 4px; } .egg-stats .grade { flex: none; }
+  .fu-slot { min-height: 50px; padding: 2px 8px; grid-template-columns: 38px minmax(0, 1fr); gap: 6px; } .fu-art { width: 38px; height: 38px; } .fu-art .portrait { zoom: 0.8; }
+  .fu-cost { grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; font-size: 14.5px; } .fu-cost img { width: 20px; height: 20px; } .fu-leaf { grid-column: 1 / -1; margin: 0; font-size: 14.5px; } .fu-leaf small { font-size: 12.5px; }
+  .fu-txt b { font-size: 14.5px; } .fu-txt small { font-size: 12.5px; } .fu-slots { padding-bottom: 6px; }
+}
+@media (max-width: 760px) {
+  .fu-slot { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 0; padding: 6px 4px; } .fu-txt b { font-size: 14px; } .fu-txt { max-width: 100%; }
+  .s-fuse .s-detail { max-height: 50vh; }
+}

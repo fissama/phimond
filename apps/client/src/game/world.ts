@@ -131,7 +131,7 @@ export class GameWorld {
   /** Vài dòng hệ thống đầu tiên để hộp chat không trống và người mới biết cách chơi (đánh giá G2/L1). */
   private welcome(ch: Character): void {
     pushLog('Chào mừng đến Phimond!');
-    if (!ch.pets.some((p) => !p.retired)) pushLog('Hãy chạm vào một bệ đá trong Triệu Linh Điện để nhận linh thú đầu tiên.');
+    if (!ch.pets.some((p) => !p.retired) && ch.eggs.length === 0) pushLog('Hãy chạm vào một bệ đá trong Triệu Linh Điện để nhận linh thú đầu tiên.');
     pushLog('Di chuyển: chạm vào cảnh, phím mũi tên/WASD hoặc nút điều hướng. Tương tác: nút Chọn, phím E hoặc Space.');
   }
 

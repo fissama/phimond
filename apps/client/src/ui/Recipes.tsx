@@ -3,7 +3,7 @@ import type { Character } from '@phimond/protocol';
 import type { GameWorld } from '../game/world.ts';
 import { ELEMENT_VI, RACE_VI } from '../game/content.ts';
 import { RECIPE_TABS, recipeEntries, recipeSources, type RecipeState } from '../game/recipes.ts';
-import type { SpeciesInfo } from '../game/breeding.ts';
+import { fusionCost, parentsReady, type SpeciesInfo } from '../game/fusion.ts';
 import { PetPortrait } from './PetArt.tsx';
 import { Row, Screen } from './Screen.tsx';
 import { iconFor } from './skin.ts';
@@ -22,7 +22,9 @@ export function Recipes({ world, ch }: { world: GameWorld; ch: Character }) {
   const all = list(tab);
   const rows = todo ? all.filter((e) => e.state !== 'known') : all;
   const cur = rows.find((e) => e.species === sel) ?? rows[0];
-  const rule = cat.rules?.star_up;
+  const rule = cat.rules?.fusion;
+  const cost = cur && rule ? fusionCost(rule, cur.star, cur.special) : { gold: 0, soul: '', leaf: '' };
+  const able = new Set(rows.filter((e) => parentsReady(e.species, ch, species, cat.special_recipes, rule)).map((e) => e.species));
   const src = cur && recipeSources(cur, cat, ch);
   const race = cur ? (RACE_VI[cur.race] ?? cur.race) : '';
   return (
@@ -53,7 +55,7 @@ export function Recipes({ world, ch }: { world: GameWorld; ch: Character }) {
               icon={<img class={e.state === 'none' ? 'ghost' : ''} src={iconFor(`bp_race_${e.race}`) ?? ''} alt="" />}
               name={e.name}
               rarity={e.star}
-              sub={`Tộc ${RACE_VI[e.race] ?? e.race}`}
+              sub={`Tộc ${RACE_VI[e.race] ?? e.race}${able.has(e.species) ? ', đủ bố mẹ' : ''}`}
               end={e.state === 'none' ? undefined : <small class={`r-${e.state}`}>{STATE_VI[e.state]}</small>}
               onClick={() => setSel(e.species)}
             />
@@ -77,22 +79,33 @@ export function Recipes({ world, ch }: { world: GameWorld; ch: Character }) {
                 </div>
               </div>
               <h3>Cách dung hợp</h3>
-              {cur.star < 2 || cur.special || !rule ? (
-                <p class="d-desc" data-testid="recipe-later">Học trước được, sẽ dùng được ở bản sau.</p>
-              ) : (
+              {rule && (
                 <dl class="d-facts" data-testid="recipe-formula">
+                  {cur.special ? (
+                    <div>
+                      <dt>Một trong các cặp</dt>
+                      <dd class="r-pairs">
+                        {cat.special_recipes
+                          .filter((r) => r.target === cur.species)
+                          .map((r) => (
+                            <span key={r.parents.join()}>{r.parents.map((id) => species[id]?.name ?? id).join(' + ')}</span>
+                          ))}
+                      </dd>
+                    </div>
+                  ) : (
+                    <div>
+                      <dt>Linh thú</dt>
+                      <dd>{cur.star < 2 ? `${cur.name} và một con 1★ bất kỳ` : `Hai con ${cur.star - 1}★, một con tộc ${race}`}</dd>
+                    </div>
+                  )}
                   <div>
-                    <dt>Linh thú</dt>
-                    <dd>Hai con {cur.star - 1}★, Lv {rule.min_level}+</dd>
-                  </div>
-                  <div>
-                    <dt>Điều kiện</dt>
-                    <dd>Ít nhất một con tộc {race}</dd>
+                    <dt>Cấp</dt>
+                    <dd>Cả hai Lv {rule.min_level}+</dd>
                   </div>
                   <div>
                     <dt>Chi phí</dt>
                     <dd>
-                      {rule.gold[cur.star - 1] ?? 0} vàng, {rule.souls[cur.star - 1] ?? 0} Hồn Hợp Thành
+                      {cost.gold.toLocaleString('vi-VN')} vàng, 1 {world.content.itemName(cost.soul)}
                     </dd>
                   </div>
                   <div>
@@ -101,6 +114,7 @@ export function Recipes({ world, ch }: { world: GameWorld; ch: Character }) {
                   </div>
                 </dl>
               )}
+              <p class="d-note">{cur.star < 2 ? `Bản vẽ 1★ dùng để cường hoá: tăng độ cộng cho ${cur.name}.` : `Bản vẽ này còn dùng để cường hoá ${cur.name} với một con ${cur.star}★ bất kỳ.`}</p>
               {cur.state !== 'known' && (
                 <>
                   <h3>Nơi có bản vẽ</h3>
@@ -130,7 +144,7 @@ export function Recipes({ world, ch }: { world: GameWorld; ch: Character }) {
                   Học
                 </button>
               ) : (
-                <p class="d-note">{cur.state === 'known' ? 'Bạn đã biết công thức này.' : 'Bạn chưa có bản vẽ này.'}</p>
+                <p class="d-note">{cur.state === 'known' ? (able.has(cur.species) ? 'Đã học và đã đủ bố mẹ. Tới Lão Sư Haru để ghép.' : 'Bạn đã biết công thức này.') : 'Bạn chưa có bản vẽ này.'}</p>
               )}
             </div>
           </>

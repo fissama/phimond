@@ -9,6 +9,7 @@ import { npcLabel, questHint, questViews } from './quests.ts';
 export function currentGoal(ch: Character, content: Content): { title: string; detail: string } | null {
   if (ch.battle) return null;
   const hasPet = ch.pets.some((p) => !p.retired);
+  if (!hasPet && ch.eggs.length > 0) return { title: 'Ấp trứng', detail: `Đội đang trống. Mang trứng tới ${npcLabel(content, 'pet_hatch')}` };
   if (!hasPet) {
     return {
       title: 'Chọn linh thú đầu tiên',

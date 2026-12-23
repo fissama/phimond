@@ -1,0 +1,274 @@
+import { useState } from 'preact/hooks';
+import type { Character, Egg, Pet } from '@phimond/protocol';
+import type { GameWorld } from '../game/world.ts';
+import { viName } from '../game/content.ts';
+import { candidates, costNeeds, fusionBlock, fusionCost, inheritPreview, inheritSkills, levelCap, pairFits, plusPreview, raceName, targets, usablePets, type FusionMode, type SpeciesMap } from '../game/fusion.ts';
+import { goOverlay } from '../state/ui.ts';
+import { EggFacts } from './Eggs.tsx';
+import { PetPortrait } from './PetArt.tsx';
+import { itemIcon } from './items.tsx';
+import { Row } from './Screen.tsx';
+import { iconFor } from './skin.ts';
+import { sfx } from './sound.ts';
+import { useBack } from './useBack.ts';
+
+export const FUSION_MODES: [FusionMode, string][] = [['star', 'Nâng sao'], ['plus', 'Cường hoá'], ['myth', 'Thần thú']];
+type Step = 'target' | 'a' | 'b';
+const plusText = (n: number) => (n > 0 ? ` +${n}` : '');
+
+/**
+ * P16 — bàn dung hợp của Lão Sư Haru. Bên trái: các ô (loài đích, hai linh thú) rồi danh sách cho ô đang chọn, chọn xong
+ * tự sang ô kế. Bên phải: kết quả thấy trước đủ từng phần, chi phí, nút Ghép.
+ */
+export function Fusion({ world, ch, mode }: { world: GameWorld; ch: Character; mode: FusionMode }) {
+  const cat = world.content.cat;
+  const species = cat.species as unknown as SpeciesMap;
+  const special = cat.special_recipes;
+  const f = cat.rules?.fusion;
+  const pets = usablePets(ch);
+  const goals = mode === 'plus' ? [] : targets(mode, ch.blueprints, species);
+  const [goal, setGoal] = useState('');
+  const [aId, setA] = useState('');
+  const [bId, setB] = useState('');
+  const [step, setStep] = useState<Step>(mode === 'plus' ? 'a' : 'target');
+  const [leaf, setLeaf] = useState(false);
+  const [sure, setSure] = useState(false);
+  const [done, setDone] = useState<string | null>(null);
+  useBack(sure, () => setSure(false));
+  if (!f) return null;
+  const a = pets.find((p) => p.id === aId);
+  const b = pets.find((p) => p.id === bId);
+  const target = mode === 'plus' ? (a?.species_id ?? '') : goals.includes(goal) ? goal : '';
+  const t = species[target];
+  const name = (id: string) => viName(species[id]?.name ?? id);
+  const egg = done ? ch.eggs.find((g) => g.id === done) : undefined;
+  const at: Step = mode !== 'plus' && !target ? 'target' : step === 'target' && mode === 'plus' ? 'a' : step;
+  const list = (slot: 'a' | 'b') => candidates(mode, target, slot, slot === 'a' ? b : a, pets, species, special, ch.blueprints);
+
+  const pickGoal = (id: string) => (setGoal(id), setA(''), setB(''), setSure(false), setDone(null), setStep('a'));
+  const pick = (slot: 'a' | 'b', p: Pet) => {
+    setSure(false);
+    setDone(null);
+    const off = (slot === 'a' ? aId : bId) === p.id;
+    (slot === 'a' ? setA : setB)(off ? '' : p.id);
+    if (off) return;
+    // Đổi con chính khi cường hoá: con phụ cũ có thể khác sao.
+    if (slot === 'a' && b && !pairFits(mode, mode === 'plus' ? p.species_id : target, p, b, species, special)) setB('');
+    if (slot === 'a' && !bId) setStep('b');
+    if (slot === 'b' && !aId) setStep('a');
+  };
+
+  if (mode !== 'plus' && goals.length === 0)
+    return (
+      <section class="s-list fu-empty" data-testid="breed-panel">
+        <p class="s-none">{mode === 'myth' ? 'Bạn chưa học bản vẽ thần thú nào. Bản vẽ thần thú có từ sự kiện.' : 'Bạn chưa học bản vẽ 2★ trở lên. Học bản vẽ trong Túi đồ rồi quay lại.'}</p>
+        <button class="btn" data-testid="breed-recipes" onClick={() => goOverlay({ kind: 'menu', page: 'recipes' })}>
+          Xem danh mục công thức
+        </button>
+      </section>
+    );
+
+  const Slot = ({ id, label, p }: { id: Step; label: string; p?: Pet }) => {
+    const art = id === 'target' ? target : p?.species_id;
+    return (
+      <button class={`fu-slot${at === id && !egg ? ' on' : ''}${art ? ' full' : ''}`} data-testid={`fuse-slot-${id}`} aria-pressed={at === id} onClick={() => (setStep(id), setDone(null))}>
+        <span class="fu-art">{art ? <PetPortrait species={art} bust size={44} /> : <i />}</span>
+        <span class="fu-txt">
+          <small>{label}</small>
+          <b>{id === 'target' ? (target ? name(target) : 'Chọn') : p ? `${viName(p.name)}${plusText(p.plus)}` : 'Chọn'}</b>
+          {p && <small class={p.level < f.min_level ? 'bad' : ''}>Lv {p.level}</small>}
+          {id === 'target' && t && <small>{t.star}★</small>}
+        </span>
+      </button>
+    );
+  };
+  const petRow = (slot: 'a' | 'b', p: Pet) => {
+    const s = species[p.species_id];
+    const cap = levelCap(cat.rules?.level_caps, s?.star ?? p.star, 0);
+    return (
+      <Row
+        key={p.id}
+        on={(slot === 'a' ? aId : bId) === p.id}
+        testid={`breed-${slot}-${p.id}`}
+        icon={<PetPortrait species={p.species_id} bust size={34} />}
+        name={`${viName(p.name)}${plusText(p.plus)}`}
+        rarity={s?.star ?? p.star}
+        dim={p.level < f.min_level}
+        sub={`${s?.star ?? p.star}★, tộc ${raceName(s?.race)}${p.level < f.min_level ? `, cần Lv ${f.min_level}` : ''}`}
+        end={<small class={p.level >= cap ? 'fu-max' : ''}>Lv {p.level}</small>}
+        onClick={() => pick(slot, p)}
+      />
+    );
+  };
+  const empty = (slot: 'a' | 'b') => {
+    if (mode === 'plus') return slot === 'a' ? 'Chưa có linh thú nào mà bạn đã học bản vẽ của loài đó.' : a ? `Chưa có linh thú ${a.star}★ nào khác.` : 'Chọn con chính trước.';
+    if (mode === 'myth') return `Trong kho chưa có cặp nào ghép ra ${name(target)}. Xem các cặp ở mục Công thức.`;
+    return `Cần hai linh thú ${(t?.star ?? 2) - 1}★, ít nhất một con tộc ${raceName(t?.race)}.`;
+  };
+  const cur = at === 'target' ? [] : list(at);
+
+  return (
+    <>
+      <section class="s-list" data-testid="breed-panel">
+        <div class={`fu-slots${mode === 'plus' ? ' duo' : ''}`}>
+          {mode !== 'plus' && <Slot id="target" label={mode === 'myth' ? 'Thần thú' : 'Loài ra'} />}
+          <Slot id="a" label={mode === 'plus' ? 'Con chính, giữ loài' : 'Linh thú 1'} p={a} />
+          <Slot id="b" label={mode === 'plus' ? 'Con phụ' : 'Linh thú 2'} p={b} />
+        </div>
+        {!egg && <div class="s-rows two" key={at} data-testid={`fuse-list-${at}`}>
+          {at === 'target'
+            ? goals.map((id) => {
+                const s = species[id]!;
+                const ok = pets.some((x) => x.level >= f.min_level && pets.some((y) => y.level >= f.min_level && pairFits(mode, id, x, y, species, special)));
+                return <Row key={id} on={target === id} testid={`breed-target-${id}`} icon={<PetPortrait species={id} bust size={34} />} name={name(id)} rarity={s.star} sub={`${s.star}★, tộc ${raceName(s.race)}`} end={ok ? <small class="r-known">Đủ bố mẹ</small> : undefined} onClick={() => pickGoal(id)} />;
+              })
+            : cur.map((p) => petRow(at, p))}
+        </div>}
+        {!egg && at !== 'target' && cur.length === 0 && <p class="s-none">{empty(at)}</p>}
+      </section>
+      <aside class="s-detail" data-testid="fuse-detail">
+        {egg ? (
+          <Result world={world} g={egg} again={() => (setDone(null), setStep(mode === 'plus' ? 'a' : 'target'))} />
+        ) : (
+          <Preview {...{ world, ch, mode, target, a, b, leaf, sure, setSure }} toggleLeaf={() => (setLeaf(!leaf), setSure(false))} onDone={(id) => (setA(''), setB(''), setSure(false), setLeaf(false), setDone(id))} />
+        )}
+      </aside>
+    </>
+  );
+}
+
+function Result({ world, g, again }: { world: GameWorld; g: Egg; again: () => void }) {
+  return (
+    <>
+      <div class="d-scroll" data-testid="fuse-result">
+        <EggFacts world={world} g={g} />
+        <p class="d-desc">Trứng đã vào túi. Mang sang Ấp Sư Nimu ngay cạnh để ấp.</p>
+      </div>
+      <div class="d-act">
+        <button class="btn primary" data-primary data-testid="fuse-again" onClick={again}>
+          Ghép tiếp
+        </button>
+      </div>
+    </>
+  );
+}
+
+type PreviewProps = { world: GameWorld; ch: Character; mode: FusionMode; target: string; a?: Pet; b?: Pet; leaf: boolean; toggleLeaf: () => void; sure: boolean; setSure: (v: boolean) => void; onDone: (egg: string | null) => void };
+function Preview({ world, ch, mode, target, a, b, leaf, toggleLeaf, sure, setSure, onDone }: PreviewProps) {
+  const cat = world.content.cat;
+  const species = cat.species as unknown as SpeciesMap;
+  const f = cat.rules!.fusion!;
+  const t = species[target];
+  if (!t) return <p class="s-none">{mode === 'plus' ? 'Ghép hai linh thú cùng sao để tăng độ cộng cho con chính. Độ cộng nâng trần cấp.' : 'Chọn loài muốn ghép ra.'}</p>;
+  const star = t.star ?? 1;
+  const myth = t.class === 'special';
+  const itemName = (id: string) => world.content.itemName(id);
+  const needs = costNeeds(f, star, myth, leaf, ch);
+  const leafId = fusionCost(f, star, myth).leaf;
+  const block = fusionBlock(f, a, b, needs, ch, itemName);
+  const pv = a && b ? plusPreview(f, a, b) : null;
+  const base = levelCap(cat.rules?.level_caps, a?.star ?? star, 0);
+  const inherit = a && b ? inheritPreview(a, b, species, cat.rules?.level_caps) : null;
+  const skills = a && b ? inheritSkills(a, b, t.race ?? '', cat.skills) : [];
+  const geared = ch.gear.some((g) => g.pet_id === a?.id || g.pet_id === b?.id);
+  const go = async () => {
+    if (!a || !b) return;
+    const had = new Set(ch.eggs.map((g) => g.id));
+    const blessing = leaf ? 1 : 0;
+    const ok = mode === 'plus' ? await world.intent('breeding.reinforce', { parent_a: a.id, parent_b: b.id, blessing }) : await world.intent('breeding.synthesize', { parent_a: a.id, parent_b: b.id, target_species: target, blessing });
+    if (!ok) return setSure(false);
+    sfx('sparkle');
+    onDone(world.session.character.value?.eggs.find((g) => !had.has(g.id))?.id ?? null);
+  };
+  return (
+    <>
+      <div class="d-scroll" key={target}>
+        <div class="d-head">
+          <span class={`d-art r${star}`}>
+            <PetPortrait species={target} bust size={84} />
+          </span>
+          <div>
+            <b class={`rn r${star}`}>
+              {viName(t.name ?? target)}
+              {pv && plusText(pv.total)}
+            </b>
+            <div class="d-sub">
+              Trứng {star}★, tộc {raceName(t.race)}
+            </div>
+          </div>
+        </div>
+        {pv && a && b && (
+          <dl class="d-facts" data-testid="fuse-preview">
+            <div>
+              <dt>Độ cộng</dt>
+              <dd data-testid="fuse-plus">
+                +{pv.a} +{pv.b} +{pv.bonus} = +{pv.total}
+              </dd>
+            </div>
+            {pv.lost > 0 && <p class="d-why" data-testid="fuse-lost">Vượt trần +{f.plus_max}: dư {pv.lost}, sẽ mất.</p>}
+            {pv.bonus < pv.best && (
+              <p class="d-note" data-testid="fuse-best">
+                Thưởng luyện cấp đang là +{pv.bonus}. Luyện cả hai tới Lv {base} thì được +{pv.best}.
+              </p>
+            )}
+            <div>
+              <dt>Trần cấp</dt>
+              <dd data-testid="fuse-cap">Lv {levelCap(cat.rules?.level_caps, star, pv.total)}</dd>
+            </div>
+            <div>
+              <dt>Chỉ số kế thừa</dt>
+              <dd data-testid="fuse-inherit">{inherit === null ? 'Giám định cả hai để xem' : inherit.length ? inherit.map((x) => `${x.label} +${x.add}`).join(', ') : 'Không có'}</dd>
+            </div>
+            {Math.min(a.level, b.level) <= 20 && <p class="d-note">Có con mới Lv 20 nên lần ghép này không thêm chỉ số kế thừa.</p>}
+            <div>
+              <dt>Kỹ năng học được</dt>
+              <dd>{skills.length ? skills.map((id) => (cat.skills[id] as { name?: string } | undefined)?.name ?? id).join(', ') : 'Không có'}</dd>
+            </div>
+          </dl>
+        )}
+        <h3>Chi phí</h3>
+        <div class="fu-cost" data-testid="breed-checks">
+          {needs.slice(0, 2).map((n) => (
+            <span key={n.id} class={n.have < n.need ? 'bad' : ''} title={n.id === 'gold' ? 'Vàng' : itemName(n.id)}>
+              <img src={(n.id === 'gold' ? iconFor('currency-gold') : itemIcon(world, n.id)) ?? ''} alt="" />
+              {n.id === 'gold' ? `${n.need.toLocaleString('vi-VN')} vàng` : `${itemName(n.id)} (có ${n.have})`}
+            </span>
+          ))}
+          <button class={`fu-leaf${leaf ? ' on' : ''}`} role="checkbox" aria-checked={leaf} data-testid="fuse-leaf" onClick={toggleLeaf}>
+            <i class={`qcheck${leaf ? ' on' : ''}`} aria-hidden="true" />
+            <img src={itemIcon(world, leafId) ?? ''} alt="" />
+            <span>
+              {itemName(leafId)} (có {ch.inventory[leafId] ?? 0})<small>Mọi tư chất từ bậc {f.leaf_min_grade} trở lên</small>
+            </span>
+          </button>
+        </div>
+      </div>
+      <div class="d-act">
+        {sure && !block && a && b ? (
+          <>
+            <p class="d-why" data-testid="breed-confirm">
+              {viName(a.name)} và {viName(b.name)} sẽ mất, đổi lấy một trứng.{geared ? ' Trang bị của chúng về túi.' : ''}
+            </p>
+            <button class="btn danger" data-primary data-testid="breed-ok" onClick={() => void go()}>
+              Ghép
+            </button>
+            <button class="btn" onClick={() => setSure(false)}>
+              Thôi
+            </button>
+          </>
+        ) : (
+          <>
+            {block && a && b && (
+              <p class="d-why" data-testid="fuse-block">
+                {block}
+              </p>
+            )}
+            <button class="btn primary" data-primary data-testid="breed-go" disabled={!!block} onClick={() => setSure(true)}>
+              {!a || !b ? 'Chọn đủ hai linh thú' : mode === 'plus' ? 'Cường hoá' : 'Ghép'}
+            </button>
+          </>
+        )}
+      </div>
+    </>
+  );
+}

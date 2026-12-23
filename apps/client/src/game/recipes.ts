@@ -1,6 +1,6 @@
 // P20-S04 — danh mục công thức: loài nào đã học, đang có bản vẽ, và bản vẽ lấy ở đâu.
 import type { Character } from '@phimond/protocol';
-import type { SpeciesInfo } from './breeding.ts';
+import type { SpeciesInfo } from './fusion.ts';
 
 export type RecipeState = 'known' | 'have' | 'none';
 export type RecipeEntry = { species: string; item: string; name: string; star: number; race: string; special: boolean; state: RecipeState };

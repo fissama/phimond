@@ -87,8 +87,6 @@ export const ITEM_DESC: Record<string, string> = {
   capture_seal: 'Dùng trong trận để bắt linh thú hoang. Quái càng yếu máu càng dễ bắt. Bắt được sẽ là trứng.',
   potion: 'Hồi 120 HP cho linh thú. Dùng được trong và ngoài trận.',
   ether: 'Hồi 30 MP cho linh thú. Dùng được trong và ngoài trận.',
-  synthesis_soul: 'Nguyên liệu dung hợp linh thú ở Lão Sư Haru (Phòng thú cưng), cần công thức.',
-  blessing_leaf: 'Thêm vào khi dung hợp để con lai kế thừa tốt hơn.',
 };
 
 export const ROLE_LABEL: Record<string, string> = {

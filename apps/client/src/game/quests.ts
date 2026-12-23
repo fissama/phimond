@@ -60,9 +60,9 @@ export function questHint(v: QuestView, content: Content): string {
     case 'reach_map':
       return `Đi tới ${content.mapName(q.target ?? '')}`;
     case 'pet_breed':
-      return `Dung hợp ra linh thú${q.target_star ? ` ${q.target_star}★` : ''} ở ${npcLabel(content, 'pet_master')} · ${prog}`;
+      return `Dung hợp ra trứng${q.target_star ? ` ${q.target_star}★` : ''} ở ${npcLabel(content, 'pet_master')} · ${prog}`;
     case 'pet_hatch':
-      return `Ấp trứng ở ${npcLabel(content, 'pet_hatch')} · ${prog}`;
+      return `Ấp trứng${q.target_star ? ` ${q.target_star}★` : ''} ở ${npcLabel(content, 'pet_hatch')} · ${prog}`;
     default:
       return `Tiến độ ${prog}`;
   }

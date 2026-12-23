@@ -5,7 +5,7 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 const GRANT = `http://127.0.0.1:${process.env.PHIMOND_GRANT_PORT ?? 8096}`;
 const BP = 'bp_species_0029';
 type P = { id: string; species_id: string; level: number; retired: boolean };
-type C = { id: string; map_id: string; gold: number; inventory: Record<string, number>; blueprints: string[]; pets: P[] };
+type C = { id: string; map_id: string; gold: number; inventory: Record<string, number>; blueprints: string[]; pets: P[]; eggs: { pet: P }[]; quests: Record<string, { progress: number }> };
 type W = { __phimond: { world: { act(a: unknown): void }; session: { character: { value: C } } } };
 const ch = (p: Page) => p.evaluate(() => (window as unknown as W).__phimond.session.character.value);
 
@@ -94,7 +94,7 @@ test('Danh mục công thức: thấy nơi rơi, học thẳng từ danh mục',
   await page.getByTestId('root-recipes').click();
   // Có bản vẽ 2★ chờ học nên mở đúng nhóm 2★, loài đó đứng đầu.
   await expect(page.getByTestId('recipe-count')).toHaveText('Đã học 0/30');
-  await expect(page.getByTestId('recipe-formula')).toContainText('Hai con 1★, Lv 20+');
+  await expect(page.getByTestId('recipe-formula')).toContainText('Hai con 1★, một con tộc Thực vật');
   if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/ct-1.png` });
   await page.getByTestId('recipe-learn').click();
   await expect(page.getByTestId('recipe-count')).toHaveText('Đã học 1/30');
@@ -110,7 +110,7 @@ test('Danh mục công thức: thấy nơi rơi, học thẳng từ danh mục',
 test('Nâng sao ở Lão Sư Haru: Tiên Chưởng + Lam Lang ra Trúc Linh 2★', async ({ page, request }) => {
   test.setTimeout(200_000);
   await newPlayer(page);
-  await gift(page, request, { gold: 500, items: { [BP]: 1, bp_species_0022: 1, synthesis_soul: 1 }, pets: [{ species_id: 'species_0021', level: 20 }, { species_id: 'species_0074', level: 20 }] });
+  await gift(page, request, { gold: 500, items: { [BP]: 1, bp_species_0022: 1, synthesis_soul_2: 1 }, pets: [{ species_id: 'species_0021', level: 20 }, { species_id: 'species_0074', level: 20 }] });
   await expect.poll(async () => (await ch(page)).pets.length).toBe(3);
   await page.getByTestId('overlay-close').click();
   await page.keyboard.press('i');
@@ -126,17 +126,19 @@ test('Nâng sao ở Lão Sư Haru: Tiên Chưởng + Lam Lang ra Trúc Linh 2★
 
   const pets = (await ch(page)).pets;
   const [a, b] = ['species_0021', 'species_0074'].map((s) => pets.find((p) => p.species_id === s && p.level === 20)!);
-  await expect(page.getByTestId('breed-recipe-star:species_0029')).toHaveCount(0); // một công thức thì không cần hàng chọn
-  await expect(page.getByTestId('breed-later')).toBeVisible(); // bản vẽ 1★ đã học: chờ bản sau
+  await expect(page.getByTestId('breed-target-species_0029')).toContainText('Đủ bố mẹ');
+  await expect(page.getByTestId('breed-target-species_0022')).toHaveCount(0); // bản vẽ 1★ thuộc thẻ Cường hoá
+  await page.getByTestId('breed-target-species_0029').click();
   await page.getByTestId(`breed-a-${b!.id}`).click();
   await expect(page.getByTestId('breed-go')).toBeDisabled();
   await page.getByTestId(`breed-b-${a!.id}`).click();
   if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/su-1-du.png` });
   await page.getByTestId('breed-go').click();
   await page.getByTestId('breed-ok').click();
-  await expect.poll(async () => (await ch(page)).pets.filter((p) => !p.retired && p.species_id === 'species_0029').length).toBe(1);
+  await expect(page.getByTestId('fuse-result')).toContainText('Trứng Trúc Linh +1');
   const c = await ch(page);
-  expect(c.pets.filter((p) => p.retired).map((p) => p.id).sort()).toEqual([a!.id, b!.id].sort());
+  expect(c.eggs.map((g) => g.pet.species_id)).toEqual(['species_0029']);
+  expect(c.pets.some((p) => p.id === a!.id || p.id === b!.id)).toBe(false);
   expect(c.blueprints).toContain('species_0029');
   if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/su-2-xong.png` });
   if (process.env.SHOT) {
@@ -187,12 +189,22 @@ test('Nhiệm vụ Lv20: Aven → Haru tặng bản vẽ theo pet khởi đầu 
   await go(page, { kind: 'npc', id: 'pet_master' });
   await page.getByTestId('npc-role-breed').click({ timeout: 30_000 });
   const pets = (await ch(page)).pets.filter((p) => p.level === 20);
+  await page.getByTestId('breed-target-species_0117').click();
   await page.getByTestId(`breed-a-${pets.find((p) => p.species_id === 'species_0109')!.id}`).click();
   await page.getByTestId(`breed-b-${pets.find((p) => p.species_id === 'species_0074')!.id}`).click();
   await page.getByTestId('breed-go').click();
   await page.getByTestId('breed-ok').click();
-  await expect.poll(async () => (await ch(page)).pets.some((p) => !p.retired && p.species_id === 'species_0117')).toBe(true);
+  await expect.poll(async () => (await ch(page)).eggs.some((g) => g.pet.species_id === 'species_0117')).toBe(true);
   await page.getByTestId('npc-role-quest').click();
   await page.getByTestId('quest-claim-next_generation').click();
   await expect(page.getByTestId('quest-claim-next_generation')).toHaveCount(0);
+  await page.getByTestId('quest-accept-second_generation').click();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('hud-goal')).toContainText('Ấp trứng 2★');
+  await go(page, { kind: 'npc', id: 'pet_hatch' });
+  await page.getByTestId('npc-role-hatch').click({ timeout: 30_000 });
+  await page.getByTestId('hatch-go').click();
+  await expect(page.getByTestId('hatch-born')).toContainText('đã nở');
+  await expect.poll(async () => (await ch(page)).quests['second_generation']?.progress).toBe(1);
 });

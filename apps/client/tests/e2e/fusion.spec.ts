@@ -1,0 +1,204 @@
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+
+// P16-S03/S04 — bàn dung hợp và ổ ấp trên server thật (devserver): cường hoá, thần thú, tẩy, tách, hoàn noãn.
+
+const GRANT = `http://127.0.0.1:${process.env.PHIMOND_GRANT_PORT ?? 8096}`;
+type P = { id: string; species_id: string; level: number; plus?: number; grades?: Record<string, string> };
+type C = { id: string; map_id: string; gold: number; party: string[]; inventory: Record<string, number>; blueprints: string[]; pets: P[]; eggs: { id: string; pet: P }[] };
+type W = { __phimond: { world: { act(a: unknown): void }; session: { character: { value: C } } } };
+const ch = (p: Page) => p.evaluate(() => (window as unknown as W).__phimond.session.character.value);
+const VIEWS = { may: [1280, 720], ngang: [932, 430], doc: [390, 844] } as const;
+/** Chụp màn ở máy tính, điện thoại ngang và dọc; đồng thời kiểm nút chính nằm trong khung hình. */
+async function shots(page: Page, name: string, primary?: string): Promise<void> {
+  for (const [k, [width, height]] of Object.entries(VIEWS)) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(250);
+    if (primary) {
+      const box = await page.getByTestId(primary).boundingBox();
+      expect(box!.y + box!.height, `${name} ${k}: nút chính phải nằm trong màn`).toBeLessThanOrEqual(height);
+    }
+    if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/${name}-${k}.png` });
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+}
+
+async function newPlayer(page: Page, prefix = 'bv'): Promise<void> {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('phimond.settings.v1')) localStorage.setItem('phimond.settings.v1', JSON.stringify({ quality: 'low', fps: 60, dpad: true, hud: 'full', time: 'day' }));
+  });
+  await page.goto('/');
+  const user = `${prefix}${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
+  await page.getByTestId('username').fill(user);
+  await page.getByTestId('password').fill('matkhau-e2e-12345');
+  await page.getByTestId('register').click();
+  await page.getByTestId('terms').check();
+  await page.getByTestId('register-submit').click();
+  await page.getByTestId('slot-1').click({ timeout: 20_000 });
+  await page.getByTestId('gender-male').click({ timeout: 20_000 });
+  await page.getByTestId('char-name').fill('Người Ghép');
+  await page.getByTestId('char-create').click();
+  await expect(page.getByTestId('hud-status')).toHaveText('Trực tuyến', { timeout: 20_000 });
+  await expect(page.getByTestId('loading')).toHaveCount(0, { timeout: 20_000 });
+  await page.evaluate(() => (window as unknown as W).__phimond.world.act({ kind: 'pedestal', index: 1 }));
+  await page.getByTestId('starter-confirm').click({ timeout: 15_000 });
+  await expect.poll(async () => (await ch(page)).map_id, { timeout: 15_000 }).toBe('emerald_forest_main_woods');
+  await expect(page.getByTestId('loading')).toHaveCount(0, { timeout: 20_000 });
+}
+
+/** Gửi thư quà (cổng dev) rồi nhận như người chơi. */
+async function gift(page: Page, request: APIRequestContext, what: object): Promise<void> {
+  const res = await request.post(`${GRANT}/grant`, { data: { character_id: (await ch(page)).id, ...what } });
+  expect(res.ok()).toBeTruthy();
+  await page.getByTestId('menu-open').click();
+  await page.getByTestId('fan-mail').click();
+  await page.locator('[data-testid^="mail-claim-devgrant"]').first().click();
+}
+
+/** Ra Quảng Trường bằng lối vườn rồi qua trụ đá. */
+async function travel(page: Page, to: string): Promise<void> {
+  const act = (a: unknown) => page.evaluate((x) => (window as unknown as W).__phimond.world.act(x), a);
+  await page.getByTestId('menu-open').click();
+  await page.getByTestId('menu-garden').click();
+  await page.getByTestId('garden-leave').click({ timeout: 20_000 });
+  await arrive(page, 'city_square');
+  await act({ kind: 'pillar' });
+  await page.getByTestId(`travel-${to}`).click({ timeout: 30_000 });
+  await arrive(page, to);
+}
+async function arrive(page: Page, map: string): Promise<void> {
+  await expect.poll(async () => (await ch(page)).map_id, { timeout: 40_000 }).toBe(map);
+  await expect(page.getByTestId('loading')).toHaveCount(0, { timeout: 30_000 });
+}
+const go = (page: Page, a: unknown) => page.evaluate((x) => (window as unknown as W).__phimond.world.act(x), a);
+async function toHaru(page: Page): Promise<void> {
+  await travel(page, 'city_farm');
+  await go(page, { kind: 'ground', cell: { x: 33, y: 6 } });
+  await arrive(page, 'city_pet_room');
+  await go(page, { kind: 'npc', id: 'pet_master' });
+}
+
+/** Học mọi bản vẽ đang có trong túi. */
+async function learn(page: Page, ids: string[]): Promise<void> {
+  await page.keyboard.press('i');
+  for (const id of ids) {
+    await page.getByTestId(`bag-bp_${id}`).click();
+    await page.getByTestId(`use-bp_${id}`).click();
+    await expect.poll(async () => (await ch(page)).blueprints).toContain(id);
+  }
+  await page.keyboard.press('Escape');
+}
+
+test('Cường hoá rồi tách, tẩy, hoàn noãn', async ({ page, request }) => {
+  test.setTimeout(300_000);
+  await newPlayer(page, 'ch');
+  await gift(page, request, {
+    gold: 2000, items: { bp_species_0021: 1, synthesis_soul: 3, blessing_leaf: 1, egg_split: 1, egg_return: 1, grade_reroll: 1, grade_reroll_one: 1 },
+    pets: [{ species_id: 'species_0021', level: 60 }, { species_id: 'species_0074', level: 60 }, { species_id: 'species_0074', level: 12 }],
+  });
+  await expect.poll(async () => (await ch(page)).pets.length).toBe(4);
+  await page.getByTestId('overlay-close').click();
+  await learn(page, ['species_0021']);
+  const pets = (await ch(page)).pets;
+  const a = pets.find((p) => p.species_id === 'species_0021')!;
+  const [b, low] = [60, 12].map((lv) => pets.find((p) => p.species_id === 'species_0074' && p.level === lv)!);
+
+  await toHaru(page);
+  await page.getByTestId('npc-role-breed').click({ timeout: 40_000 });
+  await expect(page.getByTestId('breed-recipes')).toBeVisible(); // chưa có bản vẽ 2★: chỉ đường tới danh mục
+  await page.getByTestId('fuse-mode-plus').click();
+  await expect(page.getByTestId('fuse-list-a').locator('button')).toHaveCount(1); // chỉ loài đã học bản vẽ
+  await page.getByTestId(`breed-a-${a.id}`).click();
+  await page.getByTestId(`breed-b-${low!.id}`).click();
+  await expect(page.getByTestId('fuse-block')).toContainText('cần Lv 20');
+  await expect(page.getByTestId('breed-go')).toBeDisabled();
+  await page.getByTestId(`breed-b-${b!.id}`).click();
+  await expect(page.getByTestId('fuse-plus')).toHaveText('+0 +0 +17 = +17');
+  await expect(page.getByTestId('fuse-cap')).toHaveText('Lv 77');
+  await expect(page.getByTestId('fuse-inherit')).toHaveText('Giám định cả hai để xem');
+  // Giám định cả hai ngay tại Haru rồi quay lại: thấy trước chỉ số kế thừa.
+  await page.getByTestId('npc-role-appraise').click();
+  for (const p of [a, b!]) await page.getByTestId(`appraise-${p.id}`).click();
+  await expect(page.getByTestId(`appraise-${b!.id}`)).toHaveCount(0);
+  await page.getByTestId('fuse-mode-plus').click();
+  await page.getByTestId(`breed-a-${a.id}`).click();
+  await page.getByTestId(`breed-b-${b!.id}`).click();
+  await expect(page.getByTestId('fuse-inherit')).toContainText('HP +');
+  await page.getByTestId('fuse-leaf').click();
+  await shots(page, 'p16-1-cuong-hoa', 'breed-go');
+  const gold = (await ch(page)).gold;
+  await page.getByTestId('breed-go').click();
+  await shots(page, 'p16-2-xac-nhan', 'breed-ok');
+  await page.getByTestId('breed-ok').click();
+  await expect(page.getByTestId('fuse-result')).toContainText('Trứng Tiên Chưởng +17');
+  await shots(page, 'p16-3-ket-qua', 'fuse-again');
+  let c = await ch(page);
+  expect([c.gold, c.inventory['synthesis_soul'], c.inventory['blessing_leaf'] ?? 0, c.pets.length]).toEqual([gold - 50, 4, 0, 2]);
+
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await go(page, { kind: 'npc', id: 'pet_hatch' });
+  await page.getByTestId('npc-role-hatch').click({ timeout: 30_000 });
+  await page.getByTestId('egg-appraise').click();
+  await expect(page.getByTestId('egg-grades')).toBeVisible();
+  for (const g of Object.values((await ch(page)).eggs[0]!.pet.grades!)) expect(['D', 'C']).not.toContain(g); // có Lá
+  await page.getByTestId('egg-tool-one').click();
+  await page.getByTestId('egg-stat-atk').click();
+  await shots(page, 'p16-4-tay', 'egg-ask-ok');
+  const before = (await ch(page)).eggs[0]!.pet.grades!;
+  await page.getByTestId('egg-ask-ok').click();
+  await expect.poll(async () => (await ch(page)).inventory['grade_reroll_one'] ?? 0).toBe(0);
+  const after = (await ch(page)).eggs[0]!.pet.grades!;
+  expect({ ...after, atk: '' }).toEqual({ ...before, atk: '' });
+  await page.getByTestId('egg-tool-all').click();
+  await page.getByTestId('egg-ask-ok').click();
+  await expect.poll(async () => (await ch(page)).inventory['grade_reroll'] ?? 0).toBe(0);
+
+  // Ấp, đưa về trứng, rồi tách: lấy lại đúng hai con đã ghép.
+  await page.getByTestId('hatch-go').click();
+  await expect(page.getByTestId('hatch-born')).toBeVisible();
+  await page.getByTestId('nest-mode-return').click();
+  await page.getByTestId(`return-${(await ch(page)).pets.find((p) => p.plus === 17)!.id}`).click();
+  await shots(page, 'p16-5-hoan-noan', 'return-go');
+  await page.getByTestId('return-go').click();
+  await page.getByTestId('return-ok').click();
+  await expect.poll(async () => (await ch(page)).eggs.length).toBe(1);
+  await page.getByTestId('nest-mode-hatch').click();
+  await page.getByTestId('egg-tool-split').click();
+  await expect(page.getByTestId('egg-ask')).toContainText('Lv 60');
+  await shots(page, 'p16-6-tach', 'egg-ask-ok');
+  await page.getByTestId('egg-ask-ok').click();
+  await expect.poll(async () => (await ch(page)).eggs.length).toBe(0);
+  c = await ch(page);
+  for (const p of [a, b!]) expect(c.pets.find((x) => x.id === p.id)?.level).toBe(60);
+});
+
+test('Ghép thần thú đúng cặp', async ({ page, request }) => {
+  test.setTimeout(240_000);
+  await newPlayer(page, 'tt');
+  await gift(page, request, { gold: 20_000, items: { bp_species_0087: 1, synthesis_soul_myth4: 1 }, pets: [{ species_id: 'species_0085', level: 90 }, { species_id: 'species_0123', level: 20 }, { species_id: 'species_0066', level: 40 }] });
+  await expect.poll(async () => (await ch(page)).pets.length).toBe(4);
+  await page.getByTestId('overlay-close').click();
+  await learn(page, ['species_0087']);
+  await page.keyboard.press('Escape');
+  await page.getByTestId('root-recipes').click();
+  await page.getByTestId('recipe-tab-special').click();
+  await page.getByTestId('recipe-species_0087').click();
+  await expect(page.getByTestId('recipe-species_0087')).toContainText('đủ bố mẹ');
+  await expect(page.getByTestId('recipe-formula').locator('.r-pairs span')).toHaveCount(4);
+  await shots(page, 'p16-7-cong-thuc');
+  await page.getByTestId('overlay-close').click();
+
+  await toHaru(page);
+  await page.getByTestId('npc-role-breed').click({ timeout: 40_000 });
+  await page.getByTestId('fuse-mode-myth').click();
+  await page.getByTestId('breed-target-species_0087').click();
+  await expect(page.getByTestId('fuse-list-a').locator('button')).toHaveCount(2); // con thứ ba không thuộc cặp nào
+  await page.getByTestId('fuse-list-a').locator('button').first().click();
+  await page.getByTestId('fuse-list-b').locator('button').first().click();
+  await expect(page.getByTestId('fuse-best')).toContainText('Lv 90');
+  await shots(page, 'p16-8-than-thu', 'breed-go');
+  await page.getByTestId('breed-go').click();
+  await page.getByTestId('breed-ok').click();
+  await expect(page.getByTestId('fuse-result')).toContainText('Trứng Bạch Hổ +11');
+  expect((await ch(page)).inventory['synthesis_soul_myth4'] ?? 0).toBe(0);
+});
