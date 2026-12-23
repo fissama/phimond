@@ -114,10 +114,19 @@
  "effect_max_ms": 36000000,
  "pet_storage_base": 30,
  "pet_storage_max": 100,
- "star_up": {
+ "fusion": {
   "min_level": 20,
-  "gold": [0, 20, 20, 20, 20],
-  "souls": [0, 1, 1, 1, 1]
+  "plus_max": 99,
+  "plus_bonus_max": [17, 18, 20, 22, 25],
+  "plus_bonus_exp": 2.5,
+  "gold": [50, 200, 600, 2000, 5000],
+  "soul": ["synthesis_soul", "synthesis_soul_2", "synthesis_soul_3", "synthesis_soul_4", "synthesis_soul_5"],
+  "leaf": ["blessing_leaf", "blessing_leaf_2", "blessing_leaf_3", "blessing_leaf_4", "blessing_leaf_5"],
+  "special": {
+   "4": {"gold": 5000, "soul": "synthesis_soul_myth4", "leaf": "blessing_leaf_myth4"},
+   "5": {"gold": 10000, "soul": "synthesis_soul_myth5", "leaf": "blessing_leaf_myth5"}
+  },
+  "leaf_min_grade": "B"
  },
  "starter_branches": {
   "species_0021": {"2": "species_0029", "3": "species_0034", "4": "species_0035"},

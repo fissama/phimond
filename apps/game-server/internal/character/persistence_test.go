@@ -42,6 +42,7 @@ func TestMySQLBreedingSurvivesReconnect(t *testing.T) {
 		c.Level = 30
 		c.Blueprints = []string{"species_0029"}
 		c.Gold = 1000
+		c.Inventory["synthesis_soul_2"] = 2
 		return json.Marshal(c)
 	})
 	if err != nil {
@@ -56,7 +57,7 @@ func TestMySQLBreedingSurvivesReconnect(t *testing.T) {
 		if err != nil {
 			return nil, nil, err
 		}
-		childID = c.Pets[2].ID
+		childID = c.Eggs[0].Pet.ID
 		b, _ := json.Marshal(c)
 		audit := []persistence.AuditEvent{}
 		for _, ev := range events {
@@ -87,11 +88,29 @@ func TestMySQLBreedingSurvivesReconnect(t *testing.T) {
 	if err = json.Unmarshal(raw, &c); err != nil {
 		t.Fatal(err)
 	}
-	if len(c.Pets) != 3 || c.Pets[2].ID != childID || c.Pets[2].Generation != 2 || c.Gold != 980 || c.Inventory["synthesis_soul"] != 1 {
+	if len(c.Pets) != 0 || len(c.Eggs) != 1 || c.Eggs[0].Pet.ID != childID || c.Eggs[0].Pet.Generation != 2 || c.Gold != 800 || c.Inventory["synthesis_soul_2"] != 1 {
 		t.Fatal("persistent synthesis mismatch")
 	}
 	if len(e.Lineage(&c, childID).Parents) != 2 {
 		t.Fatal("lineage not restored")
+	}
+	var live int
+	if err = reopened.DB.QueryRowContext(ctx, "SELECT COUNT(*) FROM pets WHERE character_id=? AND retired=0", id).Scan(&live); err != nil || live != 0 {
+		t.Fatalf("bố mẹ đã ghép phải là retired trong bảng pets: %d %v", live, err)
+	}
+	// Dòng họ ghi vào bảng khi trứng nở.
+	if _, err = s.Mutate(ctx, id, "hatch-once", func(raw json.RawMessage) (json.RawMessage, []persistence.AuditEvent, error) {
+		var c Character
+		json.Unmarshal(raw, &c)
+		standNear(t, e, &c, "pet_hatch")
+		d, _ := json.Marshal(map[string]any{"egg_id": c.Eggs[0].ID})
+		if _, err := e.Apply(&c, "egg.hatch", d); err != nil {
+			return nil, nil, err
+		}
+		b, _ := json.Marshal(c)
+		return b, nil, nil
+	}); err != nil {
+		t.Fatal(err)
 	}
 	var edges int
 	if err = reopened.DB.QueryRowContext(ctx, "SELECT COUNT(*) FROM pet_ancestry WHERE child_id=?", childID).Scan(&edges); err != nil || edges != 2 {

@@ -321,6 +321,17 @@ func projectPets(ctx context.Context, tx *sql.Tx, id string, raw json.RawMessage
 			return e
 		}
 	}
+	// P16: linh thú rời danh sách đang giữ (đã ghép, đã thả, đang là trứng) giữ dòng cũ và chuyển sang retired.
+	query, args := "UPDATE pets SET retired=1 WHERE character_id=? AND retired=0", []any{id}
+	if len(pets) > 0 {
+		query += " AND id NOT IN (?" + strings.Repeat(",?", len(pets)-1) + ")"
+		for _, p := range pets {
+			args = append(args, p.ID)
+		}
+	}
+	if _, e := tx.ExecContext(ctx, query, args...); e != nil {
+		return e
+	}
 	for _, p := range pets {
 		for _, parent := range p.Parents {
 			if parent == p.ID {

@@ -215,6 +215,7 @@ func (e *Engine) claimOne(c *Character, r mail.Row) ([]Event, error) {
 		c.Pets = append(c.Pets, p)
 		ev = append(ev, event("pet_gain", p.Name+" đã đến"))
 	}
+	c.ensureMain()
 	if err := c.box.Claim(r.ID); err != nil {
 		// Sau khi state đã đổi: lỗi hạ tầng phải hủy cả lệnh (copy-on-success), không được "bỏ qua thư".
 		return nil, fatalMail{err}
@@ -309,19 +310,19 @@ func (e *Engine) milestoneMet(c *Character, kind string, value int) bool {
 	case "trainer_level":
 		return c.Level >= value
 	case "pet_generation":
-		for _, p := range c.Pets {
+		for _, p := range c.withEggs() {
 			if p.Generation >= value {
 				return true
 			}
 		}
 	case "pet_star":
-		for _, p := range c.Pets {
+		for _, p := range c.withEggs() {
 			if p.Star >= value {
 				return true
 			}
 		}
 	case "pets_owned":
-		return len(c.Pets) >= value
+		return len(c.Pets)+len(c.Archive) >= value // kể cả con đã rời tay, như trước P16
 	}
 	return false
 }

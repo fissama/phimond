@@ -19,7 +19,8 @@ type Pet struct {
 	Gender     string `json:"gender"`
 	Star       int    `json:"star"`
 	Generation int    `json:"generation"`
-	Refinement int    `json:"refinement"`
+	// Plus: độ cộng 0–99 (P16), chỉ nâng trần cấp, không cộng chỉ số.
+	Plus int `json:"plus,omitempty"`
 	Appraised  bool   `json:"appraised"`
 	Retired    bool   `json:"retired"`
 	// HeldByMail: id thư đang giữ pet (P19-R03b, pet bố mẹ khôi phục khi kho đầy). Pet đang chờ thư
@@ -39,7 +40,8 @@ type Pet struct {
 	Learned       []string `json:"learned,omitempty"`
 	InheritedPool []string `json:"inherited_pool,omitempty"`
 	Parents       []string `json:"parents"`
-	Strengthening int      `json:"strengthening"`
+	// Strengthening: cường hoá kiểu cũ (trước P16), chỉ còn để đọc save cũ; MigrateLegacy chuyển sang Plus.
+	Strengthening int `json:"strengthening,omitempty"`
 	Blessing      int      `json:"blessing"`
 	HP            int      `json:"hp"`
 	MP            int      `json:"mp"`

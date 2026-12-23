@@ -82,6 +82,18 @@ func TestHaruQuestGivesBranchBlueprintAndFirstStarUp(t *testing.T) {
 			t.Fatal("dung hợp ra 2★ phải xong Rễ và cành")
 		}
 		command(t, e, c, "quest.claim", map[string]any{"quest_id": "next_generation"})
+		// "Cành Non": ấp trước hay sau khi nhận nhiệm vụ đều xong.
+		hatchFirst := starter == "species_0021"
+		if !hatchFirst {
+			command(t, e, c, "quest.accept", map[string]any{"quest_id": "second_generation"})
+		}
+		standNear(t, e, c, "pet_hatch")
+		command(t, e, c, "egg.hatch", map[string]any{"egg_id": c.Eggs[len(c.Eggs)-1].ID})
+		standNear(t, e, c, "pet_master")
+		if hatchFirst {
+			command(t, e, c, "quest.accept", map[string]any{"quest_id": "second_generation"})
+		}
+		command(t, e, c, "quest.claim", map[string]any{"quest_id": "second_generation"})
 	}
 }
 

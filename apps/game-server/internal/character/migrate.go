@@ -33,10 +33,21 @@ func (e *Engine) MigrateLegacy(c *Character) bool {
 			changed = true
 		}
 	}
+	for _, p := range c.Pets {
+		// P16: mỗi lần cường hoá kiểu cũ đã tiêu một con, bằng thưởng thấp nhất của luật mới. Không hủy trận đang dở.
+		if p.Strengthening > 0 {
+			p.Plus = min(e.Data.Rules.Fusion.PlusMax, p.Plus+p.Strengthening)
+			p.Strengthening = 0
+			changed = true
+		}
+	}
 	if e.migrateXPCurve(c) {
 		changed = true
 	}
 	if e.migrateRecipes(c) {
+		changed = true
+	}
+	if e.migrateArchive(c) { // sau migrateRecipes: pet khởi đầu có thể đã rời tay
 		changed = true
 	}
 	// P14: phần cộng trang bị trên pet là dữ liệu suy ra; tính lại theo catalog hiện hành khi nạp (sau phần trận:

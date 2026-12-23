@@ -50,7 +50,7 @@ func (e *Engine) normalizeLocation(c *Character) {
 	}
 	if !ok {
 		c.MapID = StartMap
-		if len(c.Pets) > 0 {
+		if c.started() {
 			c.MapID = "city_square"
 		}
 		m = e.Data.Maps[c.MapID]
@@ -107,7 +107,7 @@ func (e *Engine) portal(c *Character, id string) ([]Event, error) {
 		if !p.Rect.Contains(c.X, c.Y) {
 			return nil, errNoPortal
 		}
-		if p.Requires == "has_pet" && len(c.Pets) == 0 {
+		if p.Requires == "has_pet" && !c.started() {
 			return nil, errNeedStarter
 		}
 		to, arrive := p.To, *p.Arrive
@@ -133,7 +133,7 @@ func (e *Engine) npcNear(c *Character, id string) (content.NPC, error) {
 
 // chooseStarter: đứng kề bệ đá ở Triệu Linh Điện, nhận pet khởi đầu rồi dịch chuyển một chiều tới Bìa Rừng.
 func (e *Engine) chooseStarter(c *Character, idx *int) ([]Event, error) {
-	if len(c.Pets) > 0 {
+	if c.started() {
 		return nil, errHasStarter
 	}
 	m := e.Data.Maps[c.MapID]

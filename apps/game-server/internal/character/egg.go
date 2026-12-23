@@ -29,6 +29,15 @@ type Egg struct {
 // bagInstanceSlots: số ô túi do món không xếp chồng chiếm (trang bị chưa mặc và trứng).
 func bagInstanceSlots(c *Character) int { return gearBagSlots(c) + len(c.Eggs) }
 
+// withEggs: mọi linh thú đang giữ, kể cả còn trong trứng (mốc theo sao và thế hệ tính ngay khi có trứng).
+func (c *Character) withEggs() []*pet.Pet {
+	out := slices.Clone(c.Pets)
+	for _, g := range c.Eggs {
+		out = append(out, g.Pet)
+	}
+	return out
+}
+
 // eggRoom kiểm túi còn ô cho một trứng nữa.
 func (e *Engine) eggRoom(c *Character) error {
 	if e.bagUsed(c)+1 <= e.bagCapacity(c) {
@@ -103,6 +112,9 @@ func (e *Engine) discardEgg(c *Character, id string) ([]Event, error) {
 	i, err := findEgg(c, id)
 	if err != nil {
 		return nil, err
+	}
+	if len(c.Eggs) == 1 && petsStored(c) == 0 {
+		return nil, fmt.Errorf("Đây là linh thú cuối cùng của bạn, hãy ấp nó")
 	}
 	name := c.Eggs[i].Pet.Name
 	c.Eggs = slices.Delete(c.Eggs, i, i+1)

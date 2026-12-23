@@ -60,6 +60,19 @@ func rollGrades(r *RNG) map[string]string {
 	return g
 }
 
+// raiseGrades nâng mọi bậc thấp hơn floor lên floor.
+func raiseGrades(g map[string]string, floor string) {
+	rank := map[string]int{}
+	for i, row := range gradeTable {
+		rank[row.name] = i
+	}
+	for k, v := range g {
+		if rank[v] < rank[floor] {
+			g[k] = floor
+		}
+	}
+}
+
 // uniformGrades gán một bậc cho cả sáu chỉ số (quái hoang: toàn B, P11 §7).
 func uniformGrades(grade string) map[string]string {
 	g := map[string]string{}
@@ -101,9 +114,9 @@ func maxMPFor(s content.Species, level int) int {
 	return s.MPBase + s.MPGrowthMilli*(max(1, level)-1)/1000
 }
 
-// levelCap là cấp tối đa của pet theo Sao (chưa tính Plus; Plus chưa mở ở v1.0.0).
+// levelCap là cấp tối đa của pet: trần gốc theo Sao cộng độ cộng (P10-D07).
 func (e *Engine) levelCap(p *pet.Pet) int {
-	return e.Data.Rules.LevelCap(e.Data.Species[p.SpeciesID].Star)
+	return e.Data.Rules.LevelCap(e.Data.Species[p.SpeciesID].Star) + p.Plus
 }
 
 // Recalculate tính lại chỉ số suy ra từ bậc, thưởng kế thừa và cấp. HP/MP hiện tại giữ nguyên rồi bị chặn xuống mức tối

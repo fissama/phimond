@@ -156,10 +156,10 @@ func TestLineageBreedingArchivesParentsAndGrantsNoSkills(t *testing.T) {
 	c.Pets = append(c.Pets, a, b)
 	c.Level = 30
 	c.Blueprints = []string{"species_0029"}
-	c.Inventory["synthesis_soul"] = 3
+	c.Inventory["synthesis_soul_2"] = 3
 	c.Gold = 1000
 	command(t, e, c, "breeding.synthesize", map[string]any{"parent_a": a.ID, "parent_b": b.ID, "target_species": "species_0029"})
-	ch := c.Pets[len(c.Pets)-1]
+	ch := c.Eggs[len(c.Eggs)-1].Pet
 	if ch.Generation != 2 || len(ch.Parents) != 2 || ch.Level != 1 {
 		t.Fatal("lineage missing")
 	}
@@ -170,11 +170,7 @@ func TestLineageBreedingArchivesParentsAndGrantsNoSkills(t *testing.T) {
 		t.Fatalf("bố mẹ cấp 30 phải cho thưởng kế thừa: %v", ch.Bonus)
 	}
 	for _, id := range []string{a.ID, b.ID} {
-		retired := false
-		for _, p := range c.Pets {
-			retired = retired || (p.ID == id && p.Retired)
-		}
-		if !retired {
+		if p := c.archived(id); p == nil || !p.Retired || len(c.Pets) != 1 {
 			t.Fatal("consumed parents not archived")
 		}
 	}

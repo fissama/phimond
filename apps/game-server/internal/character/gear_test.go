@@ -395,20 +395,6 @@ func TestReleaseStripsGearToBagOrMail(t *testing.T) {
 	}
 }
 
-func TestStrengthenDonorGearReturns(t *testing.T) {
-	e := engine(t)
-	c := atSmith(t, e, "st", 8)
-	atService(e, c)
-	donor := e.NewPet(c, "species_0001", 5)
-	c.Pets = append(c.Pets, donor)
-	g := forge(t, e, c, "amulet", 1)
-	command(t, e, c, "gear.equip", map[string]any{"gear_id": g.ID, "pet_id": donor.ID})
-	command(t, e, c, "pet.strengthen", map[string]any{"pet_id": c.Pets[0].ID, "donor_id": donor.ID})
-	if gearByID(c, g.ID).PetID != "" {
-		t.Fatal("đồ của pet làm nguyên liệu phải về túi")
-	}
-}
-
 func TestLoadRefreshesGearFromCatalog(t *testing.T) {
 	e := engine(t)
 	c := atSmith(t, e, "ld", 9)
@@ -433,8 +419,9 @@ func TestLoadRefreshesGearFromCatalog(t *testing.T) {
 	command(t, e, c, "gear.equip", map[string]any{"gear_id": g.ID, "pet_id": c.Pets[0].ID})
 	// Món trỏ tới pet đã thả (dữ liệu hỏng) được trả về túi.
 	c.Pets[0].Retired = true
+	gone := c.Pets[0].ID
 	e.MigrateLegacy(c)
-	if gearByID(c, g.ID).PetID != "" || c.Pets[0].Gear != nil {
+	if gearByID(c, g.ID).PetID != "" || c.archived(gone).Gear != nil {
 		t.Fatal("món của pet không dùng được phải về túi")
 	}
 	// Snapshot gửi trang bị đã tính dòng chỉ số.
@@ -466,7 +453,7 @@ func TestBreedingStripsParentsGear(t *testing.T) {
 	c.Pets = append(c.Pets, a, b)
 	c.Level = 30
 	c.Blueprints = []string{"species_0029"}
-	c.Inventory["synthesis_soul"] = 3
+	c.Inventory["synthesis_soul_2"] = 3
 	ga := forge(t, e, c, "weapon", e.petStar(a))
 	gb := forge(t, e, c, "armor", e.petStar(b))
 	command(t, e, c, "gear.equip", map[string]any{"gear_id": ga.ID, "pet_id": a.ID})
@@ -475,7 +462,7 @@ func TestBreedingStripsParentsGear(t *testing.T) {
 	if gearByID(c, ga.ID).PetID != "" || gearByID(c, gb.ID).PetID != "" {
 		t.Fatal("dung hợp phải tháo đồ của bố mẹ về túi (P14-R02)")
 	}
-	child := c.Pets[len(c.Pets)-1]
+	child := c.Eggs[len(c.Eggs)-1].Pet
 	if child.Gear != nil {
 		t.Fatal("con không kế thừa trang bị")
 	}

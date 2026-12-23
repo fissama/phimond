@@ -83,7 +83,9 @@ func (e *Engine) GiveStarter(c *Character, species string, level int) *pet.Pet {
 // Moved verbatim from internal/game/model.go.
 func (e *Engine) Snapshot(c *Character) map[string]any {
 	now := e.nowMS()
-	b, _ := json.Marshal(c)
+	view := *c
+	view.Archive = nil // chỉ gửi phần cần cho phả hệ (ancestors), không gửi cả kho lưu
+	b, _ := json.Marshal(&view)
 	var out map[string]any
 	json.Unmarshal(b, &out)
 	delete(out, "rng")
@@ -100,6 +102,7 @@ func (e *Engine) Snapshot(c *Character) map[string]any {
 	out["effects"] = e.effectsView(c)
 	out["gear"] = e.gearViews(c)
 	out["pet_storage"] = map[string]int{"used": petsStored(c), "max": e.petCapacity(c)}
+	out["ancestors"] = c.ancestors()
 	delete(out, "last_seen_ms")
 	if out["visited"] == nil {
 		out["visited"] = []string{}
@@ -144,25 +147,24 @@ func (e *Engine) Lineage(c *Character, id string) *LineageNode {
 			return nil
 		}
 		seen[id] = true
-		for _, p := range c.Pets {
-			if p.ID == id {
-				copy := *p
-				if !p.Appraised {
-					copy.Grades = nil
-					copy.Credit = nil
-					copy.Bonus = nil
-				}
-				n := &LineageNode{Pet: &copy, Parents: []*LineageNode{}}
-				for _, pid := range p.Parents {
-					if parent := visit(pid, depth+1); parent != nil {
-						n.Parents = append(n.Parents, parent)
-					}
-				}
-				delete(seen, id)
-				return n
+		p := c.anyPet(id)
+		if p == nil {
+			return nil
+		}
+		copy := *p
+		if !p.Appraised {
+			copy.Grades = nil
+			copy.Credit = nil
+			copy.Bonus = nil
+		}
+		n := &LineageNode{Pet: &copy, Parents: []*LineageNode{}}
+		for _, pid := range p.Parents {
+			if parent := visit(pid, depth+1); parent != nil {
+				n.Parents = append(n.Parents, parent)
 			}
 		}
-		return nil
+		delete(seen, id)
+		return n
 	}
 	return visit(id, 0)
 }

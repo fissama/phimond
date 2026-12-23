@@ -148,6 +148,10 @@ func TestLoadSavesFromReleasedVersions(t *testing.T) {
 			var before, after map[string]any
 			json.Unmarshal(raw, &before)
 			json.Unmarshal(again, &after)
+			for _, p := range before["pets"].([]any) { // P16: refinement bỏ hẳn, strengthening 0 không còn ghi
+				delete(p.(map[string]any), "refinement")
+				delete(p.(map[string]any), "strengthening")
+			}
 			for k, want := range before {
 				if k == "revision" || k == "last_events" || (k == "recipes" && len(want.([]any)) == 0) { // P20: recipes rỗng không còn ghi
 					continue

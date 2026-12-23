@@ -116,7 +116,8 @@ def main():
     w("|---|---|---|")
     pr = shop_prices()
     for k, note in [("capture_seal", "bắt quái 1★ thường"), ("seal_one_star", "Phù Nhất Tinh"), ("seal_two_star", "Phù Nhị Tinh"),
-                    ("synthesis_soul", "mỗi lần dung hợp"), ("blessing_leaf", "tuỳ chọn khi dung hợp"), ("revive", "hồi sinh ngoài trận"),
+                    *[(f"synthesis_soul{x}", f"mỗi lần ghép ra {n}★") for n, x in ((1, ""), (2, "_2"), (3, "_3"), (4, "_4"))],
+                    *[(f"blessing_leaf{x}", f"tuỳ chọn khi ghép ra {n}★") for n, x in ((1, ""), (2, "_2"), (3, "_3"), (4, "_4"))], ("revive", "hồi sinh ngoài trận"),
                     ("town_scroll", "về thành")]:
         if k in pr:
             w(f"| `{k}` | {pr[k]} | {note} |")

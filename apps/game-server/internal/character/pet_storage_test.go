@@ -119,8 +119,7 @@ func TestAppraiseAtHaru(t *testing.T) {
 func TestBreedAtHaruExplainsMissingConditions(t *testing.T) {
 	e := engine(t)
 	c := veteran(e, "br", "Lai", 30)
-	h := e.Data.NPCs["pet_master"]
-	c.MapID, c.X, c.Y = h.MapID, h.X, h.Y+1
+	standNear(t, e, c, "pet_master")
 	a := e.newPet(c, "species_0111", 30, uniformGrades("B"))
 	b := e.newPet(c, "species_0022", 10, uniformGrades("B"))
 	a.Gender, b.Gender = "female", "female"
@@ -134,9 +133,9 @@ func TestBreedAtHaruExplainsMissingConditions(t *testing.T) {
 	// Owner 2026-12-15: dung hợp chỉ cần bản vẽ đã mở, đủ cấp và đủ vật phẩm — không xét giới tính (hai con cùng là cái ở đây).
 	c.Gold = 0
 	mustRefuse(t, e, c, "breeding.synthesize", args, "Thiếu vàng hoặc nguyên liệu")
-	c.Gold, c.Inventory["synthesis_soul"] = 100, 1
+	c.Gold, c.Inventory["synthesis_soul_2"] = 200, 1
 	command(t, e, c, "breeding.synthesize", args)
-	child := c.Pets[len(c.Pets)-1]
+	child := c.Eggs[len(c.Eggs)-1].Pet
 	if child.Generation != 2 || child.SpeciesID != "species_0029" {
 		t.Fatalf("con lai: %+v", child)
 	}

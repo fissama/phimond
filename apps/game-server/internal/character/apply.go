@@ -191,36 +191,24 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 		if p.ID == c.ActivePetID {
 			return nil, fmt.Errorf("Đổi con ra trận trước khi thả %s", p.Name)
 		}
-		p.Retired = true
 		gearEv, err := e.stripGear(c, []*pet.Pet{p}, "release:"+p.ID)
 		if err != nil {
 			return nil, err
 		}
+		if err := c.archivePets(p); err != nil {
+			return nil, err
+		}
 		return append([]Event{event("pet_release", p.Name+" đã được thả (phả hệ vẫn lưu)")}, gearEv...), nil
-	case "pet.strengthen":
-		if err := e.near(c, "strengthen"); err != nil {
-			return nil, err
-		}
-		p, err := findPet(c, d.PetID)
-		if err != nil {
-			return nil, err
-		}
-		donor, err := findPet(c, d.DonorID)
-		if err != nil {
-			return nil, err
-		}
-		if p.ID == donor.ID || p.Star != donor.Star || donor.ID == c.ActivePetID || p.Strengthening >= 10 {
-			return nil, fmt.Errorf("requires distinct inactive donor of same star; maximum 10 strengthens")
-		}
-		donor.Retired = true
-		p.Strengthening++
-		gearEv, err := e.stripGear(c, []*pet.Pet{donor}, "strengthen:"+donor.ID)
-		if err != nil {
-			return nil, err
-		}
-		return append([]Event{event("pet_strengthen", p.Name+" inheritance foundation strengthened")}, gearEv...), nil
 	case "breeding.synthesize":
-		return e.starUp(c, d)
+		return e.synthesize(c, d)
+	case "breeding.reinforce":
+		return e.reinforce(c, d)
+	case "egg.reroll":
+		return e.rerollEgg(c, d.EggID, d.Stat)
+	case "egg.split":
+		return e.splitEgg(c, d.EggID)
+	case "pet.to_egg":
+		return e.returnToEgg(c, d.PetID)
 	case "pet.heal":
 		if err := e.near(c, "heal"); err != nil {
 			return nil, err
@@ -273,6 +261,14 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 			c.Quests[q.ID].Progress = 1
 		}
 		ev := []Event{event("quest_accept", q.Name)}
+		// "Cành Non": đã ấp con dung hợp trước khi nhận nhiệm vụ thì vẫn tính.
+		if q.Kind == "pet_hatch" && q.TargetStar > 0 {
+			for _, p := range c.Pets {
+				if p.Star == q.TargetStar && p.Generation > 1 {
+					c.Quests[q.ID].Progress = 1
+				}
+			}
+		}
 		if q.GiftSkill == "starter_attack" {
 			ev = append(ev, e.giftStarterAttack(c)...)
 		}

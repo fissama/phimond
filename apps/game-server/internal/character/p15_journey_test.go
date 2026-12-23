@@ -71,7 +71,7 @@ func runJourney(t *testing.T, share bool) journey {
 	recipe := struct {
 		ParentA, ParentB, Result string
 		MinLevel                 int
-	}{"species_0111", "species_0022", "species_0029", e.Data.Rules.StarUp.MinLevel}
+	}{"species_0111", "species_0022", "species_0029", e.Data.Rules.Fusion.MinLevel}
 
 	type spot struct{ m, zone string }
 	spawnsOf := func(s spot) []content.WildSpawn {
@@ -230,10 +230,11 @@ func runJourney(t *testing.T, share bool) journey {
 	// 3) Có công thức (P20: không còn học bằng vàng) và dung hợp.
 	atService(e, c)
 	c.Blueprints = append(c.Blueprints, recipe.Result)
-	n := len(c.Pets)
+	c.Inventory["synthesis_soul_2"]++ // quà "Dấu Khắc Trên Cát"
+	n := len(c.Eggs)
 	command(t, e, c, "breeding.synthesize", map[string]any{"parent_a": a.ID, "parent_b": b.ID, "target_species": recipe.Result})
-	child := c.Pets[len(c.Pets)-1]
-	if len(c.Pets) != n+1 || child.SpeciesID != recipe.Result || child.Generation < 2 {
+	child := c.Eggs[len(c.Eggs)-1].Pet
+	if len(c.Eggs) != n+1 || child.SpeciesID != recipe.Result || child.Generation < 2 {
 		t.Fatalf("%s: dung hợp không ra con %s", j.Scenario, recipe.Result)
 	}
 	j.GoldEnd = c.Gold

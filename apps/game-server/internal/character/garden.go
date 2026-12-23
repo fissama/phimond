@@ -405,7 +405,7 @@ func (e *Engine) gardenTend(c *Character, gd *Garden, seedID string, now int64) 
 // gardenEnter: vào vườn từ giếng ở Điền Trang (đứng kề) hoặc từ nút Menu (ở đâu cũng được, ngoài trận).
 func (e *Engine) gardenEnter(c *Character, source string) ([]Event, error) {
 	g := e.Data.Garden
-	if len(c.Pets) == 0 {
+	if !c.started() {
 		return nil, errNeedStarter
 	}
 	if c.Garden != nil && c.Garden.Inside {

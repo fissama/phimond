@@ -9,7 +9,6 @@ import (
 	"os"
 	"path"
 	"phimond/server/internal/world"
-	"slices"
 	"sort"
 )
 
@@ -382,18 +381,11 @@ type Rules struct {
 	ZoneRoles map[string]ZoneRole `json:"zone_roles,omitempty"`
 	// XPLevelDiff (P15-D03): EXP mỗi quái nhân theo chênh cấp quái − pet của từng pet nhận EXP.
 	XPLevelDiff XPLevelDiff `json:"xp_level_diff"`
-	// StarUp (P20-S02): điều kiện và chi phí nâng sao theo công thức đã học.
-	StarUp StarUp `json:"star_up"`
+	// Fusion (P16): số của ba kiểu ghép.
+	Fusion Fusion `json:"fusion"`
 	// StarterBranches (P20-D06): pet khởi đầu → sao → loài của bản vẽ nhiệm vụ tặng.
 	StarterBranches map[string]map[int]string `json:"starter_branches"`
 	Evidence
-}
-
-// StarUp: cấp tối thiểu của hai bố mẹ; Gold/Souls[i] là phí khi đích là (i+1)★ (ô 1★ không dùng).
-type StarUp struct {
-	MinLevel int   `json:"min_level"`
-	Gold     []int `json:"gold"`
-	Souls    []int `json:"souls"`
 }
 
 // XPTier: tham số đường cong EXP một bậc.
@@ -535,6 +527,8 @@ type Catalog struct {
 	World *WorldLevels `json:"-"`
 	// BlueprintMaps: sao → map đang rơi bản vẽ sao đó, map cấp thấp trước (P20-S04, suy từ Drops; không kèm tỉ lệ).
 	BlueprintMaps map[int][]string `json:"blueprint_maps"`
+	// SpecialRecipes: các cặp ghép ra thần thú (P16, 28 cặp P13 v7).
+	SpecialRecipes []SpecialRecipe `json:"special_recipes"`
 	// LegacySpecies ánh xạ id loài trước P11 sang id chuẩn (tùy chọn, chỉ để chuyển save cũ).
 	LegacySpecies map[string]string `json:"-"`
 }
@@ -579,6 +573,12 @@ func LoadFS(root fs.FS) (*Catalog, error) {
 		return nil, err
 	}
 	if err := c.loadWorldLevels(root); err != nil {
+		return nil, err
+	}
+	if err := c.loadSpecialRecipes(root); err != nil {
+		return nil, err
+	}
+	if err := c.Rules.buildFusion(); err != nil {
 		return nil, err
 	}
 	c.normalizeItems()
@@ -742,9 +742,6 @@ func (c *Catalog) validateEffects() error {
 	if r.WinMPBP < 0 || r.WinMPBP > 10000 {
 		return fmt.Errorf("rules.win_mp_bp không hợp lệ")
 	}
-	if s := r.StarUp; s.MinLevel < 1 || len(s.Gold) != 5 || len(s.Souls) != 5 || slices.Min(s.Gold) < 0 || slices.Min(s.Souls) < 0 {
-		return fmt.Errorf("rules.star_up cần min_level ≥ 1 và gold/souls đủ 5 bậc sao, không âm")
-	}
 	if d := r.XPLevelDiff; d.FullWithin < 0 || d.StepPct < 0 || d.ZeroBeyond < d.FullWithin {
 		return fmt.Errorf("rules.xp_level_diff không hợp lệ")
 	}
@@ -798,6 +795,9 @@ func (c *Catalog) validateEffects() error {
 		return err
 	}
 	if err := c.validateGear(); err != nil {
+		return err
+	}
+	if err := c.validateFusion(); err != nil {
 		return err
 	}
 	if err := c.validateEventsAndMilestones(); err != nil {

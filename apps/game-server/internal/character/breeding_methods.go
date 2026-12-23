@@ -7,18 +7,21 @@ import (
 
 // Inherit tạo con theo P11 (tín dụng dòng dõi Q, thưởng kế thừa) và P13 (chỉ truyền id kỹ năng hiện tại của bố mẹ,
 // lọc theo danh sách Race của từng kỹ năng, không ngẫu nhiên). Con mới sinh chưa biết kỹ năng nào; bậc tăng trưởng
-// rút mới theo bảng xác suất, không sao chép từ bố mẹ.
+// rút mới theo bảng xác suất, không sao chép từ bố mẹ; Lá Chúc Phúc nâng bậc quá thấp lên bậc sàn (P16-D08).
 func (e *Engine) Inherit(c *Character, a, b *pet.Pet, species string, blessing int) *pet.Pet {
 	child := e.newPet(c, species, 1, rollGrades(&c.RNG))
 	child.Generation = max(a.Generation, b.Generation) + 1
 	child.Parents = []string{a.ID, b.ID}
-	child.Refinement = a.Refinement + min(5, max(1, (a.Level+b.Level-40)/20))
+	child.Plus = e.childPlus(a, b)
 	child.Blessing = blessing
+	if blessing > 0 {
+		raiseGrades(child.Grades, e.Data.Rules.Fusion.LeafMinGrade)
+	}
 	e.applyLineage(child, a, b)
 	race := e.Data.Species[species].Race
 	pool := map[string]bool{}
 	for _, p := range []*pet.Pet{a, b} {
-		for _, id := range append(append([]string{}, p.Skills...), p.InheritedPool...) {
+		for _, id := range p.Skills {
 			s, ok := e.Data.Skills[id]
 			if ok && s.ExclusiveSpecies == "" && has(s.Inheritance, race) {
 				pool[id] = true

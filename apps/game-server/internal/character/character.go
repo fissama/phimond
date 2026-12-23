@@ -1,6 +1,7 @@
 package character
 
 import (
+	"encoding/json"
 	"fmt"
 	"phimond/server/internal/battle"
 	"phimond/server/internal/content"
@@ -129,6 +130,8 @@ type Character struct {
 	Gear []*GearItem `json:"gear,omitempty"`
 	// Eggs: trứng chưa ấp (P16), mỗi trứng chiếm 1 ô túi.
 	Eggs []*Egg `json:"eggs,omitempty"`
+	// Archive: linh thú đã rời tay (bố mẹ đã ghép, đã thả), id → bản ghi JSON nguyên trạng (P16). Không gửi client.
+	Archive map[string]json.RawMessage `json:"archive,omitempty"`
 	// box: hòm thư trong giao dịch đang áp (không lưu).
 	box mail.Tx
 }
@@ -173,7 +176,6 @@ type Intent struct {
 	NPCID     string `json:"npc_id"`
 	PetID     string `json:"pet_id"`
 	PetIDs    []string `json:"pet_ids,omitempty"`
-	DonorID   string `json:"donor_id"`
 	SkillID   string `json:"skill_id"`
 	ParentA   string `json:"parent_a"`
 	ParentB   string `json:"parent_b"`
@@ -206,6 +208,8 @@ type Intent struct {
 	Guard    bool   `json:"guard,omitempty"`
 	// P16: trứng.
 	EggID string `json:"egg_id,omitempty"`
+	// Stat: chỉ số chọn tẩy bằng Đá Tẩy Đơn (rỗng = tẩy cả sáu).
+	Stat string `json:"stat,omitempty"`
 }
 
 // Engine is the orchestrator over the content catalog. Methods on *Engine
