@@ -18,6 +18,7 @@ var (
 	errNeedStarter  = fmt.Errorf("Hãy chọn linh thú khởi đầu trước")
 	errHasStarter   = fmt.Errorf("Bạn đã có linh thú khởi đầu")
 	errBeastHidden  = fmt.Errorf("Thú hoang đã rời đi, chờ một lát")
+	errBeastTaken   = battleErr("beast_taken", "Người khác vừa giành con này")
 	errBeastFar     = fmt.Errorf("Thú hoang không ở gần")
 	errUnknownPlace = fmt.Errorf("Không có điểm đến này")
 )
@@ -189,7 +190,8 @@ func (e *Engine) pillarTravel(c *Character, mapID string) ([]Event, error) {
 	return nil, errUnknownPlace
 }
 
-// encounter: chạm quái hiện trên map (P01-R05). Quái riêng từng người; sau trận bị ẩn tới khi hồi.
+// encounter: chạm quái hiện trên map (P01-R05). Bãi chung (Field): ai chạm trước thì được, đếm giờ hiện lại từ lúc chạm;
+// quái riêng (người mới, engine không có Field) thì ẩn sau trận.
 func (e *Engine) encounter(c *Character, spawnID string) ([]Event, error) {
 	if spawnID == "" {
 		// Gặp ngẫu nhiên kiểu cũ (protocol: client cũ bỏ spawn_id) — chỉ ở map có quái.
@@ -206,18 +208,30 @@ func (e *Engine) encounter(c *Character, spawnID string) ([]Event, error) {
 			return nil, errBeastHidden
 		}
 		ev, err := e.startBattleIn(c, false, s.Zone, s.SpeciesID)
-		if err == nil {
-			c.Battle.SpawnID = s.ID
+		if err != nil {
+			return nil, err
 		}
-		return ev, err
+		c.Battle.SpawnID = s.ID
+		if e.SharesField(c) {
+			now := e.nowMS()
+			if !e.Field.Claim(c.MapID, s.ID, c.ID, c.Battle.ID, now, now+int64(s.RespawnS)*1000) {
+				return nil, errBeastTaken
+			}
+			c.Battle.Shared = true
+		}
+		return ev, nil
 	}
 	return nil, errBeastFar
 }
 
-// afterWildBattle: mọi kết quả trận hoang đều làm quái ẩn một lúc; thua thì về điểm hồi sinh và hồi phục.
+// afterWildBattle: quái riêng ẩn một lúc sau mọi kết quả. Quái chung đã đếm giờ từ lúc chạm; bỏ chạy thì trả về bãi ngay
+// cho người khác, chỉ người vừa bỏ chạy phải chờ. Thua thì về điểm hồi sinh và hồi phục.
 func (e *Engine) afterWildBattle(c *Character, b *Battle, emit func(Event)) {
 	now := e.nowMS()
-	if b.SpawnID != "" {
+	if b.Shared && b.Result == "flee" && e.Field != nil {
+		e.Field.Release(c.MapID, b.SpawnID, c.ID, b.ID)
+	}
+	if b.SpawnID != "" && (!b.Shared || b.Result == "flee") {
 		for _, s := range e.Data.Maps[c.MapID].WildSpawns {
 			if s.ID == b.SpawnID {
 				if c.SpawnHidden == nil {

@@ -164,4 +164,22 @@ describe('Session', () => {
     expect(s.character.value?.x).toBe(3);
     expect(batches.every((b) => b.events.length === 0)).toBe(true);
   });
+
+  it('bãi quái chung: tin server đẩy ẩn quái ngay, trạng thái dựng trước đó không làm quái hiện lại', async () => {
+    const { s, sock } = await online();
+    const st = (id: string, rev: number, spawnRev: number, hidden: Record<string, number>) => {
+      const m = state(id, rev);
+      return { ...m, data: { ...m.data, character: { ...m.data.character, spawn_rev: spawnRev, spawn_hidden: hidden } } };
+    };
+    const field = (rev: number, hidden: Record<string, number>, map = 'm') => ({ op: 'field', data: { map_id: map, spawn_hidden: hidden, spawn_rev: rev, server_time_ms: 5 } });
+    sock.reply(st('x1', 20, 100, {}));
+    sock.reply(field(101, { a: 999 }));
+    expect(s.character.value?.spawn_hidden).toEqual({ a: 999 });
+    sock.reply(st('x2', 21, 100, {})); // dựng trước tin 101 nhưng tới sau
+    expect(s.character.value?.spawn_hidden).toEqual({ a: 999 });
+    sock.reply(st('x3', 22, 102, { b: 5 }));
+    expect(s.character.value?.spawn_hidden).toEqual({ b: 5 });
+    sock.reply(field(103, { c: 1 }, 'map-khac'));
+    expect(s.character.value?.spawn_hidden).toEqual({ b: 5 });
+  });
 });

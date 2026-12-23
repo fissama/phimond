@@ -43,10 +43,10 @@ def region_maps(Grid, carve_path, scatter):
         zs = LEVELS[mid]["zones"]
         assert len(zs) == len(rects) == len(counts), mid
         return [{"id": z["id"], "rect": r, "species": [z["species"]], "level": z["level"], "spread": z["spread"],
-                 "max_alive": n, "respawn_s": 12} for z, r, n in zip(zs, rects, counts)]
+                 "max_alive": n, "respawn_s": 10} for z, r, n in zip(zs, rects, counts)]
 
     def field(mid, name, theme, g, spawn, respawn, portals, npcs, rects, counts, lane_y=7):
-        """min_level = cấp thấp nhất của map (khóa theo cấp người chơi, owner 2026-12-23); ~12–14 điểm quái, hồi 12 giây."""
+        """min_level = cấp thấp nhất của map (khóa theo cấp người chơi, owner 2026-12-23); 24 điểm quái chung cho mọi người (22 ở Bộ Lạc Hồ Lô: hết chỗ), hiện lại 10 giây sau khi bị chạm."""
         lane = [[(4, lane_y), (g.w - 5, lane_y)]]
         return {"id": mid, "name": name, "kind": "field", "theme": theme, "level": LEVELS[mid]["band"],
                 "min_level": LEVELS[mid]["band"][0], "lane": lane, "grid": g,
@@ -95,7 +95,7 @@ def region_maps(Grid, carve_path, scatter):
         shells(g, 3101)
         return field("treasure_beach_east_beach", "Bờ Đông Ngọc Bích", "beach", g, at(29, 6, "left"), BEACH, p,
                      [npc("east_camp", 27, 4), npc("east_free", 26, 9, "up")],
-                     [[21, 3, 10, 8], [13, 3, 8, 8], [4, 3, 9, 8]], [4, 5, 5])
+                     [[21, 3, 10, 8], [13, 3, 8, 8], [4, 3, 9, 8]], [7, 8, 9])
 
     def fishermen():
         g = strip(28, 13, "~")
@@ -138,7 +138,7 @@ def region_maps(Grid, carve_path, scatter):
         shells(g, 3103, 10, 9)
         return field("treasure_beach_west_beach", "Bờ Tây Hoàng Sa", "beach", g, at(26, 6, "left"), BEACH, p,
                      [npc("west_healer", 25, 4), npc("west_free", 27, 9, "up")],
-                     [[17, 3, 13, 8], [4, 3, 13, 8]], [5, 7])
+                     [[17, 3, 13, 8], [4, 3, 13, 8]], [10, 14])
 
     def deep_sea():
         g = strip(34, 13, "~")
@@ -161,7 +161,7 @@ def region_maps(Grid, carve_path, scatter):
         shells(g, 3104, 12, 5)
         return field("treasure_beach_deep_sea", "Vực Hải Lam", "beach", g, at(6, 6, "right"), BEACH, p,
                      [npc("deep_diver", 8, 7)],
-                     [[5, 3, 13, 8], [18, 3, 14, 8]], [7, 7])
+                     [[5, 3, 13, 8], [18, 3, 14, 8]], [12, 12])
 
     def prosperity():
         g = strip(34, 13, "~")
@@ -183,7 +183,7 @@ def region_maps(Grid, carve_path, scatter):
         shells(g, 3105, 9, 9)
         return field("treasure_beach_prosperity_island", "Đảo Phú Quý", "beach", g, at(6, 6, "right"), BEACH, p,
                      [npc("isl_captain", 8, 4)],
-                     [[4, 3, 12, 8], [16, 3, 11, 8]], [6, 7])
+                     [[4, 3, 12, 8], [16, 3, 11, 8]], [11, 13])
 
     # ------------------------------------------------------------ Sa Mạc
     def entrance():
@@ -203,7 +203,7 @@ def region_maps(Grid, carve_path, scatter):
         dunes(g, 3201)
         return field("desert_entrance", "Cửa Ngõ Hoàng Mạc", "desert", g, at(29, 6, "left"), DESERT, p,
                      [npc("desert_edda", 24, 5)],
-                     [[21, 3, 10, 8], [13, 3, 8, 8], [4, 3, 9, 8]], [5, 4, 5])
+                     [[21, 3, 10, 8], [13, 3, 8, 8], [4, 3, 9, 8]], [8, 8, 8])
 
     def ruins():
         g = strip(28, 13, "#")
@@ -250,7 +250,7 @@ def region_maps(Grid, carve_path, scatter):
         put(g, "b", 25, 10)
         dunes(g, 3203, 5, 4)
         return field("desert_sealed_land", "Phong Ấn Cổ Địa", "desert", g, at(6, 6, "right"), DESERT, p, [],
-                     [[4, 3, 10, 8], [14, 3, 8, 8], [22, 4, 9, 7]], [5, 4, 5])
+                     [[4, 3, 10, 8], [14, 3, 8, 8], [22, 4, 9, 7]], [8, 8, 8])
 
     def hulu():
         g = strip(36, 13, "#")
@@ -275,7 +275,7 @@ def region_maps(Grid, carve_path, scatter):
         dunes(g, 3204, 4, 3)
         return field("desert_hulu_tribe", "Bộ Lạc Hồ Lô", "desert", g, at(29, 6, "left"), DESERT, p,
                      [npc("desert_fenwick", 28, 8, "left")],
-                     [[16, 3, 12, 8], [4, 3, 12, 8]], [6, 7])
+                     [[16, 3, 12, 8], [4, 3, 12, 8]], [9, 13])
 
     def barren():
         g = strip(34, 13, "#")
@@ -292,7 +292,7 @@ def region_maps(Grid, carve_path, scatter):
         dunes(g, 3205, 9, 6)
         return field("desert_barren_sands", "Hoang Sa Vô Tận", "desert", g, at(28, 6, "left"), DESERT, p,
                      [npc("desert_galen", 26, 4)],
-                     [[20, 3, 10, 8], [12, 3, 8, 8], [3, 3, 9, 8]], [5, 4, 5])
+                     [[20, 3, 10, 8], [12, 3, 8, 8], [3, 3, 9, 8]], [8, 8, 8])
 
     def disaster():
         g = strip(34, 13, "#")
@@ -309,6 +309,6 @@ def region_maps(Grid, carve_path, scatter):
         put(g, "M", 10, 10, 2)
         dunes(g, 3206, 7, 6)
         return field("desert_disaster_sands", "Tai Ương Sa Mạc", "desert", g, at(26, 6, "left"), DESERT, p, [],
-                     [[16, 3, 12, 8], [3, 3, 12, 8]], [7, 7], lane_y=6)
+                     [[16, 3, 12, 8], [3, 3, 12, 8]], [12, 12], lane_y=6)
 
     return [east_beach, fishermen, west_beach, deep_sea, prosperity, entrance, ruins, sealed, hulu, barren, disaster]

@@ -76,8 +76,8 @@
    ],
    "level": 10,
    "spread": 1,
-   "max_alive": 4,
-   "respawn_s": 12
+   "max_alive": 7,
+   "respawn_s": 10
   },
   {
    "id": "z2",
@@ -92,8 +92,8 @@
    ],
    "level": 10,
    "spread": 1,
-   "max_alive": 5,
-   "respawn_s": 12
+   "max_alive": 8,
+   "respawn_s": 10
   },
   {
    "id": "z3",
@@ -108,8 +108,8 @@
    ],
    "level": 12,
    "spread": 0,
-   "max_alive": 5,
-   "respawn_s": 12
+   "max_alive": 9,
+   "respawn_s": 10
   }
  ],
  "wild_spawns": [
@@ -118,88 +118,136 @@
    "zone": "z1",
    "species_id": "species_0039",
    "x": 29,
-   "y": 10,
-   "respawn_s": 12
+   "y": 9,
+   "respawn_s": 10
   },
   {
    "id": "treasure_beach_east_beach:z1:1",
    "zone": "z1",
    "species_id": "species_0039",
    "x": 24,
-   "y": 4,
-   "respawn_s": 12
+   "y": 3,
+   "respawn_s": 10
   },
   {
    "id": "treasure_beach_east_beach:z1:2",
    "zone": "z1",
    "species_id": "species_0039",
    "x": 22,
-   "y": 10,
-   "respawn_s": 12
+   "y": 5,
+   "respawn_s": 10
   },
   {
    "id": "treasure_beach_east_beach:z1:3",
    "zone": "z1",
    "species_id": "species_0039",
+   "x": 22,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "treasure_beach_east_beach:z1:4",
+   "zone": "z1",
+   "species_id": "species_0039",
    "x": 21,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "treasure_beach_east_beach:z1:5",
+   "zone": "z1",
+   "species_id": "species_0039",
+   "x": 23,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "treasure_beach_east_beach:z1:6",
+   "zone": "z1",
+   "species_id": "species_0039",
+   "x": 24,
    "y": 5,
-   "respawn_s": 12
+   "respawn_s": 10
   },
   {
    "id": "treasure_beach_east_beach:z2:0",
    "zone": "z2",
    "species_id": "species_0073",
-   "x": 14,
-   "y": 5,
-   "respawn_s": 12
+   "x": 15,
+   "y": 9,
+   "respawn_s": 10
   },
   {
    "id": "treasure_beach_east_beach:z2:1",
    "zone": "z2",
    "species_id": "species_0073",
-   "x": 17,
-   "y": 5,
-   "respawn_s": 12
+   "x": 19,
+   "y": 3,
+   "respawn_s": 10
   },
   {
    "id": "treasure_beach_east_beach:z2:2",
    "zone": "z2",
    "species_id": "species_0073",
    "x": 13,
-   "y": 9,
-   "respawn_s": 12
+   "y": 5,
+   "respawn_s": 10
   },
   {
    "id": "treasure_beach_east_beach:z2:3",
    "zone": "z2",
    "species_id": "species_0073",
-   "x": 19,
-   "y": 9,
-   "respawn_s": 12
+   "x": 15,
+   "y": 4,
+   "respawn_s": 10
   },
   {
    "id": "treasure_beach_east_beach:z2:4",
    "zone": "z2",
    "species_id": "species_0073",
-   "x": 16,
+   "x": 17,
    "y": 9,
-   "respawn_s": 12
+   "respawn_s": 10
+  },
+  {
+   "id": "treasure_beach_east_beach:z2:5",
+   "zone": "z2",
+   "species_id": "species_0073",
+   "x": 17,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "treasure_beach_east_beach:z2:6",
+   "zone": "z2",
+   "species_id": "species_0073",
+   "x": 13,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "treasure_beach_east_beach:z2:7",
+   "zone": "z2",
+   "species_id": "species_0073",
+   "x": 20,
+   "y": 5,
+   "respawn_s": 10
   },
   {
    "id": "treasure_beach_east_beach:z3:0",
    "zone": "z3",
    "species_id": "species_0089",
-   "x": 7,
+   "x": 9,
    "y": 5,
-   "respawn_s": 12
+   "respawn_s": 10
   },
   {
    "id": "treasure_beach_east_beach:z3:1",
    "zone": "z3",
    "species_id": "species_0089",
-   "x": 11,
-   "y": 4,
-   "respawn_s": 12
+   "x": 7,
+   "y": 5,
+   "respawn_s": 10
   },
   {
    "id": "treasure_beach_east_beach:z3:2",
@@ -207,23 +255,55 @@
    "species_id": "species_0089",
    "x": 10,
    "y": 10,
-   "respawn_s": 12
+   "respawn_s": 10
   },
   {
    "id": "treasure_beach_east_beach:z3:3",
    "zone": "z3",
    "species_id": "species_0089",
-   "x": 4,
-   "y": 9,
-   "respawn_s": 12
+   "x": 11,
+   "y": 5,
+   "respawn_s": 10
   },
   {
    "id": "treasure_beach_east_beach:z3:4",
    "zone": "z3",
    "species_id": "species_0089",
-   "x": 7,
+   "x": 5,
    "y": 9,
-   "respawn_s": 12
+   "respawn_s": 10
+  },
+  {
+   "id": "treasure_beach_east_beach:z3:5",
+   "zone": "z3",
+   "species_id": "species_0089",
+   "x": 8,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "treasure_beach_east_beach:z3:6",
+   "zone": "z3",
+   "species_id": "species_0089",
+   "x": 6,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "treasure_beach_east_beach:z3:7",
+   "zone": "z3",
+   "species_id": "species_0089",
+   "x": 10,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "treasure_beach_east_beach:z3:8",
+   "zone": "z3",
+   "species_id": "species_0089",
+   "x": 8,
+   "y": 3,
+   "respawn_s": 10
   }
  ],
  "walk": "36#/36#/1#4.17#2.3#1.2#5.1#/1#8.1#1.7#3.1#12.2#/5#22.1#3.5#/1#34.1#/1#34.1#/1#34.1#/1#34.1#/1#25.1#8.1#/1#6.1#7.2#6.1#6.1#4.1#/36#/36#",

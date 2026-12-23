@@ -140,6 +140,8 @@ type Battle struct {
 	RNG      RNG            `json:"rng"`
 	Arena    bool           `json:"arena"`
 	SpawnID  string         `json:"spawn_id,omitempty"`
+	// Shared: quái lấy từ bãi chung (giành bằng Field.Claim).
+	Shared   bool     `json:"shared,omitempty"`
 	Commands []Intent       `json:"commands"`
 	Events   []Event        `json:"events"`
 	Sequence int            `json:"sequence"`
@@ -206,6 +208,8 @@ type Engine struct {
 	Data *content.Catalog
 	// Now là đồng hồ cho cooldown quái; test thay bằng đồng hồ giả.
 	Now func() time.Time
+	// Field: bãi quái dùng chung (nil = quái riêng từng nhân vật).
+	Field Field
 }
 
 func (e *Engine) nowMS() int64 {

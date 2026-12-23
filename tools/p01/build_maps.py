@@ -208,9 +208,9 @@ def forest_main():
         # P15-D02/D07: mỗi bãi một loài, một cấp (quái trong bãi chênh ≤ 1 cấp), cấp tăng dần theo hướng đi vào rừng.
         "spawn_zones": [
             {"id": "z1", "rect": [19, 3, 6, 7], "species": ["species_0022"], "level": 1, "spread": 1,
-             "max_alive": 3, "respawn_s": 12},
+             "max_alive": 9, "respawn_s": 10},
             {"id": "z2", "rect": [25, 3, 6, 7], "species": ["species_0023"], "level": 3, "spread": 1,
-             "max_alive": 3, "respawn_s": 12},
+             "max_alive": 9, "respawn_s": 10},
         ],
         "backdrop": "forest-wall-far",
     }
@@ -255,9 +255,9 @@ def forest_deep():
         ],
         "spawn_zones": [
             # P15-D02/D07: Lam Lang ở bãi đầu cho nhiệm vụ "wolf_hunt"; bãi sau cấp cao hơn.
-            {"id": "z1", "rect": [8, 3, 9, 7], "species": ["species_0074"], "level": 5, "spread": 1, "max_alive": 5, "respawn_s": 12},
-            {"id": "z2", "rect": [19, 3, 8, 7], "species": ["species_0111"], "level": 7, "spread": 1, "max_alive": 5, "respawn_s": 12},
-            {"id": "z3", "rect": [28, 3, 7, 7], "species": ["species_0112"], "level": 9, "spread": 1, "max_alive": 4, "respawn_s": 12},
+            {"id": "z1", "rect": [8, 3, 9, 7], "species": ["species_0074"], "level": 5, "spread": 1, "max_alive": 9, "respawn_s": 10},
+            {"id": "z2", "rect": [19, 3, 8, 7], "species": ["species_0111"], "level": 7, "spread": 1, "max_alive": 7, "respawn_s": 10},
+            {"id": "z3", "rect": [28, 3, 7, 7], "species": ["species_0112"], "level": 9, "spread": 1, "max_alive": 8, "respawn_s": 10},
         ],
         "backdrop": "forest-wall-far",
     }
@@ -682,8 +682,8 @@ def lane_cells(m) -> set:
 
 
 def spawn_points(m, rows):
-    """Điểm quái cố định: cách nhau ≥3 ô (đứng cạnh con này không chạm con kia), cách lối đi ≥2, cách NPC/cổng ≥3.
-    Thử nhiều cách xếp ổn định theo seed, lấy cách đầu tiên đủ `max_alive`."""
+    """Điểm quái cố định: cách nhau ≥3 ô (đứng cạnh con này không chạm con kia), hết chỗ mới xếp cách 2; cách lối đi ≥2,
+    cách NPC/cổng ≥3. Thử nhiều cách xếp ổn định theo seed, lấy cách đầu tiên đủ `max_alive`."""
     out, taken = [], []
     cheb = lambda a, b: max(abs(a[0] - b[0]), abs(a[1] - b[1]))
     lane = lane_cells(m)
@@ -693,24 +693,29 @@ def spawn_points(m, rows):
         keep += [(xx, yy) for yy in range(y, y + h) for xx in range(x, x + w)]
     if m.get("arrivals"):
         keep += m["arrivals"]
+    sd = (m["spawn_default"]["x"], m["spawn_default"]["y"])
     for z in m["spawn_zones"]:
         x0, y0, w, h = z["rect"]
-        cells = [(x, y) for y in range(y0, y0 + h) for x in range(x0, x0 + w) if rows[y][x] == "."
-                 and all(cheb((x, y), l) >= 2 for l in lane) and all(cheb((x, y), k) >= 3 for k in keep)
-                 and all(cheb((x, y), t) >= 3 for t in taken)]
         best = []
-        for seed in range(400):
-            rng = random.Random(f"{m['id']}:{z['id']}:{seed}")
-            order = cells[:]
-            rng.shuffle(order)
-            pts = []
-            for c in order:
-                if all(cheb(c, p) >= 3 for p in pts):
-                    pts.append(c)
-                if len(pts) == z["max_alive"]:
+        for gap in (3, 2):
+            cells = [(x, y) for y in range(y0, y0 + h) for x in range(x0, x0 + w) if rows[y][x] == "."
+                     and cheb((x, y), sd) >= 2
+                     and all(cheb((x, y), l) >= 2 for l in lane) and all(cheb((x, y), k) >= 3 for k in keep)
+                     and all(cheb((x, y), t) >= gap for t in taken)]
+            for seed in range(400):
+                rng = random.Random(f"{m['id']}:{z['id']}:{seed}")
+                order = cells[:]
+                rng.shuffle(order)
+                pts = []
+                for c in order:
+                    if all(cheb(c, p) >= gap for p in pts):
+                        pts.append(c)
+                    if len(pts) == z["max_alive"]:
+                        break
+                if len(pts) > len(best):
+                    best = pts
+                if len(best) == z["max_alive"]:
                     break
-            if len(pts) > len(best):
-                best = pts
             if len(best) == z["max_alive"]:
                 break
         assert len(best) == z["max_alive"], f"{m['id']}/{z['id']}: chỉ đặt được {len(best)}/{z['max_alive']} điểm"

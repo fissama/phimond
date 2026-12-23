@@ -58,6 +58,7 @@ type Server struct {
 	cors           map[string]bool
 	mailer         Mailer
 	trustedProxies []*net.IPNet
+	field          *sharedField // bãi quái chung của mọi người chơi
 }
 
 // pingInterval: chu kỳ ping WebSocket (ngắn hơn timeout idle 60 giây thường gặp ở ingress).
@@ -66,7 +67,11 @@ var pingInterval atomic.Int64 // nanosecond; atomic để test đổi chu kỳ k
 func init() { pingInterval.Store(int64(25 * time.Second)) }
 
 func New(s Storage, e *character.Engine) *Server {
-	return &Server{metrics: newRuntimeMetrics(os.Getenv("GAME_METRICS") == "1"), Store: s, Game: e, limits: map[string]window{}, connections: map[string]int{}, live: map[string]*liveCharacter{}, sessions: map[string]sessionEntry{}, cors: parseCORSOrigins(os.Getenv("GAME_CORS_ORIGINS")), mailer: mailerFromEnv(), trustedProxies: parseTrustedProxies(os.Getenv("GAME_TRUSTED_PROXIES"))}
+	field := newSharedField()
+	if e != nil {
+		e.Field = field
+	}
+	return &Server{field: field, metrics: newRuntimeMetrics(os.Getenv("GAME_METRICS") == "1"), Store: s, Game: e, limits: map[string]window{}, connections: map[string]int{}, live: map[string]*liveCharacter{}, sessions: map[string]sessionEntry{}, cors: parseCORSOrigins(os.Getenv("GAME_CORS_ORIGINS")), mailer: mailerFromEnv(), trustedProxies: parseTrustedProxies(os.Getenv("GAME_TRUSTED_PROXIES"))}
 }
 func jsonResponse(w http.ResponseWriter, status int, data any) {
 	w.Header().Set("Content-Type", "application/json")
@@ -371,17 +376,30 @@ func (s *Server) ws(w http.ResponseWriter, r *http.Request) {
 		}
 		return err == nil
 	}
+	sub := s.field.subscribe()
+	defer s.field.unsubscribe(sub)
 	state := func(request envelope, raw json.RawMessage, fresh bool) bool {
-		payload, err := s.stateEnvelope(request, raw, fresh)
+		payload, c, err := s.stateOf(request, raw, fresh)
 		if err != nil {
 			return false
 		}
-		return send(payload)
+		moved := s.field.follow(sub, s.Game, c)
+		if !send(payload) {
+			return false
+		}
+		if moved { // bù thay đổi lọt vào giữa lúc dựng trạng thái và lúc bắt đầu theo dõi map mới
+			select {
+			case sub.dirty <- struct{}{}:
+			default:
+			}
+		}
+		return true
 	}
 	initial, err := s.readLive(ctx, id)
 	if err != nil || !state(m, initial, false) {
 		return
 	}
+	go s.field.push(ctx, sub, s.Game, wsWriter(ctx, conn))
 	s.deliverEvents(ctx, id, initial)
 	s.systemOp(ctx, id, "sys.effects_resume")
 	// Giữ kết nối: ping định kỳ để proxy/ingress không cắt WebSocket khi người chơi đứng yên.

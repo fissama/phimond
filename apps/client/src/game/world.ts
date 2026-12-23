@@ -38,6 +38,8 @@ export class GameWorld {
   private portalLatch: string | null = null;
   private lockedLatch: string | null = null;
   private contactLatch = new Set<string>();
+  /** Quái vừa bị người khác giành mất: khi nó hiện lại, người đang đứng cạnh được giành tiếp mà không phải bước ra. */
+  private lostRace = new Set<string>();
   private busy = false;
   private loadingMap: string | null = null;
   private readonly unsub: (() => void)[] = [];
@@ -72,6 +74,15 @@ export class GameWorld {
         const c = this.session.character.value;
         if (!c) return;
         this.engine.setNpcDecor(npcDecor(c, this.content));
+      }),
+    );
+    // Bãi quái chung: server đẩy tin khi có người giành hoặc trả quái.
+    this.unsub.push(
+      effect(() => {
+        const c = this.session.character.value;
+        if (!c) return;
+        this.absorb(c);
+        if (c.map_id === currentMap.peek()?.id) this.refreshSpawns();
       }),
     );
     // Mở lớp phủ/hiện trận/mất focus → dừng di chuyển ngay (P01-R03).
@@ -201,6 +212,7 @@ export class GameWorld {
     this.mover.facing = 'down';
     this.portalLatch = this.portalAt(this.mover.cell)?.id ?? null;
     this.contactLatch.clear();
+    this.lostRace.clear();
     currentMap.value = map;
     this.engine.placePlayer(this.mover.pos);
     this.engine.setPlayer(this.mover.pos, false, this.mover.facing);
@@ -391,13 +403,19 @@ export class GameWorld {
 
     for (const id of [...this.contactLatch]) {
       const s = map.wild_spawns.find((w) => w.id === id);
-      if (!s || chebyshev(s, c) > 1) this.contactLatch.delete(id);
+      const lost = this.lostRace.has(id) && !this.spawnVisible(id);
+      if (!s || chebyshev(s, c) > 1 || lost) {
+        this.contactLatch.delete(id);
+        this.lostRace.delete(id);
+      }
     }
     const s = map.wild_spawns.find((w) => chebyshev(w, c) <= 1 && this.spawnVisible(w.id) && !this.contactLatch.has(w.id));
     if (s) {
       this.contactLatch.add(s.id);
       m.stop();
-      void this.intent('world.encounter', { spawn_id: s.id });
+      void this.intent('world.encounter', { spawn_id: s.id }).then((ok) => {
+        if (!ok && this.lastCode === 'beast_taken') this.lostRace.add(s.id);
+      });
     }
   }
 
@@ -414,12 +432,15 @@ export class GameWorld {
     return r.ok ? ({ ok: true } as const) : ({ ok: false, message: r.message } as const);
   }
 
+  private lastCode: string | undefined;
+
   /** Gửi một intent không phải di chuyển (một cái một lúc). Trả true nếu được chấp nhận. */
   async intent<K extends IntentOp>(op: K, data: IntentMap[K]): Promise<boolean> {
     if (this.busy) return false;
     this.busy = true;
     try {
       const r = await this.session.send(op, data);
+      this.lastCode = r.ok ? undefined : r.code;
       if (!r.ok) {
         toast(r.message, 3200, 'bad', 'act');
         sfx('error');

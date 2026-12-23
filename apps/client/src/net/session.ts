@@ -5,6 +5,7 @@ import {
   ServerMessage,
   type BattleEvent,
   type Character,
+  type FieldState,
   type IntentMap,
   type IntentOp,
 } from '@phimond/protocol';
@@ -71,6 +72,8 @@ export class Session {
   private token = '';
   private revision = -1;
   private lastEventRevision = -1;
+  /** Tin bãi quái chung mới nhất server đẩy; trạng thái dựng trước nó không được làm quái hiện lại. */
+  private field: FieldState | null = null;
   private socket: SocketLike | null = null;
   private readonly pending = new Map<string, Pending>();
   private counter = 0;
@@ -229,6 +232,7 @@ export class Session {
   connect(): Promise<void> {
     if (!this.token) return Promise.reject(new Error('Chưa đăng nhập'));
     this.dropSocket();
+    this.field = null; // server có thể đã khởi động lại: bắt đầu lại từ trạng thái đầu tiên
     this._status.value = 'connecting';
     const sock = this.wire.openSocket();
     this.socket = sock;
@@ -254,7 +258,7 @@ export class Session {
       sock.onmessage = (raw) => {
         if (!settled) {
           const msg = parse(raw);
-          if (msg?.request_id !== authId) return;
+          if (!msg || msg.op === 'field' || msg.request_id !== authId) return;
           if (msg.op === 'error') return finish(new Error(msg.data.message));
           // Xác thực lại: nhận trạng thái mới nhất nhưng không phát lại sự kiện đã lưu.
           this.applyState(msg.sequence, msg.data.character, [], undefined, authId, true);
@@ -306,6 +310,11 @@ export class Session {
   private handle(raw: string): void {
     const msg = parse(raw);
     if (!msg) return;
+    if (msg.op === 'field') {
+      this.field = msg.data;
+      if (this._character.value) this._character.value = this.withField(this._character.value);
+      return;
+    }
     const p = msg.request_id ? this.pending.get(msg.request_id) : undefined;
     if (msg.op === 'error') {
       if (p) this.settle(msg.request_id, { ok: false, message: msg.data.message, reason: 'rejected', code: typeof msg.data.code === 'string' ? msg.data.code : undefined });
@@ -328,12 +337,19 @@ export class Session {
     if (sequence < this.revision) return;
     const fresh = sequence > this.revision;
     this.revision = sequence;
+    character = this.withField(character);
     this._character.value = character;
     if (!fresh) return;
     const emit = !resuming && sequence > this.lastEventRevision;
     if (resuming || emit) this.lastEventRevision = sequence;
     const batch: Batch = { revision: sequence, character, events: emit ? events : [], presentation, requestId };
     for (const fn of this.batchListeners) fn(batch);
+  }
+
+  private withField(c: Character): Character {
+    const f = this.field;
+    if (!f || f.map_id !== c.map_id || f.spawn_rev <= c.spawn_rev || !c.spawn_rev) return c;
+    return { ...c, spawn_hidden: f.spawn_hidden, spawn_rev: f.spawn_rev, server_time_ms: f.server_time_ms };
   }
 
   private settle(id: string, r: SendResult): void {

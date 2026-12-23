@@ -214,6 +214,9 @@ func (s *Server) applyLive(ctx context.Context, id string, m envelope, fresh ...
 			return nil, err
 		}
 	}
+	if m.Op == "world.encounter" {
+		s.field.forget(id)
+	}
 	applied := false
 	mutationStarted := time.Now()
 	updated, err := s.Store.MutateMail(ctx, id, m.RequestID, func(raw json.RawMessage, box mail.Tx) (json.RawMessage, []persistence.AuditEvent, error) {
@@ -226,6 +229,9 @@ func (s *Server) applyLive(ctx context.Context, id string, m envelope, fresh ...
 		var de *domainError
 		if !errors.As(err, &de) {
 			e.reload = true
+			if m.Op == "world.encounter" {
+				s.field.undo(id) // trận chưa chắc đã lưu: trả quái về bãi, không để ẩn oan
+			}
 		} // COMMIT may have succeeded despite a lost acknowledgement.
 		return nil, err
 	}

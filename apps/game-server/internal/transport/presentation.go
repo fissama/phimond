@@ -8,9 +8,14 @@ import (
 // Projection belongs to this committed response, never to a later read or
 // receipt retry. Snapshot remains the only sanitizer for render units.
 func (s *Server) stateEnvelope(m envelope, raw json.RawMessage, fresh bool) (map[string]any, error) {
+	out, _, err := s.stateOf(m, raw, fresh)
+	return out, err
+}
+
+func (s *Server) stateOf(m envelope, raw json.RawMessage, fresh bool) (map[string]any, *character.Character, error) {
 	var c character.Character
 	if err := json.Unmarshal(raw, &c); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	data := map[string]any{"character": s.Game.Snapshot(&c), "events": []character.Event{}}
 	if fresh {
@@ -20,7 +25,7 @@ func (s *Server) stateEnvelope(m envelope, raw json.RawMessage, fresh bool) (map
 		} else if m.Op == "battle.action" {
 			var intent character.Intent
 			if err := json.Unmarshal(m.Data, &intent); err != nil {
-				return nil, err
+				return nil, nil, err
 			}
 			for _, b := range c.History {
 				if b.ID != intent.BattleID {
@@ -33,5 +38,5 @@ func (s *Server) stateEnvelope(m envelope, raw json.RawMessage, fresh bool) (map
 			}
 		}
 	}
-	return map[string]any{"op": "state", "request_id": m.RequestID, "sequence": c.Revision, "data": data}, nil
+	return map[string]any{"op": "state", "request_id": m.RequestID, "sequence": c.Revision, "data": data}, &c, nil
 }

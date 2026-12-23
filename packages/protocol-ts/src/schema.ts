@@ -190,6 +190,8 @@ export const Character = z
     // P01: map đã ghé, quái đang ẩn (id → Unix ms hiện lại) và giờ server lúc tạo snapshot.
     visited: list(z.string()),
     spawn_hidden: rec(z.number()),
+    /** Phiên bản bãi quái chung tại lúc tạo snapshot (0 = quái riêng). */
+    spawn_rev: z.number().optional().default(0),
     server_time_ms: z.number().optional().default(0),
     // P19: số ô túi (server tính; bản cũ thiếu thì 0/48).
     bag: z.object({ used: z.number(), max: z.number() }).optional().default({ used: 0, max: 48 }),
@@ -227,7 +229,15 @@ export const ErrorMessage = z.object({
   request_id: z.string().optional().default(''),
   data: z.object({ message: z.string() }).passthrough(),
 });
-export const ServerMessage = z.discriminatedUnion('op', [StateMessage, ErrorMessage]);
+/** Server tự đẩy khi bãi quái chung của map đang đứng đổi (có người giành quái hoặc quái được trả lại). */
+export const FieldMessage = z.object({
+  op: z.literal('field'),
+  request_id: z.string().optional().default(''),
+  data: z.object({ map_id: z.string(), spawn_hidden: z.record(z.string(), z.number()), spawn_rev: z.number(), server_time_ms: z.number() }),
+});
+export type FieldState = z.infer<typeof FieldMessage>['data'];
+
+export const ServerMessage = z.discriminatedUnion('op', [StateMessage, ErrorMessage, FieldMessage]);
 export type ServerMessage = z.infer<typeof ServerMessage>;
 
 export const AuthResponse = z.object({ token: z.string().min(1), character_id: z.string() });

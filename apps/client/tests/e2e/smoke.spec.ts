@@ -479,3 +479,27 @@ test('Bãi biển và Sa Mạc: trụ đá → cổng vòm → map an toàn → 
   expect((await pos(page)).map).toBe('desert_shicheng_ruins');
   await actUntil(page, { kind: 'npc', id: 'desert_brisa' }, page.getByText('Cửa hàng').first(), 40_000);
 });
+
+test('bãi quái chung: một người chạm thì quái biến mất với người kia, hiện lại sau 10 giây', async ({ browser }) => {
+  test.setTimeout(240_000);
+  type W = { __phimond: { session: { character: { value: { spawn_hidden?: Record<string, number>; battle?: unknown } } }; world: { serverNow(): number } } };
+  const hidden = (p: Page, id: string) =>
+    p.evaluate((id) => {
+      const g = (window as unknown as W).__phimond;
+      return (g.session.character.value.spawn_hidden?.[id] ?? 0) > g.world.serverNow();
+    }, id);
+  const [a, b] = [await (await browser.newContext()).newPage(), await (await browser.newContext()).newPage()];
+  for (const p of [a, b]) {
+    await register(p, 'lv07x'); // trên cấp 5: không còn quái riêng của người mới
+    await chooseStarter(p);
+  }
+  const id = 'emerald_forest_main_woods:z1:0';
+  await actUntil(a, { kind: 'spawn', id }, a.getByTestId('battle'), 60_000);
+  const got = await a.evaluate(() => Object.keys((window as unknown as W).__phimond.session.character.value.spawn_hidden ?? {}));
+  expect(got.length).toBe(1); // có thể là con khác chắn đường
+  await expect.poll(() => hidden(b, got[0]!), { timeout: 8_000 }).toBe(true);
+  // A vẫn đang trong trận mà quái đã hiện lại cho mọi người, B đánh được con đó.
+  await expect.poll(() => hidden(b, got[0]!), { timeout: 15_000 }).toBe(false);
+  expect(await a.getByTestId('battle').count()).toBe(1);
+  await actUntil(b, { kind: 'spawn', id: got[0] }, b.getByTestId('battle'), 60_000);
+});

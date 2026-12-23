@@ -90,14 +90,10 @@ func (e *Engine) Snapshot(c *Character) map[string]any {
 	delete(out, "battle_history")
 	delete(out, "last_events")
 	// Chỉ công bố điểm quái còn đang ẩn, kèm giờ server để client tự tính thời gian còn lại.
-	hidden := map[string]int64{}
-	for id, until := range c.SpawnHidden {
-		if until > now {
-			hidden[id] = until
-		}
-	}
+	hidden, rev := e.SpawnHiddenView(c)
 	out["party"] = c.EffectiveParty()
 	out["spawn_hidden"] = hidden
+	out["spawn_rev"] = rev
 	out["server_time_ms"] = now
 	out["bag"] = map[string]int{"used": e.bagUsed(c), "max": e.bagCapacity(c)}
 	out["effects"] = e.effectsView(c)
