@@ -59,7 +59,7 @@ def main() -> None:
         for i in ids:
             add(i, SRC / batch / i / "final.png", by[i]["category"], by[i])
     for i, h in FLOORS.items():
-        add(i, SRC / "region-floors" / f"{i}.png", "floor", {"tileable": "xy" if h == 4 else "x", "world": [4, h], "pivot_px": [256, h * 64]})
+        add(i, SRC / "region-floors" / i / "final.png", "floor", {"tileable": "xy" if h == 4 else "x", "world": [4, h], "pivot_px": [256, h * 64]})
     npc = {"pivot_px": [96, 184], "world": [1.5, 1.5]}
     for n, s in NPCS.items():
         if n in ("east_camp", "east_free", "fish_free", "west_healer", "west_free", "isl_captain"):
