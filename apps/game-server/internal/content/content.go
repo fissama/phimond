@@ -533,6 +533,8 @@ type Catalog struct {
 	Gear *Gear `json:"gear,omitempty"`
 	// World: dải cấp toàn thế giới (P15 S03, data/world/levels.json); nil = chưa có. Không gửi cho client.
 	World *WorldLevels `json:"-"`
+	// BlueprintMaps: sao → map đang rơi bản vẽ sao đó, map cấp thấp trước (P20-S04, suy từ Drops; không kèm tỉ lệ).
+	BlueprintMaps map[int][]string `json:"blueprint_maps"`
 	// LegacySpecies ánh xạ id loài trước P11 sang id chuẩn (tùy chọn, chỉ để chuyển save cũ).
 	LegacySpecies map[string]string `json:"-"`
 }
@@ -580,6 +582,7 @@ func LoadFS(root fs.FS) (*Catalog, error) {
 		return nil, err
 	}
 	c.normalizeItems()
+	c.BlueprintMaps = c.blueprintMaps()
 	return c, c.Validate()
 }
 

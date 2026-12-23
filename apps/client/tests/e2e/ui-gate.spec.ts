@@ -212,7 +212,7 @@ for (const vp of VIEWPORTS) {
     await shot('02-bag');
     await close();
     // Màn Trang bị và menu chính (Esc/M hoặc phím U; điện thoại vào từ ô đồ ở chi tiết linh thú).
-    for (const [id, page_] of [['12-gear', 'gear'], ['13-menu', 'root']] as const) {
+    for (const [id, page_] of [['12-gear', 'gear'], ['13-menu', 'root'], ['14-recipes', 'recipes']] as const) {
       await page.evaluate((p) => ((window as unknown as { __phimond: { overlay: { value: unknown } } }).__phimond.overlay.value = { kind: 'menu', page: p }), page_);
       await shot(id);
       await close();

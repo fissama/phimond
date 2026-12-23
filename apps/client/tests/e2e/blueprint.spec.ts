@@ -84,6 +84,29 @@ test('Học bản vẽ từ túi: mất một bản, bản trùng giữ nguyên'
   if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/bp-2-da-biet.png` });
 });
 
+test('Danh mục công thức: thấy nơi rơi, học thẳng từ danh mục', async ({ page, request }) => {
+  test.setTimeout(150_000);
+  await newPlayer(page);
+  await gift(page, request, { items: { [BP]: 1 } });
+  await expect.poll(async () => (await ch(page)).inventory[BP] ?? 0).toBe(1);
+  await page.getByTestId('overlay-close').click();
+  await page.keyboard.press('Escape');
+  await page.getByTestId('root-recipes').click();
+  // Có bản vẽ 2★ chờ học nên mở đúng nhóm 2★, loài đó đứng đầu.
+  await expect(page.getByTestId('recipe-count')).toHaveText('Đã học 0/30');
+  await expect(page.getByTestId('recipe-formula')).toContainText('Hai con 1★, Lv 20+');
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/ct-1.png` });
+  await page.getByTestId('recipe-learn').click();
+  await expect(page.getByTestId('recipe-count')).toHaveText('Đã học 1/30');
+  await expect(page.getByTestId('recipe-species_0029')).toContainText('Đã học');
+  await page.getByTestId('recipe-tab-1').click();
+  await expect(page.getByTestId('recipe-sources').locator('li')).toHaveCount(11);
+  await expect(page.getByTestId('recipe-sources')).toContainText('Bìa Rừng Lục Bảo');
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/ct-2.png` });
+  await page.getByTestId('recipe-tab-special').click();
+  await expect(page.getByTestId('recipe-sources')).toContainText('Chỉ có từ sự kiện');
+});
+
 test('Nâng sao ở Lão Sư Haru: Tiên Chưởng + Lam Lang ra Trúc Linh 2★', async ({ page, request }) => {
   test.setTimeout(200_000);
   await newPlayer(page);

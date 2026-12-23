@@ -44,7 +44,7 @@ export function toast(text: string, ms = 2200, tone: Tone = 'info', key?: string
 /** Lớp phủ đang mở trên world. Mọi lớp phủ đều dừng di chuyển (P01-R03). */
 export type Overlay =
   | { kind: 'none' }
-  | { kind: 'menu'; page: 'root' | 'pets' | 'gear' | 'bag' | 'quests' | 'mail' | 'crystal' | 'settings'; pet?: string; slot?: string }
+  | { kind: 'menu'; page: 'root' | 'pets' | 'gear' | 'bag' | 'recipes' | 'quests' | 'mail' | 'crystal' | 'settings'; pet?: string; slot?: string }
   | { kind: 'npc'; npcId: string; line: string }
   | { kind: 'pedestal'; index: number }
   | { kind: 'pillar' };

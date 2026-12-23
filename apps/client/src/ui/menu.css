@@ -416,3 +416,10 @@ body, button, input, select, textarea { font-family: var(--font-text); font-size
   .scrim > .dialog > .s-back.dlg { left: 4px; top: calc(10px + var(--safe-t)); }
   .scr:has(.s-back) .s-portrait { display: none; } .s-crystal [data-testid=shop-gold] { display: none; }
 }
+
+/* P20-S04: danh mục công thức */
+.d-art .portrait { border: 0; background-color: transparent; }
+@media (max-height: 559px), (max-width: 760px) { .d-art .portrait { zoom: 0.68; } }
+.scr .s-row:not(.on) .r-have { color: var(--gold); } .scr .s-row:not(.on) .r-known { color: var(--good); }
+.r-maps { list-style: none; margin: 0; padding: 10px 0 0 !important; display: grid; gap: 5px; font-size: 15.5px; }
+.r-maps li { border-bottom: 1px solid rgba(243, 234, 211, 0.08); padding-bottom: 5px; }

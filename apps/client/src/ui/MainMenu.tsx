@@ -20,6 +20,7 @@ export function MainMenu({ world, ch }: { world: GameWorld; ch: Character }) {
     ['pets', 'Linh thú', 'menu-pet', 'root-pets', 'P'],
     ['gear', 'Trang bị', 'gear_weapon_3', 'root-gear', 'U'],
     ['bag', 'Túi đồ', 'menu-inventory', 'root-bag', 'I'],
+    ['recipes', 'Công thức', 'bp_race_dragon', 'root-recipes'],
     ['quests', 'Nhiệm vụ', 'menu-quest', 'root-quests', 'J'],
     ['mail', 'Hòm thư', 'gift_box', 'menu-mail'],
     ['crystal', 'Tiệm Tinh Thạch', 'currency-crystal', 'menu-crystal'],

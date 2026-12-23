@@ -185,6 +185,8 @@ export const Character = z
     inventory: rec(z.number()),
     /** P20: loài đích đã học công thức từ bản vẽ (theo nhân vật). */
     blueprints: list(z.string()),
+    /** P20-S05: loài khởi đầu đã chọn, quyết định bản vẽ nhiệm vụ tặng. */
+    starter: z.string().optional(),
     quests: rec(z.object({ progress: z.number(), claimed: z.boolean() }).passthrough()),
     arena_tier: z.number().optional().default(0),
     battle: Battle.nullable().optional().default(null),
@@ -447,6 +449,8 @@ export const Catalog = z
     garden: GardenCatalog.optional(),
     /** P14: trang bị pet; thiếu = server chưa mở trang bị. */
     gear: GearCatalog.optional(),
+    /** P20-S04: sao → id map đang rơi bản vẽ sao đó (không kèm tỉ lệ); thiếu = server cũ. */
+    blueprint_maps: rec(list(z.string())).optional(),
     /** Luật chung (data/balance/rules.json). Client chỉ đọc phần EXP (P15) để hiển thị thanh EXP đúng server. */
     rules: z
       .object({
@@ -457,6 +461,8 @@ export const Catalog = z
         level_caps: list(z.number()),
         /** P20: điều kiện và phí nâng sao; gold/souls[i] cho đích (i+1)★. */
         star_up: z.object({ min_level: z.number(), gold: list(z.number()), souls: list(z.number()) }).optional(),
+        /** P20-S05: loài khởi đầu → sao → loài của bản vẽ nhiệm vụ tặng. */
+        starter_branches: rec(rec(z.string())).optional(),
       })
       .passthrough()
       .optional(),

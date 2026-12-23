@@ -22,6 +22,7 @@ import { Equip } from './Equip.tsx';
 import { FORGE_MODES, Forge, type ForgeMode } from './Forge.tsx';
 import { CrystalShop, ShopTrade, type ShopMode } from './Shop.tsx';
 import { Bag } from './Bag.tsx';
+import { Recipes } from './Recipes.tsx';
 import { MainMenu } from './MainMenu.tsx';
 import { Screen, type ScreenTab } from './Screen.tsx';
 import { itemDef, itemIcon } from './items.tsx';
@@ -67,7 +68,7 @@ export function Overlays({ world, ch }: { world: GameWorld; ch: Character }) {
   );
 }
 
-const FULL_PAGES = new Set(['root', 'bag', 'gear', 'crystal', 'mail']);
+const FULL_PAGES = new Set(['root', 'bag', 'recipes', 'gear', 'crystal', 'mail']);
 const FULL_ROLES = new Set(['shop', 'forge']);
 
 /** Khung (skin) theo loại bảng — xem PANELS trong skin.ts. */
@@ -82,6 +83,7 @@ function Menu({ o, world, ch }: { o: Extract<Overlay, { kind: 'menu' }>; world: 
   if (o.page === 'pets') return <Pets world={world} ch={ch} />;
   if (o.page === 'gear') return <Equip key={`${o.pet ?? ''}${o.slot ?? ''}`} world={world} ch={ch} petId={o.pet} slot={o.slot} />;
   if (o.page === 'bag') return <Bag world={world} ch={ch} />;
+  if (o.page === 'recipes') return <Recipes world={world} ch={ch} />;
   if (o.page === 'quests') return <Quests world={world} ch={ch} />;
   if (o.page === 'mail') return <Mailbox world={world} ch={ch} />;
   if (o.page === 'crystal') return <CrystalShop world={world} ch={ch} />;
@@ -845,6 +847,9 @@ function Breed({ world, ch }: { world: GameWorld; ch: Character }) {
       <div class="altar-empty" data-testid="breed-panel">
         <p>Bạn chưa có công thức nào dung hợp được.</p>
         <p class="muted">Học bản vẽ 2★ trở lên trong Túi đồ, rồi mang hai linh thú kém đích một sao tới đây.</p>
+        <button class="btn" data-testid="breed-recipes" onClick={() => goOverlay({ kind: 'menu', page: 'recipes' })}>
+          Xem danh mục công thức
+        </button>
         {laterNote}
       </div>
     );

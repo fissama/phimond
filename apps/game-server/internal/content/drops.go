@@ -164,3 +164,34 @@ func (c *Catalog) mapBlueprintStar(mapID string) int {
 	}
 	return 0
 }
+
+// blueprintMaps gom map đang rơi bản vẽ theo sao, xếp theo cấp quái, cho danh mục công thức của client.
+func (c *Catalog) blueprintMaps() map[int][]string {
+	out := map[int][]string{}
+	for m, ids := range c.Drops.Maps {
+		for _, id := range ids {
+			for _, en := range c.Drops.Tables[id].Entries {
+				if en.BlueprintStar != 0 && en.ChancePPM > 0 && !contains(out[en.BlueprintStar], m) {
+					out[en.BlueprintStar] = append(out[en.BlueprintStar], m)
+				}
+			}
+		}
+	}
+	low := map[string]int{}
+	if c.World != nil {
+		for _, f := range c.World.Fields {
+			if len(f.Band) > 0 {
+				low[f.Map] = f.Band[0]
+			}
+		}
+	}
+	for _, ms := range out {
+		sort.Slice(ms, func(i, j int) bool {
+			if low[ms[i]] != low[ms[j]] {
+				return low[ms[i]] < low[ms[j]]
+			}
+			return ms[i] < ms[j]
+		})
+	}
+	return out
+}
