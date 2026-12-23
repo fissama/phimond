@@ -172,9 +172,9 @@ func TestBlueprintDropRejectsWrongTier(t *testing.T) {
 
 // P20-D10: bản vẽ 5★/thần thú chỉ từ sự kiện và admin; quầy (kể cả Tinh Thạch), nhiệm vụ, mốc, quái đều bị chặn.
 func TestHighBlueprintOnlyFromEvents(t *testing.T) {
-	const five, mythic = "bp_species_0017", "bp_species_0106"
+	const five, mythic4, mythic5 = "bp_species_0017", "bp_species_0068", "bp_species_0019" // Băng Cốt Long, Thanh Long, Minh Giới Nữ Đế
 	reward := func(id string) map[string]int { return map[string]int{id: 1} }
-	for _, id := range []string{five, mythic} {
+	for _, id := range []string{five, mythic4, mythic5} {
 		c := shipped(t)
 		if !c.Items[id].IsHighBlueprint() {
 			t.Fatalf("%s không phải bản vẽ 5★/thần thú", id)
@@ -210,5 +210,34 @@ func TestHighBlueprintOnlyFromEvents(t *testing.T) {
 		if c.Validate() == nil {
 			t.Fatalf("mốc không được tặng %s", id)
 		}
+		c = shipped(t)
+		box := c.Items["potion"]
+		box.ID, box.Use = "box_x", &ItemUse{Contexts: []string{"field"}, Effect: ItemEffect{Type: "open_box", Contents: reward(id)}}
+		if err := c.validateUse("box_x", box); err == nil || !strings.Contains(err.Error(), "P20-D10") {
+			t.Fatalf("hộp quà không được chứa %s: %v", id, err)
+		}
+	}
+	// Bốn thần thú 4★: không lọt vào nhóm rút ngẫu nhiên (quái rơi, nhiệm vụ), không nằm trên bãi quái nào.
+	c := shipped(t)
+	for id, sp := range c.Species {
+		if sp.Class != "special" {
+			continue
+		}
+		if contains(c.Blueprints(sp.Star), "bp_"+id) || sp.Catchable {
+			t.Fatalf("thần thú %s lọt vào nhóm rơi hoặc bắt được", sp.Name)
+		}
+		for mid, m := range c.Maps {
+			if contains(m.Spawns, id) {
+				t.Fatalf("thần thú %s nằm ở bãi quái %s", sp.Name, mid)
+			}
+		}
+	}
+	it := c.Items[mythic4]
+	ref := *it.Ref
+	ref.Special = false
+	it.Ref = &ref
+	c.Items[mythic4] = it
+	if c.Validate() == nil {
+		t.Fatal("thần thú 4★ thiếu ref.special phải bị chặn")
 	}
 }

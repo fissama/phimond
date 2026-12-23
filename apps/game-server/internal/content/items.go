@@ -324,8 +324,13 @@ func (c *Catalog) validateItems() error {
 			if it.Ref == nil || it.Ref.Star < 1 || it.Ref.Star > 5 {
 				return fmt.Errorf("item %s: bản vẽ thiếu ref.star", id)
 			}
-			if _, ok := c.Species[it.Ref.SpeciesID]; !ok {
+			sp, ok := c.Species[it.Ref.SpeciesID]
+			if !ok {
 				return fmt.Errorf("item %s: bản vẽ trỏ loài lạ %q", id, it.Ref.SpeciesID)
+			}
+			// Sai sao hoặc quên ref.special thì thần thú 4★ sẽ lọt qua khóa nguồn như bản vẽ 4★ thường.
+			if it.Ref.Star != sp.Star || it.Ref.Special != (sp.Class == "special") {
+				return fmt.Errorf("item %s: ref.star/ref.special lệch với loài %s", id, sp.ID)
 			}
 		}
 		if it.HasSource("crystal_shop") && !it.Bound() {
@@ -416,6 +421,9 @@ func (c *Catalog) validateUse(id string, it Item) error {
 		for iid, n := range fx.Contents {
 			if _, ok := c.Items[iid]; !ok || n < 1 || iid == id {
 				return fmt.Errorf("item %s: đồ trong hộp %q không hợp lệ", id, iid)
+			}
+			if c.Items[iid].IsHighBlueprint() {
+				return fmt.Errorf("item %s: hộp không được chứa bản vẽ 5★/thần thú %s (P20-D10)", id, iid)
 			}
 		}
 	}

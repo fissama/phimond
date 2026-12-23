@@ -16,7 +16,7 @@
 | P20-D07 | Một số nhiệm vụ phụ thưởng **ngẫu nhiên** bản vẽ 2★ hoặc 3★ | — |
 | P20-D08 | Mật Thất Cổ Thành và Mật Thất Thế Thụ rơi 4★ **cao hơn mật tầng một chút** (0,15% là đề xuất, chỉnh trong dữ liệu) | — |
 | P20-D09 | Mật tầng là **map ẩn, quái mạnh hơn** tầng thường cùng cấp | — |
-| P20-D10 | Bản vẽ **5★ và thần thú chỉ từ sự kiện** (và admin gửi); tiệm Tinh Thạch **không bán** | Phần "bản vẽ 5★" của D30 |
+| P20-D10 | Bản vẽ **5★ và thần thú (gồm cả 4 thần thú 4★: Thanh Long, Bạch Hổ, Chu Tước, Huyền Vũ) chỉ từ sự kiện** (và admin gửi); tiệm Tinh Thạch **không bán**, **không map nào rơi**, kể cả mật thất | Phần "bản vẽ 5★" của D30 |
 
 ### Cách hiểu D05 (owner sửa nếu sai)
 
