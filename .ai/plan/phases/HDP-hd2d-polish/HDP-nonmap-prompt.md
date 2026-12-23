@@ -169,3 +169,18 @@ python3 art/src/hd2d/nonmap-fin/tools/check.py <pilot|B|C|D|E|all> --sheet
 - Báo cáo: nguyên văn dòng cuối, đường dẫn `review/`, 5 file tự thấy yếu nhất kèm lý do. Chưa đủ thì ghi đúng số đang có.
 
 **Phạm vi:** chỉ ghi trong `art/src/hd2d/nonmap-fin/` (trừ `tools/check.py` và 27 file lô A). Không sửa `apps/`, `data/`, `.ai/`; không commit, không push, không cài vào game.
+
+## 9. Kết quả duyệt pilot (2026-12-23) — bắt buộc áp dụng cho phần còn lại
+
+Pilot đúng style, **đạt có điều kiện**. `skill_heal`, `fx-dragon`, `bust-desert_aven` dùng làm chuẩn khoá. Sửa trước khi vẽ tiếp:
+
+1. **Sót màu nền tách (cyan/xanh lá) ở mép:** `skill_strike`, `skill_bolt_fire`, `skill_wave_fire_light`, `skill_wave_fire_super`, `skill_claw_dark`
+   và khung 1–2 của lính gác (dọc cán giáo, mép mũ, vai). Xoá hoặc thay bằng màu viền tối bên cạnh. Không sinh ảnh lại.
+   `check.py` đã thêm phép đo này. Nó không bắt hết (`wave_fire_light` vẫn lọt), nên phóng to 4 lần soi mép **từng** file.
+   Chọn màu nền xa mọi màu trong hình; hình xanh lam/ngọc không dùng nền cyan.
+2. **Lính gác, khung 1–5:** quần đang màu kem, khung 0 là xám đậm nên chạy sẽ nháy màu. Đổi quần về đúng các tông xám của khung 0.
+   Áo xanh hạ về đúng tông khung 0. Khung 3: tay trái phía sau không được trông như mọc ra từ cùng vai với tay cầm giáo.
+3. **Chân dung, `bust-pal_healer`:** người và đầu nhỏ hơn bộ cũ vì cắt quá thấp. Vẽ lại to hơn: từ đỉnh tóc tới cằm **145–165 px**,
+   cắt ngang thắt lưng, như `bust-sq_healer`. Giữ nguyên khuôn mặt, tóc, trang phục đã đạt. Áp dụng cho cả 30 chân dung còn lại.
+4. **`bust-desert_aven`:** đạt. Các nam có râu còn lại phải khác mặt Aven và `gate_captain` (mũi, chân mày, kiểu râu, tuổi).
+5. **`wave_<hệ>_super`:** 5 hệ còn lại không được là cùng một quả nổ đổi màu; mỗi hệ một bóng dáng riêng theo mục 5a.

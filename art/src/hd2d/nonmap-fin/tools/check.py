@@ -56,6 +56,26 @@ def magenta(a):
     return int((edge(a) & (r > g + 55) & (b > g + 55) & (abs(r - b) < 70)).sum())
 
 
+def residue(a):
+    """Pixel màu nền tách còn sót ở mép: màu rực, lạc sắc so với mọi pixel quanh nó và hiếm trong cả hình."""
+    c, o = a[..., :3].astype(float), opaque(a)
+    mx, mn = c.max(-1), c.min(-1)
+    d = np.where(mx > mn, mx - mn, 1)
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    hue = np.where(mx == r, (g - b) / d % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60
+    vivid = o & (mx - mn > 50) & (mx - mn > 0.45 * mx)
+    total, out = max(1, int(vivid.sum())), []
+    for y, x in zip(*np.nonzero(edge(a) & vivid)):
+        h = hue[y, x]
+        near = np.abs((hue - h + 180) % 360 - 180) < 40
+        if (near & vivid).sum() > 0.02 * total:
+            continue
+        w = (slice(max(0, y - 6), y + 7), slice(max(0, x - 6), x + 7))
+        if (vivid[w] & ~near[w]).sum() > (vivid[w] & near[w]).sum():
+            out.append((int(x), int(y)))
+    return out
+
+
 def colors(a):
     return {tuple(c) for c in np.unique(a[opaque(a)][:, :3], axis=0)}
 
@@ -182,6 +202,10 @@ def check(name):
                 e.append(f"đỉnh ở y={ys.min()}, cần 12..40")
             if xs.min() < 4 or xs.max() > 379:
                 e.append("chạm mép trái/phải")
+    if not name.startswith(("npc-", "fx-")):
+        q = residue(a)
+        if len(q) > (3 if name.startswith("skill_") else 6):
+            e.append(f"{len(q)} pixel màu nền tách sót ở mép, vd. (x,y) = {q[:3]}")
     return e
 
 
