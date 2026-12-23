@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Cài art vùng Bãi biển + Sa Mạc vào client: chép PNG → apps/client/public/hd2d và gộp vào assets.json (không xóa gì).
+
+    python3 tools/p01/install_region_art.py
+
+Nguồn: batch-03-octopath (Bãi biển), batch-11-desert (Sa Mạc), batch-05 (NPC), batch-04 (đồ tàu) và sàn vẽ bằng code ở
+art/src/hd2d/region-floors (công thức: tools/art-gen/floors/kits6.py). Asset Codex vẽ thêm cho Bãi biển
+(CODEX-ASSETS-2026-12-23.csv, `EXTRA-beach-*`) sau khi duyệt thì thêm vào `EXTRA`; scene tự dùng nếu có.
+"""
+from __future__ import annotations
+
+import json
+import shutil
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SRC = ROOT / "art/src/hd2d"
+OUT = ROOT / "apps/client/public/hd2d"
+
+BEACH = """shore-rock-small shore-rock-medium shore-rock-large shell-spiral shell-scallop shell-conch shell-clam starfish-ochre
+starfish-coral driftwood seagrass kelp pier-post coral-branching coral-brain coral-tube fishing-boat-01 fishing-boat-02
+drying-net-rack fisher-hut lighthouse palm-01-trunk palm-01-canopy palm-02-trunk palm-02-canopy palm-03-trunk palm-03-canopy
+sand-dry-cool sea-islands-far prosperity-treasure-chest""".split()
+DESERT = ["desert-" + x for x in """shicheng-dome-ruin boulder-01 boulder-02 boulder-03 pottery-urn-broken portal-active cactus-01
+cactus-02 cactus-03 cactus-dead cactus-tall monster-bones wind-spire ruins-pillar dunes-mid horizon-gradient-02 entrance-wind-gate
+sealed-land-disk hulu-gourd-pavilion barren-compass-cairn disaster-fossil-chasm ruins-wall ruins-wall-arch ruins-pillar-fallen
+ancient-stele dry-well nomad-tent nomad-tent-large camp-canvas-pack camp-wood-crate camp-charcoal-stove nomad-stake-banner
+tumbleweed-01 tumbleweed-02 small-rock-01 small-rock-02 small-rock-03 small-cactus-01 small-cactus-02 small-cactus-03 small-skull
+small-ribs sand-dune-medium palm-trunk palm-canopy chasm-ravine-02 decal-wind-sand-01 decal-wind-sand-02 decal-pebbles-desert
+decal-footprints decal-bones-scatter decal-pottery-shards decal-sandstone-rubble decal-sunken-bricks decal-cracked-earth-patch
+decal-ancient-rune-faded""".split()]
+FLOORS = {"desert-sand-soft": 4, "desert-sand-packed": 4, "desert-flagstone": 4, "beach-boardwalk": 4,
+          "desert-cliff-face": 2, "desert-bank-face": 1, "beach-bank-face": 1}
+# NPC: sprite theo id NPC. Ba "Người Tìm Nước" và Brisa/Calder dùng tạm hình có sẵn, chờ art riêng.
+NPCS = {n: n for n in "beach_guide fish_shop fish_skill fish_free east_camp east_free west_healer west_free deep_diver isl_captain".split()}
+NPCS |= {"desert_aven": "desert_02", "desert_brisa": "desert_06", "desert_calder": "desert_05", "desert_dalia": "desert_04"}
+NPC_ALIAS = {"desert_edda": "npc-act_reward", "desert_fenwick": "walker-traveller", "desert_galen": "walker-elder"}
+# Cuống tán cọ (px) = điểm gắn vào ngọn thân; điểm ngọn thân nằm ở PALMS trong render/regions.ts.
+STEM = {"palm-01-canopy": [226, 250], "palm-02-canopy": [190, 250], "palm-03-canopy": [184, 250], "desert-palm-canopy": [377, 398]}
+
+
+def main() -> None:
+    from PIL import Image
+    path = OUT / "assets.json"
+    assets = json.loads(path.read_text())
+
+    def add(aid: str, src: Path, cat: str, meta: dict | None = None):
+        meta = meta or {}
+        shutil.copyfile(src, OUT / f"{aid}.png")
+        px = list(Image.open(src).size)
+        assets[aid] = {"category": cat, "px": px, "pivot_px": STEM.get(aid) or meta.get("pivot_px") or [px[0] / 2, px[1]],
+                       "frames": meta.get("frames") or 1, "fps": meta.get("fps"), "sway": aid.endswith("-canopy") or aid in ("seagrass", "kelp"),
+                       "tileable": meta.get("tileable"), "world": meta.get("world") or [px[0] / 128, px[1] / 128]}
+
+    for batch, ids in (("batch-03-octopath", BEACH), ("batch-11-desert", DESERT)):
+        m = json.loads((SRC / batch / "manifest.json").read_text())
+        a = m.get("assets", m)
+        by = {x["id"]: x for x in (a if isinstance(a, list) else a.values())}
+        for i in ids:
+            add(i, SRC / batch / i / "final.png", by[i]["category"], by[i])
+    for i, h in FLOORS.items():
+        add(i, SRC / "region-floors" / f"{i}.png", "floor", {"tileable": "xy" if h == 4 else "x", "world": [4, h], "pivot_px": [256, h * 64]})
+    npc = {"pivot_px": [96, 184], "world": [1.5, 1.5]}
+    for n, s in NPCS.items():
+        if n in ("east_camp", "east_free", "fish_free", "west_healer", "west_free", "isl_captain"):
+            assert f"npc-{n}" in assets
+            continue
+        add(f"npc-{n}", SRC / "batch-05-octopath" / f"npc-{s}" / "final.png", "npc", npc)
+    for n, s in NPC_ALIAS.items():
+        add(f"npc-{n}", OUT / f"{s}.png", "npc", npc)
+    path.write_text(json.dumps(assets, ensure_ascii=False, indent=1) + "\n")
+    print(f"assets.json: {len(assets)} asset")
+
+
+if __name__ == "__main__":
+    main()
