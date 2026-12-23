@@ -32,7 +32,7 @@ const shared = {
   uSL_LampCount: { value: 0 },
   uSL_LampLit: { value: 0 },
   /** HDP P1: cỡ khối pixel của nhân vật/linh thú (1 = như ảnh gốc, 2 = gộp 2×2 texel thành một "pixel" to). */
-  uSL_Px: { value: 2 },
+  uSL_Px: { value: 1 },
 };
 
 /** Lượng khối/viền riêng của từng loại sprite: nhân vật/linh thú rõ, nhà cửa/cây lớn nhẹ. */

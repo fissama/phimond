@@ -57,9 +57,10 @@ interface Actor {
  * `?cam=octo` / `?cam=classic` hoặc `localStorage['phimond.cam']`.
  */
 const CAMS = {
-  classic: { pitch: 0.5, dist: 19, fov: 24, topMargin: 3, px: 2 },
+  classic: { pitch: 0.5, dist: 19, fov: 24, topMargin: 3, px: 1 },
   // Góc thấp hơn nhìn xa hơn về phía sau: giữ tâm camera xa mép trên map thêm một đoạn để không lộ khoảng trống ngoài map.
-  hd2d: { pitch: 0.42, dist: 15, fov: 30, topMargin: 5, px: 2 },
+  // px = cỡ gộp khối pixel của sprite. 1 = hiện đúng ảnh gốc: gộp 2×2 (P1) làm vỡ mặt và chi tiết, owner bỏ 2026-12-23.
+  hd2d: { pitch: 0.42, dist: 15, fov: 30, topMargin: 5, px: 1 },
   // HDP O4 — chỉ để thử (`?cam=octo`): owner giữ camera `hd2d` cho bản đồ vì map Phimond cố ý nhỏ (2026-12-22); tỉ lệ Octopath — camera xa và dốc hơn, nhân vật ~10% chiều cao màn, pixel khối 3×3.
   octo: { pitch: 0.52, dist: 23, fov: 30, topMargin: 6, px: 3 },
 } as const;
