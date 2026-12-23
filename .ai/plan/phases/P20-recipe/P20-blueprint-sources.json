@@ -1,0 +1,433 @@
+{
+ "note": "Thiết kế P20, sinh bằng tools/p20/blueprint_sources.py; chưa phải dữ liệu runtime",
+ "groups": {
+  "basic": {
+   "star": 1,
+   "chance_ppm": 15000,
+   "name": "Cơ bản Lv1–40"
+  },
+  "mid": {
+   "star": 2,
+   "chance_ppm": 6000,
+   "name": "Trung cấp Lv41–60"
+  },
+  "tower": {
+   "star": 3,
+   "chance_ppm": 2500,
+   "name": "U Linh Cổ Thành, Cây Thế Giới, Tháp Chim (tầng thường)"
+  },
+  "maze": {
+   "star": 4,
+   "chance_ppm": 500,
+   "name": "Mê Thành (tầng thường)"
+  },
+  "secret_floor": {
+   "star": 4,
+   "chance_ppm": 1000,
+   "name": "Mật tầng Tháp Chim, Mê Thành"
+  },
+  "secret_chamber": {
+   "star": 4,
+   "chance_ppm": 1500,
+   "name": "Mật Thất Cổ Thành, Mật Thất Thế Thụ"
+  }
+ },
+ "pools": {
+  "1": [
+   "bp_species_0001",
+   "bp_species_0002",
+   "bp_species_0003",
+   "bp_species_0004",
+   "bp_species_0005",
+   "bp_species_0006",
+   "bp_species_0007",
+   "bp_species_0021",
+   "bp_species_0022",
+   "bp_species_0023",
+   "bp_species_0024",
+   "bp_species_0025",
+   "bp_species_0026",
+   "bp_species_0027",
+   "bp_species_0039",
+   "bp_species_0040",
+   "bp_species_0041",
+   "bp_species_0042",
+   "bp_species_0053",
+   "bp_species_0054",
+   "bp_species_0055",
+   "bp_species_0056",
+   "bp_species_0057",
+   "bp_species_0058",
+   "bp_species_0070",
+   "bp_species_0071",
+   "bp_species_0072",
+   "bp_species_0073",
+   "bp_species_0074",
+   "bp_species_0075",
+   "bp_species_0076",
+   "bp_species_0089",
+   "bp_species_0090",
+   "bp_species_0091",
+   "bp_species_0092",
+   "bp_species_0093",
+   "bp_species_0094",
+   "bp_species_0095",
+   "bp_species_0108",
+   "bp_species_0109",
+   "bp_species_0110",
+   "bp_species_0111",
+   "bp_species_0112",
+   "bp_species_0113",
+   "bp_species_0114",
+   "bp_species_0127",
+   "bp_species_0128",
+   "bp_species_0129",
+   "bp_species_0130",
+   "bp_species_0131"
+  ],
+  "2": [
+   "bp_species_0008",
+   "bp_species_0009",
+   "bp_species_0010",
+   "bp_species_0011",
+   "bp_species_0028",
+   "bp_species_0029",
+   "bp_species_0030",
+   "bp_species_0031",
+   "bp_species_0043",
+   "bp_species_0044",
+   "bp_species_0045",
+   "bp_species_0046",
+   "bp_species_0059",
+   "bp_species_0060",
+   "bp_species_0061",
+   "bp_species_0062",
+   "bp_species_0077",
+   "bp_species_0078",
+   "bp_species_0079",
+   "bp_species_0080",
+   "bp_species_0096",
+   "bp_species_0097",
+   "bp_species_0098",
+   "bp_species_0099",
+   "bp_species_0115",
+   "bp_species_0116",
+   "bp_species_0117",
+   "bp_species_0118",
+   "bp_species_0132",
+   "bp_species_0133"
+  ],
+  "3": [
+   "bp_species_0012",
+   "bp_species_0013",
+   "bp_species_0014",
+   "bp_species_0032",
+   "bp_species_0033",
+   "bp_species_0034",
+   "bp_species_0047",
+   "bp_species_0048",
+   "bp_species_0049",
+   "bp_species_0063",
+   "bp_species_0064",
+   "bp_species_0065",
+   "bp_species_0081",
+   "bp_species_0082",
+   "bp_species_0083",
+   "bp_species_0100",
+   "bp_species_0101",
+   "bp_species_0102",
+   "bp_species_0119",
+   "bp_species_0120",
+   "bp_species_0121",
+   "bp_species_0134",
+   "bp_species_0135",
+   "bp_species_0136"
+  ],
+  "4": [
+   "bp_species_0015",
+   "bp_species_0016",
+   "bp_species_0035",
+   "bp_species_0036",
+   "bp_species_0050",
+   "bp_species_0051",
+   "bp_species_0066",
+   "bp_species_0067",
+   "bp_species_0084",
+   "bp_species_0085",
+   "bp_species_0086",
+   "bp_species_0103",
+   "bp_species_0104",
+   "bp_species_0122",
+   "bp_species_0123",
+   "bp_species_0137",
+   "bp_species_0138"
+  ]
+ },
+ "maps": [
+  {
+   "map": "emerald_forest_main_woods",
+   "group": "basic",
+   "runtime": true
+  },
+  {
+   "map": "emerald_forest_deep_woods",
+   "group": "basic",
+   "runtime": true
+  },
+  {
+   "map": "treasure_beach_east_beach",
+   "group": "basic",
+   "runtime": true
+  },
+  {
+   "map": "treasure_beach_west_beach",
+   "group": "basic",
+   "runtime": true
+  },
+  {
+   "map": "treasure_beach_deep_sea",
+   "group": "basic",
+   "runtime": true
+  },
+  {
+   "map": "treasure_beach_prosperity_island",
+   "group": "basic",
+   "runtime": true
+  },
+  {
+   "map": "desert_entrance",
+   "group": "basic",
+   "runtime": true
+  },
+  {
+   "map": "desert_sealed_land",
+   "group": "basic",
+   "runtime": true
+  },
+  {
+   "map": "desert_hulu_tribe",
+   "group": "basic",
+   "runtime": true
+  },
+  {
+   "map": "desert_barren_sands",
+   "group": "basic",
+   "runtime": true
+  },
+  {
+   "map": "desert_disaster_sands",
+   "group": "basic",
+   "runtime": true
+  },
+  {
+   "map": "windrock_mountain_stone_bridge",
+   "group": "basic",
+   "runtime": false
+  },
+  {
+   "map": "windrock_mountain_howling_canyon",
+   "group": "basic",
+   "runtime": false
+  },
+  {
+   "map": "windrock_mountain_mountain_range",
+   "group": "basic",
+   "runtime": false
+  },
+  {
+   "map": "windrock_mountain_mountain_path",
+   "group": "basic",
+   "runtime": false
+  },
+  {
+   "map": "windrock_mountain_summit",
+   "group": "basic",
+   "runtime": false
+  },
+  {
+   "map": "nightmare_island_east_magic_island",
+   "group": "basic",
+   "runtime": false
+  },
+  {
+   "map": "nightmare_island_survivor_camp",
+   "group": "basic",
+   "runtime": false
+  },
+  {
+   "map": "nightmare_island_disaster_gate",
+   "group": "basic",
+   "runtime": false
+  },
+  {
+   "map": "nightmare_island_ruins",
+   "group": "basic",
+   "runtime": false
+  },
+  {
+   "map": "nightmare_island_resentment_path",
+   "group": "basic",
+   "runtime": false
+  },
+  {
+   "map": "nightmare_island_despair_land",
+   "group": "basic",
+   "runtime": false
+  },
+  {
+   "map": "tomb_region_resentment_path",
+   "group": "basic",
+   "runtime": false
+  },
+  {
+   "map": "tomb_region_dead_ruins",
+   "group": "basic",
+   "runtime": false
+  },
+  {
+   "map": "tomb_region_despair_path",
+   "group": "basic",
+   "runtime": false
+  },
+  {
+   "map": "tomb_region_deep_ruins",
+   "group": "basic",
+   "runtime": false
+  },
+  {
+   "map": "tomb_region_soul_cemetery",
+   "group": "basic",
+   "runtime": false
+  },
+  {
+   "map": "tomb_region_gods_tomb",
+   "group": "basic",
+   "runtime": false
+  },
+  {
+   "map": "tomb_region_unnamed_area_01",
+   "group": "basic",
+   "runtime": false
+  },
+  {
+   "map": "tomb_region_unnamed_area_02",
+   "group": "basic",
+   "runtime": false
+  },
+  {
+   "map": "crossroads_unnamed_area_02",
+   "group": "basic",
+   "runtime": false
+  },
+  {
+   "map": "crossroads_unnamed_area_05",
+   "group": "basic",
+   "runtime": false
+  },
+  {
+   "map": "crossroads_unnamed_area_03",
+   "group": "basic",
+   "runtime": false
+  },
+  {
+   "map": "crossroads_unnamed_area_04",
+   "group": "basic",
+   "runtime": false
+  },
+  {
+   "map": "crossroads_unnamed_area_06",
+   "group": "basic",
+   "runtime": false
+  },
+  {
+   "map": "ancient_ruins_unnamed_area_02",
+   "group": "mid",
+   "runtime": false
+  },
+  {
+   "map": "astral_realm_unnamed_area_02",
+   "group": "mid",
+   "runtime": false
+  },
+  {
+   "map": "ancient_ruins_unnamed_area_03",
+   "group": "mid",
+   "runtime": false
+  },
+  {
+   "map": "astral_realm_unnamed_area_03",
+   "group": "mid",
+   "runtime": false
+  },
+  {
+   "map": "ancient_ruins_unnamed_area_04",
+   "group": "mid",
+   "runtime": false
+  },
+  {
+   "map": "astral_realm_unnamed_area_04",
+   "group": "mid",
+   "runtime": false
+  },
+  {
+   "map": "ancient_ruins_unnamed_area_05",
+   "group": "mid",
+   "runtime": false
+  },
+  {
+   "map": "astral_realm_unnamed_area_05",
+   "group": "mid",
+   "runtime": false
+  },
+  {
+   "map": "ancient_ruins_unnamed_area_06",
+   "group": "mid",
+   "runtime": false
+  },
+  {
+   "map": "astral_realm_unnamed_area_06",
+   "group": "mid",
+   "runtime": false
+  },
+  {
+   "map": "ghost_castle_deep_woods",
+   "group": "tower",
+   "runtime": false
+  },
+  {
+   "map": "world_tree_deep_woods",
+   "group": "tower",
+   "runtime": false
+  },
+  {
+   "map": "tower_region_deep_woods",
+   "group": "tower",
+   "runtime": false
+  },
+  {
+   "map": "immortal_maze_floor",
+   "group": "maze",
+   "runtime": false
+  },
+  {
+   "map": "ghost_castle_ancient_city_secret_chamber",
+   "group": "secret_chamber",
+   "runtime": false
+  },
+  {
+   "map": "world_tree_secret_chamber",
+   "group": "secret_chamber",
+   "runtime": false
+  },
+  {
+   "map": "tower_region_secret_floor",
+   "group": "secret_floor",
+   "runtime": false
+  },
+  {
+   "map": "immortal_maze_secret_floor",
+   "group": "secret_floor",
+   "runtime": false
+  }
+ ]
+}
