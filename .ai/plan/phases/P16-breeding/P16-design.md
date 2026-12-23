@@ -149,8 +149,8 @@ Bậc nguyên liệu theo **sao của kết quả**. `synthesis_soul`/`blessing_
 |---|---|---|
 | Đá Tẩy Tư Chất (`grade_reroll`) | Rút lại cả 6 chỉ số, có thể tệ hơn | 5 |
 | Đá Tẩy Đơn (mới) | Rút lại 1 chỉ số tự chọn | 8 |
-| Phù Hoàn Noãn (mới, tên tạm) | Linh thú → trứng. Giữ loài, sao, độ cộng, tư chất, kế thừa, kỹ năng; nở lại Lv1 | 10 |
-| Phù Phân Linh (mới, tên tạm) | Tách trứng dung hợp, lấy lại đúng hai bố mẹ như trước khi ghép | 15 |
+| Phù Hoàn Noãn (mới) | Linh thú → trứng. Giữ loài, sao, độ cộng, tư chất, kế thừa, kỹ năng; nở lại Lv1 | 10 |
+| Phù Phân Linh (mới) | Tách trứng dung hợp, lấy lại đúng hai bố mẹ như trước khi ghép | 15 |
 
 - Tẩy chỉ dùng trên trứng. Muốn tẩy linh thú đã nở: trả về trứng trước.
 - Tách: mất con, không hoàn vàng, nguyên liệu, Tinh Thạch. Bố mẹ về kho, thiếu chỗ thì chờ trong thư (P19 §10.7). Bố mẹ không nhận tiến bộ của con.
@@ -216,11 +216,11 @@ Dùng khung `Screen` có sẵn, theo kiểu Octopath hiện tại.
 
 | Bước | Nội dung | Ghi chú |
 |---|---|---|
-| S01 | Trứng, ô túi, bắt ra trứng, ấp, nhiệm vụ ấp đầu | **Xong 2026-12-23** trên nhánh `p16-s01-eggs` ([bàn giao](P16-S01-20261223.md)); phát hành cùng S02 |
-| S02 | `plus`, trần cấp, nâng sao ra trứng, nguyên liệu theo bậc, Lá, sửa kỹ năng kế thừa | Làm được: P20 đã xong danh mục công thức |
-| S03 | Cường hoá, thần thú, tắt `pet.strengthen` | |
-| S04 | Tẩy, trả về trứng, tách, lưu trữ bố mẹ | |
-| S05 | Đo lại hành trình từ account sạch, review gameplay, closure | |
+| S01 | Trứng, ô túi, bắt ra trứng, ấp, nhiệm vụ ấp đầu | **Xong 2026-12-23** trên nhánh `p16-breeding` ([bàn giao](P16-S01-20261223.md)); phát hành cùng S02 |
+| S02 | `plus`, trần cấp, nâng sao ra trứng, nguyên liệu theo bậc, Lá, sửa kỹ năng kế thừa | **Xong 2026-12-23** ([bàn giao](P16-S02-S05-20261223.md)) |
+| S03 | Cường hoá, thần thú, bỏ `pet.strengthen`, bàn dung hợp mới | **Xong 2026-12-23** |
+| S04 | Tẩy, trả về trứng, tách, lưu trữ bố mẹ | **Xong 2026-12-23** |
+| S05 | Đo lại hành trình, nhiệm vụ, review gameplay | **Xong 2026-12-23**, trừ phần owner chơi thử |
 
 ## 11. Nghiệm thu
 
@@ -237,11 +237,12 @@ Dùng khung `Screen` có sẵn, theo kiểu Octopath hiện tại.
 - Account sạch: bắt → ấp → luyện hai con → dung hợp → ấp → dùng con 2★, chỉ với map đang chạy.
 - Go race + MySQL, `npm run check`, e2e đạt.
 
+Tên Phù Hoàn Noãn, Phù Phân Linh và việc tiệm Tinh Thạch bán nguyên liệu 5★, thần thú: owner chốt 2026-12-23.
+
 ## 12. Còn mở
 
 | Việc | Nơi chốt |
 |---|---|
-| Tên chính thức của Phù Hoàn Noãn, Phù Phân Linh | Owner, trước khi vẽ icon (S04) |
 | Chỉnh M và số mũ sau khi EXP quái đổi | P04/P05, sau khi owner chơi thử |
 | Trao đổi trứng, linh thú và ràng buộc khoá | P08 |
 | Khách vào Phòng thú cưng, trưng bày linh thú | P06 |
