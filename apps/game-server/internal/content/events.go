@@ -75,6 +75,10 @@ func (c *Catalog) validateEventsAndMilestones() error {
 		if ev.Title == "" || !ev.End.After(ev.Start) || len(id) > 24 {
 			return fmt.Errorf("event %s không hợp lệ", id)
 		}
+		// Nhân vật chưa lưu ngày tạo nên không kiểm được điều kiện này: từ chối thay vì gửi quà cho mọi người.
+		if ev.CreatedBefore != nil {
+			return fmt.Errorf("event %s: created_before chưa hỗ trợ", id)
+		}
 		if err := c.validateRewards("event "+id, "event", ev.Items, ev.Crystals, ev.Gold); err != nil {
 			return err
 		}

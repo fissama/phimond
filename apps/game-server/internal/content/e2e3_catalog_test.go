@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+	"time"
 )
 
 // P19e đợt E2 (160 bản vẽ) và E3 (nguyên liệu rèn, đá cường hoá): catalog, nguồn, khóa, bảng rơi.
@@ -165,6 +166,49 @@ func TestBlueprintDropRejectsWrongTier(t *testing.T) {
 		c.Drops.Tables["blueprint_1"] = DropTable{Entries: []DropEntry{en}}
 		if c.Validate() == nil {
 			t.Fatalf("%s phải bị chặn", name)
+		}
+	}
+}
+
+// P20-D10: bản vẽ 5★/thần thú chỉ từ sự kiện và admin; quầy (kể cả Tinh Thạch), nhiệm vụ, mốc, quái đều bị chặn.
+func TestHighBlueprintOnlyFromEvents(t *testing.T) {
+	const five, mythic = "bp_species_0017", "bp_species_0106"
+	reward := func(id string) map[string]int { return map[string]int{id: 1} }
+	for _, id := range []string{five, mythic} {
+		c := shipped(t)
+		if !c.Items[id].IsHighBlueprint() {
+			t.Fatalf("%s không phải bản vẽ 5★/thần thú", id)
+		}
+		now := time.Now()
+		c.Events = map[string]Event{"tet": {Start: now, End: now.Add(time.Hour), Title: "Tết", Items: reward(id)}}
+		if err := c.Validate(); err != nil {
+			t.Fatalf("sự kiện phải trao được %s: %v", id, err)
+		}
+		c.Events = map[string]Event{"cu": {Start: now, End: now.Add(time.Hour), Title: "Cũ", CreatedBefore: &now, Items: reward(id)}}
+		if c.Validate() == nil {
+			t.Fatal("created_before chưa hỗ trợ thì phải bị chặn, không được gửi cho mọi người")
+		}
+		for _, src := range []string{"crystal_shop", "shop", "quest", "milestone", "drop"} {
+			c := shipped(t)
+			it := c.Items[id]
+			it.Sources = append(append([]string(nil), it.Sources...), src)
+			c.Items[id] = it
+			if c.Validate() == nil {
+				t.Fatalf("%s: nguồn %s phải bị chặn", id, src)
+			}
+		}
+		c = shipped(t)
+		s := c.Shops[CrystalShopID]
+		s.Stock = append(append(s.Stock[:0:0], s.Stock...), s.Stock[0])
+		s.Stock[len(s.Stock)-1].Item = id
+		c.Shops[CrystalShopID] = s
+		if c.Validate() == nil {
+			t.Fatalf("tiệm Tinh Thạch không được bán %s", id)
+		}
+		c = shipped(t)
+		c.Milestones = map[string]Milestone{"m": {Kind: "trainer_level", Value: 1, Title: "x", Items: reward(id)}}
+		if c.Validate() == nil {
+			t.Fatalf("mốc không được tặng %s", id)
 		}
 	}
 }

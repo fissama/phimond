@@ -127,7 +127,7 @@ type Shop struct {
 // CrystalShopID là khóa quầy Tinh Thạch trong shops.json.
 const CrystalShopID = "crystal"
 
-// IsHighBlueprint: bản vẽ 5★ hoặc thần thú — cấm trong mọi bảng rơi (D23/D30/D31).
+// IsHighBlueprint: bản vẽ 5★ hoặc thần thú — chỉ từ event/admin (P20-D10), cấm trong mọi bảng rơi, quầy, nhiệm vụ, mốc.
 func (it Item) IsHighBlueprint() bool {
 	return it.Kind == "blueprint" && it.Ref != nil && (it.Ref.Star >= 5 || it.Ref.Special)
 }
@@ -179,7 +179,7 @@ func (c *Catalog) normalizeItems() {
 		if it.Sources == nil {
 			it.Sources = append([]string(nil), d.sources...)
 			if it.IsHighBlueprint() {
-				it.Sources = []string{"crystal_shop", "event", "admin"}
+				it.Sources = []string{"event", "admin"}
 			}
 		}
 		if it.SellPrice == nil {
@@ -297,8 +297,15 @@ func (c *Catalog) validateItems() error {
 		if v, ok := minGold[id]; ok && sp >= v {
 			return fmt.Errorf("item %s: giá bán %d phải thấp hơn giá mua %d", id, sp, v)
 		}
-		if it.IsHighBlueprint() && (it.HasSource("drop") || it.HasSource("shop") || it.HasSource("quest") || !it.Bound()) {
-			return fmt.Errorf("item %s: bản vẽ 5★/thần thú chỉ từ event/admin/shop Tinh Thạch và phải khóa", id)
+		if it.IsHighBlueprint() {
+			if !it.Bound() {
+				return fmt.Errorf("item %s: bản vẽ 5★/thần thú phải khóa", id)
+			}
+			for _, s := range it.Sources {
+				if s != "event" && s != "admin" {
+					return fmt.Errorf("item %s: bản vẽ 5★/thần thú chỉ từ event/admin, không nhận nguồn %s (P20-D10)", id, s)
+				}
+			}
 		}
 		// P19e (D36-2, D36-5): nguyên liệu rèn và đá cường hoá theo bậc ref.star 1–5.
 		// Bậc 1–3 mua vàng/rơi; bậc 4–5 chỉ Tinh Thạch hoặc rơi (mật thất), phải khóa, không bán bằng vàng.
