@@ -54,6 +54,8 @@ export function installGardenSkin(): void {
   add('gd-ui-topbar', `${G} .g-title,${G} .g-level,${G} .g-gold{${nine('gd-ui-topbar', [96, 32, 96, 32], 0.3)}padding:0 2px;}`);
   add('gd-ui-xpbar', `${G} .g-level .g-xp{height:16px;overflow:visible;${nine('gd-ui-xpbar', [24, 16, 24, 16], 0.5)}}${G} .g-level .g-xp i{margin:-4px 0;height:8px;}`);
   add('gd-ui-xpbar-fill', `${G} .g-level .g-xp i{background:url(${url('gd-ui-xpbar-fill')}) left/8px 8px repeat-x;image-rendering:pixelated;}`);
+  // Màn hẹp/thấp: cột nút phải có nền gỗ riêng (trước là dải đen trống cạnh cảnh).
+  css.push(`@media (max-height:500px),(max-width:700px){${G}::after{content:'';position:absolute;z-index:22;top:0;bottom:0;right:0;width:calc(68px + var(--safe-r));background:linear-gradient(90deg,#3a2413,#1c1108 14%,#140c06);box-shadow:inset 2px 0 0 #8a5a2a,-6px 0 12px rgba(0,0,0,.5);}}`);
   // Gợi ý nổi, huy hiệu số.
   // Như biển trên: ảnh cao 56 px, cắt 22/22 để có lòng giữa kéo giãn được.
   add('gd-ui-hint', `${G} .garden-hint{${nine('gd-ui-hint', [28, 22, 28, 22], 0.5)}padding:0 4px;}`);

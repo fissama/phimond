@@ -59,12 +59,12 @@ export function octopathCss(): string[] {
     `.tab:hover:not(:disabled),.bag-tab:hover{${oc('oc-tab-active', 8, 6)}color:${INK};filter:none;}`,
     `.tab.on,.bag-tab.on{${oc('oc-tab-active', 8, 6)}color:${GOLD};font-weight:700;text-shadow:0 1px 1px #000;}`,
     // Hàng danh sách: bình thường không khung (chỉ đường kẻ mờ), rê/chọn = dải vàng nhạt + con trỏ ▶ bên trái.
-    `.dialog .item,.qrow{border-image:none;border-color:transparent;background:none;box-shadow:inset 0 -1px 0 rgba(232,199,122,.16);color:${INK};position:relative;}`,
+    `:is(.dialog,.s-svc) .item,.qrow{border-image:none;border-color:transparent;background:none;box-shadow:inset 0 -1px 0 rgba(232,199,122,.16);color:${INK};position:relative;}`,
     `.skin-quest .item,.skin-learn .item{border-image:none;color:${INK}}`,
-    `.qrow:hover,.dialog .item:hover{${oc('oc-row-select', 30, 0, 30, 0)}color:${DARK};text-shadow:none;filter:none;}`,
-    `.qrow:hover .muted,.dialog .item:hover .muted,.qrow.on .muted{color:#4a3a1c}`,
+    `.qrow:hover,:is(.dialog,.s-svc) .item:hover{${oc('oc-row-select', 30, 0, 30, 0)}color:${DARK};text-shadow:none;filter:none;}`,
+    `.qrow:hover .muted,:is(.dialog,.s-svc) .item:hover .muted,.qrow.on .muted{color:#4a3a1c}`,
     `.qrow.on{${oc('oc-row-select', 30, 0, 30, 0)}color:${DARK};text-shadow:none;}`,
-    `.qrow.on::before,.dialog .list .item:hover::before{content:'';position:absolute;left:-14px;top:50%;width:14px;height:14px;margin-top:-7px;${img('oc-cursor-1')}animation:occur .8s steps(1) infinite;pointer-events:none;}`,
+    `.qrow.on::before,:is(.dialog,.s-svc) .list .item:hover::before{content:'';position:absolute;left:-14px;top:50%;width:14px;height:14px;margin-top:-7px;${img('oc-cursor-1')}animation:occur .8s steps(1) infinite;pointer-events:none;}`,
     `@keyframes occur{50%{background-image:url(${uiUrl('oc-cursor-2')});transform:translateX(2px)}}`,
     // Ô đánh dấu, thanh cuộn, tooltip, giếng lõm.
     `.qcheck{${img('oc-check-off')}}.qcheck.on{background-image:url(${uiUrl('oc-check-on')})}`,
@@ -140,15 +140,24 @@ export function octopathCss(): string[] {
     `.battle .cmds .bbtn:disabled{background:linear-gradient(90deg,rgba(8,10,14,.7),rgba(8,10,14,.45));color:#857f72}.battle .cmds .bbtn:disabled span{color:#8f887a}`,
     `.battle .cmds .bbtn.auto{box-shadow:inset 0 -1px 0 rgba(94,234,255,.35)}.battle .cmds .bbtn.auto.on{filter:none;background:linear-gradient(90deg,rgba(20,60,70,.9),rgba(10,30,36,.7))}`,
     `.battle .cmdsub{display:flex;flex-direction:column;flex-wrap:nowrap;gap:3px;padding:6px!important;max-height:min(62vh,420px);overflow:auto;border-radius:0!important;${oc('oc-frame-thin', 6)}background:rgba(8,10,14,.82)!important;background-clip:padding-box!important}`,
+    // Biển lượt cùng chất liệu với thanh thứ tự ra tay.
+    `.battle .turn{width:auto;min-width:92px;height:32px;padding:0 18px;background:linear-gradient(90deg,transparent,rgba(8,10,14,.86) 22%,rgba(8,10,14,.86) 78%,transparent);box-shadow:none;color:${GOLD};}`,
+    `.battle .cmds .bbtn.auto{grid-column:1/-1;}`,
     `.battle .cmdsub .btn{flex:none;min-width:200px;text-align:left;justify-content:flex-start}`,
     // Điện thoại ngang: 7 hàng cao 44 px (vùng chạm tối thiểu) không vừa chiều cao → 2 cột ở góc dưới-phải.
-    `@media (max-height:460px){.battle .cmdwrap:has(.cmds){top:auto;bottom:calc(8px + var(--safe-b,0px));transform:none;align-items:flex-end}.battle .cmds{display:grid;grid-template-columns:repeat(2,124px);gap:3px}.battle .cmds .bbtn{width:124px;height:44px;padding:0 6px}.battle .cmds .bbtn span{font-size:13px}.battle .cmds .bbtn img{width:20px;height:20px}.battle .cmdsub{max-height:calc(100vh - 80px)}}`,
-    `@media (max-width:520px){.battle .cmdwrap:has(.cmds){left:50%;right:auto;top:auto;bottom:calc(10px + var(--safe-b,0px));transform:translateX(-50%);flex-direction:column-reverse}.battle .cmds{display:grid;grid-template-columns:1fr 1fr}.battle .cmds .bbtn{width:44vw;height:40px}}`,
+    `@media (max-height:460px){.battle .cmdwrap:has(.cmds){top:auto;bottom:calc(8px + var(--safe-b,0px));transform:none;align-items:flex-end}.battle .cmds{display:grid;grid-template-columns:repeat(2,124px);gap:3px}.battle .cmds .bbtn{width:auto;height:44px;padding:0 6px}.battle .cmds .bbtn span{font-size:13px}.battle .cmds .bbtn img{width:20px;height:20px}.battle .cmdsub{max-height:calc(100vh - 80px)}}`,
+    `@media (max-width:520px){.battle .cmdwrap:has(.cmds){left:50%;right:auto;top:auto;bottom:calc(10px + var(--safe-b,0px));transform:translateX(-50%);flex-direction:column-reverse}.battle .cmds{display:grid;grid-template-columns:1fr 1fr}.battle .cmds{grid-template-columns:44vw 44vw}.battle .cmds .bbtn{width:auto;height:40px}}`,
     // ---------- G2: thẻ tên khu vực khi vào map ----------
-    `.area-card{position:absolute;left:50%;top:22%;transform:translateX(-50%);width:min(640px,88vw);aspect-ratio:320/56;${img('area-title')}display:grid;place-items:center;pointer-events:none;z-index:30;animation:areacard 3.2s ease-out forwards;}`,
-    `.area-card b{font-size:clamp(18px,3.4vw,28px);letter-spacing:.14em;color:#f6e7bd;text-shadow:0 2px 3px #000,0 0 8px rgba(0,0,0,.6);font-weight:700;}`,
-    `.area-card i{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:2px;font-style:normal;font-size:clamp(14px,1.6vw,17px);font-weight:700;letter-spacing:.22em;color:#ffe9b0;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.8);}`,
+    // Nền tối mờ sau chữ để đọc được trên cảnh sáng; --n = số chữ của tên (areaCard.ts) để tên dài tự nhỏ lại.
+    `.area-card{--w:min(640px,88vw);position:absolute;left:50%;top:22%;transform:translateX(-50%);width:var(--w);aspect-ratio:320/56;${img('area-title')}display:grid;place-items:center;pointer-events:none;z-index:30;animation:areacard 3.2s ease-out forwards;}`,
+    `.area-card::before{content:'';position:absolute;inset:-14% -6% -62%;z-index:-1;background:radial-gradient(ellipse 50% 50%,rgba(8,8,10,.74),rgba(8,8,10,.42) 55%,transparent);}`,
+    `.area-card b{font-size:clamp(14px,calc(var(--w) * 1.04 / var(--n,12)),28px);letter-spacing:.06em;color:#f6e7bd;text-shadow:0 2px 3px #000,0 0 8px rgba(0,0,0,.6);font-weight:700;white-space:nowrap;}`,
+    `.area-card i{text-align:center;position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:2px;font-style:normal;font-size:clamp(14px,1.6vw,17px);font-weight:700;letter-spacing:.12em;color:#ffe9b0;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.8);}`,
     `.area-card i::after{content:'';display:block;margin:3px auto 0;width:min(260px,52vw);aspect-ratio:200/20;${img('area-title-sub')}}`,
+    `@media (max-height:500px){.area-card{--w:min(420px,60vw);top:15%}}`,
+    // Thông báo ngắn nhường chỗ cho thẻ tên khu vực: đứng ngay dưới thay vì đè lên.
+    `.game:has(.area-card) .toasts:not(.over){top:calc(22% + min(640px,88vw) * .175 + 66px);}`,
+    `@media (max-height:500px){.game:has(.area-card) .toasts:not(.over){top:calc(15% + min(420px,60vw) * .175 + 62px);}}`,
     `@keyframes areacard{0%{opacity:0;transform:translateX(-50%) translateY(6px)}12%{opacity:1;transform:translateX(-50%)}78%{opacity:1}100%{opacity:0}}`,
     `.game:has(.area-card) .world-labels{opacity:0;transition:opacity .3s}`,
     `@media (prefers-reduced-motion: reduce){.area-card{animation:areacard-r 3.2s linear forwards}@keyframes areacard-r{0%,85%{opacity:1}100%{opacity:0}}}`,

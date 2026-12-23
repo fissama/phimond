@@ -261,7 +261,7 @@ body, button, input, select, textarea { font-family: var(--font-text); font-size
 .scrim .tab.tab { border: 0; border-image: none; background: none; color: #aaa18b; min-height: 46px; padding: 0 14px; font-size: 17px; }
 .scrim .tab.tab:hover:not(:disabled) { color: #f3ead3; }
 .scrim .tab.tab.on { color: #e8c77a; background: linear-gradient(90deg, transparent 8px, #e8c77a 24%, #e8c77a 76%, transparent calc(100% - 8px)) bottom/100% 3px no-repeat; }
-.dialog .seg { border-bottom: 1px solid rgba(232, 199, 122, 0.2); }
+:is(.dialog,.s-svc) .seg { border-bottom: 1px solid rgba(232, 199, 122, 0.2); }
 
 /* Thanh HP/MP/EXP trong màn và bảng: dải phẳng, màu nói loại chỉ số (khung vàng dày của HUD quá nặng khi xếp ba thanh). */
 :is(.scr, .dialog) .nbar .ukbar { border: 0; border-image: none; height: 7px; background: rgba(243, 234, 211, 0.13); overflow: hidden; }
@@ -269,52 +269,52 @@ body, button, input, select, textarea { font-family: var(--font-text); font-size
 :is(.scr, .dialog) .nbar .ukbar.hp > i { background-color: #cf5a45; } :is(.scr, .dialog) .nbar .ukbar.mp > i { background-color: #4c8fd6; } :is(.scr, .dialog) .nbar .ukbar.xp > i { background-color: #d9ab4d; }
 
 /* Chi tiết linh thú: linh thú đứng trên nền sáng theo hệ, không còn khung vàng chạm trổ (cắt mất hình) */
-.dialog .pet-detail { grid-template-columns: 210px minmax(0, 1fr); gap: 28px; }
-.dialog .pd-card { width: 210px; height: 222px; background: none; }
-.dialog .pd-win { left: 0; top: 8px; width: 100%; height: 170px; overflow: visible; box-shadow: none !important; -webkit-mask: radial-gradient(ellipse 50% 50%, #000 62%, transparent 100%); mask: radial-gradient(ellipse 50% 50%, #000 62%, transparent 100%); }
-.dialog .pd-plate { left: 0; right: 0; width: 100%; top: 184px; height: 30px; font-size: 20px; color: #f3ead3; }
-.dialog .pd-main { top: -4px; border: 0; background: none; color: #e8c77a; font-size: 15px; } .dialog .pd-main.home { background: none; color: #aaa18b; }
-.dialog .pd-stats { gap: 0 28px; }
-.dialog .pd-stats .pd-stat, .dialog .pd-stats.graded .pd-stat { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto 22px; border: 0; border-bottom: 1px solid rgba(243, 234, 211, 0.08); border-radius: 0; background: none; min-height: 36px; padding: 2px 0; font-size: 16px; gap: 8px; }
-.dialog .pd-stats:not(.graded) .pd-stat { grid-template-columns: 22px minmax(0, 1fr) auto; }
-.dialog .pd-stat img { width: 20px; height: 20px; } .dialog .pd-stat em { color: #cfc5ab; }
-.dialog .pd-h { font-family: var(--font-title); font-size-adjust: none; font-size: 18px; margin: 20px 0 8px; }
-.dialog .pd-skill { border: 0; background: rgba(243, 234, 211, 0.05); border-radius: 0; }
-.dialog .gear-slots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
-.dialog .gear-slot { border: 0 !important; border-image: none !important; background: rgba(243, 234, 211, 0.05) !important; color: #f3ead3; display: grid; justify-items: center; gap: 2px; padding: 8px 2px 6px; min-height: 84px; position: relative; }
-.dialog .gear-slot:hover { background: rgba(232, 199, 122, 0.2) !important; }
-.dialog .gear-slot img { width: 44px; height: 44px; image-rendering: pixelated; object-fit: contain; }
-.dialog .gear-slot .gs-name { top: 4px; right: 8px; font-size: 14px; color: #a5de8c; } .dialog .gear-slot .gs-slot { font-size: 13.5px; color: #aaa18b; white-space: nowrap; }
-.dialog .pcard, .dialog .psrow { border: 0; border-radius: 0; background: rgba(243, 234, 211, 0.05); } .dialog .pcard.main { box-shadow: inset 0 2px 0 #e8c77a; background: linear-gradient(rgba(232, 199, 122, 0.14), rgba(243, 234, 211, 0.05)); } .dialog .pcard.empty { background: none; box-shadow: inset 0 0 0 1px rgba(243, 234, 211, 0.1); }
-.dialog .pcard > .party-role { position: static; border: 0; background: none; color: #aaa18b; font-size: 14px; padding: 0; min-height: 0 !important; justify-self: start; } .dialog .pcard.main > .party-role { background: none; border: 0; color: #e8c77a; }
-.dialog .pcard { padding: 8px 10px 10px; grid-template-rows: auto 1fr auto; } .dialog :is(.pcard-art, .psrow-art) { border: 0; border-radius: 0; }
-.dialog :is(.pcard, .psrow) .pname { font-size: 17px; font-weight: 700; } .dialog .pcard-sub { font-size: 14px; } .dialog .nbar { font-size: 13.5px; grid-template-columns: 30px 1fr auto; }
-.dialog .btn.ico { min-width: 44px; padding: 0; }
+:is(.dialog,.s-svc) .pet-detail { grid-template-columns: 210px minmax(0, 1fr); gap: 28px; }
+:is(.dialog,.s-svc) .pd-card { width: 210px; height: 222px; background: none; }
+:is(.dialog,.s-svc) .pd-win { left: 0; top: 8px; width: 100%; height: 170px; overflow: visible; box-shadow: none !important; -webkit-mask: radial-gradient(ellipse 50% 50%, #000 62%, transparent 100%); mask: radial-gradient(ellipse 50% 50%, #000 62%, transparent 100%); }
+:is(.dialog,.s-svc) .pd-plate { left: 0; right: 0; width: 100%; top: 184px; height: 30px; font-size: 20px; color: #f3ead3; }
+:is(.dialog,.s-svc) .pd-main { top: -4px; border: 0; background: none; color: #e8c77a; font-size: 15px; } :is(.dialog,.s-svc) .pd-main.home { background: none; color: #aaa18b; }
+:is(.dialog,.s-svc) .pd-stats { gap: 0 28px; }
+:is(.dialog,.s-svc) .pd-stats .pd-stat, :is(.dialog,.s-svc) .pd-stats.graded .pd-stat { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto 22px; border: 0; border-bottom: 1px solid rgba(243, 234, 211, 0.08); border-radius: 0; background: none; min-height: 36px; padding: 2px 0; font-size: 16px; gap: 8px; }
+:is(.dialog,.s-svc) .pd-stats:not(.graded) .pd-stat { grid-template-columns: 22px minmax(0, 1fr) auto; }
+:is(.dialog,.s-svc) .pd-stat img { width: 20px; height: 20px; } :is(.dialog,.s-svc) .pd-stat em { color: #cfc5ab; }
+:is(.dialog,.s-svc) .pd-h { font-family: var(--font-title); font-size-adjust: none; font-size: 18px; margin: 20px 0 8px; }
+:is(.dialog,.s-svc) .pd-skill { border: 0; background: rgba(243, 234, 211, 0.05); border-radius: 0; }
+:is(.dialog,.s-svc) .gear-slots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+:is(.dialog,.s-svc) .gear-slot { border: 0 !important; border-image: none !important; background: rgba(243, 234, 211, 0.05) !important; color: #f3ead3; display: grid; justify-items: center; gap: 2px; padding: 8px 2px 6px; min-height: 84px; position: relative; }
+:is(.dialog,.s-svc) .gear-slot:hover { background: rgba(232, 199, 122, 0.2) !important; }
+:is(.dialog,.s-svc) .gear-slot img { width: 44px; height: 44px; image-rendering: pixelated; object-fit: contain; }
+:is(.dialog,.s-svc) .gear-slot .gs-name { top: 4px; right: 8px; font-size: 14px; color: #a5de8c; } :is(.dialog,.s-svc) .gear-slot .gs-slot { font-size: 13.5px; color: #aaa18b; white-space: nowrap; }
+:is(.dialog,.s-svc) .pcard, :is(.dialog,.s-svc) .psrow { border: 0; border-radius: 0; background: rgba(243, 234, 211, 0.05); } :is(.dialog,.s-svc) .pcard.main { box-shadow: inset 0 2px 0 #e8c77a; background: linear-gradient(rgba(232, 199, 122, 0.14), rgba(243, 234, 211, 0.05)); } :is(.dialog,.s-svc) .pcard.empty { background: none; box-shadow: inset 0 0 0 1px rgba(243, 234, 211, 0.1); }
+:is(.dialog,.s-svc) .pcard > .party-role { position: static; border: 0; background: none; color: #aaa18b; font-size: 14px; padding: 0; min-height: 0 !important; justify-self: start; } :is(.dialog,.s-svc) .pcard.main > .party-role { background: none; border: 0; color: #e8c77a; }
+:is(.dialog,.s-svc) .pcard { padding: 8px 10px 10px; grid-template-rows: auto 1fr auto; } .dialog :is(.pcard-art, .psrow-art) { border: 0; border-radius: 0; }
+.dialog :is(.pcard, .psrow) .pname { font-size: 17px; font-weight: 700; } :is(.dialog,.s-svc) .pcard-sub { font-size: 14px; } :is(.dialog,.s-svc) .nbar { font-size: 13.5px; grid-template-columns: 30px 1fr auto; }
+:is(.dialog,.s-svc) .btn.ico { min-width: 44px; padding: 0; }
 @media (max-height: 559px) {
   .scrim > .dialog:not(.bottom):not(.skin-confirm) { padding: calc(6px + var(--safe-t)) calc(20px + var(--safe-r)) calc(8px + var(--safe-b)) calc(20px + var(--safe-l)) !important; }
   .scrim > .dialog:not(.bottom):not(.skin-confirm) > .btn-close { top: calc(6px + var(--safe-t)) !important; right: 10px !important; height: 40px; }
   .scrim > .dialog:not(.bottom):not(.skin-confirm) > h2:first-of-type { font-size: 23px; line-height: 40px; min-height: 40px; margin-bottom: 8px !important; }
   .pets-top { top: calc(14px + var(--safe-t)); right: 66px; }
-  .dialog .pet-detail { grid-template-columns: 170px minmax(0, 1fr); gap: 16px; } .dialog .pd-card { width: 170px; } .dialog .pd-stats .pd-stat, .dialog .pd-stats.graded .pd-stat { min-height: 30px; font-size: 15px; }
+  :is(.dialog,.s-svc) .pet-detail { grid-template-columns: 170px minmax(0, 1fr); gap: 16px; } :is(.dialog,.s-svc) .pd-card { width: 170px; } :is(.dialog,.s-svc) .pd-stats .pd-stat, :is(.dialog,.s-svc) .pd-stats.graded .pd-stat { min-height: 30px; font-size: 15px; }
 }
 @media (max-width: 760px) and (min-height: 560px) {
   .scrim > .dialog:not(.bottom):not(.skin-confirm) { padding: calc(10px + var(--safe-t)) 16px calc(12px + var(--safe-b)) !important; }
   .scrim > .dialog:not(.bottom):not(.skin-confirm) > .btn-close { top: calc(10px + var(--safe-t)) !important; right: 6px !important; }
   .scrim > .dialog:not(.bottom):not(.skin-confirm) > h2:first-of-type { font-size: 24px; }
   .pets-top { position: absolute; margin: 0; top: calc(20px + var(--safe-t)); right: 60px; }
-  .dialog .pet-detail { grid-template-columns: minmax(0, 1fr); gap: 8px; } .dialog .pd-stats { gap: 0 16px; } .dialog .pd-stats .pd-stat, .dialog .pd-stats.graded .pd-stat { font-size: 14.5px; gap: 5px; grid-template-columns: 18px minmax(0, 1fr) auto 20px; } .dialog .pd-stat img { width: 18px; height: 18px; }
-  .dialog .gear-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  :is(.dialog,.s-svc) .pet-detail { grid-template-columns: minmax(0, 1fr); gap: 8px; } :is(.dialog,.s-svc) .pd-stats { gap: 0 16px; } :is(.dialog,.s-svc) .pd-stats .pd-stat, :is(.dialog,.s-svc) .pd-stats.graded .pd-stat { font-size: 14.5px; gap: 5px; grid-template-columns: 18px minmax(0, 1fr) auto 20px; } :is(.dialog,.s-svc) .pd-stat img { width: 18px; height: 18px; }
+  :is(.dialog,.s-svc) .gear-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 .btn .price { margin-left: 10px; vertical-align: -2px; }
 .scrim .bag-tab.bag-tab { border: 0; border-image: none; background: none; color: #aaa18b; min-height: 46px; padding: 0 14px; font-size: 17px; }
 .scrim .bag-tab.bag-tab.on { color: #e8c77a; background: linear-gradient(90deg, transparent 8px, #e8c77a 24%, #e8c77a 76%, transparent calc(100% - 8px)) bottom/100% 3px no-repeat; }
-.dialog .pd-stats .medal.grade { color: #1a1408; text-shadow: none; } .dialog .pd-stats .medal.high { color: #fff; }
-.dialog .pd-main { box-shadow: none; }
-.dialog .qfrom { color: #aaa18b; } .dialog .qobj .qprog { color: #e8c77a; }
-.dialog .qrw.slots .bslot .qty { color: #fff; background: none; border: 0; padding: 0; }
-.dialog .qrw.slots .qrw-text { background: none; border: 0; padding: 0; font-size: 14.5px; }
-.dialog .set-row:has(> .input) { display: flex; align-items: center; gap: 12px; } .dialog .set-row > .btn.small { flex: none; }
+:is(.dialog,.s-svc) .pd-stats .medal.grade { color: #1a1408; text-shadow: none; } :is(.dialog,.s-svc) .pd-stats .medal.high { color: #fff; }
+:is(.dialog,.s-svc) .pd-main { box-shadow: none; }
+:is(.dialog,.s-svc) .qfrom { color: #aaa18b; } :is(.dialog,.s-svc) .qobj .qprog { color: #e8c77a; }
+:is(.dialog,.s-svc) .qrw.slots .bslot .qty { color: #fff; background: none; border: 0; padding: 0; }
+:is(.dialog,.s-svc) .qrw.slots .qrw-text { background: none; border: 0; padding: 0; font-size: 14.5px; }
+:is(.dialog,.s-svc) .set-row:has(> .input) { display: flex; align-items: center; gap: 12px; } :is(.dialog,.s-svc) .set-row > .btn.small { flex: none; }
 .s-link { min-width: 44px; }
 /* Điện thoại ngang: menu quạt dài hơn màn (Nhiệm vụ, Cài đặt nằm ngoài). Mở sang trái thành hai hàng. */
 @media (max-height: 559px) {
@@ -340,15 +340,15 @@ body, button, input, select, textarea { font-family: var(--font-text); font-size
 @media (max-width: 760px) and (min-height: 560px) {
   .e-pet:not(.on) { grid-template-columns: 48px; padding: 4px 6px; } .e-pet:not(.on) > span { display: none; } .e-pet.on { max-width: 210px; padding-right: 14px; }
   .e-slots .s-row { min-height: 54px; } .e-slots .s-txt b { font-size: 14.5px; }
-  .dialog .pd-stats > .pd-stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  :is(.dialog,.s-svc) .pd-stats > .pd-stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 /* Các bảng: cùng lề trái và bề rộng với màn quản lý; phần chữ và thanh kéo không kéo dài quá tầm mắt. */
-.dialog .qbook { grid-template-columns: 360px minmax(0, 1fr); gap: 30px; }
+:is(.dialog,.s-svc) .qbook { grid-template-columns: 360px minmax(0, 1fr); gap: 30px; }
 .scrim > .dialog.skin-quest { display: flex; flex-direction: column; } .scrim > .dialog.skin-quest .qbook { flex: 1 1 auto; }
-.dialog .qdetail { align-content: start; padding-left: 30px; border-left-width: 1px; border-color: rgba(232, 199, 122, 0.4); } .dialog .qdetail > * { max-width: 660px; } .dialog .qdesc { font-size: 17px; line-height: 1.45; }
+:is(.dialog,.s-svc) .qdetail { align-content: start; padding-left: 30px; border-left-width: 1px; border-color: rgba(232, 199, 122, 0.4); } :is(.dialog,.s-svc) .qdetail > * { max-width: 660px; } :is(.dialog,.s-svc) .qdesc { font-size: 17px; line-height: 1.45; }
 .scrim > .dialog.skin-settings:not(.bottom) > :not(h2):not(.btn-close) { max-width: 820px; }
-@media (max-height: 559px) { .dialog .qbook { grid-template-columns: 290px minmax(0, 1fr); gap: 18px; } .dialog .qdetail { padding-left: 18px; } .dialog .qdesc { font-size: 15.5px; } }
-@media (max-width: 760px) and (min-height: 560px) { .dialog .qbook { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 18px; } .dialog .qdetail { padding: 14px 0 0; border-left: 0; border-top: 1px solid rgba(232, 199, 122, 0.4); } }
+@media (max-height: 559px) { :is(.dialog,.s-svc) .qbook { grid-template-columns: 290px minmax(0, 1fr); gap: 18px; } :is(.dialog,.s-svc) .qdetail { padding-left: 18px; } :is(.dialog,.s-svc) .qdesc { font-size: 15.5px; } }
+@media (max-width: 760px) and (min-height: 560px) { :is(.dialog,.s-svc) .qbook { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 18px; } :is(.dialog,.s-svc) .qdetail { padding: 14px 0 0; border-left: 0; border-top: 1px solid rgba(232, 199, 122, 0.4); } }
 
 /* ---- Vòng 3 (2026-12-22): phản hồi, lùi màn, hòm thư ---- */
 /* Hàng cố định theo vai trò: màn không có hàng nhóm thì thân vẫn chiếm phần co giãn, gợi ý phím không bị đẩy ra ngoài. */

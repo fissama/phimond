@@ -23,7 +23,7 @@ export function MainMenu({ world, ch }: { world: GameWorld; ch: Character }) {
     ['recipes', 'Công thức', 'bp_race_dragon', 'root-recipes'],
     ['quests', 'Nhiệm vụ', 'menu-quest', 'root-quests', 'J'],
     ['mail', 'Hòm thư', 'gift_box', 'menu-mail'],
-    ['crystal', 'Tiệm Tinh Thạch', 'currency-crystal', 'menu-crystal'],
+    ['crystal', 'Tiệm Tinh Thạch', 'menu-shop', 'menu-crystal'],
     ['settings', 'Cài đặt', 'menu-settings', 'menu-settings-root'],
   ];
   const mail = mailUnclaimed.value;

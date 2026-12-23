@@ -85,7 +85,7 @@ export function Login() {
     <>
     <LoginBackdrop />
     <form
-      class="login-box"
+      class={`login-box m-${mode}`}
       style={box}
       onSubmit={(e) => {
         e.preventDefault();

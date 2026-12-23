@@ -3,7 +3,7 @@ import type { Character, GearItem } from '@phimond/protocol';
 import type { GameWorld } from '../game/world.ts';
 import { viName } from '../game/content.ts';
 import { SLOT_VI, bagGear, betterForPets, gearIconId, gearLabel, mergedLineTexts } from '../game/gear.ts';
-import { ITEM_KIND_VI, ItemName, RARITY_VI, SlotQty, itemDef, itemDesc, itemIcon, num } from './items.tsx';
+import { ITEM_KIND_VI, ItemName, RARITY_VI, lowerFirst, SlotQty, itemDef, itemDesc, itemIcon, num } from './items.tsx';
 import { GearFacts, petStarOf } from './GearParts.tsx';
 import { DetailHead, Row, Screen } from './Screen.tsx';
 import { PetPortrait } from './PetArt.tsx';
@@ -184,7 +184,7 @@ export function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
         ) : cur && it ? (
           <>
             <div class="d-scroll">
-              <DetailHead src={itemIcon(world, cur)} rarity={it.rarity ?? 1} name={<ItemName world={world} id={cur} />} sub={`${RARITY_VI[it.rarity ?? 1] ?? ''}, ${(ITEM_KIND_VI[it.kind] ?? 'vật phẩm').toLowerCase()}`} />
+              <DetailHead src={itemIcon(world, cur)} rarity={it.rarity ?? 1} name={<ItemName world={world} id={cur} />} sub={`${RARITY_VI[it.rarity ?? 1] ?? ''}, ${lowerFirst(ITEM_KIND_VI[it.kind] ?? 'vật phẩm')}`} />
               <p class="d-desc">{itemDesc(world, cur)}</p>
               <dl class="d-facts">
                 {(it.sell_price ?? 0) > 0 && it.binding !== 'bound' && (

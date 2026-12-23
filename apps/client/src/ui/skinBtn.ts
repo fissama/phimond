@@ -42,7 +42,7 @@ export function buttonCss(): string[] {
     `.btn.btn.btn.quiet:disabled{background:none;color:#8f8775;}`,
     `.btn.btn.primary:disabled{${flat('#3d3520', '#6d5d33')}color:#b9ac86;}`,
     // Trong danh sách và khối dọc, nút rộng theo chữ, không kéo hết chiều ngang (trước đây làm gãy thư và nhiệm vụ).
-    `.dialog .item>.btn{flex:none;}.dialog .list>.btn,.dialog>.btn:not(.btn-close){justify-self:start;}`,
+    `:is(.dialog,.s-svc) .item>.btn{flex:none;}:is(.dialog,.s-svc) .list>.btn,.dialog>.btn:not(.btn-close){justify-self:start;}`,
 
     // ---------- Nhóm chọn một ----------
     `.seg:has(>.btn){gap:2px;}`,
@@ -59,13 +59,13 @@ export function buttonCss(): string[] {
     // ---------- HUD: cùng một vòng với Chọn / Trở về ----------
     // Nút điều khiển (Menu) lòng đen; nơi đến (Linh thú, Túi…) giữ hình minh hoạ, bỏ vành hoa văn cũ bằng cách cắt lấy phần lòng.
     `.hud-menu .rbtn.rbtn{${img('oc-btn-select')}isolation:isolate;}`,
-    `.hud-menu .rbtn.rbtn:is(.pet,.bag,.quest,.settings)::before{content:'';position:absolute;inset:9%;z-index:-1;border-radius:50%;background:center/136% 136% no-repeat;image-rendering:pixelated;}`,
-    ...([['pet', 'menu-pet'], ['bag', 'menu-inventory'], ['quest', 'menu-quest'], ['settings', 'menu-settings']] as const).map(([c, id]) => `.hud-menu .rbtn.rbtn.${c}::before{background-image:url(${uiUrl(id)});}`),
-    `.hud-menu .rbtn.rbtn:is(.pet,.bag,.quest,.settings){background-image:none;box-shadow:0 0 0 1px #0c0d10;}.hud-menu .rbtn.rbtn:is(.pet,.bag,.quest,.settings)::after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 2px #f3e7c4,inset 0 0 0 4px #14161b,inset 0 0 0 5px ${GOLD};pointer-events:none;}`,
+    `.hud-menu .rbtn.rbtn:is(.pet,.bag,.quest,.settings,.crystal)::before{content:'';position:absolute;inset:9%;z-index:-1;border-radius:50%;background:center/136% 136% no-repeat;image-rendering:pixelated;}`,
+    ...([['pet', 'menu-pet'], ['bag', 'menu-inventory'], ['quest', 'menu-quest'], ['settings', 'menu-settings'], ['crystal', 'menu-shop']] as const).map(([c, id]) => `.hud-menu .rbtn.rbtn.${c}::before{background-image:url(${uiUrl(id)});}`),
+    `.hud-menu .rbtn.rbtn:is(.pet,.bag,.quest,.settings,.crystal){background-image:none;box-shadow:0 0 0 1px #0c0d10;}.hud-menu .rbtn.rbtn:is(.pet,.bag,.quest,.settings,.crystal)::after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 2px #f3e7c4,inset 0 0 0 4px #14161b,inset 0 0 0 5px ${GOLD};pointer-events:none;}`,
     `.hud-menu .rbtn.rbtn{border-radius:50%;}.hud-menu .rbtn.rbtn.main::before{color:${GOLD};font-size:22px;margin-top:-4px;}`,
     `.hud-menu.open{z-index:70;}.hud-menu .rbtn.rbtn:hover{filter:brightness(1.18);}.hud-menu .rbtn.rbtn:active{transform:scale(.94);filter:brightness(.85);}`,
-    // Thư, Tinh Thạch, Linh Viên: chưa có hình minh hoạ riêng, đặt icon trên cùng nền xanh đêm với các nơi đến khác.
-    `.hud-menu .rbtn.rbtn:is(.mail,.crystal,.garden){background:radial-gradient(circle at 50% 38%,#1f5c8c,#0d3557 72%);box-shadow:0 0 0 1px #0c0d10;}.hud-menu .rbtn.rbtn:is(.mail,.crystal,.garden)::after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 2px #f3e7c4,inset 0 0 0 4px #14161b,inset 0 0 0 5px ${GOLD};pointer-events:none;}.hud-menu .fan-glyph.mail-ico{width:30px;height:30px;background:url(${uiUrl('gift_box')}) center/contain no-repeat;image-rendering:pixelated;}`,
+    // Thư, Linh Viên: chưa có hình minh hoạ riêng, đặt icon trên cùng nền xanh đêm với các nơi đến khác.
+    `.hud-menu .rbtn.rbtn:is(.mail,.garden){background:radial-gradient(circle at 50% 38%,#1f5c8c,#0d3557 72%);box-shadow:0 0 0 1px #0c0d10;}.hud-menu .rbtn.rbtn:is(.mail,.garden)::after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 2px #f3e7c4,inset 0 0 0 4px #14161b,inset 0 0 0 5px ${GOLD};pointer-events:none;}.hud-menu .fan-glyph.mail-ico{width:30px;height:30px;background:url(${uiUrl('gift_box')}) center/contain no-repeat;image-rendering:pixelated;}`,
     // Tab chat: chữ không còn bị khung chat cắt mất nửa dưới; vùng chạm nới lên trên.
     `.chat .tabs{margin-bottom:0;}.chat .tabs button.chat-tab.chat-tab{${slab()}position:relative;height:28px;padding:0 8px 3px;font-size:13px;color:#cfc6ae;}.chat .tabs button.chat-tab.on{${slabOn()}color:${GOLD};font-weight:700;}`,
     `.chat .tabs button.chat-tab.fold{flex:0 0 44px;}`,

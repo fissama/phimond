@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { Character } from '@phimond/protocol';
 import type { GameWorld } from '../game/world.ts';
-import { ITEM_KIND_VI, ItemName, RARITY_VI, itemDef, itemDesc, itemIcon, num } from './items.tsx';
+import { ITEM_KIND_VI, ItemName, RARITY_VI, lowerFirst, itemDef, itemDesc, itemIcon, num } from './items.tsx';
 import { DetailHead, Row, Screen } from './Screen.tsx';
 import { iconFor } from './skin.ts';
 
@@ -115,7 +115,7 @@ function Trade({ world, entries, cur, wallet, buying = false, testPrefix, onDo, 
       </section>
       <aside class="s-detail" data-testid={`${testPrefix}-detail`}>
         <div class="d-scroll">
-          <DetailHead src={itemIcon(world, e.id)} rarity={it.rarity ?? 1} name={<ItemName world={world} id={e.id} />} sub={`${RARITY_VI[it.rarity ?? 1] ?? ''}, ${(ITEM_KIND_VI[it.kind] ?? 'vật phẩm').toLowerCase()}`} />
+          <DetailHead src={itemIcon(world, e.id)} rarity={it.rarity ?? 1} name={<ItemName world={world} id={e.id} />} sub={`${RARITY_VI[it.rarity ?? 1] ?? ''}, ${lowerFirst(ITEM_KIND_VI[it.kind] ?? 'vật phẩm')}`} />
           <p class="d-desc">{itemDesc(world, e.id)}</p>
           {e.note && (
             <dl class="d-facts">

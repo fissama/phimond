@@ -26,6 +26,7 @@ export function showAreaCard(map: Pick<MapDef, 'id' | 'name' | 'kind' | 'theme' 
   host.querySelector('.area-card')?.remove();
   const d = document.createElement('div');
   d.className = 'area-card';
+  d.style.setProperty('--n', String([...map.name].length)); // tên dài thì chữ nhỏ lại để không đè lên hoa văn hai đầu
   d.dataset.testid = 'area-card';
   d.setAttribute('aria-live', 'polite');
   const b = document.createElement('b');

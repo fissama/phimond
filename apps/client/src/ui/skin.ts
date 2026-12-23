@@ -56,7 +56,7 @@ export function installSkin(): void {
     `.btn-close{${sprite('button-close')}width:40px;height:40px;flex:none;}`,
     `.btn-close:active{transform:scale(.94)}`,
     // Hàng danh sách, tab
-    `.dialog .item{${nine('row-normal', [120, 35, 120, 35], 0.22)}padding:0 2px;min-height:44px;}`,
+    `:is(.dialog,.s-svc) .item{${nine('row-normal', [120, 35, 120, 35], 0.22)}padding:0 2px;min-height:44px;}`,
     `.skin-quest .item,.skin-learn .item{border-image-source:url(${uiUrl('row-selected')});color:#3a2a14}`,
     `.tab{${sprite('tab-normal')}min-width:96px;height:38px;padding:0 10px;color:#f1ead6;font-size:14px;}`,
     `.tab.on{${sprite('tab-selected')}color:#2a1d08;font-weight:700;}`,
@@ -70,7 +70,7 @@ export function installSkin(): void {
     `.uibar{position:relative;height:13px;width:132px;${sprite('bar-track')}}`,
     `.uibar>i{position:absolute;left:0;top:0;bottom:0;background-size:132px 100%;background-repeat:no-repeat;image-rendering:pixelated;transition:width .3s;}`,
     `.uibar.hp>i{background-image:url(${uiUrl('hp-fill')})}.uibar.mp>i{background-image:url(${uiUrl('mp-fill')})}.uibar.xp>i{background-image:url(${uiUrl('xp-fill')})}`,
-    `.dialog .item .slot{${sprite('slot-normal')}flex:none;width:46px;height:46px;display:grid;place-items:center;}.dialog .item .slot .icon{width:28px;height:28px;image-rendering:pixelated;}`,
+    `:is(.dialog,.s-svc) .item .slot{${sprite('slot-normal')}flex:none;width:46px;height:46px;display:grid;place-items:center;}:is(.dialog,.s-svc) .item .slot .icon{width:28px;height:28px;image-rendering:pixelated;}`,
     // P19e: túi đồ dạng lưới — ô dùng bộ slot đã duyệt (batch 08), bảng chi tiết dùng khung tooltip.
     `.bslot{${sprite('slot-normal')}}.bslot.on{background-image:url(${uiUrl('slot-selected')})}.bslot.locked{background-image:url(${uiUrl('slot-locked')})}`,
     `.bag-detail{${nine('tooltip', [96, 72, 96, 72], 0.22)}}`,
@@ -116,7 +116,7 @@ export function installSkin(): void {
     `.dmg{display:inline-flex;align-items:center;height:44px;}.dmg img{height:44px;image-rendering:pixelated;margin:0 -8px}`,
     `.dmg.heal img{filter:sepia(1) hue-rotate(70deg) saturate(3)}.dmg.hurt img{filter:sepia(1) hue-rotate(-30deg) saturate(4) brightness(1.1)}`,
     // Đăng nhập, tải
-    `.cs-box{${nine('dialogue-panel', [222, 87, 222, 87], 0.22)}}`,
+    `.cs-box{${nine('login-frame', [80, 80, 80, 80], 0.425, false)}}`,
     `.login-box{${nine('login-frame', [80, 80, 80, 80], 0.425, false)}}`,
     `.input{${nine('text-input', [132, 34, 132, 34], 0.3)}color:#f4ecd6;font-size:16px;padding:0 6px;min-height:40px;}`,
     `.loadbar{${nine('loading-bar-frame', [48, 48, 48, 48], 0.25)}width:min(360px,70vw);height:28px;}`,
@@ -130,8 +130,8 @@ export function installSkin(): void {
     `.tab:hover:not(:disabled),.bag-tab:hover{${uk('uk-tab-hover', 14, 10)}filter:none;}`,
     `.tab.on,.bag-tab.on{${uk('uk-tab-active', 14, 10)}color:#3a2a14;font-weight:700;text-shadow:none;}`,
     // Hàng danh sách.
-    `.dialog .item,.qrow{${uk('uk-row-normal', 10, 8)}min-height:40px;padding:0 4px;color:#f1ecda;}`,
-    `.qrow:hover,.dialog .item:hover{${uk('uk-row-hover', 10, 8)}filter:none;}`,
+    `:is(.dialog,.s-svc) .item,.qrow{${uk('uk-row-normal', 10, 8)}min-height:40px;padding:0 4px;color:#f1ecda;}`,
+    `.qrow:hover,:is(.dialog,.s-svc) .item:hover{${uk('uk-row-hover', 10, 8)}filter:none;}`,
     `.qrow.on{${uk('uk-row-selected', 10, 8)}color:#2a1d08;}`,
     `.skin-quest .item,.skin-learn .item{${uk('uk-row-normal', 10, 8)}color:#f1ecda}`,
     // Ô vật phẩm + viền độ hiếm (lớp phủ riêng).

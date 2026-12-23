@@ -16,6 +16,7 @@ import { iconFor } from './skin.ts';
 import { sfx, typeTick } from './sound.ts';
 import { MAX_PARTY, partyOf } from '../game/party.ts';
 import { npcLabel, questHint, questViews, type QuestDef, type QuestView } from '../game/quests.ts';
+import { skillText } from '../game/skillText.ts';
 import { useSignal } from '@preact/signals';
 import { PetGear } from './GearParts.tsx';
 import { Equip } from './Equip.tsx';
@@ -43,11 +44,11 @@ export function Overlays({ world, ch }: { world: GameWorld; ch: Character }) {
   if (o.kind === 'none') return null;
   // P03 UXR-0: mỗi loại bảng dùng đúng khung đã duyệt (túi da, quầy gỗ, bảng pet, sổ nhiệm vụ…); thay quyết định
   // "một khung cho mọi bảng" của P1. Hội thoại NPC ở đáy vẫn dùng khung hội thoại.
-  const skin = skinFor(o, npcTab.value);
+  const skin = skinFor(o);
   // Hội thoại NPC mở bằng khung thấp ở đáy (cảnh vẫn nhìn thấy); chọn một dịch vụ thì mở bảng giữa như mọi bảng khác.
   const bottom = o.kind === 'npc' && npcTab.value === null;
   // Màn quản lý phủ hết khung hình (Screen.tsx): túi, trang bị, menu, tiệm Tinh Thạch, cửa hàng và lò rèn của NPC.
-  const full = (o.kind === 'menu' && FULL_PAGES.has(o.page)) || (o.kind === 'npc' && FULL_ROLES.has(npcTab.value ?? ''));
+  const full = (o.kind === 'menu' && FULL_PAGES.has(o.page)) || (o.kind === 'npc' && !!npcTab.value);
   const body = (
     <>
       {o.kind === 'menu' && <Menu o={o} world={world} ch={ch} />}
@@ -69,12 +70,12 @@ export function Overlays({ world, ch }: { world: GameWorld; ch: Character }) {
 }
 
 const FULL_PAGES = new Set(['root', 'bag', 'recipes', 'gear', 'crystal', 'mail']);
-const FULL_ROLES = new Set(['shop', 'forge']);
+const WORK_ROLES = new Set(['shop', 'forge']);
 
 /** Khung (skin) theo loại bảng — xem PANELS trong skin.ts. */
-function skinFor(o: ReturnType<() => typeof overlay.value>, npcTab: string | null): string {
+function skinFor(o: ReturnType<() => typeof overlay.value>): string {
   if (o.kind === 'menu') return ({ pets: 'pets', quests: 'quest', settings: 'settings' } as Record<string, string>)[o.page] ?? 'large';
-  if (o.kind === 'npc') return npcTab === 'learn' ? 'learn' : npcTab ? 'large' : 'dialogue';
+  if (o.kind === 'npc') return 'dialogue';
   return 'confirm';
 }
 
@@ -349,7 +350,7 @@ function PetDetail({ world, ch, p, onBack }: { world: GameWorld; ch: Character; 
           <div class="pd-exp" data-testid="pet-exp">
             <NumBar kind="xp" k="EXP" v={cap ? 1 : p.xp ?? 0} max={cap ? 1 : petXPNeed(world.content.cat, p.species_id, p.level)} text={cap ? `Tối đa (Lv ${levelCapOf(world, p)})` : undefined} />
           </div>
-          {!p.appraised && <p class="muted pd-hint">Bậc tăng trưởng (D → Perfect) còn ẩn. Giám định ở Lão Sư Haru, Phòng thú cưng.</p>}
+          {!p.appraised && <p class="muted pd-hint">Bậc tăng trưởng (từ D tới Hoàn hảo) còn ẩn. Giám định ở Lão Sư Haru, Phòng thú cưng.</p>}
         </div>
       </div>
       <PetGear world={world} ch={ch} p={p} />
@@ -362,13 +363,14 @@ function PetDetail({ world, ch, p, onBack }: { world: GameWorld; ch: Character; 
           const rank = p.skill_ranks?.[id] ?? 1;
           const ico = iconFor(`skill_${id}`) ?? (sk?.element ? iconFor(`element_${sk.element}`) : null);
           return (
-            <div key={id} class="pd-skill" title={sk?.description ?? ''}>
+            <div key={id} class="pd-skill" title={skillText(id, sk)}>
               {ico ? <img class="sk-ico" src={ico} alt="" /> : <i class="sk-ico" />}
               <b>
                 {sk?.name ?? id}
                 {rank > 1 && <small class="sk-rank"> bậc {rank}</small>}
               </b>
               <span class="muted">{skillTag(sk)}</span>
+              <span class="sk-desc">{skillText(id, sk)}</span>
             </div>
           );
         })}
@@ -718,7 +720,7 @@ function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: str
       </div>
     );
   }
-  if (FULL_ROLES.has(tab)) {
+  if (WORK_ROLES.has(tab)) {
     // Một hàng nhóm cho cả NPC: mọi việc làm được ở đây nằm cạnh nhau (trước là 2–4 tầng tab chồng lên nhau).
     const tabs = roles.flatMap((r): ScreenTab[] =>
       r === 'forge'
@@ -746,43 +748,61 @@ function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: str
       </Screen>
     );
   }
+  // Dịch vụ còn lại (nhiệm vụ, hồi phục, giám định, dung hợp, học kỹ năng): cùng khung với lò rèn/cửa hàng;
+  // NPC đứng ở cột phải để màn không trống và người chơi luôn biết đang nói chuyện với ai.
+  const bust = iconFor(`bust-${npcId}`);
   return (
-    <>
-      <div class={`npc-head${tab ? " compact" : ""}`}>
-        {img && <img src={img} alt="" />}
-        <div>
-          <h2 data-testid="npc-name">{n.name}</h2>
-          <p data-testid="npc-line">{line}</p>
-        </div>
-      </div>
-      {roles.length > 0 && (
-        <div class="seg" style={{ marginBottom: 10 }}>
-          {roles.map((r) => (
-            <button key={r} class={`tab ${tab === r ? 'on' : ''}`} data-testid={`npc-role-${r}`} onClick={() => (r === 'teleport' ? goOverlay({ kind: 'pillar' }) : setTab(r))}>
-              {ROLE_ICON[r] && iconFor(ROLE_ICON[r]) && <img class="icon" style={{ width: 22, height: 22, verticalAlign: -5, marginRight: 4 }} src={iconFor(ROLE_ICON[r])!} alt="" />}
-              {ROLE_LABEL[r] ?? r}
-            </button>
-          ))}
-        </div>
-      )}
-      {tab && ROLE_NOT_OPEN.has(tab) && <p class="muted">Chức năng {ROLE_LABEL[tab]} chưa mở ở bản này.</p>}
-      {tab === 'heal' && (
-        <div class="list">
-          <button class="btn primary" data-testid="do-heal" onClick={() => void world.intent('pet.heal', {})}>
-            Hồi phục toàn đội ({rules.heal_cost ?? 0} vàng)
-          </button>
-        </div>
-      )}
-      {tab === 'appraise' && <Appraise world={world} ch={ch} cost={rules.appraisal_cost ?? 5} />}
-      {tab === 'breed' && <Breed world={world} ch={ch} />}
-      {tab === 'learn' && <Learn world={world} ch={ch} />}
-      {tab === 'quest' && <QuestDesk world={world} ch={ch} npcId={npcId} />}
-      <div class="row">
+    <Screen
+      title={n.name}
+      canBack
+      ch={ch}
+      cls={`s-svc svc-${tab}`}
+      tabs={roles.map((r) => ({ id: r, label: ROLE_LABEL[r] ?? r, testid: `npc-role-${r}`, on: tab === r, onClick: () => (r === 'teleport' ? goOverlay({ kind: 'pillar' }) : setTab(r)) }))}
+      hints={[['Q E', 'Đổi việc'], ['Esc', 'Lùi lại']]}
+    >
+      <section class="svc-main">
+        {ROLE_NOT_OPEN.has(tab) && <p class="s-none">Chức năng {ROLE_LABEL[tab]} chưa mở ở bản này.</p>}
+        {tab === 'heal' && <Heal world={world} ch={ch} cost={rules.heal_cost ?? 0} />}
+        {tab === 'appraise' && <Appraise world={world} ch={ch} cost={rules.appraisal_cost ?? 5} />}
+        {tab === 'breed' && <Breed world={world} ch={ch} />}
+        {tab === 'learn' && <Learn world={world} ch={ch} />}
+        {tab === 'quest' && <QuestDesk world={world} ch={ch} npcId={npcId} />}
+      </section>
+      <aside class="svc-npc">
+        <div class="svc-bust">{(bust ?? img) && <img src={(bust ?? img)!} alt="" />}</div>
+        <p class="svc-line" data-testid="npc-line">{line}</p>
         <button class="btn" data-testid="npc-close" onClick={closeOverlay}>
           Tạm biệt
         </button>
+      </aside>
+    </Screen>
+  );
+}
+
+/** Hồi phục: thấy cả đội đang thiếu bao nhiêu trước khi bấm. */
+function Heal({ world, ch, cost }: { world: GameWorld; ch: Character; cost: number }) {
+  const party = partyOf(ch);
+  const hurt = party.some((p) => p.hp < p.max_hp || p.mp < p.max_mp);
+  return (
+    <div data-testid="heal-panel">
+      <p class="svc-lead">{hurt ? 'Hồi đầy HP và MP cho cả đội.' : 'Cả đội đang khoẻ mạnh.'}</p>
+      <div class="svc-team">
+        {party.map((p) => (
+          <div key={p.id} class="svc-pet">
+            <PetPortrait species={p.species_id} bust size={64} />
+            <span>
+              <b>{viName(p.name)}</b>
+              <small>Lv {p.level}</small>
+              <NumBar kind="hp" k="HP" v={p.hp} max={p.max_hp} />
+              <NumBar kind="mp" k="MP" v={p.mp} max={p.max_mp} />
+            </span>
+          </div>
+        ))}
       </div>
-    </>
+      <button class="btn primary svc-go" data-primary data-testid="do-heal" onClick={() => void world.intent('pet.heal', {})}>
+        Hồi phục cả đội{cost > 0 ? ` · ${cost} vàng` : ' · miễn phí'}
+      </button>
+    </div>
   );
 }
 
@@ -989,7 +1009,7 @@ function Appraise({ world, ch, cost }: { world: GameWorld; ch: Character; cost: 
   const todo = ch.pets.filter((p) => !p.retired && !p.appraised && !(p as { held_by_mail?: string }).held_by_mail);
   return (
     <div data-testid="appraise-panel">
-      <p class="muted pd-hint">Giám định cho biết bậc tăng trưởng (D → Perfect) của HP, Tấn công, Phép, Phòng thủ, Tốc độ và Kháng trạng thái. Mỗi con {cost} vàng.</p>
+      <p class="muted pd-hint">Giám định cho biết bậc tăng trưởng (từ D tới Hoàn hảo) của HP, Tấn công, Phép, Phòng thủ, Tốc độ và Kháng trạng thái. Mỗi con {cost} vàng.</p>
       {todo.length === 0 && <p class="muted">Mọi linh thú của bạn đã được giám định.</p>}
       <div class="pstore">
         {todo.map((p) => (
@@ -1094,8 +1114,11 @@ const upgradeInfo = (s: SkillDef | undefined, rank: number) => {
 /** P03: nhãn kỹ năng cho người chơi (không số uy lực nội bộ). */
 const skillTag = (s: SkillDef | undefined) =>
   `${KIND_VI[s?.kind ?? ''] ?? 'Hiệu ứng'}${s?.element && s.element !== 'neutral' ? ` · ${ELEMENT_VI[s.element] ?? s.element}` : ''} · ${s?.mp ?? 0} MP${s?.cooldown ? ` · hồi ${s.cooldown} lượt` : ''}`;
-const skillLine = (s: SkillDef | undefined) =>
-  `${KIND_VI[s?.kind ?? ''] ?? 'Hiệu ứng'}${s?.element && s.element !== 'neutral' ? ` · ${ELEMENT_VI[s.element] ?? s.element}` : ''}${s?.power_pm ? ` · Uy lực ${(s.power_pm / 1000).toFixed(2)}` : ''} · ${s?.mp ?? 0} MP${s?.cooldown ? ` · hồi ${s.cooldown} lượt` : ''}`;
+/** Icon kỹ năng; chưa có hình riêng thì dùng icon hệ. */
+const SkillIcon = ({ id, element }: { id: string; element?: string }) => {
+  const src = iconFor(`skill_${id}`) ?? (element ? iconFor(`element_${element}`) : null);
+  return src ? <img class="sk-ico" src={src} alt="" /> : <i class="sk-ico" />;
+};
 
 function Learn({ world, ch }: { world: GameWorld; ch: Character }) {
   const [replacing, setReplacing] = useState<string | null>(null);
@@ -1122,10 +1145,13 @@ function Learn({ world, ch }: { world: GameWorld; ch: Character }) {
         const up = s?.rank_policy === 'damage_heal_3_ranks' && rank < 3 ? upgradeInfo(s, rank) : null;
         return (
           <div class="item" key={id} data-testid={`learned-${id}`}>
-            {iconFor(`skill_${id}`) && <img class="icon" src={iconFor(`skill_${id}`)!} alt="" />}
+            <SkillIcon id={id} element={s?.element} />
             <div class="grow">
-              {s?.name ?? id} {rank > 1 ? '★'.repeat(rank - 1) : ''}
-              <div class="muted">{skillLine(s)}</div>
+              <b>
+                {s?.name ?? id} {rank > 1 ? '★'.repeat(rank - 1) : ''}
+              </b>
+              <div class="muted">{skillTag(s)}</div>
+              <div class="sk-desc">{skillText(id, s)}</div>
             </div>
             {up && (
               <button class="btn small" data-testid={`upgrade-${id}`} disabled={pet.level < up.gate || ch.gold < up.price} title={pet.level < up.gate ? `Cần Lv ${up.gate}` : ''} onClick={() => void world.intent('pet.skill_upgrade', { pet_id: pet.id, skill_id: id })}>
@@ -1144,13 +1170,13 @@ function Learn({ world, ch }: { world: GameWorld; ch: Character }) {
         const price = learnPrice(s, relearn);
         return (
           <div class="item" key={id}>
-            {iconFor(`skill_${id}`) && <img class="icon" src={iconFor(`skill_${id}`)!} alt="" />}
+            <SkillIcon id={id} element={s?.element} />
             <div class="grow">
-              {s?.name ?? id}
+              <b>{s?.name ?? id}</b>
               <div class="muted">
-                Cần Lv {lv} · {skillLine(s)}
+                <span class={pet.level < lv ? 'lack' : ''}>Cần Lv {lv}</span> · {skillTag(s)}
               </div>
-              {s?.description && <div class="muted">{s.description}</div>}
+              <div class="sk-desc">{skillText(id, s)}</div>
             </div>
             <button class="btn small" data-testid={`learn-${id}`} disabled={pet.level < lv || ch.gold < price} onClick={() => (full ? setReplacing(id) : learn(id))}>
               {full ? 'Thay thế…' : 'Học'} · {price} vàng{relearn ? ' (học lại)' : ''}
@@ -1233,7 +1259,7 @@ function PedestalConfirm({ index, world }: { index: number; world: GameWorld }) 
   return (
     <>
       <h2>Bệ triệu hồi: {st.name}</h2>
-      <div class="item starter-card" style={{ marginBottom: 12 }}>
+      <div class="item starter-card">
         <PetPortrait species={ped.species} size={88} />
         <div class="grow">
           <div class="pd-tags">
@@ -1248,10 +1274,10 @@ function PedestalConfirm({ index, world }: { index: number; world: GameWorld }) 
             {bar('Phòng thủ', b.def)}
             {bar('Tốc độ', b.spd)}
           </div>
-          <div class="muted">Linh thú biết ngay một đòn đầu tiên của loài khi theo bạn. Sau khi chọn, bạn được đưa thẳng tới Bìa Rừng Lục Bảo; gặp Kiểm Lâm Lio để nhận nhiệm vụ đầu.</div>
+          <div class="muted starter-note">Linh thú biết ngay một đòn đầu tiên của loài khi theo bạn. Sau khi chọn, bạn được đưa thẳng tới Bìa Rừng Lục Bảo; gặp Kiểm Lâm Lio để nhận nhiệm vụ đầu.</div>
         </div>
       </div>
-      <div class="row">
+      <div class="row starter-go">
         <button class="btn primary" data-testid="starter-confirm" onClick={() => void world.chooseStarter(index)}>
           Chọn {st.name}
         </button>

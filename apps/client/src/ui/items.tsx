@@ -25,6 +25,8 @@ export function ItemName({ world, id }: { world: GameWorld; id: string }) {
   return <b class={`rn r${r}`}>{itemDef(world, id) ? world.content.itemName(id) : 'Vật phẩm cũ'}</b>;
 }
 
+/** Chỉ hạ chữ đầu, giữ nguyên HP/MP/EXP. */
+export const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 export const num = (n: number) => n.toLocaleString('vi-VN');
 
 /** P03 UXR-5: chênh lệch gần nhất của một số (vàng, Tinh Thạch, số lượng) để hiện số bay/nháy. */

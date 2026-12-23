@@ -15,6 +15,7 @@ const SLOT_X0 = 142;
 const SLOT_W = 165;
 const CONTACT_Y = 175;
 const CELL = 192;
+const FONT = '"Phimond Text", Georgia, serif'; // cùng họ chữ với giao diện
 const MOUTH_Y = 112;
 
 const ZONE: Record<Zone, { walls: string[]; ledges: string[]; plaque: string; locked: string; tint: string; dark: number; pillar: string }> = {
@@ -67,6 +68,10 @@ export class GardenScene {
   private scale = 1;
   private viewH = 0; // chiều cao khung nhìn (đơn vị cảnh)
   scrollY = 0;
+  /** Màn dọc: cảnh phóng to hơn bề ngang màn nên kéo ngang được (0 ở màn ngang). */
+  scrollX = 0;
+  private viewW = SCENE_W;
+  private tiersSeen = 0;
   private targetScroll: number | null = null;
   selected = -1;
   private sealAnim: number | null = null;
@@ -103,6 +108,11 @@ export class GardenScene {
     for (const c of g.cells) gardenImg(c.pot);
     this.clampScroll();
     if (first) this.scrollY = 0;
+    if (this.tiersSeen !== this.visibleTiers()) {
+      this.tiersSeen = this.visibleTiers(); // chiều cao cảnh đổi theo số tầng
+      this.resize();
+    }
+    if (first && this.viewW < SCENE_W) this.scrollX = SLOT_X0 - 40;
   }
 
   // ------------------------------------------------------------ hình học
@@ -132,7 +142,7 @@ export class GardenScene {
   slotScreen(index: number): { x: number; y: number } {
     const per = this.cat.rules.slots_per_tier;
     const o = this.potOrigin(Math.floor(index / per), index % per);
-    return { x: (o.x + CELL / 2) * this.scale, y: (o.y + MOUTH_Y - this.scrollY) * this.scale };
+    return { x: (o.x + CELL / 2 - this.scrollX) * this.scale, y: (o.y + MOUTH_Y - this.scrollY) * this.scale };
   }
   /** Tầng (1-based) đang ở giữa khung nhìn. */
   centerTier(): number {
@@ -144,8 +154,10 @@ export class GardenScene {
     const w = Math.max(1, this.host.clientWidth);
     const h = Math.max(1, this.host.clientHeight);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.scale = w / SCENE_W;
+    // Màn dọc mà vừa bề ngang thì chậu chỉ còn ~27 px: phóng to theo chiều cao, thấy khoảng 3 chậu, kéo ngang để xem tiếp.
+    this.scale = h > w ? Math.max(w / SCENE_W, Math.min(0.66, h / this.sceneH)) : w / SCENE_W;
     this.viewH = h / this.scale;
+    this.viewW = w / this.scale;
     this.canvas.style.width = `${w}px`;
     this.canvas.style.height = `${h}px`;
     this.canvas.width = Math.round(w * dpr);
@@ -153,15 +165,20 @@ export class GardenScene {
     this.clampScroll();
   }
 
+  private get midX(): number {
+    return this.scrollX + this.viewW / 2;
+  }
   private maxScroll(): number {
     return Math.max(0, this.sceneH - this.viewH);
   }
   private clampScroll(): void {
     this.scrollY = Math.max(0, Math.min(this.maxScroll(), this.scrollY));
+    this.scrollX = Math.max(0, Math.min(SCENE_W - this.viewW, this.scrollX));
   }
-  scrollBy(dyCss: number): void {
+  scrollBy(dyCss: number, dxCss = 0): void {
     this.targetScroll = null;
     this.scrollY += dyCss / this.scale;
+    this.scrollX += dxCss / this.scale;
     this.clampScroll();
     this.onScroll?.();
   }
@@ -176,7 +193,7 @@ export class GardenScene {
   /** Ô ở toạ độ màn hình (px CSS so với host); null nếu trúng chỗ trống. Ô của tầng khóa không trả về. */
   pick(px: number, py: number): SlotPick | null {
     if (!this.g) return null;
-    const x = px / this.scale;
+    const x = px / this.scale + this.scrollX;
     const y = py / this.scale + this.scrollY;
     const per = this.cat.rules.slots_per_tier;
     for (let t = 0; t < this.g.tiers; t++) {
@@ -199,6 +216,10 @@ export class GardenScene {
     return performance.now() / 1000;
   }
   playPlant(i: number, cropId: string): void {
+    // Gieo từ bảng hạt có thể rơi vào chậu ngoài khung nhìn: đưa chậu đó vào giữa.
+    const cx = this.slotOrigin(i).x + CELL / 2;
+    if (cx < this.scrollX + 60 || cx > this.scrollX + this.viewW - 60) this.scrollX = cx - this.viewW / 2;
+    this.clampScroll();
     const a = this.anim(i);
     const t = this.clock();
     a.crop = { row: 'plant', t0: t, id: cropId };
@@ -272,8 +293,8 @@ export class GardenScene {
 
   private draw(): void {
     const c = this.ctx;
-    const k = this.canvas.width / SCENE_W;
-    c.setTransform(k, 0, 0, k, 0, -this.scrollY * k);
+    const k = this.canvas.width / this.viewW;
+    c.setTransform(k, 0, 0, k, -this.scrollX * k, -this.scrollY * k);
     c.imageSmoothingEnabled = false;
     const now = this.clock();
     const top = this.scrollY;
@@ -319,7 +340,7 @@ export class GardenScene {
       const a = Math.max(0, (now - f.t0) / 1.4);
       if (now < f.t0) continue;
       c.globalAlpha = 1 - a * a;
-      c.font = '700 30px Inter, system-ui, sans-serif';
+      c.font = `700 34px ${FONT}`;
       c.textAlign = 'center';
       c.lineWidth = 6;
       c.strokeStyle = '#14100c';
@@ -330,7 +351,7 @@ export class GardenScene {
     }
     // Vignette theo khung nhìn.
     const vh = this.viewH;
-    const vg = c.createRadialGradient(SCENE_W / 2, top + vh / 2, vh * 0.25, SCENE_W / 2, top + vh / 2, SCENE_W * 0.65);
+    const vg = c.createRadialGradient(this.midX, top + vh / 2, vh * 0.25, this.midX, top + vh / 2, SCENE_W * 0.65);
     vg.addColorStop(0, 'rgba(0,0,0,0)');
     vg.addColorStop(1, 'rgba(0,0,0,0.22)');
     c.fillStyle = vg;
@@ -410,18 +431,19 @@ export class GardenScene {
     }
     // Biển tầng.
     // Biển tầng: phóng to + chữ viền tối để đọc được cả trên điện thoại (thay khi có biển nền tối, xem docs/garden/ART-BRIEF-v2.md).
+    const px = Math.max(0, this.scrollX - SLOT_X0 + 40); // kéo ngang thì biển tầng đi theo
     const plaque2 = gardenImg(`${z.plaque.replace('-blank-', '-v2-')}`, true);
     const plaque = gardenImg(z.plaque);
-    if (ready(plaque2)) c.drawImage(plaque2, 148, b - 312, 192, 64);
-    else if (ready(plaque)) c.drawImage(plaque, 160, b - 308, 168, 60);
-    c.font = '700 26px Georgia, "Times New Roman", serif';
+    if (ready(plaque2)) c.drawImage(plaque2, 148 + px, b - 312, 192, 64);
+    else if (ready(plaque)) c.drawImage(plaque, 160 + px, b - 308, 168, 60);
+    c.font = `700 30px ${FONT}`;
     c.textAlign = 'center';
     c.lineJoin = 'round';
     c.lineWidth = 6;
     c.strokeStyle = '#1c1108';
-    c.strokeText(`Tầng ${tier}`, 244, b - 268);
+    c.strokeText(`Tầng ${tier}`, 244 + px, b - 268);
     c.fillStyle = '#fff1cf';
-    c.fillText(`Tầng ${tier}`, 244, b - 268);
+    c.fillText(`Tầng ${tier}`, 244 + px, b - 268);
   }
 
   private drawLockedTier(t: number, now: number): void {
@@ -458,29 +480,30 @@ export class GardenScene {
     }
     // Bảng điều kiện mở tầng (đỡ phải mở bảng Mở tầng mới biết cần gì).
     if (!this.sealAnim) {
+      const bk = Math.min(1, (this.viewW * 0.92) / 560); // bảng luôn lọt trong khung nhìn
       const lv = this.g?.level ?? 0;
       const ok = lv >= info.unlock_level;
       const text = `${info.sealed ? 'Cổng phong ấn' : `Tầng ${tier}`} · cấp vườn ${info.unlock_level} · ${info.unlock_cost.toLocaleString('vi-VN')}◈`;
       const board = gardenImg('gd-lock-board', true);
-      c.font = '700 28px Inter, system-ui, sans-serif';
+      c.font = `700 32px ${FONT}`;
       // Trên bảng gỗ: vùng chữ rộng 460 px, chữ dài (cổng phong ấn) thì thu nhỏ cho vừa.
-      const fit = ready(board) ? Math.min(28, Math.floor((28 * 460) / c.measureText(text).width)) : 28;
-      c.font = `700 ${fit}px Inter, system-ui, sans-serif`;
+      const fit = ready(board) ? Math.min(32, Math.floor((32 * 460 * bk) / c.measureText(text).width)) : 32;
+      c.font = `700 ${fit}px ${FONT}`;
       const w = c.measureText(text).width + 56;
       const y = info.sealed ? (ready(gate2) ? b + 70 : b - 300) : b - 130;
-      if (ready(board)) c.drawImage(board, SCENE_W / 2 - 280, y - 68, 560, 120);
+      if (ready(board)) c.drawImage(board, this.midX - 280 * bk, y - 68 * bk, 560 * bk, 120 * bk);
       else {
         c.fillStyle = 'rgba(16,10,6,.82)';
         c.strokeStyle = ok ? '#f0c55a' : 'rgba(214,178,96,.55)';
         c.lineWidth = 3;
         c.beginPath();
-        c.roundRect(SCENE_W / 2 - w / 2, y - 34, w, 52, 26);
+        c.roundRect(this.midX - w / 2, y - 34, w, 52, 26);
         c.fill();
         c.stroke();
       }
       c.textAlign = 'center';
       c.fillStyle = ok ? '#ffe39a' : '#e8d8b4';
-      c.fillText(text, SCENE_W / 2, y + 2);
+      c.fillText(text, this.midX, y + 6);
     }
     if (this.sealAnim) {
       const gate = gardenImg('gd-seal-gate');
@@ -499,14 +522,14 @@ export class GardenScene {
     if (ready(cover)) {
       c.save();
       if ('filter' in c) c.filter = 'brightness(.55) saturate(.65)';
-      for (let x = 0; x < SCENE_W; x += 192) c.drawImage(cover, 0, 0, 192, 512, x, y, 192, 330);
+      for (let yy = y; yy < Math.max(y + 1, bottom); yy += 330) for (let x = 0; x < SCENE_W; x += 192) c.drawImage(cover, 0, 0, 192, 512, x, yy, 192, 330);
       c.restore();
     }
     const fade = c.createLinearGradient(0, y + 60, 0, y + 330);
     fade.addColorStop(0, 'rgba(13,9,7,0)');
-    fade.addColorStop(1, 'rgba(13,9,7,1)');
+    fade.addColorStop(1, 'rgba(13,9,7,.86)');
     c.fillStyle = fade;
-    c.fillRect(0, y, SCENE_W, 340);
+    c.fillRect(0, y, SCENE_W, Math.max(340, bottom - y + 2));
   }
 
   private drawLight(tiers: number, opened: number, now: number): void {

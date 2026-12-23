@@ -26,5 +26,5 @@ export function noticeOf(events: Ev[], text: (e: Ev) => string): Notice | null {
   };
   const shown = order.slice(0, MAX).map((e) => short(text(e)));
   const more = order.length - shown.length;
-  return { text: shown.join('. ') + (more > 0 ? `. Và ${more} việc khác` : ''), tone, key: 'act' };
+  return { text: shown.reduce((a, b) => (/[.!?…]$/.test(a) ? `${a} ${b}` : `${a}. ${b}`)) + (more > 0 ? `${/[.!?…]$/.test(shown.at(-1)!) ? '' : '.'} Và ${more} việc khác` : ''), tone, key: 'act' };
 }

@@ -322,8 +322,9 @@ export function GardenScreen({ world, ch }: { world: GameWorld; ch: Character })
     const dy = e.clientY - d.y;
     if (!d.moved && Math.hypot(e.clientX - d.x, dy) < 10) return;
     d.moved = true;
-    sceneRef.current?.scrollBy(-dy);
+    sceneRef.current?.scrollBy(-dy, d.x - e.clientX);
     d.y = e.clientY;
+    d.x = e.clientX;
   }
   function onUp(e: PointerEvent): void {
     const d = drag.current;
@@ -391,13 +392,13 @@ export function GardenScreen({ world, ch }: { world: GameWorld; ch: Character })
 
   return (
     <div class={`garden-screen${opening ? ' opening' : ''}`} data-testid="garden">
-      <div class="garden-stage" ref={host} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onWheel={(e) => sceneRef.current?.scrollBy(e.deltaY)} />
+      <div class="garden-stage" ref={host} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onWheel={(e) => sceneRef.current?.scrollBy(e.deltaY, e.deltaX)} />
       {!ready && <div class="garden-loading">Đang xuống Căn Mạch…</div>}
       {opening && <RootsTransition />}
 
       <header class="garden-top">
         <button class="btn g-back" data-testid="garden-leave" onClick={() => void world.leaveGarden()} title="Về Quảng Trường">
-          <span aria-hidden="true">⬆</span> Lên mặt đất
+          <span aria-hidden="true">⬆</span> <b>Lên<i class="long"> mặt đất</i></b>
         </button>
         <div class="g-title">
           <b>Căn Mạch Linh Viên</b>
@@ -685,7 +686,7 @@ function SeedSheet(p: {
   const firstLocked = list.findIndex((x) => !x.unlocked);
   const shown = firstLocked < 0 ? list : list.slice(0, firstLocked + 3);
   return (
-    <Sheet title="Túi hạt & cửa hàng hạt giống" onClose={p.onClose} testid="garden-seed-sheet">
+    <Sheet title="Túi hạt giống" onClose={p.onClose} testid="garden-seed-sheet">
       <p class="g-note">
         Hạt mở theo cấp vườn. Chạm <b>Gieo</b> để trồng vào chậu trống{p.canPlant ? ' đang chọn' : ' đầu tiên'}. Cây ngắn hợp lúc chơi nhiều, cây dài hợp lúc vắng nhà.
       </p>
@@ -817,7 +818,7 @@ function StoreSheet({ cat, g, onClose, onSell, onSellAll }: { cat: GardenCatalog
 function OrdersSheet({ cat, g, now, onClose, onDeliver }: { cat: GardenCatalog; g: GardenState; now: number; onClose: () => void; onDeliver: (slot: number) => void }) {
   const done = g.orders.filter((o) => o.done).length;
   return (
-    <Sheet title={`Đơn hàng hôm nay · ${done}/${g.orders.length}`} onClose={onClose} testid="garden-orders-sheet">
+    <Sheet title={`Đơn hàng · ${done}/${g.orders.length}`} onClose={onClose} testid="garden-orders-sheet">
       <p class="g-note">Giao nông sản để nhận EXP vườn (và ít vàng). Đơn mới sau {fmtDuration(msToNextOrders(cat, now))}.</p>
       <div class="g-rows">
         {g.orders.map((ord: GardenOrder, i) => {

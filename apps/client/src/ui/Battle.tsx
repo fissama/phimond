@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Battle as BattleT, BattleEvent, Character } from '@phimond/protocol';
+import { skillPower, skillText } from '../game/skillText.ts';
 import type { GameWorld } from '../game/world.ts';
 import { eventText, viName } from '../game/content.ts';
 import { session } from '../state/app.ts';
@@ -451,8 +452,9 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
   const portrait = viewport.width < 700 && !shortLandscape;
   const slotOf = (side: 'player' | 'enemy', i: number, n: number): { x: number; y: number } => {
     if (portrait) {
-      if (side === 'enemy') return n === 1 ? { x: 50, y: 50 } : n === 2 ? [{ x: 30, y: 44 }, { x: 70, y: 52 }][i]! : [{ x: 22, y: 44 }, { x: 50, y: 53 }, { x: 78, y: 44 }][i]!;
-      return n === 1 ? { x: 50, y: 80 } : [{ x: 25, y: 78 }, { x: 50, y: 84 }, { x: 75, y: 78 }][i]!;
+      if (side === 'enemy') return n === 1 ? { x: 50, y: 44 } : n === 2 ? [{ x: 30, y: 38 }, { x: 70, y: 46 }][i]! : [{ x: 22, y: 38 }, { x: 50, y: 47 }, { x: 78, y: 38 }][i]!;
+      // Bốn hàng lệnh chiếm đáy màn: chân + hai thanh máu phải nằm trên chúng.
+      return n === 1 ? { x: 50, y: 72 } : [{ x: 25, y: 69 }, { x: 50, y: 73 }, { x: 75, y: 69 }][i]!;
     }
     // Trên màn ngang thấp, hai quái đứng so le để thanh máu không che nhau.
     if (shortLandscape) {
@@ -460,7 +462,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
         : n === 2 ? [{ x: 13, y: 54 }, { x: 34, y: 66 }]
         : [{ x: 11, y: 44 }, { x: 31, y: 60 }, { x: 13, y: 82 }];
       const slot = slots[i] ?? slots[0]!;
-      return side === 'enemy' ? slot : { x: 100 - slot.x - 12, y: slot.y };
+      return side === 'enemy' ? slot : { x: 71 - slot.x * 0.75, y: slot.y }; // dừng trước hai cột lệnh ở góc phải
     }
     // Đội hình chữ V đối xứng hai phe ("> <"): A và C cùng cột phía ngoài, B ở giữa nhô vào trong về phía đối thủ.
     // Phe mình lật gương (x → 100 − x). 1 đơn vị đứng ở tâm, 2 đơn vị là A và C.
@@ -468,7 +470,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
     const V = n === 1 ? [{ x: 26, y: 67 }] : n === 2 ? [{ x: 14, y: 52 }, { x: 28, y: 80 }] : [{ x: 14, y: 50 }, { x: 30, y: 66 }, { x: 14, y: 84 }];
     const slot = V[i] ?? { x: 26, y: 67 };
     // HDP O5: cột lệnh dọc nằm mép phải → phe mình lùi vào trong một đoạn để không bị cột lệnh che.
-    return side === 'enemy' ? slot : { x: 100 - slot.x - 10, y: slot.y };
+    return side === 'enemy' ? slot : { x: 100 - slot.x - (n === 1 ? 17 : 10), y: slot.y };
   };
   // HDP P2: nhật ký nằm đè lên cảnh (không còn dải riêng ở đáy) nên cảnh cao gần trọn màn.
   const sceneH = Math.max(240, viewport.height - (portrait ? 110 : shortLandscape ? 30 : 50));
@@ -603,7 +605,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
             {fast ? '×2' : '×1'}
           </button>
         )}
-        <div class="turn" style={{ backgroundImage: `url(${uiUrl('battle_turn_banner')})` }}>
+        <div class="turn">
           <b>{finished ? 'Kết thúc' : `Lượt ${view.turn}`}</b>
         </div>
         {/* HDP: thanh thứ tự kiểu Octopath — dải tối mờ dần ở góc trên-trái, chân dung theo thứ tự ra tay của vòng,
@@ -668,7 +670,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
               <div class="cmdsub">
                 {menu === 'skill' &&
                   skills.map((id) => {
-                    const sk = world.content.cat.skills[id] as unknown as { name: string; mp?: number; target?: string; cooldown?: number; rank_policy?: string; description?: string; channel?: string };
+                    const sk = world.content.cat.skills[id] as unknown as { name: string; mp?: number; target?: string; cooldown?: number; rank_policy?: string; description?: string; channel?: string; power_pm?: number; effect?: Record<string, unknown> };
                     const rank = pet?.skill_ranks?.[id] ?? 1;
                     // Chi phí MP theo bậc (đồng bộ rankMP phía server): bậc 2 ×1.2, bậc 3 ×1.4 làm tròn lên.
                     const base = sk?.mp ?? 0;
@@ -684,7 +686,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
                         class="btn"
                         data-testid={`skill-${id}`}
                         data-why={why || undefined}
-                        title={[sk?.description ?? '', why ? `Không dùng được: ${why}` : ''].filter(Boolean).join(' — ')}
+                        title={[skillText(id, sk), why ? `Không dùng được: ${why}` : ''].filter(Boolean).join(' — ')}
                         disabled={busy || why !== ''}
                         onClick={() => (aimed1 ? begin('skill', { skill_id: id }) : void act('skill', { skill_id: id }))}
                       >
@@ -696,6 +698,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
                           </b>
                           <small>
                             {mp} MP{selfNote}
+                            {skillPower(sk) ? ` · ${skillPower(sk)}` : ''}
                             {why ? ` · ${why}` : ''}
                           </small>
                         </span>
