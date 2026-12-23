@@ -14,21 +14,21 @@ ENV VITE_ASSET_BASE=$ASSET_BASE
 RUN npm run build \
  && find dist -name '*.map' -delete
 # Harbor nằm sau Cloudflare: mỗi request (mỗi layer khi push) phải < 100 MB, quá là bị 413 Payload Too Large
-# (lỗi CI v1.1.1, 2026-11-18). Bản build được chép thành nhiều layer bên dưới; chặn ngay ở đây nếu một phần vượt 90 MB.
-RUN for d in hd2d ui battle pets audio; do \
-      s=$(du -sm "dist/$d" | cut -f1); echo "dist/$d: ${s} MB"; \
-      if [ "$s" -gt 90 ]; then echo "dist/$d ${s} MB > 90 MB: layer sẽ bị Cloudflare chặn (413). Tách thêm COPY hoặc giảm ảnh." >&2; exit 1; fi; \
-    done \
- && mkdir -p /out/rest \
- && cd dist && for f in *; do case "$f" in hd2d|ui|battle|pets|audio) ;; *) cp -r "$f" /out/rest/ ;; esac; done
+# (lỗi CI v1.1.1, 2026-11-18). Bản build được tự chia thành các phần ≤ 80 MB, mỗi phần một layer bên dưới.
+COPY deploy/web/split-layers.mjs /repo/split-layers.mjs
+RUN node /repo/split-layers.mjs dist /out 10
 
 FROM nginxinc/nginx-unprivileged:1.27-alpine
 COPY deploy/web/nginx.conf /etc/nginx/conf.d/default.conf
-# Mỗi thư mục asset một layer (< 100 MB mỗi layer, xem trên). Thứ tự: thư mục ít đổi trước để tận dụng cache layer.
-COPY --from=build /repo/apps/client/dist/audio /usr/share/nginx/html/audio
-COPY --from=build /repo/apps/client/dist/pets /usr/share/nginx/html/pets
-COPY --from=build /repo/apps/client/dist/battle /usr/share/nginx/html/battle
-COPY --from=build /repo/apps/client/dist/ui /usr/share/nginx/html/ui
-COPY --from=build /repo/apps/client/dist/hd2d /usr/share/nginx/html/hd2d
-COPY --from=build /out/rest /usr/share/nginx/html
+# 10 phần, phần thừa thì rỗng. Thiếu phần thì split-layers.mjs dừng build và báo cần thêm dòng COPY.
+COPY --from=build /out/p0/ /usr/share/nginx/html/
+COPY --from=build /out/p1/ /usr/share/nginx/html/
+COPY --from=build /out/p2/ /usr/share/nginx/html/
+COPY --from=build /out/p3/ /usr/share/nginx/html/
+COPY --from=build /out/p4/ /usr/share/nginx/html/
+COPY --from=build /out/p5/ /usr/share/nginx/html/
+COPY --from=build /out/p6/ /usr/share/nginx/html/
+COPY --from=build /out/p7/ /usr/share/nginx/html/
+COPY --from=build /out/p8/ /usr/share/nginx/html/
+COPY --from=build /out/p9/ /usr/share/nginx/html/
 EXPOSE 8080
