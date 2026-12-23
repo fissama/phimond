@@ -184,3 +184,13 @@ Pilot đúng style, **đạt có điều kiện**. `skill_heal`, `fx-dragon`, `b
    cắt ngang thắt lưng, như `bust-sq_healer`. Giữ nguyên khuôn mặt, tóc, trang phục đã đạt. Áp dụng cho cả 30 chân dung còn lại.
 4. **`bust-desert_aven`:** đạt. Các nam có râu còn lại phải khác mặt Aven và `gate_captain` (mũi, chân mày, kiểu râu, tuổi).
 5. **`wave_<hệ>_super`:** 5 hệ còn lại không được là cùng một quả nổ đổi màu; mỗi hệ một bóng dáng riêng theo mục 5a.
+
+## 10. Duyệt pilot vòng 2 (2026-12-23) — pilot đã chốt, vẽ tiếp
+
+- Claude đã sửa xong `walker-guard.run` (quần, áo, tay sau, mép giáo) và mép icon `strike`, `bolt_fire`, `wave_fire_light`. **Cả lính gác và 6 icon pilot: đạt, không đụng nữa.**
+- **`bust-pal_healer` phải vẽ lại:** cỡ người đã đúng, nhưng bản phóng to có nét mảnh mịn như tranh minh hoạ, mất hạt pixel. Chuẩn hạt pixel là
+  `bust-desert_aven` và `bust-sq_healer`: thấy rõ bậc pixel ở viền tóc, mặt, nếp áo. Sinh lại từ đầu với hai ảnh đó làm tham chiếu;
+  không phóng to ảnh cũ, không thu nhỏ rồi phóng lại bằng máy (đã thử: hỏng mắt và viền).
+- Mọi chân dung sau đặt cạnh `bust-sq_healer` ở cỡ thật; nét mịn hơn là vẽ lại.
+- **Nhịp làm:** từng cụm 8–12 file → `check.py <lô>` → soi mép ×4 → cập nhật `STATUS.md` → **tự làm cụm kế tiếp ngay, không kết thúc lượt để báo cáo.**
+  Chỉ dừng khi hết quota hoặc đủ 158/158.
