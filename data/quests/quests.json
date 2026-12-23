@@ -226,5 +226,81 @@
   "target_star": 2,
   "confidence": "designed",
   "source": "P16-S05 (owner duyệt 2026-12-23): thấy linh thú mới sau lần dung hợp đầu"
+ },
+ "wind_call": {
+  "id": "wind_call",
+  "name": "Khói Trại Trên Núi",
+  "description": "Trại Trưởng Hesper trên Mỏm Đá Gió nhắn xuống Quảng Trường xin người giúp. Qua trụ đá tới Cầu Thiên Thạch, đi qua cầu và gặp Hesper ở Trại Phong Thạch.",
+  "kind": "talk_npc",
+  "target": "wind_hesper",
+  "count": 1,
+  "gold": 120,
+  "xp": 100,
+  "items": {
+   "seal_two_star": 3
+  },
+  "requires": "report_tessa",
+  "giver": "sq_board",
+  "min_level": 20,
+  "confidence": "designed",
+  "source": "Mỏm Đá Gió (2026-12-23): chuỗi giới thiệu vùng Lv20–25"
+ },
+ "wind_canyon": {
+  "id": "wind_canyon",
+  "name": "Tiếng Gào Trong Hẻm",
+  "description": "Người gác đêm ở trại không ngủ được vì tiếng gào trong hẻm. Thắng ba trận với Cốt Trảo Long ở Hẻm Gió Gào hoặc Sơn Đạo Phong Vân.",
+  "kind": "battle_win",
+  "target": "species_0044",
+  "count": 3,
+  "gold": 150,
+  "xp": 150,
+  "items": {
+   "potion_mid": 3,
+   "ether_mid": 2
+  },
+  "requires": "wind_call",
+  "giver": "wind_hesper",
+  "min_level": 21,
+  "confidence": "designed",
+  "source": "Mỏm Đá Gió (2026-12-23): chuỗi giới thiệu vùng Lv20–25"
+ },
+ "wind_goat": {
+  "id": "wind_goat",
+  "name": "Đàn Miên Dương Đi Lạc",
+  "description": "Kestra lạc mất đàn Miên Dương trên Dãy Phong Lĩnh. Bắt một con mang trứng về báo tin; quả trứng bạn giữ.",
+  "kind": "pet_capture",
+  "target": "species_0078",
+  "count": 1,
+  "gold": 180,
+  "xp": 160,
+  "items": {
+   "synthesis_soul_2": 2,
+   "seal_two_star": 2
+  },
+  "requires": "wind_canyon",
+  "giver": "wind_hesper",
+  "min_level": 22,
+  "confidence": "designed",
+  "source": "Mỏm Đá Gió (2026-12-23): chuỗi giới thiệu vùng Lv20–25"
+ },
+ "wind_summit": {
+  "id": "wind_summit",
+  "name": "Viên Đá Cuối Cùng",
+  "description": "Hesper nhờ bạn đặt giúp một viên đá lên tháp gió ở Đỉnh Thiên Phong. Đi hết Sơn Đạo Phong Vân và hỏi Orla chỗ đặt.",
+  "kind": "talk_npc",
+  "target": "wind_orla",
+  "count": 1,
+  "gold": 250,
+  "xp": 220,
+  "items": {
+   "synthesis_soul_2": 2,
+   "blessing_leaf_2": 2,
+   "revive": 2
+  },
+  "requires": "wind_goat",
+  "giver": "wind_hesper",
+  "min_level": 24,
+  "confidence": "designed",
+  "source": "Mỏm Đá Gió (2026-12-23): chuỗi giới thiệu vùng Lv20–25"
  }
 }

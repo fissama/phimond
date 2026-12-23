@@ -212,6 +212,7 @@ def forest_main():
             {"id": "z2", "rect": [25, 3, 6, 7], "species": ["species_0023"], "level": 3, "spread": 1,
              "max_alive": 9, "respawn_s": 10},
         ],
+        "arrivals": [(31, 6)],  # từ Rừng Sâu về: không đứng sát quái
         "backdrop": "forest-wall-far",
     }
 
@@ -371,6 +372,7 @@ def city_square():
             {"map": "city_farm", "arrive": {"x": 3, "y": 6, "face": "right"}},
             {"map": "treasure_beach_east_beach", "arrive": {"x": 29, "y": 7, "face": "left"}},
             {"map": "desert_entrance", "arrive": {"x": 29, "y": 7, "face": "left"}},
+            {"map": "windrock_mountain_stone_bridge", "arrive": {"x": 6, "y": 7, "face": "right"}},
         ]},
         "npcs": [
             {"id": "trainer_elin", "x": 18, "y": 5, "face": "down"},
@@ -642,7 +644,7 @@ def city_deathmatch_arena():
 
 MAPS = [summoning_hall, forest_main, forest_deep, palace_gate, city_square, city_market, city_royal_palace, city_activity_hall, city_farm, city_pet_room, city_deathmatch_arena]
 
-# Bãi biển + Sa Mạc (2026-12-23): bố cục ở regions.py.
+# Bãi biển + Sa Mạc + Mỏm Đá Gió (2026-12-23): bố cục ở regions.py.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from regions import region_maps  # noqa: E402
 
@@ -692,8 +694,7 @@ def spawn_points(m, rows):
     for p in m["portals"]:
         x, y, w, h = p["rect"]
         keep += [(xx, yy) for yy in range(y, y + h) for xx in range(x, x + w)]
-    if m.get("arrivals"):
-        keep += m["arrivals"]
+    arrivals = m.get("arrivals") or []  # điểm đến: ngoài tầm chạm 1 ô
     sd = (m["spawn_default"]["x"], m["spawn_default"]["y"])
     for z in m["spawn_zones"]:
         x0, y0, w, h = z["rect"]
@@ -702,6 +703,7 @@ def spawn_points(m, rows):
             cells = [(x, y) for y in range(y0, y0 + h) for x in range(x0, x0 + w) if rows[y][x] == "."
                      and cheb((x, y), sd) >= 2
                      and all(cheb((x, y), l) >= 2 for l in lane) and all(cheb((x, y), k) >= 3 for k in keep)
+                     and all(cheb((x, y), a) >= 2 for a in arrivals)
                      and all(cheb((x, y), t) >= gap for t in taken)]
             for seed in range(400):
                 rng = random.Random(f"{m['id']}:{z['id']}:{seed}")
@@ -807,6 +809,10 @@ def check(all_maps):
         rows = walk_rows(t)
         if not (0 <= a["x"] < t["grid"].w and 0 <= a["y"] < t["grid"].h and rows[a["y"]][a["x"]] == "."):
             errs.append(f"{src}/{pid}: điểm đến ({a['x']},{a['y']}) ở {to} bị chặn")
+        # Vừa tới nơi không được chạm quái ngay (tầm chạm 1 ô).
+        for s in spawn_points(t, rows):
+            if max(abs(s["x"] - a["x"]), abs(s["y"] - a["y"])) <= 1:
+                errs.append(f"{src}/{pid}: điểm đến ở {to} sát quái {s['id']}")
         for q in t["portals"]:
             x, y, pw, ph = q["rect"]
             if x - 1 <= a["x"] <= x + pw and y - 1 <= a["y"] <= y + ph:

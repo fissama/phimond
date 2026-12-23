@@ -1,0 +1,322 @@
+{
+ "id": "windrock_mountain_mountain_path",
+ "name": "Sơn Đạo Phong Vân",
+ "kind": "field",
+ "theme": "windrock",
+ "level": [
+  23,
+  24
+ ],
+ "min_level": 23,
+ "width": 36,
+ "height": 13,
+ "spawn_default": {
+  "x": 29,
+  "y": 6,
+  "face": "left"
+ },
+ "respawn_to": "windrock_mountain_camp",
+ "portals": [
+  {
+   "id": "path_to_summit",
+   "rect": [
+    2,
+    5,
+    2,
+    2
+   ],
+   "to": "windrock_mountain_summit",
+   "arrive": {
+    "x": 27,
+    "y": 7,
+    "face": "left"
+   }
+  },
+  {
+   "id": "path_to_range",
+   "rect": [
+    32,
+    5,
+    2,
+    2
+   ],
+   "to": "windrock_mountain_mountain_range",
+   "arrive": {
+    "x": 6,
+    "y": 7,
+    "face": "right"
+   }
+  }
+ ],
+ "npcs": [
+  {
+   "id": "wind_nolan",
+   "x": 27,
+   "y": 5,
+   "face": "down"
+  }
+ ],
+ "spawn_zones": [
+  {
+   "id": "z1",
+   "rect": [
+    21,
+    3,
+    10,
+    8
+   ],
+   "species": [
+    "species_0099"
+   ],
+   "level": 23,
+   "spread": 1,
+   "max_alive": 8,
+   "respawn_s": 10
+  },
+  {
+   "id": "z2",
+   "rect": [
+    13,
+    3,
+    8,
+    8
+   ],
+   "species": [
+    "species_0043"
+   ],
+   "level": 23,
+   "spread": 1,
+   "max_alive": 8,
+   "respawn_s": 10
+  },
+  {
+   "id": "z3",
+   "rect": [
+    4,
+    3,
+    9,
+    8
+   ],
+   "species": [
+    "species_0044"
+   ],
+   "level": 23,
+   "spread": 1,
+   "max_alive": 8,
+   "respawn_s": 10
+  }
+ ],
+ "wild_spawns": [
+  {
+   "id": "windrock_mountain_mountain_path:z1:0",
+   "zone": "z1",
+   "species_id": "species_0099",
+   "x": 24,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_mountain_path:z1:1",
+   "zone": "z1",
+   "species_id": "species_0099",
+   "x": 23,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_mountain_path:z1:2",
+   "zone": "z1",
+   "species_id": "species_0099",
+   "x": 23,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_mountain_path:z1:3",
+   "zone": "z1",
+   "species_id": "species_0099",
+   "x": 26,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_mountain_path:z1:4",
+   "zone": "z1",
+   "species_id": "species_0099",
+   "x": 28,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_mountain_path:z1:5",
+   "zone": "z1",
+   "species_id": "species_0099",
+   "x": 21,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_mountain_path:z1:6",
+   "zone": "z1",
+   "species_id": "species_0099",
+   "x": 21,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_mountain_path:z1:7",
+   "zone": "z1",
+   "species_id": "species_0099",
+   "x": 30,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_mountain_path:z2:0",
+   "zone": "z2",
+   "species_id": "species_0043",
+   "x": 19,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_mountain_path:z2:1",
+   "zone": "z2",
+   "species_id": "species_0043",
+   "x": 13,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_mountain_path:z2:2",
+   "zone": "z2",
+   "species_id": "species_0043",
+   "x": 18,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_mountain_path:z2:3",
+   "zone": "z2",
+   "species_id": "species_0043",
+   "x": 17,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_mountain_path:z2:4",
+   "zone": "z2",
+   "species_id": "species_0043",
+   "x": 18,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_mountain_path:z2:5",
+   "zone": "z2",
+   "species_id": "species_0043",
+   "x": 15,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_mountain_path:z2:6",
+   "zone": "z2",
+   "species_id": "species_0043",
+   "x": 15,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_mountain_path:z2:7",
+   "zone": "z2",
+   "species_id": "species_0043",
+   "x": 13,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_mountain_path:z3:0",
+   "zone": "z3",
+   "species_id": "species_0044",
+   "x": 8,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_mountain_path:z3:1",
+   "zone": "z3",
+   "species_id": "species_0044",
+   "x": 11,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_mountain_path:z3:2",
+   "zone": "z3",
+   "species_id": "species_0044",
+   "x": 11,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_mountain_path:z3:3",
+   "zone": "z3",
+   "species_id": "species_0044",
+   "x": 6,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_mountain_path:z3:4",
+   "zone": "z3",
+   "species_id": "species_0044",
+   "x": 5,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_mountain_path:z3:5",
+   "zone": "z3",
+   "species_id": "species_0044",
+   "x": 7,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_mountain_path:z3:6",
+   "zone": "z3",
+   "species_id": "species_0044",
+   "x": 9,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_mountain_path:z3:7",
+   "zone": "z3",
+   "species_id": "species_0044",
+   "x": 6,
+   "y": 3,
+   "respawn_s": 10
+  }
+ ],
+ "walk": "36#/36#/1#34.1#/1#6.1#2.5#2.1#1.4#4.1#7.1#/5#19.1#5.6#/1#26.1#7.1#/1#34.1#/1#34.1#/1#6.1#3.1#15.1#7.1#/1#34.1#/1#7.1#7.1#5.5#2.1#5.1#/36#/36#",
+ "layout": [
+  "####################################",
+  "####################################",
+  "#..................................#",
+  "#....f.T..xxExx..t.xAxx....T.......#",
+  "#xxxx.f................fr.....nxxxx#",
+  "#.,,...f........................,,.#",
+  "#.,,,,,,,,,,,,..........,,,,,,,,,,.#",
+  "#...,,,,,,,,,,,,,,,,,,,,,,,,,,,,...#",
+  "#......r..fr,,,,,,,,,,,,,..r.......#",
+  "#..........f..................ff.f.#",
+  "#.......b.......P.....xxuxx..b.....#",
+  "####################################",
+  "####################################"
+ ],
+ "backdrop": "windrock-peaks-mid",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

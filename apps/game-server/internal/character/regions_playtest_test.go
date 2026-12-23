@@ -10,8 +10,8 @@ import (
 	"phimond/server/internal/world"
 )
 
-// Chơi thử Bãi biển + Sa Mạc trên engine thật (luật, quái, EXP, hồi điểm quái đều thật): một người chơi Lv10 với một pet
-// Lv10 đi săn lần lượt từng map tới Lv20, chỉ đi bộ tới con quái đang hiện gần nhất. Đo: phải đứng chờ quái bao lâu,
+// Chơi thử Bãi biển + Sa Mạc + Mỏm Đá Gió trên engine thật (luật, quái, EXP, hồi điểm quái đều thật): một người chơi Lv10 với một pet
+// Lv10 đi săn lần lượt từng map tới Lv26, chỉ đi bộ tới con quái đang hiện gần nhất. Đo: phải đứng chờ quái bao lâu,
 // thắng/thua, mấy trận phải về hồi, bao nhiêu trận một cấp, và khóa cấp người chơi có làm kẹt đường không.
 //
 //	REGION_PLAYTEST=1 go test ./internal/character -run TestRegionPlaytest -v
@@ -35,14 +35,15 @@ func playRegion(t *testing.T, starter string, turnSec float64) {
 	e.giftStarterAttack(c)
 	c.Party, c.ActivePetID, c.Level = []string{pt.ID}, pt.ID, 10
 	order := []string{"treasure_beach_east_beach", "treasure_beach_west_beach", "treasure_beach_deep_sea", "treasure_beach_prosperity_island",
-		"desert_entrance", "desert_sealed_land", "desert_hulu_tribe", "desert_barren_sands", "desert_disaster_sands"}
+		"desert_entrance", "desert_sealed_land", "desert_hulu_tribe", "desert_barren_sands", "desert_disaster_sands",
+		"windrock_mountain_stone_bridge", "windrock_mountain_howling_canyon", "windrock_mountain_mountain_range", "windrock_mountain_mountain_path", "windrock_mountain_summit"}
 	t.Logf("== pet khởi đầu %s, %.1f giây/lượt", e.Data.Species[starter].Name, turnSec)
 	for i, id := range order {
 		m := e.Data.Maps[id]
 		if c.Level < m.MinLevel {
 			t.Fatalf("KẸT: tới %s cần người chơi Lv%d nhưng mới Lv%d (pet Lv%d)", m.Name, m.MinLevel, c.Level, findPetT(t, c, pt.ID).Level)
 		}
-		goal := 20
+		goal := 26
 		if i+1 < len(order) {
 			goal = e.Data.Maps[order[i+1]].MinLevel
 		}

@@ -1,0 +1,298 @@
+{
+ "id": "windrock_mountain_stone_bridge",
+ "name": "Cầu Thiên Thạch",
+ "kind": "field",
+ "theme": "windrock",
+ "level": [
+  20,
+  21
+ ],
+ "min_level": 20,
+ "width": 36,
+ "height": 13,
+ "spawn_default": {
+  "x": 6,
+  "y": 6,
+  "face": "right"
+ },
+ "respawn_to": "windrock_mountain_camp",
+ "portals": [
+  {
+   "id": "bridge_to_square",
+   "rect": [
+    2,
+    5,
+    2,
+    2
+   ],
+   "to": "city_square",
+   "arrive": {
+    "x": 22,
+    "y": 9,
+    "face": "down"
+   }
+  },
+  {
+   "id": "bridge_to_camp",
+   "rect": [
+    32,
+    5,
+    2,
+    2
+   ],
+   "to": "windrock_mountain_camp",
+   "arrive": {
+    "x": 6,
+    "y": 7,
+    "face": "right"
+   }
+  }
+ ],
+ "npcs": [
+  {
+   "id": "wind_loren",
+   "x": 7,
+   "y": 4,
+   "face": "down"
+  }
+ ],
+ "spawn_zones": [
+  {
+   "id": "z1",
+   "rect": [
+    4,
+    3,
+    11,
+    8
+   ],
+   "species": [
+    "species_0041"
+   ],
+   "level": 20,
+   "spread": 1,
+   "max_alive": 11,
+   "respawn_s": 10
+  },
+  {
+   "id": "z2",
+   "rect": [
+    21,
+    3,
+    5,
+    8
+   ],
+   "species": [
+    "species_0070"
+   ],
+   "level": 20,
+   "spread": 1,
+   "max_alive": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "z3",
+   "rect": [
+    26,
+    3,
+    6,
+    8
+   ],
+   "species": [
+    "species_0072"
+   ],
+   "level": 20,
+   "spread": 1,
+   "max_alive": 5,
+   "respawn_s": 10
+  }
+ ],
+ "wild_spawns": [
+  {
+   "id": "windrock_mountain_stone_bridge:z1:0",
+   "zone": "z1",
+   "species_id": "species_0041",
+   "x": 10,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_stone_bridge:z1:1",
+   "zone": "z1",
+   "species_id": "species_0041",
+   "x": 8,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_stone_bridge:z1:2",
+   "zone": "z1",
+   "species_id": "species_0041",
+   "x": 10,
+   "y": 8,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_stone_bridge:z1:3",
+   "zone": "z1",
+   "species_id": "species_0041",
+   "x": 11,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_stone_bridge:z1:4",
+   "zone": "z1",
+   "species_id": "species_0041",
+   "x": 13,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_stone_bridge:z1:5",
+   "zone": "z1",
+   "species_id": "species_0041",
+   "x": 4,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_stone_bridge:z1:6",
+   "zone": "z1",
+   "species_id": "species_0041",
+   "x": 6,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_stone_bridge:z1:7",
+   "zone": "z1",
+   "species_id": "species_0041",
+   "x": 14,
+   "y": 8,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_stone_bridge:z1:8",
+   "zone": "z1",
+   "species_id": "species_0041",
+   "x": 8,
+   "y": 8,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_stone_bridge:z1:9",
+   "zone": "z1",
+   "species_id": "species_0041",
+   "x": 12,
+   "y": 8,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_stone_bridge:z1:10",
+   "zone": "z1",
+   "species_id": "species_0041",
+   "x": 14,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_stone_bridge:z2:0",
+   "zone": "z2",
+   "species_id": "species_0070",
+   "x": 23,
+   "y": 8,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_stone_bridge:z2:1",
+   "zone": "z2",
+   "species_id": "species_0070",
+   "x": 21,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_stone_bridge:z2:2",
+   "zone": "z2",
+   "species_id": "species_0070",
+   "x": 23,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_stone_bridge:z2:3",
+   "zone": "z2",
+   "species_id": "species_0070",
+   "x": 21,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_stone_bridge:z2:4",
+   "zone": "z2",
+   "species_id": "species_0070",
+   "x": 25,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_stone_bridge:z3:0",
+   "zone": "z3",
+   "species_id": "species_0072",
+   "x": 26,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_stone_bridge:z3:1",
+   "zone": "z3",
+   "species_id": "species_0072",
+   "x": 29,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_stone_bridge:z3:2",
+   "zone": "z3",
+   "species_id": "species_0072",
+   "x": 27,
+   "y": 8,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_stone_bridge:z3:3",
+   "zone": "z3",
+   "species_id": "species_0072",
+   "x": 29,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_stone_bridge:z3:4",
+   "zone": "z3",
+   "species_id": "species_0072",
+   "x": 31,
+   "y": 10,
+   "respawn_s": 10
+  }
+ ],
+ "walk": "36#/36#/1#15.4#15.1#/1#5.1#2.1#6.4#4.6#1.1#3.1#/5#2.1#4.3#1.4#1.3#7.5#/1#34.1#/1#34.1#/1#34.1#/1#15.4#2.1#6.1#5.1#/1#15.4#15.1#/1#4.1#5.1#4.4#3.1#4.1#6.1#/36#/36#",
+ "layout": [
+  "####################################",
+  "####################################",
+  "#...............~~~~...............#",
+  "#.....n..T......~~~~....PxxDxx.T...#",
+  "#xxxx..f....xEx.~~~~.xMx.......xxxx#",
+  "#.,,...........======...........,,.#",
+  "#.,,,,,,,,,,,,,======,,,,,,,,,,,,,.#",
+  "#...,,,,,,,,,,,======,,,,,,,,,,,...#",
+  "#...f......f....~~~~..r.f....r.f...#",
+  "#...............~~~~....f.f..f...f.#",
+  "#....P.....b....~~~~...b....b......#",
+  "####################################",
+  "####################################"
+ ],
+ "backdrop": "windrock-peaks-mid",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

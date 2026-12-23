@@ -95,8 +95,8 @@ func TestDropTablesFollowMapTier(t *testing.T) {
 			t.Fatalf("%s phải có đúng một entry bản vẽ, được %d", f.Map, n)
 		}
 	}
-	// Danh mục công thức của client: đủ 11 map 1★, cấp thấp trước; sao khác chưa có map.
-	if ms := c.BlueprintMaps[1]; len(ms) != 11 || ms[0] != "emerald_forest_main_woods" || len(c.BlueprintMaps) != 1 {
+	// Danh mục công thức của client: đủ 16 map 1★, cấp thấp trước; sao khác chưa có map.
+	if ms := c.BlueprintMaps[1]; len(ms) != 16 || ms[0] != "emerald_forest_main_woods" || len(c.BlueprintMaps) != 1 {
 		t.Fatalf("blueprint_maps: %v", c.BlueprintMaps)
 	}
 	for star, want := range map[int]int{1: 50, 2: 30, 3: 24, 4: 17} {

@@ -1,0 +1,259 @@
+{
+ "id": "windrock_mountain_summit",
+ "name": "Đỉnh Thiên Phong",
+ "kind": "field",
+ "theme": "windrock",
+ "level": [
+  24,
+  25
+ ],
+ "min_level": 24,
+ "width": 34,
+ "height": 13,
+ "spawn_default": {
+  "x": 27,
+  "y": 6,
+  "face": "left"
+ },
+ "respawn_to": "windrock_mountain_camp",
+ "portals": [
+  {
+   "id": "summit_to_path",
+   "rect": [
+    30,
+    5,
+    2,
+    2
+   ],
+   "to": "windrock_mountain_mountain_path",
+   "arrive": {
+    "x": 6,
+    "y": 7,
+    "face": "right"
+   }
+  }
+ ],
+ "npcs": [
+  {
+   "id": "wind_orla",
+   "x": 13,
+   "y": 5,
+   "face": "down"
+  }
+ ],
+ "spawn_zones": [
+  {
+   "id": "z1",
+   "rect": [
+    19,
+    3,
+    11,
+    8
+   ],
+   "species": [
+    "species_0045"
+   ],
+   "level": 24,
+   "spread": 1,
+   "max_alive": 11,
+   "respawn_s": 10
+  },
+  {
+   "id": "z2",
+   "rect": [
+    7,
+    3,
+    12,
+    8
+   ],
+   "species": [
+    "species_0046"
+   ],
+   "level": 24,
+   "spread": 1,
+   "max_alive": 9,
+   "respawn_s": 10
+  }
+ ],
+ "wild_spawns": [
+  {
+   "id": "windrock_mountain_summit:z1:0",
+   "zone": "z1",
+   "species_id": "species_0045",
+   "x": 24,
+   "y": 8,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_summit:z1:1",
+   "zone": "z1",
+   "species_id": "species_0045",
+   "x": 24,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_summit:z1:2",
+   "zone": "z1",
+   "species_id": "species_0045",
+   "x": 23,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_summit:z1:3",
+   "zone": "z1",
+   "species_id": "species_0045",
+   "x": 29,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_summit:z1:4",
+   "zone": "z1",
+   "species_id": "species_0045",
+   "x": 21,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_summit:z1:5",
+   "zone": "z1",
+   "species_id": "species_0045",
+   "x": 27,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_summit:z1:6",
+   "zone": "z1",
+   "species_id": "species_0045",
+   "x": 22,
+   "y": 8,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_summit:z1:7",
+   "zone": "z1",
+   "species_id": "species_0045",
+   "x": 27,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_summit:z1:8",
+   "zone": "z1",
+   "species_id": "species_0045",
+   "x": 21,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_summit:z1:9",
+   "zone": "z1",
+   "species_id": "species_0045",
+   "x": 19,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_summit:z1:10",
+   "zone": "z1",
+   "species_id": "species_0045",
+   "x": 19,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_summit:z2:0",
+   "zone": "z2",
+   "species_id": "species_0046",
+   "x": 9,
+   "y": 8,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_summit:z2:1",
+   "zone": "z2",
+   "species_id": "species_0046",
+   "x": 15,
+   "y": 8,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_summit:z2:2",
+   "zone": "z2",
+   "species_id": "species_0046",
+   "x": 11,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_summit:z2:3",
+   "zone": "z2",
+   "species_id": "species_0046",
+   "x": 16,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_summit:z2:4",
+   "zone": "z2",
+   "species_id": "species_0046",
+   "x": 15,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_summit:z2:5",
+   "zone": "z2",
+   "species_id": "species_0046",
+   "x": 17,
+   "y": 8,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_summit:z2:6",
+   "zone": "z2",
+   "species_id": "species_0046",
+   "x": 13,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_summit:z2:7",
+   "zone": "z2",
+   "species_id": "species_0046",
+   "x": 9,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "windrock_mountain_summit:z2:8",
+   "zone": "z2",
+   "species_id": "species_0046",
+   "x": 8,
+   "y": 10,
+   "respawn_s": 10
+  }
+ ],
+ "walk": "34#/34#/7#26.1#/8#10.1#2.6#6.1#/5#5.3#2.1#13.5#/5#3.1#4.1#19.1#/5#28.1#/5#28.1#/5#5.1#5.1#3.1#5.1#6.1#/6#27.1#/6#7.1#5.1#5.1#3.1#3.1#/34#/34#",
+ "layout": [
+  "~~~~~#############################",
+  "~~~~~#############################",
+  "~~~~~~~..........................#",
+  "~~~~~~~T..........T..SxxDxx......#",
+  "~~~~~.....xEx..r....f........xxxx#",
+  "~~~~~...t............f......f.,,.#",
+  "~~~~~.....f.,,,,,,,,,,,,,,,,,,,,.#",
+  "~~~~~.......,,,,,,,,,,,,,,,,,,...#",
+  "~~~~~.....r.....r...r.....r......#",
+  "~~~~~~.....f......f...f.f........#",
+  "~~~~~~.......b.....P.....b...b...#",
+  "~~~~~~############################",
+  "~~~~~~############################"
+ ],
+ "backdrop": "windrock-peaks-mid",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

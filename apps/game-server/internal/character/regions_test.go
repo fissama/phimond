@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// Bãi biển + Sa Mạc (2026-12-23): từ trụ Quảng Trường đi hết 11 map bằng đúng cổng P12, thua trận về map an toàn của vùng.
+// Bãi biển + Sa Mạc (2026-12-23): từ trụ Quảng Trường đi hết 11 map (thêm 6 map Mỏm Đá Gió) bằng đúng cổng P12, thua trận về map an toàn của vùng.
 func TestRegionRoutes(t *testing.T) {
 	e := engine(t)
 	c := veteran(e, "t", "T", 20)
@@ -54,8 +54,21 @@ func TestRegionRoutes(t *testing.T) {
 	step("hulu_to_ruins", "desert_shicheng_ruins")
 	step("ruins_to_entrance", "desert_entrance")
 	step("entrance_to_square", "city_square")
+	c.Level = 24
+	travel("windrock_mountain_stone_bridge")
+	step("bridge_to_camp", "windrock_mountain_camp")
+	step("camp_to_canyon", "windrock_mountain_howling_canyon")
+	step("canyon_to_camp", "windrock_mountain_camp")
+	step("camp_to_range", "windrock_mountain_mountain_range")
+	step("range_to_path", "windrock_mountain_mountain_path")
+	step("path_to_summit", "windrock_mountain_summit")
+	step("summit_to_path", "windrock_mountain_mountain_path")
+	step("path_to_range", "windrock_mountain_mountain_range")
+	step("range_to_camp", "windrock_mountain_camp")
+	step("camp_to_bridge", "windrock_mountain_stone_bridge")
+	step("bridge_to_square", "city_square")
 	for id, m := range e.Data.Maps {
-		if m.Theme != "beach" && m.Theme != "desert" {
+		if m.Theme != "beach" && m.Theme != "desert" && m.Theme != "windrock" {
 			continue
 		}
 		hub := e.Data.Maps[m.RespawnTo]
@@ -86,6 +99,7 @@ func TestRegionPlayerLevelGate(t *testing.T) {
 	c.MapID, c.X, c.Y = "city_square", 24, 8
 	mustFail(t, e, c, "pillar.travel", map[string]any{"map_id": "treasure_beach_east_beach"}, "Cần nhân vật cấp 10")
 	mustFail(t, e, c, "pillar.travel", map[string]any{"map_id": "desert_entrance"}, "Cần nhân vật cấp 15")
+	mustFail(t, e, c, "pillar.travel", map[string]any{"map_id": "windrock_mountain_stone_bridge"}, "Cần nhân vật cấp 20")
 	c.Level = 15
 	command(t, e, c, "pillar.travel", map[string]any{"map_id": "desert_entrance"})
 	c.MapID, c.X, c.Y = "desert_shicheng_ruins", 13, 10
@@ -96,7 +110,7 @@ func TestRegionPlayerLevelGate(t *testing.T) {
 	c.Inventory["teleport_scroll"] = 1
 	mustFail(t, e, c, "item.use", map[string]any{"item_id": "teleport_scroll", "map_id": "desert_sealed_land"}, "Cần nhân vật cấp 16")
 	for id, m := range e.Data.Maps {
-		if (m.Theme == "beach" || m.Theme == "desert") && len(m.WildSpawns) > 0 {
+		if (m.Theme == "beach" || m.Theme == "desert" || m.Theme == "windrock") && len(m.WildSpawns) > 0 {
 			if m.MinLevel != m.Level[0] || len(m.WildSpawns) < 12 {
 				t.Fatalf("%s: min_level %d (cần %d), %d điểm quái (cần ≥ 12)", id, m.MinLevel, m.Level[0], len(m.WildSpawns))
 			}

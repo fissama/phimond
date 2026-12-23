@@ -222,6 +222,120 @@
           ]
         }
       ]
+    },
+    "forge_t2": {
+      "entries": [
+        {
+          "item": "ore_2",
+          "chance_ppm": 30000,
+          "qty": [
+            1,
+            1
+          ],
+          "foe_level_min": 20,
+          "foe_level_max": 40
+        },
+        {
+          "item": "hide_2",
+          "chance_ppm": 30000,
+          "qty": [
+            1,
+            1
+          ],
+          "foe_level_min": 20,
+          "foe_level_max": 40
+        },
+        {
+          "item": "essence_2",
+          "chance_ppm": 30000,
+          "qty": [
+            1,
+            1
+          ],
+          "foe_level_min": 20,
+          "foe_level_max": 40
+        }
+      ]
+    },
+    "seeds_windrock_stone_bridge": {
+      "entries": [
+        {
+          "garden_seed": {
+            "window": 3
+          },
+          "chance_ppm": 20000,
+          "qty": [
+            1,
+            1
+          ],
+          "foe_level_min": 20,
+          "foe_level_max": 21
+        }
+      ]
+    },
+    "seeds_windrock_howling_canyon": {
+      "entries": [
+        {
+          "garden_seed": {
+            "window": 3
+          },
+          "chance_ppm": 20000,
+          "qty": [
+            1,
+            1
+          ],
+          "foe_level_min": 21,
+          "foe_level_max": 22
+        }
+      ]
+    },
+    "seeds_windrock_mountain_range": {
+      "entries": [
+        {
+          "garden_seed": {
+            "window": 3
+          },
+          "chance_ppm": 20000,
+          "qty": [
+            1,
+            1
+          ],
+          "foe_level_min": 22,
+          "foe_level_max": 23
+        }
+      ]
+    },
+    "seeds_windrock_mountain_path": {
+      "entries": [
+        {
+          "garden_seed": {
+            "window": 3
+          },
+          "chance_ppm": 20000,
+          "qty": [
+            1,
+            1
+          ],
+          "foe_level_min": 23,
+          "foe_level_max": 24
+        }
+      ]
+    },
+    "seeds_windrock_summit": {
+      "entries": [
+        {
+          "garden_seed": {
+            "window": 3
+          },
+          "chance_ppm": 20000,
+          "qty": [
+            1,
+            1
+          ],
+          "foe_level_min": 24,
+          "foe_level_max": 25
+        }
+      ]
     }
   },
   "maps": {
@@ -279,6 +393,31 @@
       "seeds_desert_disaster_sands",
       "blueprint_1",
       "forge_t1"
+    ],
+    "windrock_mountain_stone_bridge": [
+      "seeds_windrock_stone_bridge",
+      "blueprint_1",
+      "forge_t2"
+    ],
+    "windrock_mountain_howling_canyon": [
+      "seeds_windrock_howling_canyon",
+      "blueprint_1",
+      "forge_t2"
+    ],
+    "windrock_mountain_mountain_range": [
+      "seeds_windrock_mountain_range",
+      "blueprint_1",
+      "forge_t2"
+    ],
+    "windrock_mountain_mountain_path": [
+      "seeds_windrock_mountain_path",
+      "blueprint_1",
+      "forge_t2"
+    ],
+    "windrock_mountain_summit": [
+      "seeds_windrock_summit",
+      "blueprint_1",
+      "forge_t2"
     ]
   },
   "species": {}
