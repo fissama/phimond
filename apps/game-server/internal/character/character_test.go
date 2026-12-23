@@ -155,10 +155,10 @@ func TestLineageBreedingArchivesParentsAndGrantsNoSkills(t *testing.T) {
 	b.Skills = []string{"heal"}
 	c.Pets = append(c.Pets, a, b)
 	c.Level = 30
-	c.Recipes = []string{"snail_refinement"}
+	c.Blueprints = []string{"species_0029"}
 	c.Inventory["synthesis_soul"] = 3
 	c.Gold = 1000
-	command(t, e, c, "breeding.synthesize", map[string]any{"parent_a": a.ID, "parent_b": b.ID, "recipe_id": "snail_refinement"})
+	command(t, e, c, "breeding.synthesize", map[string]any{"parent_a": a.ID, "parent_b": b.ID, "target_species": "species_0029"})
 	ch := c.Pets[len(c.Pets)-1]
 	if ch.Generation != 2 || len(ch.Parents) != 2 || ch.Level != 1 {
 		t.Fatal("lineage missing")

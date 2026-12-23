@@ -286,22 +286,6 @@ type Item struct {
 	// Capture: luật phù bắt (P19e); chỉ cho kind capture.
 	Capture *CaptureSpec `json:"capture,omitempty"`
 }
-type Recipe struct {
-	ID             string `json:"id"`
-	Name           string `json:"name"`
-	ParentA        string `json:"parent_a"`
-	ParentB        string `json:"parent_b"`
-	Result         string `json:"result"`
-	MinLevel       int    `json:"min_level"`
-	MinPlayerLevel int    `json:"min_player_level"`
-	OppositeGender bool   `json:"opposite_gender"`
-	SameStar       bool   `json:"same_star"`
-	CrossRace      bool   `json:"cross_race"`
-	ConsumeParents bool   `json:"consume_parents"`
-	SoulCost       int    `json:"soul_cost"`
-	GoldCost       int    `json:"gold_cost"`
-	Evidence
-}
 type Quest struct {
 	ID          string         `json:"id"`
 	Name        string         `json:"name"`
@@ -312,7 +296,6 @@ type Quest struct {
 	Gold        int            `json:"gold"`
 	XP          int            `json:"xp"`
 	Items       map[string]int `json:"items"`
-	Recipe      string         `json:"recipe"`
 	// GiftSkill: "starter_attack" = khi nhận nhiệm vụ, pet đang theo được tặng một đòn tấn công cấp 1 của loài (hoặc Cường kích).
 	GiftSkill string `json:"gift_skill,omitempty"`
 	// Requires: nhiệm vụ phải hoàn thành (đã nhận thưởng) trước khi nhận nhiệm vụ này (chuỗi Đợt A).
@@ -322,8 +305,22 @@ type Quest struct {
 	// WildPack: số quái mỗi trận hoang tới khi đạt mục tiêu nhiệm vụ này, kể cả lúc chưa nhận (0 = theo encounter_weights).
 	// Dùng cho nhiệm vụ dạy đánh: người mới gặp một quái, không bị cả đàn làm khó.
 	WildPack int `json:"wild_pack,omitempty"`
+	// MinLevel: cấp nhân vật tối thiểu để nhận (0 = không cần).
+	MinLevel int `json:"min_level,omitempty"`
+	// TargetStar: với pet_breed, chỉ tính con đúng sao này (0 = mọi sao).
+	TargetStar int `json:"target_star,omitempty"`
+	// GiftBlueprint: thưởng một bản vẽ chọn lúc nhận thưởng (P20-S05).
+	GiftBlueprint *BlueprintGift `json:"gift_blueprint,omitempty"`
 	Evidence
 }
+
+// BlueprintGift: bản vẽ Star★. By "starter" = theo nhánh pet khởi đầu (rules.starter_branches); "random" = loài bất kỳ.
+// Cả hai ưu tiên loài nhân vật chưa học.
+type BlueprintGift struct {
+	Star int    `json:"star"`
+	By   string `json:"by"`
+}
+
 type Rules struct {
 	ID            string `json:"id"`
 	AppraisalCost int    `json:"appraisal_cost"`
@@ -387,6 +384,8 @@ type Rules struct {
 	XPLevelDiff XPLevelDiff `json:"xp_level_diff"`
 	// StarUp (P20-S02): điều kiện và chi phí nâng sao theo công thức đã học.
 	StarUp StarUp `json:"star_up"`
+	// StarterBranches (P20-D06): pet khởi đầu → sao → loài của bản vẽ nhiệm vụ tặng.
+	StarterBranches map[string]map[int]string `json:"starter_branches"`
 	Evidence
 }
 
@@ -526,7 +525,6 @@ type Catalog struct {
 	Events     map[string]Event     `json:"-"`
 	// Drops: bảng rơi theo map/loài (P19c); không gửi cho client.
 	Drops   Drops             `json:"-"`
-	Recipes map[string]Recipe `json:"recipes"`
 	Quests  map[string]Quest  `json:"quests"`
 	Rules   Rules             `json:"rules"`
 	// Garden: Căn Mạch Linh Viên (data/garden); nil nếu chưa có dữ liệu.
@@ -559,7 +557,7 @@ func LoadFS(root fs.FS) (*Catalog, error) {
 	for _, v := range []struct {
 		p string
 		v any
-	}{{"pets/species.json", &c.Species}, {"skills/skills.json", &c.Skills}, {"skills/statuses.json", &c.Statuses}, {"pets/races.json", &c.Races}, {"npcs/npcs.json", &c.NPCs}, {"items/items.json", &c.Items}, {"recipes/recipes.json", &c.Recipes}, {"quests/quests.json", &c.Quests}, {"balance/rules.json", &c.Rules}, {"shops/shops.json", &c.Shops}, {"milestones/milestones.json", &c.Milestones}, {"events/events.json", &c.Events}, {"drops/drops.json", &c.Drops}} {
+	}{{"pets/species.json", &c.Species}, {"skills/skills.json", &c.Skills}, {"skills/statuses.json", &c.Statuses}, {"pets/races.json", &c.Races}, {"npcs/npcs.json", &c.NPCs}, {"items/items.json", &c.Items}, {"quests/quests.json", &c.Quests}, {"balance/rules.json", &c.Rules}, {"shops/shops.json", &c.Shops}, {"milestones/milestones.json", &c.Milestones}, {"events/events.json", &c.Events}, {"drops/drops.json", &c.Drops}} {
 		if e := read(root, v.p, v.v); e != nil {
 			return nil, e
 		}
@@ -691,13 +689,10 @@ func (c *Catalog) Validate() error {
 			}
 		}
 	}
-	for id, r := range c.Recipes {
-		if id != r.ID || r.MinLevel < 1 || r.SoulCost < 0 || r.GoldCost < 0 {
-			return fmt.Errorf("invalid recipe %s", id)
-		}
-		for _, s := range []string{r.ParentA, r.ParentB, r.Result} {
-			if _, ok := c.Species[s]; !ok {
-				return fmt.Errorf("recipe %s unknown species %s", id, s)
+	for starter, branch := range c.Rules.StarterBranches {
+		for star, id := range branch {
+			if s, ok := c.Species[id]; !ok || s.Star != star || s.Class != "normal" || s.Race != c.Species[starter].Race {
+				return fmt.Errorf("rules.starter_branches[%s][%d]: %q phải là loài thường %d★ cùng tộc", starter, star, id, star)
 			}
 		}
 	}
@@ -779,10 +774,11 @@ func (c *Catalog) validateEffects() error {
 				return fmt.Errorf("invalid quest reward %s", item)
 			}
 		}
-		if q.Recipe != "" {
-			if _, ok := c.Recipes[q.Recipe]; !ok {
-				return fmt.Errorf("unknown quest recipe")
-			}
+		if g := q.GiftBlueprint; g != nil && (g.Star < 1 || g.Star > 4 || (g.By != "starter" && g.By != "random")) {
+			return fmt.Errorf("quest %s: gift_blueprint chỉ 1★–4★, by starter|random (5★ không có trong nhiệm vụ)", id)
+		}
+		if q.MinLevel < 0 || q.TargetStar < 0 || q.TargetStar > 5 {
+			return fmt.Errorf("quest %s: min_level/target_star không hợp lệ", id)
 		}
 		if q.Requires != "" {
 			if _, ok := c.Quests[q.Requires]; !ok || q.Requires == id {

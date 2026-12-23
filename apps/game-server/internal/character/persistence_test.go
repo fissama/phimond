@@ -40,7 +40,7 @@ func TestMySQLBreedingSurvivesReconnect(t *testing.T) {
 		c.Pets = append(c.Pets, b)
 		atService(e, c)
 		c.Level = 30
-		c.Recipes = []string{"snail_refinement"}
+		c.Blueprints = []string{"species_0029"}
 		c.Gold = 1000
 		return json.Marshal(c)
 	})
@@ -51,7 +51,7 @@ func TestMySQLBreedingSurvivesReconnect(t *testing.T) {
 	callback := func(raw json.RawMessage) (json.RawMessage, []persistence.AuditEvent, error) {
 		var c Character
 		json.Unmarshal(raw, &c)
-		d, _ := json.Marshal(map[string]any{"parent_a": c.Pets[0].ID, "parent_b": c.Pets[1].ID, "recipe_id": "snail_refinement"})
+		d, _ := json.Marshal(map[string]any{"parent_a": c.Pets[0].ID, "parent_b": c.Pets[1].ID, "target_species": "species_0029"})
 		events, err := e.Apply(&c, "breeding.synthesize", d)
 		if err != nil {
 			return nil, nil, err

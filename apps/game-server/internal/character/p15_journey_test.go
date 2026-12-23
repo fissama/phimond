@@ -67,7 +67,11 @@ func runJourney(t *testing.T, share bool) journey {
 	starter := e.GiveStarter(c, "species_0021", 1) // bệ đá duy nhất ở Triệu Linh Điện
 	e.giftStarterAttack(c)
 	c.Party = []string{starter.ID}
-	recipe := e.Data.Recipes["snail_refinement"]
+	// P20: Hoa Loa + Hoa Tinh → Trúc Linh 2★ (bản vẽ nhiệm vụ Lv20 của nhánh Tiên Chưởng).
+	recipe := struct {
+		ParentA, ParentB, Result string
+		MinLevel                 int
+	}{"species_0111", "species_0022", "species_0029", e.Data.Rules.StarUp.MinLevel}
 
 	type spot struct{ m, zone string }
 	spawnsOf := func(s spot) []content.WildSpawn {
@@ -219,9 +223,9 @@ func runJourney(t *testing.T, share bool) journey {
 	}
 	// 3) Có công thức (P20: không còn học bằng vàng) và dung hợp.
 	atService(e, c)
-	c.Recipes = append(c.Recipes, recipe.ID)
+	c.Blueprints = append(c.Blueprints, recipe.Result)
 	n := len(c.Pets)
-	command(t, e, c, "breeding.synthesize", map[string]any{"parent_a": a.ID, "parent_b": b.ID, "recipe_id": recipe.ID})
+	command(t, e, c, "breeding.synthesize", map[string]any{"parent_a": a.ID, "parent_b": b.ID, "target_species": recipe.Result})
 	child := c.Pets[len(c.Pets)-1]
 	if len(c.Pets) != n+1 || child.SpeciesID != recipe.Result || child.Generation < 2 {
 		t.Fatalf("%s: dung hợp không ra con %s", j.Scenario, recipe.Result)

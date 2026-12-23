@@ -51,6 +51,11 @@ func (e *Engine) rollDropsBoost(c *Character, b *Battle, foes []*battle.Unit, dr
 				if en.Qty[1] > en.Qty[0] {
 					n += b.RNG.Int(en.Qty[1] - en.Qty[0] + 1)
 				}
+				if en.BlueprintStar > 0 {
+					pool := e.Data.Blueprints(en.BlueprintStar)
+					out[pool[b.RNG.Int(len(pool))]] += n
+					continue
+				}
 				if en.GardenSeed == nil {
 					out[en.Item] += n
 					continue

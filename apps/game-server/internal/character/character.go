@@ -93,9 +93,12 @@ type Character struct {
 	Revision    int                    `json:"revision"`
 	Pets        []*pet.Pet             `json:"pets"`
 	Inventory   map[string]int         `json:"inventory"`
-	Recipes     []string               `json:"recipes"`
+	// Recipes: công thức kiểu cũ (trước P20), chỉ còn để đọc save cũ; MigrateLegacy đổi sang Blueprints rồi xoá.
+	Recipes []string `json:"recipes,omitempty"`
 	// Blueprints: loài đích đã học công thức từ bản vẽ (P20-D01: theo nhân vật, học một lần dùng mãi).
 	Blueprints []string `json:"blueprints,omitempty"`
+	// Starter: loài pet khởi đầu, quyết định nhánh bản vẽ nhiệm vụ tặng (P20-D06). Thả pet đó cũng không đổi nhánh.
+	Starter string `json:"starter,omitempty"`
 	Quests      map[string]*QuestState `json:"quests"`
 	// Talks đếm số lần nói chuyện với từng NPC (xoay câu thoại).
 	Talks     map[string]int `json:"talks,omitempty"`
@@ -172,8 +175,7 @@ type Intent struct {
 	SkillID   string `json:"skill_id"`
 	ParentA   string `json:"parent_a"`
 	ParentB   string `json:"parent_b"`
-	RecipeID  string `json:"recipe_id"`
-	// TargetSpecies: loài đích khi nâng sao theo công thức đã học (P20-S02); trống = công thức cũ RecipeID.
+	// TargetSpecies: loài đích khi nâng sao theo công thức đã học (P20-S02).
 	TargetSpecies string `json:"target_species,omitempty"`
 	Blessing  int    `json:"blessing"`
 	QuestID   string `json:"quest_id"`

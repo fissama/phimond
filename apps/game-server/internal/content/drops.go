@@ -1,6 +1,9 @@
 package content
 
-import "fmt"
+import (
+	"fmt"
+	"sort"
+)
 
 // P19c — bảng rơi (thiết kế §5.3, §8). Không gửi cho client (tỉ lệ là dữ liệu server).
 // Quái chỉ rơi: bản vẽ 1★–4★ thường, đồ vườn (P16), cường hoá trang bị (P14). Thuốc/seal/nguyên liệu chỉ mua (D31).
@@ -11,12 +14,14 @@ type DropEntry struct {
 	Item string `json:"item,omitempty"`
 	// GardenSeed: entry hạt giống Căn Mạch Linh Viên (G27): chọn đều một cây có unlock_level trong
 	// [cấp quái − Window, cấp quái]; hạt vào thẳng kho hạt của vườn, không chiếm túi.
-	GardenSeed  *GardenSeedDrop `json:"garden_seed,omitempty"`
-	ChancePPM   int             `json:"chance_ppm"`
-	Qty         [2]int          `json:"qty"`
-	FoeSpecies  []string        `json:"foe_species,omitempty"`
-	FoeLevelMin int             `json:"foe_level_min,omitempty"`
-	FoeLevelMax int             `json:"foe_level_max,omitempty"`
+	GardenSeed *GardenSeedDrop `json:"garden_seed,omitempty"`
+	// BlueprintStar: entry bản vẽ ngẫu nhiên (P20-D04): trúng thì ra đều một loài thường đúng sao, không theo quái.
+	BlueprintStar int      `json:"blueprint_star,omitempty"`
+	ChancePPM     int      `json:"chance_ppm"`
+	Qty           [2]int   `json:"qty"`
+	FoeSpecies    []string `json:"foe_species,omitempty"`
+	FoeLevelMin   int      `json:"foe_level_min,omitempty"`
+	FoeLevelMax   int      `json:"foe_level_max,omitempty"`
 }
 
 // GardenSeedDrop: tham số entry hạt vườn. Window ≥ 0 là số cấp thấp hơn cấp quái vẫn được rơi.
@@ -48,7 +53,14 @@ func (c *Catalog) validateDrops() error {
 			if en.ChancePPM < 0 || en.ChancePPM > 1_000_000 || en.Qty[0] < 1 || en.Qty[1] < en.Qty[0] {
 				return fmt.Errorf("%s: tỉ lệ/số lượng không hợp lệ", where)
 			}
-			if en.GardenSeed != nil {
+			if en.BlueprintStar != 0 {
+				if en.Item != "" || en.GardenSeed != nil || en.BlueprintStar < 1 || en.BlueprintStar > 4 {
+					return fmt.Errorf("%s: blueprint_star phải 1–4 và không kèm item/garden_seed", where)
+				}
+				if len(c.Blueprints(en.BlueprintStar)) == 0 {
+					return fmt.Errorf("%s: không có bản vẽ %d★ nào để rơi", where, en.BlueprintStar)
+				}
+			} else if en.GardenSeed != nil {
 				if err := c.validateSeedDrop(where, en); err != nil {
 					return err
 				}
@@ -78,6 +90,11 @@ func (c *Catalog) validateDrops() error {
 		for _, id := range ids {
 			if _, ok := c.Drops.Tables[id]; !ok {
 				return fmt.Errorf("bảng rơi: map %s trỏ bảng lạ %q", m, id)
+			}
+			for _, en := range c.Drops.Tables[id].Entries {
+				if want := c.mapBlueprintStar(m); en.BlueprintStar != 0 && en.BlueprintStar != want {
+					return fmt.Errorf("bảng rơi %s: map %s chỉ rơi bản vẽ %d★ (P20-D05)", id, m, want)
+				}
 			}
 		}
 	}
@@ -117,4 +134,33 @@ func (c *Catalog) validateSeedDrop(where string, en DropEntry) error {
 		}
 	}
 	return nil
+}
+
+// Blueprints: id bản vẽ của mọi loài thường đúng sao, theo thứ tự id (để RNG của trận chọn đều và lặp lại được).
+func (c *Catalog) Blueprints(star int) []string {
+	var out []string
+	for id, it := range c.Items {
+		if it.Kind == "blueprint" && it.Ref != nil && it.Ref.Star == star && c.Species[it.Ref.SpeciesID].Class == "normal" {
+			out = append(out, id)
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+// mapBlueprintStar: sao bản vẽ mà map được rơi (P20-D05) theo dải cấp thế giới; 0 = map không rơi bản vẽ.
+// Tháp, Mê Thành và mật thất thêm vào đây khi dựng map.
+func (c *Catalog) mapBlueprintStar(mapID string) int {
+	if c.World == nil {
+		return 0
+	}
+	for _, f := range c.World.Fields {
+		if f.Map == mapID && len(f.Band) == 2 {
+			if f.Band[0] <= 40 {
+				return 1
+			}
+			return 2
+		}
+	}
+	return 0
 }

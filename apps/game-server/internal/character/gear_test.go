@@ -465,13 +465,13 @@ func TestBreedingStripsParentsGear(t *testing.T) {
 	b.Gender = "male"
 	c.Pets = append(c.Pets, a, b)
 	c.Level = 30
-	c.Recipes = []string{"snail_refinement"}
+	c.Blueprints = []string{"species_0029"}
 	c.Inventory["synthesis_soul"] = 3
 	ga := forge(t, e, c, "weapon", e.petStar(a))
 	gb := forge(t, e, c, "armor", e.petStar(b))
 	command(t, e, c, "gear.equip", map[string]any{"gear_id": ga.ID, "pet_id": a.ID})
 	command(t, e, c, "gear.equip", map[string]any{"gear_id": gb.ID, "pet_id": b.ID})
-	command(t, e, c, "breeding.synthesize", map[string]any{"parent_a": a.ID, "parent_b": b.ID, "recipe_id": "snail_refinement"})
+	command(t, e, c, "breeding.synthesize", map[string]any{"parent_a": a.ID, "parent_b": b.ID, "target_species": "species_0029"})
 	if gearByID(c, ga.ID).PetID != "" || gearByID(c, gb.ID).PetID != "" {
 		t.Fatal("dung hợp phải tháo đồ của bố mẹ về túi (P14-R02)")
 	}

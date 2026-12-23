@@ -138,10 +138,9 @@ func TestBreedAtHaruExplainsMissingConditions(t *testing.T) {
 	a.Gender, b.Gender = "female", "female"
 	c.Pets = append(c.Pets, a, b)
 	c.Level = 30
-	args := map[string]any{"parent_a": a.ID, "parent_b": b.ID, "recipe_id": "snail_refinement"}
-	mustRefuse(t, e, c, "breeding.synthesize", args, "Chưa mở bản vẽ")
-	c.Recipes = []string{"snail_refinement"}
-	mustRefuse(t, e, c, "breeding.synthesize", map[string]any{"parent_a": b.ID, "parent_b": a.ID, "recipe_id": "snail_refinement"}, "con chính Hoa Loa")
+	args := map[string]any{"parent_a": a.ID, "parent_b": b.ID, "target_species": "species_0029"}
+	mustRefuse(t, e, c, "breeding.synthesize", args, "chưa học")
+	c.Blueprints = []string{"species_0029"}
 	mustRefuse(t, e, c, "breeding.synthesize", args, "Lv 20")
 	c.Pets[len(c.Pets)-1].Level = 25
 	// Owner 2026-12-15: dung hợp chỉ cần bản vẽ đã mở, đủ cấp và đủ vật phẩm — không xét giới tính (hai con cùng là cái ở đây).
@@ -150,7 +149,7 @@ func TestBreedAtHaruExplainsMissingConditions(t *testing.T) {
 	c.Gold, c.Inventory["synthesis_soul"] = 100, 1
 	command(t, e, c, "breeding.synthesize", args)
 	child := c.Pets[len(c.Pets)-1]
-	if child.Generation != 2 || child.SpeciesID != "species_0111" {
+	if child.Generation != 2 || child.SpeciesID != "species_0029" {
 		t.Fatalf("con lai: %+v", child)
 	}
 }

@@ -133,7 +133,7 @@ ID_RE = re.compile(r'"(' + '|'.join(sorted(LEGACY, key=len, reverse=True)) + r')
 changed = []
 # Công thức: chỉ đổi parent_a/parent_b/result (id công thức giữ nguyên).
 rp = ROOT / 'data/recipes/recipes.json'
-rec = json.load(open(rp))
+rec = json.load(open(rp)) if rp.exists() else {}  # P20 đã bỏ recipes.json (công thức sinh từ bản vẽ)
 before = json.dumps(rec, sort_keys=True)
 for r in rec.values():
     for k in ('parent_a', 'parent_b', 'result'):

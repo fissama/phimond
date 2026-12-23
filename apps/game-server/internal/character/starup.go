@@ -50,7 +50,7 @@ func (e *Engine) starUp(c *Character, d Intent) ([]Event, error) {
 	}
 	child := e.Inherit(c, a, b, target.ID, d.Blessing)
 	child.Refinement = 0 // P10-D08: nâng sao luôn về +00
-	return e.finishFusion(c, a, b, child, "star_up:"+target.ID, true, gold, souls, d.Blessing)
+	return e.finishFusion(c, a, b, child, "star_up:"+target.ID, gold, souls, d.Blessing)
 }
 
 // fusionCost kiểm đủ vàng và nguyên liệu, chưa trừ.
@@ -65,17 +65,14 @@ func fusionCost(c *Character, gold, souls, blessing int) error {
 	return fmt.Errorf("Thiếu vàng hoặc nguyên liệu: cần %d vàng, %d Hồn Hợp Thành%s", gold, souls, leaf)
 }
 
-// finishFusion tiêu bố mẹ và chi phí, đưa con vào kho; dùng chung cho công thức cũ và nâng sao.
-func (e *Engine) finishFusion(c *Character, a, b, child *pet.Pet, ref string, consume bool, gold, souls, blessing int) ([]Event, error) {
-	var gearEv []Event
-	if consume {
-		a.Retired = true
-		b.Retired = true
-		// P14-R02: dung hợp tự tháo đồ của bố mẹ về túi, phần thiếu chỗ vào hòm thư.
-		var err error
-		if gearEv, err = e.stripGear(c, []*pet.Pet{a, b}, "breed:"+a.ID+":"+b.ID); err != nil {
-			return nil, err
-		}
+// finishFusion tiêu bố mẹ và chi phí, đưa con vào kho.
+func (e *Engine) finishFusion(c *Character, a, b, child *pet.Pet, ref string, gold, souls, blessing int) ([]Event, error) {
+	a.Retired = true
+	b.Retired = true
+	// P14-R02: dung hợp tự tháo đồ của bố mẹ về túi, phần thiếu chỗ vào hòm thư.
+	gearEv, err := e.stripGear(c, []*pet.Pet{a, b}, "breed:"+a.ID+":"+b.ID)
+	if err != nil {
+		return nil, err
 	}
 	c.Gold -= gold
 	c.Inventory["synthesis_soul"] -= souls

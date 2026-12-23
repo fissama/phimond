@@ -105,7 +105,7 @@ func TestGoldRecipeLearningRemoved(t *testing.T) {
 	c := veteran(e, "bp", "Bp", 7)
 	c.Gold = 500
 	atService(e, c)
-	if err := applyErr(e, c, "recipe.learn", map[string]any{"recipe_id": "grove_guardian"}); err == nil || c.Gold != 500 || len(c.Recipes) != 0 {
+	if err := applyErr(e, c, "recipe.learn", map[string]any{}); err == nil || c.Gold != 500 {
 		t.Fatal("recipe.learn phải tắt")
 	}
 }

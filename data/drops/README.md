@@ -10,6 +10,6 @@ Server **từ chối khởi động** nếu bảng rơi có: item không có ngu
 
 Thua, chạy, hòa, đấu trường: không rơi. Đồ rơi không vừa túi gộp vào một thư "Đồ chờ do túi đầy".
 
-Hiện để trống: bản vẽ 1★–4★ (P20 chốt loài/tỉ lệ), sâu vườn, cường hoá trang bị 4★/5★ ở phòng bí mật (P14) sẽ thêm vào đây khi các phase đó có catalog. Bảng rơi không gửi cho client.
+**Entry bản vẽ ngẫu nhiên (P20):** thay `item` bằng `"blueprint_star": N` (1–4). Trúng thì ra đều một loài thường N★, không phụ thuộc loài hay tộc của quái. Sao phải đúng nhóm map: field Lv1–40 rơi 1★, field Lv41–60 rơi 2★ (server chặn khi khởi động; tháp và mật thất thêm khi dựng map). Bảng `blueprint_1` dùng chung cho 11 map đang chạy: 1,5% (`15000` ppm). Tỉ lệ các nhóm sau: `.ai/plan/phases/P20-recipe/P20-scope.md` §2.
 
-**Bản vẽ, nguyên liệu rèn (P19e E2/E3):** bảng `bp_<map>` (bản vẽ loài thường ≤ 4★ xuất hiện ở map) và `forge_t1` (nguyên liệu bậc 1, quái Lv1–20) đều **tỉ lệ 0** tới khi P20 (học công thức) / P14 (rèn) mở; chỉ cần sửa `chance_ppm`. Bản vẽ 5★/thần thú và nguyên liệu/đá bậc 4–5 bán vàng bị validator từ chối.
+**Nguyên liệu rèn (P19e E3):** bảng `forge_t1` (bậc 1, quái Lv1–20). Bản vẽ 5★/thần thú và nguyên liệu/đá bậc 4–5 bán vàng bị validator từ chối. Sâu vườn, cường hoá trang bị 4★/5★ ở phòng bí mật thêm vào đây khi có catalog. Bảng rơi không gửi cho client.

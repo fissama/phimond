@@ -52,18 +52,18 @@ func TestE2BlueprintPerSpecies(t *testing.T) {
 	}
 }
 
-func TestE2E3DropTablesShipAtZero(t *testing.T) {
+func TestDropTablesFollowMapTier(t *testing.T) {
 	c := shipped(t)
 	for mapID, tids := range c.Drops.Maps {
 		for _, tid := range tids {
 			for _, en := range c.Drops.Tables[tid].Entries {
-				if en.GardenSeed != nil {
+				if en.GardenSeed != nil || en.BlueprintStar != 0 {
 					continue
 				}
 				it := c.Items[en.Item]
-				// Bản vẽ chưa có công dụng tới P20. Nguyên liệu rèn có công dụng từ P14 (cần catalog trang bị).
-				if (it.Kind == "blueprint" || (it.Kind == "forge_material" && c.Gear == nil)) && en.ChancePPM != 0 {
-					t.Fatalf("%s/%s: %s chưa có công dụng, tỉ lệ phải 0 tới khi P20/P14 mở", mapID, tid, en.Item)
+				// Bản vẽ rơi ngẫu nhiên theo sao của map (P20-D04), không gắn từng loài. Nguyên liệu rèn cần catalog trang bị (P14).
+				if it.Kind == "blueprint" || (it.Kind == "forge_material" && c.Gear == nil && en.ChancePPM != 0) {
+					t.Fatalf("%s/%s: %s không được nằm trong bảng rơi", mapID, tid, en.Item)
 				}
 				if it.Kind == "forge_material" && it.Ref != nil && it.Ref.Star >= 4 && en.ChancePPM != 0 && !strings.HasPrefix(mapID, "secret_") {
 					t.Fatalf("%s/%s: nguyên liệu %d★ chỉ rơi ở mật thất/bí cảnh", mapID, tid, it.Ref.Star)
@@ -74,15 +74,29 @@ func TestE2E3DropTablesShipAtZero(t *testing.T) {
 			}
 		}
 	}
-	for _, m := range []string{"emerald_forest_main_woods", "emerald_forest_deep_woods"} {
-		found := false
-		for _, tid := range c.Drops.Maps[m] {
-			if tid == "bp_"+m {
-				found = len(c.Drops.Tables[tid].Entries) > 0
+	// Mọi map quái đang chạy là map cơ bản: rơi bản vẽ 1★, 1,5% mỗi quái (P20-D03/D05).
+	for _, f := range c.World.Fields {
+		if !f.Runtime {
+			continue
+		}
+		n := 0
+		for _, tid := range c.Drops.Maps[f.Map] {
+			for _, en := range c.Drops.Tables[tid].Entries {
+				if en.BlueprintStar != 0 {
+					n++
+					if en.BlueprintStar != 1 || en.ChancePPM != 15000 {
+						t.Fatalf("%s: bản vẽ %d★ %d ppm", f.Map, en.BlueprintStar, en.ChancePPM)
+					}
+				}
 			}
 		}
-		if !found {
-			t.Fatalf("%s thiếu bảng bản vẽ", m)
+		if n != 1 {
+			t.Fatalf("%s phải có đúng một entry bản vẽ, được %d", f.Map, n)
+		}
+	}
+	for star, want := range map[int]int{1: 50, 2: 30, 3: 24, 4: 17} {
+		if got := len(c.Blueprints(star)); got != want {
+			t.Fatalf("bản vẽ thường %d★: %d, muốn %d", star, got, want)
 		}
 	}
 }
@@ -133,6 +147,20 @@ func TestE3ForgeAndEnhanceTiers(t *testing.T) {
 		mut(cc)
 		if cc.Validate() == nil {
 			t.Fatalf("%s: server phải từ chối khởi động", name)
+		}
+	}
+}
+
+func TestBlueprintDropRejectsWrongTier(t *testing.T) {
+	for name, en := range map[string]DropEntry{
+		"2★ ở map cơ bản": {BlueprintStar: 2, ChancePPM: 1, Qty: [2]int{1, 1}},
+		"5★":              {BlueprintStar: 5, ChancePPM: 1, Qty: [2]int{1, 1}},
+		"kèm item":        {BlueprintStar: 1, Item: "ore_1", ChancePPM: 1, Qty: [2]int{1, 1}},
+	} {
+		c := shipped(t)
+		c.Drops.Tables["blueprint_1"] = DropTable{Entries: []DropEntry{en}}
+		if c.Validate() == nil {
+			t.Fatalf("%s phải bị chặn", name)
 		}
 	}
 }

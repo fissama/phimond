@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
 	"phimond/server/internal/mail"
 	"phimond/server/internal/pet"
 )
@@ -221,7 +222,7 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 		}
 		return append([]Event{event("pet_strengthen", p.Name+" inheritance foundation strengthened")}, gearEv...), nil
 	case "breeding.synthesize":
-		return e.breed(c, d)
+		return e.starUp(c, d)
 	case "pet.heal":
 		if err := e.near(c, "heal"); err != nil {
 			return nil, err
@@ -261,6 +262,9 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 				return nil, fmt.Errorf("Hãy hoàn thành nhiệm vụ trước đó")
 			}
 		}
+		if c.Level < q.MinLevel {
+			return nil, fmt.Errorf("Cần nhân vật cấp %d (bạn đang cấp %d)", q.MinLevel, c.Level)
+		}
 		if q.Giver != "" {
 			if _, err := e.npcNear(c, q.Giver); err != nil {
 				return nil, fmt.Errorf("Hãy gặp %s để nhận nhiệm vụ này", e.Data.NPCs[q.Giver].Name)
@@ -285,16 +289,24 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 			return nil, fmt.Errorf("quest is not ready for reward")
 		}
 		state.Claimed = true
+		var mailGift []Event
 		c.Gold += q.Gold
 		e.trainerXP(c, q.XP)
-		mailEv, err := e.deliverItems(c, q.Items, mail.KindQuestOverflow, "quest:"+q.ID, "Thưởng nhiệm vụ: "+q.Name)
+		reward := q.Items
+		if q.GiftBlueprint != nil {
+			reward = maps.Clone(q.Items)
+			if reward == nil {
+				reward = map[string]int{}
+			}
+			gift := e.giftBlueprint(c, *q.GiftBlueprint)
+			reward[gift]++
+			mailGift = append(mailGift, event("item_gain", e.itemList(map[string]int{gift: 1})))
+		}
+		mailEv, err := e.deliverItems(c, reward, mail.KindQuestOverflow, "quest:"+q.ID, "Thưởng nhiệm vụ: "+q.Name)
 		if err != nil {
 			return nil, err
 		}
-		if q.Recipe != "" && !has(c.Recipes, q.Recipe) {
-			c.Recipes = append(c.Recipes, q.Recipe)
-		}
-		return append([]Event{event("quest_complete", q.Name), currencyEvent("gold", q.Gold, "quest.claim", q.ID, c.Gold, fmt.Sprintf("Received %d gold", q.Gold)), event("item_gain", "Quest supplies received")}, mailEv...), nil
+		return append([]Event{event("quest_complete", q.Name), currencyEvent("gold", q.Gold, "quest.claim", q.ID, c.Gold, fmt.Sprintf("Received %d gold", q.Gold)), event("item_gain", "Quest supplies received")}, append(mailGift, mailEv...)...), nil
 	case "mail.claim":
 		return e.mailClaim(c, d.MailID)
 	case "mail.claim_all":

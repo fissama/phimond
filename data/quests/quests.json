@@ -11,7 +11,6 @@
   "items": {
    "potion": 3
   },
-  "recipe": "",
   "requires": "",
   "giver": "forest_guide",
   "confidence": "reconstructed",
@@ -31,7 +30,6 @@
   "items": {
    "synthesis_soul": 2
   },
-  "recipe": "snail_refinement",
   "confidence": "reconstructed",
   "source": "Phimond reconstruction v1; exact historical value unverified",
   "requires": "first_battle",
@@ -47,7 +45,6 @@
   "gold": 20,
   "xp": 20,
   "items": {},
-  "recipe": "",
   "requires": "first_capture",
   "giver": "forest_guide",
   "confidence": "reconstructed",
@@ -66,7 +63,6 @@
    "potion": 5,
    "blessing_leaf": 1
   },
-  "recipe": "",
   "confidence": "reconstructed",
   "source": "Phimond reconstruction v1; exact historical value unverified",
   "requires": "meet_rowan",
@@ -84,7 +80,6 @@
   "items": {
    "capture_seal": 5
   },
-  "recipe": "",
   "confidence": "reconstructed",
   "source": "Phimond reconstruction v1; exact historical value unverified",
   "requires": "field_training",
@@ -102,7 +97,6 @@
   "items": {
    "ether": 2
   },
-  "recipe": "",
   "requires": "first_steps",
   "giver": "forest_guide",
   "confidence": "reconstructed",
@@ -121,7 +115,6 @@
    "potion": 3,
    "capture_seal": 3
   },
-  "recipe": "",
   "requires": "elder_tamo",
   "giver": "sau_guard",
   "confidence": "reconstructed",
@@ -137,7 +130,6 @@
   "gold": 40,
   "xp": 40,
   "items": {},
-  "recipe": "",
   "requires": "wolf_hunt",
   "giver": "sau_guard",
   "confidence": "reconstructed",
@@ -155,16 +147,37 @@
   "items": {
    "synthesis_soul": 1
   },
-  "recipe": "",
   "requires": "to_gate",
   "giver": "gate_captain",
   "confidence": "reconstructed",
   "source": "Phimond v1.0.0 chuỗi nhiệm vụ Đợt A (thiết kế mới, không phải dữ liệu lịch sử)"
  },
+ "haru_blueprint": {
+  "id": "haru_blueprint",
+  "name": "Dấu Khắc Trên Cát",
+  "description": "Trạm Trưởng Aven nhận ra dấu khắc cổ trên linh thú của bạn và khuyên bạn về gặp Lão Sư Haru ở Phòng thú cưng, người giữ bản vẽ hợp với linh thú khởi đầu của bạn.",
+  "kind": "talk_npc",
+  "target": "pet_master",
+  "count": 1,
+  "gold": 100,
+  "xp": 100,
+  "items": {
+   "synthesis_soul": 1
+  },
+  "requires": "report_tessa",
+  "min_level": 20,
+  "giver": "desert_aven",
+  "gift_blueprint": {
+   "star": 2,
+   "by": "starter"
+  },
+  "confidence": "designed",
+  "source": "P20-S05 (owner 2026-12-23): bản vẽ tặng theo pet khởi đầu"
+ },
  "next_generation": {
   "id": "next_generation",
   "name": "Rễ và cành",
-  "description": "Tổng hợp một thế hệ mới ở Điền Trang (mở ở bản 1.1.0).",
+  "description": "Học bản vẽ Haru tặng trong Túi đồ. Rồi mang hai linh thú 1★ đủ Lv 20, có một con cùng tộc với bản vẽ, tới dung hợp thành linh thú 2★.",
   "kind": "pet_breed",
   "target": "",
   "count": 1,
@@ -173,10 +186,10 @@
   "items": {
    "synthesis_soul": 3
   },
-  "recipe": "",
-  "confidence": "reconstructed",
-  "source": "Phimond reconstruction v1; exact historical value unverified",
-  "requires": "report_tessa",
-  "giver": "trainer_elin"
+  "confidence": "designed",
+  "source": "P20-S05 (owner 2026-12-23): bản vẽ tặng theo pet khởi đầu",
+  "requires": "haru_blueprint",
+  "giver": "pet_master",
+  "target_star": 2
  }
 }

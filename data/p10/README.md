@@ -61,7 +61,7 @@ asset hashes/paths, and generated-file drift. Uses Python standard library only.
 ## Compatibility and rollback
 
 Current readers still load `data/pets/species.json`, `data/items/items.json`,
-`data/recipes/recipes.json`, and `data/skills/skills.json`.
+`data/recipes/recipes.json` (đã bỏ ở P20), and `data/skills/skills.json`.
 Those IDs/save records are **unchanged**. Do not infer a 14→152 mapping by name,
 art similarity or index. New catalog ID normalization is not a save migration.
 

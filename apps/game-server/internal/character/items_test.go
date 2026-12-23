@@ -149,12 +149,17 @@ func TestLoadSavesFromReleasedVersions(t *testing.T) {
 			json.Unmarshal(raw, &before)
 			json.Unmarshal(again, &after)
 			for k, want := range before {
-				if k == "revision" || k == "last_events" {
+				if k == "revision" || k == "last_events" || (k == "recipes" && len(want.([]any)) == 0) { // P20: recipes rỗng không còn ghi
 					continue
 				}
 				if !reflect.DeepEqual(after[k], want) {
 					t.Fatalf("%s/%s: trường %s đổi sau khi nạp", v, kind, k)
 				}
+			}
+			// P20: công thức cũ thành bản vẽ đã học, nhánh khởi đầu suy từ pet đầu tiên.
+			e.MigrateLegacy(&c)
+			if kind == "played" && (!c.KnowsBlueprint("species_0111") || c.Starter != "species_0071" || len(c.Recipes) != 0) {
+				t.Fatalf("%s: blueprints %v, starter %q, recipes %v", v, c.Blueprints, c.Starter, c.Recipes)
 			}
 			snap := e.Snapshot(&c)
 			bag := snap["bag"].(map[string]int)

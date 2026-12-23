@@ -46,6 +46,15 @@ func withLevel(username string, initial func(string) (json.RawMessage, error)) f
 			return nil, err
 		}
 		c["level"] = json.RawMessage(strconv.Itoa(level))
+		if level >= 20 { // coi như đã xong chuỗi Emerald → Quảng Trường, để thử nhiệm vụ Lv20 (P20-S05)
+			quests := map[string]*character.QuestState{}
+			for _, q := range []string{"first_battle", "first_capture", "meet_rowan", "field_training", "first_steps", "elder_tamo", "wolf_hunt", "to_gate", "report_tessa"} {
+				quests[q] = &character.QuestState{Progress: 1, Claimed: true}
+			}
+			if c["quests"], err = json.Marshal(quests); err != nil {
+				return nil, err
+			}
+		}
 		return json.Marshal(c)
 	}
 }

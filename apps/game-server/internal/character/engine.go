@@ -22,7 +22,7 @@ const StartMap = "summoning_hall_main_hall"
 // pet khởi đầu (intent starter.choose). Túi đồ khởi đầu giữ như bản cũ.
 func (e *Engine) NewCharacter(id, name string, seed uint64) *Character {
 	m := e.Data.Maps[StartMap]
-	c := &Character{ID: id, Name: name, Level: 1, Gold: 100, MapID: StartMap, X: m.SpawnDefault.X, Y: m.SpawnDefault.Y, Inventory: map[string]int{"capture_seal": 10, "potion": 5, "ether": 3, "synthesis_soul": 2}, Quests: map[string]*QuestState{}, Recipes: []string{}, Pets: []*pet.Pet{}, RNG: RNG{seed}, Visited: []string{StartMap}}
+	c := &Character{ID: id, Name: name, Level: 1, Gold: 100, MapID: StartMap, X: m.SpawnDefault.X, Y: m.SpawnDefault.Y, Inventory: map[string]int{"capture_seal": 10, "potion": 5, "ether": 3, "synthesis_soul": 2}, Quests: map[string]*QuestState{}, Pets: []*pet.Pet{}, RNG: RNG{seed}, Visited: []string{StartMap}}
 	if len(e.Data.Rules.XPCurve) > 0 {
 		c.XPCurve = XPCurveVersion
 	}
@@ -74,6 +74,7 @@ func (e *Engine) GiveStarter(c *Character, species string, level int) *pet.Pet {
 	p.Appraised = true
 	c.Pets = append(c.Pets, p)
 	c.ActivePetID = p.ID
+	c.Starter = species
 	return p
 }
 

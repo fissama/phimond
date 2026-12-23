@@ -33,7 +33,8 @@ func (e *Engine) near(c *Character, role string) error {
 // for the character. Moved verbatim from internal/game/service.go.
 func (e *Engine) progress(c *Character, kind, target string) {
 	for id, q := range e.Data.Quests {
-		if state := c.Quests[id]; state != nil && !state.Claimed && q.Kind == kind && (q.Target == "" || q.Target == target) {
+		if state := c.Quests[id]; state != nil && !state.Claimed && q.Kind == kind && (q.Target == "" || q.Target == target) &&
+			(q.TargetStar == 0 || e.Data.Species[target].Star == q.TargetStar) {
 			state.Progress = min(q.Count, state.Progress+1)
 		}
 	}
