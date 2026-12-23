@@ -390,7 +390,7 @@ export class GameWorld {
   // ------------------------------------------------------------ gửi intent
   private async sendMove(dir: Direction) {
     const theme = currentMap.value?.theme;
-    footstep(theme === 'forest' || theme === 'deep_forest' || theme === 'arena' ? 'soil' : 'stone');
+    footstep(theme === 'forest' || theme === 'deep_forest' || theme === 'arena' || theme === 'beach' || theme === 'desert' ? 'soil' : 'stone');
     const r = await this.session.send('world.move', { direction: dir });
     return r.ok ? ({ ok: true } as const) : ({ ok: false, message: r.message } as const);
   }

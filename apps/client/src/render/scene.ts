@@ -10,6 +10,7 @@ import { makeLightMask } from './lightmask.ts';
 import { paintedShadow, type ShadowKind } from './shadows.ts';
 import { buildDiorama } from './diorama.ts';
 import { buildForeground, type Foreground, type FgItem } from './foreground.ts';
+import { dressRegion, isRegion, PALMS, REGION_FLAT, REGION_SCALE, regionFloor, regionProps } from './regions.ts';
 import { setSpriteLamps, setSpriteLightMask } from './spriteLight.ts';
 
 /** Ánh sáng/không khí theo chủ đề map. */
@@ -21,6 +22,8 @@ export const THEMES: Record<string, { indoor?: boolean; sky: number; fog: [numbe
   arena: { sky: 0x8ec3ef, fog: [0xc4dcef, 30, 70], ambient: 1.0, sun: 1.25, sunColor: 0xfff4e2, tint: 0xffffff, ground: 0xffffff },
   forest: { sky: 0x9cc6e8, fog: [0x8bb5aa, 19.5, 35], ambient: 1.0, sun: 1.3, sunColor: 0xfff2d6, tint: 0xffffff, ground: 0xffffff },
   deep_forest: { sky: 0x4f6b58, fog: [0x547c77, 18.5, 32], ambient: 0.7, sun: 0.85, sunColor: 0xd6f0d0, tint: 0xc8dcc4, ground: 0xb5c9b0 },
+  beach: { sky: 0x9fd2f2, fog: [0xbfe0ee, 24, 60], ambient: 1.5, sun: 1.9, sunColor: 0xfff6e6, tint: 0xffffff, ground: 0xffffff },
+  desert: { sky: 0xf5efdd, fog: [0xecd2a2, 24, 56], ambient: 1.45, sun: 1.9, sunColor: 0xfff2e0, tint: 0xffffff, ground: 0xffffff },
   city: { sky: 0x8ec3ef, fog: [0xc4dcef, 30, 70], ambient: 1.0, sun: 1.25, sunColor: 0xfff4e2, tint: 0xffffff, ground: 0xffffff },
 };
 
@@ -30,6 +33,7 @@ function floorFor(theme: string, ch: string, x: number, y: number, mapId = ''): 
   if (ch === 'R') return 'farm-tilled-01'; // luống đất cũ (không còn dùng ở Điền Trang)
   if (ch === 'N') return 'farm-tilled-02';
   if (mapId === 'city_royal_palace') return 'palace-floor-marble';
+  if (isRegion(theme)) return regionFloor(theme, mapId).id;
   switch (theme) {
     case 'room':
       return 'pet-floor-wood-fine';
@@ -72,6 +76,8 @@ const MAP_DECALS: Record<string, [string, number, number, number][]> = {
 function propsFor(theme: string, ch: string, mapId = ''): string[] {
   const over = MAP_PROPS[mapId]?.[ch];
   if (over) return over;
+  const region = regionProps(theme, ch, mapId);
+  if (region) return region;
   const city = theme === 'city';
   const hall = theme === 'hall';
   switch (ch) {
@@ -266,7 +272,7 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     geo.computeVertexNormals();
-    const darken = theme === 'hall' && id === 'hall-floor-stone' ? 0x4a4038 : id === 'palace-floor-marble' ? 0xc4c8d2 : T.ground;
+    const darken = theme === 'hall' && id === 'hall-floor-stone' ? 0x4a4038 : id === 'palace-floor-marble' ? 0xc4c8d2 : isRegion(theme) ? regionFloor(theme, map.id).tint : T.ground;
     const mat = P.shadows === 'none'
       ? new THREE.MeshBasicMaterial({ map: tex, color: tex ? darken : 0x6a8a58 })
       : new THREE.MeshLambertMaterial({ map: tex, color: tex ? darken : 0x6a8a58 });
@@ -292,7 +298,8 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
   const place = (id: string, x: number, y: number, opts: { decor?: boolean; pick?: Record<string, unknown>; jitter?: boolean; scaleX?: number } = {}) => {
     propJobs.push(
       (async () => {
-        if (id.startsWith('tree-large-')) {
+        const palm = PALMS[id];
+        if (palm || id.startsWith('tree-large-')) {
           const trunk = await propSprite(id + '-trunk', { tint: T.tint, castShadow: real });
           const canopy = await propSprite(id + '-canopy', { tint: T.tint, castShadow: real });
           if (!trunk) return;
@@ -300,7 +307,11 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
           g.add(trunk);
           if (canopy) {
             const th = (asset(id + '-trunk')?.px[1] ?? 236) / 128;
-            canopy.position.set(0, th * 0.62, -0.05);
+            if (palm) {
+              // Cọ: cuống tán gắn đúng ngọn thân (thân nghiêng), dịch dọc theo mặt sprite nghiêng.
+              const up = palm[1] / 128;
+              canopy.position.set(palm[0] / 128, up * Math.cos(trunk.rotation.x), up * Math.sin(trunk.rotation.x) + 0.02);
+            } else canopy.position.set(0, th * 0.62, -0.05);
             canopy.rotation.x = trunk.rotation.x;
             g.add(canopy);
             if (asset(id + '-canopy')?.sway) {
@@ -323,6 +334,7 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
           return;
         }
         if (!asset(id) && FALLBACK[id]) id = FALLBACK[id]!;
+        if (REGION_FLAT.has(id)) opts = { ...opts, decor: true };
         const s = await propSprite(id, { tint: T.tint, castShadow: real && !opts.decor });
         if (!s) return;
         if (asset(id)?.sway) {
@@ -332,6 +344,8 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
         const jx = opts.jitter ? (hash(x, y) - 0.5) * 0.5 : 0;
         const jz = opts.jitter ? (hash(y, x) - 0.5) * 0.4 : 0;
         s.position.set(x + 0.5 + jx, elev(x + 0.5, y + 0.55 + jz), y + 0.55 + jz);
+        const k = REGION_SCALE[id];
+        if (k) s.scale.setScalar(k);
         if (opts.scaleX) s.scale.x *= opts.scaleX;
         if (opts.pick) {
           s.userData = { ...s.userData, ...opts.pick };
@@ -343,9 +357,9 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
         if (ah >= 1.8 && !opts.decor) addOccluder(s, ((asset(id)?.px[0] ?? 128) / 128) * 0.45, ah);
         if (P.shadows === 'blob' && !opts.decor) {
           const aw = (asset(id)?.px[0] ?? 128) / 128;
-          const boxy = /market|awning|cart|bench|well|fountain|crate|barrel|sack|stall|booth|bookshelf/.test(id);
-          const kind: ShadowKind = boxy ? 'rect' : ah >= 1.4 ? 'large' : 'small';
-          const sh = await paintedShadow(kind, boxy ? Math.min(3.2, aw * 0.95) : Math.min(2.2, Math.max(0.8, aw * 0.8)));
+          const boxy = /hut|tent|pavilion|dome|chest|market|awning|cart|bench|well|fountain|crate|barrel|sack|stall|booth|bookshelf/.test(id);
+          const kind: ShadowKind = boxy ? 'rect' : isRegion(theme) ? 'small' : ah >= 1.4 ? 'large' : 'small';
+          const sh = await paintedShadow(kind, boxy ? Math.min(3.2, aw * 0.95) : Math.min(isRegion(theme) ? 3.4 : 2.2, Math.max(0.8, aw * 0.8 * (REGION_SCALE[id] ?? 1))));
           const b = sh ?? blobShadow(Math.min(1.1, aw / 2));
           b.position.set(s.position.x, 0.02, s.position.z);
           group.add(b);
@@ -370,7 +384,7 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
         const h = a ? a.px[1] / 128 : 2;
         lamps.push({ x: x + 0.5, y: h * (theme === 'hall' ? 0.5 : 0.92), z: y + 0.5, size: theme === 'hall' ? 1.3 : 3.2, color: theme === 'hall' ? 0xffa850 : 0xffc878 });
       }
-      if (ch === 'A') place(['market-produce', 'market-cloth', 'market-weapons'][Math.floor(hash(y, x) * 3)]!, x, y + 0.35);
+      if (ch === 'A' && !isRegion(theme)) place(['market-produce', 'market-cloth', 'market-weapons'][Math.floor(hash(y, x) * 3)]!, x, y + 0.35);
       if (ch === 'F' && P.fx) propJobs.push(fx('fountain-water', x + 0.5, y + 0.3, 1.2));
       if (ch === 'O' && P.fx) propJobs.push(fx('city-teleport-ring', x + 0.5, y + 0.6, 0.05));
     }
@@ -398,7 +412,7 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
 
   // Viền ngoài map: nền kéo dài + cây (rừng) để camera không lộ khoảng trống ở mép.
   // Điện: nối sàn đá tối ra ngoài lan can để 1/3 dưới màn không còn là khoảng đen (đánh giá v1.0.0 P1).
-  const skirtFloor = theme === 'hall' ? 'hall-floor-marble' : map.id === 'city_royal_palace' ? 'palace-floor-marble' : theme === 'city' ? 'city-paving-03' : theme === 'room' ? 'pet-floor-wood-fine' : theme === 'arena' ? 'arena-sand-floor' : 'grass-floor-01';
+  const skirtFloor = theme === 'hall' ? 'hall-floor-marble' : map.id === 'city_royal_palace' ? 'palace-floor-marble' : theme === 'city' ? 'city-paving-03' : theme === 'room' ? 'pet-floor-wood-fine' : theme === 'arena' ? 'arena-sand-floor' : isRegion(theme) ? regionFloor(theme, map.id).id : 'grass-floor-01';
   if (skirtFloor && asset(skirtFloor)) {
     propJobs.push(
       (async () => {
@@ -412,7 +426,7 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
         const geo = new THREE.PlaneGeometry(W + 2 * M, depth);
         const uv = geo.getAttribute('uv') as THREE.BufferAttribute;
         for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * (W + 2 * M)) / 4, (uv.getY(i) * depth) / 4);
-        const shade = theme === 'hall' ? 0xd2c8b4 : theme === 'deep_forest' ? T.ground : theme === 'city' ? 0xc8c0b0 : theme === 'arena' || theme === 'room' ? 0xe6e0d6 : 0xe4ebdc; // đấu trường/phòng: trung tính, không ám xanh cỏ
+        const shade = isRegion(theme) ? regionFloor(theme, map.id).tint : theme === 'hall' ? 0xd2c8b4 : theme === 'deep_forest' ? T.ground : theme === 'city' ? 0xc8c0b0 : theme === 'arena' || theme === 'room' ? 0xe6e0d6 : 0xe4ebdc; // đấu trường/phòng: trung tính, không ám xanh cỏ
         const mat = P.shadows === 'none' ? new THREE.MeshBasicMaterial({ map: tex, color: shade }) : new THREE.MeshLambertMaterial({ map: tex, color: shade });
         const m = new THREE.Mesh(geo, mat);
         m.rotation.x = -Math.PI / 2;
@@ -433,6 +447,10 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
       })(),
     );
   }
+  // Bãi biển / Sa Mạc: mặt biển, sàn phụ, nền xa, cổng vòm và rìa map (regions.ts).
+  const regionTick = isRegion(theme)
+    ? dressRegion({ map, theme, layout, W, H, group, lit: P.shadows !== 'none', receiveShadow: real, backdrop: P.backdrop, fx: P.fx, decor: P.decor, frontZ: dio.frontZ, elev, place, decal, jobs: propJobs, disposables })
+    : null;
   if (theme === 'city') backWall();
   if (theme === 'forest' || theme === 'deep_forest') {
     const ring = 6;
@@ -673,6 +691,15 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
       if (map.id === 'city_palace_gate' || map.id === 'city_royal_palace') add({ id: 'fg-gate-banner-edge', ax: 0, ay: 0.6, h: 0.6, maxW: 0.4, par: 0.03, sway: 0.008 });
       add({ id: 'fg-city-lantern-pair', ax: -0.93, ay: 0.46, h: 0.5, maxW: 0.22, rot: -0.02 });
       add({ id: 'fg-city-lantern-pair', ax: 0.93, ay: 0.46, h: 0.5, maxW: 0.22, flip: true, rot: 0.02 });
+    } else if (theme === 'beach') {
+      add({ id: 'palm-01-canopy', ax: -0.95, ay: 0.93, h: 0.34, maxW: 0.36, tint: 0x8aa39a, rot: -0.25, sway: 0.02 });
+      add({ id: 'palm-02-canopy', ax: 0.98, ay: 0.95, h: 0.3, maxW: 0.32, tint: 0x8aa39a, rot: 0.2, par: 0.1, sway: 0.02 });
+      add({ id: 'seagrass', ax: -0.8, ay: -1.02, h: 0.2, maxW: 0.24, tint: 0xb4bda2, par: 0.1 });
+      add({ id: 'seagrass', ax: 0.86, ay: -1.0, h: 0.22, maxW: 0.26, tint: 0xb4bda2, flip: true, par: 0.06 });
+      add({ id: 'fg-ambient-birds', ax: 0.1, ay: 0.8, h: 0.12, maxW: 0.26, opacity: 0.92, drift: [0.55, 80], par: 0.02 });
+    } else if (theme === 'desert') {
+      add({ id: 'desert-boulder-02', ax: -0.94, ay: -1.06, h: 0.2, maxW: 0.24, tint: 0xc8b8a8, par: 0.08 });
+      add({ id: 'desert-cactus-02', ax: 0.96, ay: -1.06, h: 0.2, maxW: 0.2, tint: 0xc4bca8, par: 0.06 });
     } else if (theme === 'hall') {
       add({ id: 'fg-hall-curtain', ax: -1.03, ay: 0.55, h: 0.46, maxW: 0.14 });
       add({ id: 'fg-hall-curtain', ax: 1.03, ay: 0.55, h: 0.46, maxW: 0.14, flip: true });
@@ -879,7 +906,7 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
   }
 
   // Nền xa (dải 64 px/đơn vị) sau mép trên map.
-  if (P.backdrop && map.backdrop && asset(map.backdrop)) {
+  if (P.backdrop && map.backdrop && asset(map.backdrop) && !isRegion(theme)) {
     propJobs.push(
       (async () => {
         const a = asset(map.backdrop!)!;
@@ -971,6 +998,7 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
       time += dt;
       if (fg && cam) fg.update(dt, cam, cam.position.x, W / 2);
       atmo?.update(dt);
+      regionTick?.(dt);
       if (player) lmask?.update(player.x, player.z);
       for (const a of ambient) a.update(dt, player ?? null);
       if (player)

@@ -28,6 +28,8 @@ const STYLES: Record<string, Style> = {
   hall: { base: [0.9, 0.9, 0.96], dapple: 0.03, rMin: 1.2, rMax: 2.4, warm: [1, 0.97, 0.88] },
   city: { base: [0.74, 0.77, 0.89], dapple: 0.07, rMin: 1.8, rMax: 3.8, warm: [1, 0.97, 0.86] },
   forest: { base: [0.64, 0.74, 0.74], dapple: 0.17, rMin: 0.9, rMax: 2.2, warm: [1, 0.98, 0.8] },
+  beach: { base: [0.86, 0.88, 0.95], dapple: 0.05, rMin: 2, rMax: 4, warm: [1, 0.99, 0.92] },
+  desert: { base: [0.84, 0.82, 0.88], dapple: 0.05, rMin: 2, rMax: 4.2, warm: [1, 0.98, 0.88] },
   deep_forest: { base: [0.6, 0.68, 0.78], dapple: 0.15, rMin: 0.9, rMax: 2.1, warm: [0.9, 1, 0.9] },
 };
 
@@ -75,16 +77,29 @@ export function makeLightMask(group: THREE.Group, o: LightMaskOpts): LightMask {
     pool(rand() * o.W, rand() * o.H, r, 0.55 + rand() * 0.4);
   }
   for (const l of o.lamps) pool(l.x, l.z, (l.size ?? 2) * 1.1, 0.9);
+  // Bãi biển / Sa Mạc: cảnh mở, lớp nhân kéo dài ra ngoài map (mép ảnh = màu nền) để không lộ cạnh map trên mặt cát.
+  const open = o.theme === 'beach' || o.theme === 'desert';
+  if (open) {
+    g.strokeStyle = rgb(st.base);
+    g.lineWidth = 2;
+    g.strokeRect(0, 0, cw, ch);
+  }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.magFilter = THREE.LinearFilter;
   tex.minFilter = THREE.LinearFilter;
   tex.generateMipmaps = false;
   const mat = new THREE.MeshBasicMaterial({ map: tex, blending: THREE.MultiplyBlending, premultipliedAlpha: true, depthWrite: false, transparent: true, fog: false });
-  const geo = new THREE.PlaneGeometry(o.W, o.H);
+  const mx = open ? 24 : 0;
+  const mz = open ? 0.95 : 0;
+  const geo = new THREE.PlaneGeometry(o.W + 2 * mx, o.H + mz);
+  if (open) {
+    const uv = geo.getAttribute('uv') as THREE.BufferAttribute;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) ? 1 + mx / o.W : -mx / o.W, uv.getY(i) ? 1 : -mz / o.H);
+  }
   const m = new THREE.Mesh(geo, mat);
   m.rotation.x = -Math.PI / 2;
-  m.position.set(o.W / 2, 0.035, o.H / 2);
+  m.position.set(o.W / 2, 0.035, (o.H + mz) / 2);
   m.renderOrder = 2;
   group.add(m);
 

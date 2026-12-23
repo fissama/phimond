@@ -50,15 +50,17 @@ export function buildDiorama(s: Spec): Diorama {
   const jobs: Promise<void>[] = [];
   const forest = s.theme === 'forest' || s.theme === 'deep_forest';
   const city = s.theme === 'city';
+  const desert = s.theme === 'desert'; // thềm đá sa thạch phía sau + bờ cát phía trước
+  const beach = s.theme === 'beach'; // phía sau là biển nên chỉ có bờ trước
 
   // Bậc sau: chỉ rừng, cần ít nhất 1 hàng chặn ở mép trên và không có cổng ở mép trên.
-  const kTop = forest ? blockedRows(s.layout) : 0;
+  const kTop = forest || desert ? blockedRows(s.layout) : 0;
   const topPortal = s.portals.some((r) => r[1] < kTop + 1);
   const backZ = kTop >= 1 && !topPortal ? kTop : null;
   // Bờ hạ trước: rừng/phố, không có cổng ở mép dưới.
   const kBot = blockedRows(s.layout, true);
   const botPortal = s.portals.some((r) => r[1] + r[3] >= s.H - Math.max(1, kBot));
-  const frontZ = (forest || city) && !botPortal ? s.H + (city ? 0.3 : 0.95) : null;
+  const frontZ = (forest || city || desert || beach) && !botPortal ? s.H + (city ? 0.3 : 0.95) : null;
 
   const mat = (map: THREE.Texture | null, color: number, alpha = false): THREE.Material => {
     const o = { map, color, transparent: alpha, alphaTest: alpha ? 0.5 : 0, side: THREE.FrontSide } as const;
@@ -121,7 +123,10 @@ export function buildDiorama(s: Spec): Diorama {
 
   const x0 = -MARGIN;
   const x1 = s.W + MARGIN;
-  if (backZ !== null) {
+  if (backZ !== null && desert) {
+    top('desert-sand-soft', 4, x0, x1, -MARGIN, backZ, BACK_H, 0xf6ead8);
+    face('desert-cliff-face', 4, 2, x0, x1, 0, BACK_H, backZ, 0xf0e2d6);
+  } else if (backZ !== null) {
     const shade = s.theme === 'deep_forest' ? 0xa9bba4 : 0xe4ebdc;
     top('grass-floor-01', 4, x0, x1, -MARGIN, backZ, BACK_H, shade);
     // Vách: đoạn giữa (sau vùng chơi) dùng vách cao nhiều rễ, hai bên xa dùng vách thường — tối hơn ở rừng sâu.
@@ -134,6 +139,7 @@ export function buildDiorama(s: Spec): Diorama {
   if (frontZ !== null) {
     // Bờ rừng tối hơn mặt đất (mặt cắt quay về camera, khuất nắng) và lùi sau dải bụi để chỉ lộ mép.
     if (forest) face('earth-bank-face', 4, 1, x0, x1, -FRONT_DROP, FRONT_DROP, frontZ, s.theme === 'deep_forest' ? 0x6f7a6a : 0x9a8f80);
+    else if (desert || beach) face(desert ? 'desert-bank-face' : 'beach-bank-face', 4, 1, x0, x1, -FRONT_DROP, FRONT_DROP, frontZ, 0xb8a898);
     else face('city-plinth-face', 4, 1, x0, x1, -FRONT_DROP, FRONT_DROP, frontZ, 0xece6dc);
   }
 
