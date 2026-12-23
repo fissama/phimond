@@ -7,12 +7,37 @@ import { Post } from './post.ts';
 import { applySun, paintedShadow, sunFor } from './shadows.ts';
 import { asset, disposeTree, textures } from './assets.ts';
 import { Footsteps } from './footsteps.ts';
+import { isRegion } from './regions.ts';
 import { buildScene, THEMES, type BuiltScene } from './scene.ts';
 import { blobShadow, CharacterSprite, foeRing, PetSprite, propSprite } from './sprites.ts';
 import type { Cell, Direction } from '../world/coords.ts';
 import { follow } from '../world/smooth.ts';
 import { setSpriteLightEnabled, setSpriteLightTone, setSpritePixelScale } from './spriteLight.ts';
 import { attachBench, detachBench } from './bench.ts';
+
+export interface PortalLabel {
+  name: string;
+  sub?: string;
+  /** Người chơi chưa đủ cấp. */
+  short?: boolean;
+}
+
+/** Nhịp đi loanh quanh của quái (chỉ hình ảnh, trong tầm ±0,7 ô quanh điểm luật): 4 chặng, mỗi chặng đi ~1,4 s rồi nghỉ. */
+function patrol(t: number, seed: number): { x: number; z: number; moving: boolean; right: boolean } {
+  const rnd = (n: number) => {
+    const v = Math.sin((seed + n) * 127.1) * 43758.5453;
+    return v - Math.floor(v);
+  };
+  const LEG = 3.2 + rnd(9) * 1.6;
+  const u = Math.max(0, t) / LEG;
+  const i = Math.floor(u);
+  const f = Math.min(1, ((u - i) * LEG) / 1.4);
+  const at = (n: number) => ({ x: (rnd((n % 4) + 1) - 0.5) * 1.4, z: (rnd((n % 4) + 5) - 0.5) * 0.7 });
+  const a = at(i);
+  const b = at(i + 1);
+  const s = f * f * (3 - 2 * f);
+  return { x: a.x + (b.x - a.x) * s, z: a.z + (b.z - a.z) * s, moving: f < 1, right: b.x > a.x };
+}
 
 export type Pick =
   | { kind: 'ground'; cell: Cell }
@@ -76,9 +101,10 @@ export class Engine {
   private frameDt = 1 / 60;
   private summon: { t: number; beam: THREE.Mesh } | null = null;
   private readonly npcs = new Map<string, Actor & { sprite: CharacterSprite | THREE.Object3D }>();
-  private readonly spawns = new Map<string, Actor & { sprite: PetSprite; base: Cell; t: number }>();
+  private readonly spawns = new Map<string, Actor & { sprite: PetSprite; mate: PetSprite | null; base: Cell; t: number; flip: boolean }>();
   /** Thần thú 5★ trưng bày trên bệ đá (chỉ là mô hình, không nhận được). */
   private readonly showcases: { root: THREE.Group; sprite: { setRow(n: 'idle' | 'move' | 'attack' | 'cast' | 'down'): void; update(dt: number, flip?: boolean): void }; t: number; baseY: number }[] = [];
+  private readonly portalTags: { el: HTMLDivElement; x: number; z: number }[] = [];
   private readonly labels: HTMLDivElement;
   private readonly target = new THREE.Vector3();
   private readonly ray = new THREE.Raycaster();
@@ -156,7 +182,7 @@ export class Engine {
   }
 
   /** Dựng cảnh map mới (giải phóng cảnh cũ). NPC/quái/người chơi được dựng lại theo dữ liệu map. */
-  async loadMap(map: MapDef, npcs: Npc[], playerAsset: string, spawnLabel?: (s: WildSpawn) => string): Promise<void> {
+  async loadMap(map: MapDef, npcs: Npc[], playerAsset: string, spawnLabel?: (s: WildSpawn) => string, portalLabel?: (p: MapDef['portals'][number]) => PortalLabel | null): Promise<void> {
     this.unloadMap();
     this.map = map;
     const T = THEMES[map.theme] ?? THEMES.forest!;
@@ -239,9 +265,34 @@ export class Engine {
         this.showcases.push({ root, sprite, t: Math.random() * 6, baseY });
       }),
     );
+    if (portalLabel) this.setPortalLabels(portalLabel);
     this.updateLight(0, true);
     // Map mới đã giữ (pin) đủ texture của nó: trả bớt texture của map cũ ngay, không chờ tràn budget (AD2).
     textures.trim();
+  }
+
+  /** Biển tên cổng; gọi lại khi người chơi lên cấp để bỏ cảnh báo thiếu cấp. */
+  setPortalLabels(portalLabel: (p: MapDef['portals'][number]) => PortalLabel | null): void {
+    for (const p of this.portalTags) p.el.remove();
+    this.portalTags.length = 0;
+    for (const p of this.map?.portals ?? []) {
+      const l = p.rect && portalLabel?.(p);
+      if (!l) continue;
+      const d = document.createElement('div');
+      d.className = `label label-portal${l.short ? ' short' : ''}`;
+      d.dataset.testid = `portal-label-${p.id}`;
+      const n = document.createElement('b');
+      n.textContent = l.name;
+      d.append(n);
+      if (l.sub) {
+        const i = document.createElement('i');
+        i.textContent = l.sub;
+        d.append(i);
+      }
+      d.style.cssText = 'position:absolute;transform:translate(-50%,-100%);';
+      this.labels.appendChild(d);
+      this.portalTags.push({ el: d, x: p.rect![0] + p.rect![2] / 2, z: p.rect![1] - 0.4 });
+    }
   }
 
   private async addSpawn(s: WildSpawn, real: boolean, text?: string): Promise<void> {
@@ -252,6 +303,13 @@ export class Engine {
     const ring = foeRing();
     ring.name = 'foe-ring';
     root.add(ring);
+    // Trận hoang là 2–3 con cùng loài: ngoài bãi hiện thêm một con đi cùng cho đúng cảm giác bầy (map người mới 1–2 con thì không).
+    let mate: PetSprite | null = null;
+    if (this.map && isRegion(this.map.theme)) {
+      mate = await PetSprite.create(s.species_id, { castShadow: real, projectShadow: !real, scale: 0.5 });
+      mate.root.position.set(-0.62, 0, -0.42);
+      root.add(mate.root);
+    }
     root.position.set(s.x + 0.5, 0, s.y + 0.5);
     root.traverse((o) => (o.userData = { ...o.userData, kind: 'spawn', id: s.id }));
     this.scene.add(root);
@@ -265,7 +323,7 @@ export class Engine {
       label.style.cssText = 'position:absolute;transform:translate(-50%,-100%);';
       this.labels.appendChild(label);
     }
-    this.spawns.set(s.id, { root, sprite, label, base: { x: s.x, y: s.y }, t: Math.random() * 10 });
+    this.spawns.set(s.id, { root, sprite, mate, label, base: { x: s.x, y: s.y }, t: Math.random() * 40, flip: false });
   }
 
   unloadMap(): void {
@@ -284,6 +342,8 @@ export class Engine {
     }
     this.npcs.clear();
     this.spawns.clear();
+    for (const p of this.portalTags) p.el.remove();
+    this.portalTags.length = 0;
     for (const c of this.showcases) {
       this.scene.remove(c.root);
       disposeTree(c.root);
@@ -465,10 +525,19 @@ export class Engine {
     for (const s of this.spawns.values()) {
       // Quái đi lắc nhẹ quanh điểm của nó (không rời ô: vị trí luật vẫn là điểm cố định).
       s.t += dt;
-      const ox = Math.sin(s.t * 0.7) * 0.25;
-      s.root.position.x = s.base.x + 0.5 + ox;
-      s.sprite.setRow(Math.abs(Math.cos(s.t * 0.7)) > 0.3 ? 'move' : 'idle');
-      s.sprite.update(dt, Math.cos(s.t * 0.7) > 0);
+      // Đi một đoạn, đứng nghỉ, quay lại — mỗi con một nhịp, lệch cả chiều sâu để bãi không đi đều như một.
+      const w = patrol(s.t, s.base.x * 7 + s.base.y * 13);
+      s.root.position.x = s.base.x + 0.5 + w.x;
+      s.root.position.z = s.base.y + 0.5 + w.z;
+      if (w.moving) s.flip = w.right;
+      s.sprite.setRow(w.moving ? 'move' : 'idle');
+      s.sprite.update(dt, s.flip);
+      if (s.mate) {
+        const k = patrol(s.t - 0.9, s.base.x * 7 + s.base.y * 13);
+        s.mate.root.position.set(-0.62 + (k.x - w.x), 0, -0.42 + (k.z - w.z));
+        s.mate.setRow(k.moving ? 'move' : 'idle');
+        s.mate.update(dt, s.flip);
+      }
       const ring = s.root.getObjectByName('foe-ring') as THREE.Mesh | undefined;
       if (ring) (ring.material as THREE.MeshBasicMaterial).opacity = 0.45 + 0.3 * Math.sin(s.t * 3);
     }
@@ -557,7 +626,11 @@ export class Engine {
       sp.label.style.display = on ? '' : 'none';
       if (!on) continue;
       const d = Math.hypot(sp.root.position.x - this.playerRoot.position.x, sp.root.position.z - this.playerRoot.position.z);
-      sp.label.style.opacity = d < 6 ? '1' : '0.75';
+      // Bãi đông: chỉ hiện tên quái ở gần, xa thì để trống cho cảnh thoáng.
+      if (d > 5.5) {
+        sp.label.style.display = 'none';
+        continue;
+      }
       const topPx = ((1 - v.y) / 2) * h;
       const leftPx = ((v.x + 1) / 2) * w;
       if (topPx < 200 && (leftPx < 270 || leftPx > w - 230)) {
@@ -566,6 +639,17 @@ export class Engine {
       }
       sp.label.style.left = `${leftPx}px`;
       sp.label.style.top = `${topPx}px`;
+    }
+    for (const p of this.portalTags) {
+      v.set(p.x, 3.15, p.z).project(this.camera);
+      const on = v.z < 1 && Math.abs(v.x) < 1.02 && Math.abs(v.y) < 1.1;
+      p.el.style.display = on ? '' : 'none';
+      if (!on) continue;
+      const half = p.el.offsetWidth / 2 + 6;
+      const left = ((v.x + 1) / 2) * w;
+      p.el.style.left = `${Math.max(half, Math.min(w - half, left))}px`;
+      // Không chui xuống dưới HUD góc trên.
+      p.el.style.top = `${Math.max(left < 270 || left > w - 230 ? (h < 500 ? 84 : 250) : 40, ((1 - v.y) / 2) * h)}px`;
     }
     // HDP G3: NPC gần nhất trong tầm nói chuyện (kề bên) hiện gợi ý "Chọn · Nói chuyện" dưới tên.
     let talk: HTMLDivElement | null = null;

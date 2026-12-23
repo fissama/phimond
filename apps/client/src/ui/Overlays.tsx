@@ -1259,13 +1259,14 @@ function PillarMenu({ world, ch }: { world: GameWorld; ch: Character }) {
       <p class="muted">Chọn nơi muốn tới.</p>
       <div class="list">
         {pillar.dest.map((d) => {
-          const low = (d.min_level ?? 0) > ch.level;
+          const need = Math.max(d.min_level ?? 0, world.content.map(d.map)?.min_level ?? 0);
+          const low = need > ch.level;
           return (
             <div class="item" key={d.map}>
               <div class="grow">
                 {world.content.mapName(d.map)}
                 {d.locked && <div class="muted">Chưa mở</div>}
-                {low && <div class="muted">Cần cấp {d.min_level}</div>}
+                {low && <div class="muted">Cần nhân vật cấp {need} (bạn cấp {ch.level})</div>}
               </div>
               <button class="btn small" disabled={d.locked || low} data-testid={`travel-${d.map}`} onClick={() => void world.travel(d.map)}>
                 Đi

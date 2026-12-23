@@ -2,10 +2,11 @@ import { effect, signal } from '@preact/signals';
 import type { Character, IntentMap, IntentOp, MapDef } from '@phimond/protocol';
 import type { Batch, Session } from '../net/session.ts';
 import { recordWorldReady } from '../render/bench.ts';
-import { Engine, type Pick } from '../render/engine.ts';
+import { Engine, type Pick, type PortalLabel } from '../render/engine.ts';
 import { npcDecor } from './quests.ts';
 import { spawnLabel } from './xp.ts';
 import { atlasPageUrls, prefetch, hd2dUrl } from '../render/assets.ts';
+import { isRegion } from '../render/regions.ts';
 import { settings } from '../state/settings.ts';
 import { noticeOf } from './notice.ts';
 import { battleResultOpen, closeOverlay, enhanceResult, fatal, loading, mailUnclaimed, openOverlay, overlay, pushLog, toast } from '../state/ui.ts';
@@ -15,6 +16,8 @@ import { chebyshev, type Cell, type Direction } from '../world/coords.ts';
 import { Mover } from '../world/mover.ts';
 import { around, findPath, rectCells } from '../world/path.ts';
 import { Content, eventText } from './content.ts';
+
+const currentTheme = (c: Content, id?: string | null): string => (id ? (c.map(id)?.theme ?? '') : '');
 
 /** Map và vị trí đang hiển thị (cho HUD). */
 export const currentMap = signal<MapDef | null>(null);
@@ -165,7 +168,12 @@ export class GameWorld {
       return;
     }
     this.mover.setAuthoritative(ch.map_id, { x: ch.x, y: ch.y });
+    if (ch.level !== this.labelLevel) {
+      this.labelLevel = ch.level;
+      this.engine.setPortalLabels((p) => this.portalLabel(p));
+    }
   }
+  private labelLevel = 0;
 
   private async enterMap(ch: Character): Promise<void> {
     const map = this.content.map(ch.map_id);
@@ -181,7 +189,7 @@ export class GameWorld {
     this.loadingMap = map.id;
     loading.value = map.name;
     const t0 = performance.now();
-    await this.engine.loadMap(map, this.content.npcsOn(map.id), this.playerAsset, (w) => spawnLabel(this.content.cat, map.id, w.zone, this.content.speciesName(w.species_id)));
+    await this.engine.loadMap(map, this.content.npcsOn(map.id), this.playerAsset, (w) => spawnLabel(this.content.cat, map.id, w.zone, this.content.speciesName(w.species_id)), (p) => this.portalLabel(p));
     const latest = this.session.character.value ?? ch;
     if (!this.mover) {
       this.mover = new Mover(grid, map.id, { x: latest.x, y: latest.y }, (dir) => this.sendMove(dir));
@@ -219,9 +227,20 @@ export class GameWorld {
     this.engine.setQuality(q);
     if (!map) return;
     loading.value = map.name;
-    await this.engine.loadMap(map, this.content.npcsOn(map.id), this.playerAsset, (w) => spawnLabel(this.content.cat, map.id, w.zone, this.content.speciesName(w.species_id)));
+    await this.engine.loadMap(map, this.content.npcsOn(map.id), this.playerAsset, (w) => spawnLabel(this.content.cat, map.id, w.zone, this.content.speciesName(w.species_id)), (p) => this.portalLabel(p));
     this.refreshSpawns();
     loading.value = null;
+  }
+
+  /** Biển tên trên cổng vòm: đi đâu, cấp quái, và cấp người chơi còn thiếu. */
+  private portalLabel(p: MapDef['portals'][number]): PortalLabel | null {
+    if (!isRegion(currentTheme(this.content, this.loadingMap ?? currentMap.value?.id))) return null;
+    const to = this.content.map(p.to);
+    if (!to) return null;
+    const need = to.min_level ?? 0;
+    const short = (this.session.character.value?.level ?? 1) < need;
+    const lv = to.level;
+    return { name: to.name, short, sub: short ? `Cần nhân vật cấp ${need}` : lv ? `Quái Lv ${lv[0]}–${lv[1]}` : to.kind === 'safe_hub' ? 'An toàn' : undefined };
   }
 
   private prefetchNeighbors(map: MapDef): void {
@@ -439,8 +458,12 @@ export class GameWorld {
       return;
     }
     const grid = this.content.grid(map.id)!;
+    // Chạm để đi thì vòng qua quái (đi trong tầm 1 ô của quái là vào trận); chỉ đi sát khi chính con đó là đích hoặc hết đường.
+    const aim = p.kind === 'spawn' ? p.id : null;
+    const beasts = map.wild_spawns.filter((w) => w.id !== aim && this.spawnVisible(w.id));
+    const avoid = beasts.length ? (x: number, y: number) => (beasts.some((w) => Math.abs(w.x - x) <= 1 && Math.abs(w.y - y) <= 1) ? 12 : 0) : undefined;
     const goTo = (goals: Cell[], then: () => void) => {
-      const path = findPath(grid, m.cell, goals);
+      const path = findPath(grid, m.cell, goals, 6000, avoid);
       if (!path) return toast('Không đi tới được');
       m.walkTo(path, () => {
         // Chờ server xác nhận hết các bước rồi mới tương tác.
@@ -460,7 +483,7 @@ export class GameWorld {
           if (!near) return toast('Không đi vào đó được');
           target = near;
         }
-        const path = findPath(grid, m.cell, [target]);
+        const path = findPath(grid, m.cell, [target], 6000, avoid);
         if (!path) return toast('Không đi tới được');
         this.engine.markDestination(target.x, target.y);
         m.walkTo(path);

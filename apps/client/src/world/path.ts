@@ -6,9 +6,10 @@ const key = (x: number, y: number) => y * 4096 + x;
 /**
  * A* 4 hướng trên lưới đi được (cùng lưới server dùng nên đường đi luôn hợp lệ với server).
  * `goals` là tập ô đích chấp nhận được (ví dụ mọi ô kề NPC). Trả danh sách ô KHÔNG gồm ô xuất phát,
+ * `extra`: phí cộng thêm của một ô (vd ô trong tầm quái) để đi vòng khi có đường khác.
  * [] nếu đã đứng ở đích, null nếu không tới được. Giới hạn `maxNodes` để không treo khung hình.
  */
-export function findPath(grid: Grid, start: Cell, goals: Cell[], maxNodes = 6000): Cell[] | null {
+export function findPath(grid: Grid, start: Cell, goals: Cell[], maxNodes = 6000, extra?: (x: number, y: number) => number): Cell[] | null {
   const goalSet = new Set(goals.filter((g) => grid.walkable(g.x, g.y)).map((g) => key(g.x, g.y)));
   if (goalSet.size === 0) return null;
   if (goalSet.has(key(start.x, start.y))) return [];
@@ -41,7 +42,7 @@ export function findPath(grid: Grid, start: Cell, goals: Cell[], maxNodes = 6000
       const ny = cur.y + dy;
       if (!grid.walkable(nx, ny)) continue;
       const nk = key(nx, ny);
-      const g = cur.g + 1;
+      const g = cur.g + 1 + (extra?.(nx, ny) ?? 0);
       if (g < (gScore.get(nk) ?? Infinity)) {
         gScore.set(nk, g);
         came.set(nk, ck);

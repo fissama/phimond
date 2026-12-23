@@ -11,14 +11,14 @@ const pos = (p: Page) =>
   });
 const act = (p: Page, a: unknown) => p.evaluate((a) => (window as unknown as { __phimond: { world: { act(a: unknown): void } } }).__phimond.world.act(a), a);
 
-async function register(p: Page): Promise<void> {
+async function register(p: Page, prefix = 'e2e'): Promise<void> {
   // Máy chạy test không có GPU (SwiftShader): hậu kỳ HD-2D làm khung hình rất thấp nên thời gian đi bộ lệch.
   // Mặc định mức Thấp cho test, trừ khi test tự đặt cài đặt (chỉ ghi khi chưa có).
   await p.addInitScript(() => {
     if (!localStorage.getItem('phimond.settings.v1')) localStorage.setItem('phimond.settings.v1', JSON.stringify({ quality: 'low', fps: 60, dpad: true, hud: 'full', time: 'day' }));
   });
   await p.goto('/');
-  await p.getByTestId('username').fill(`e2e${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`);
+  await p.getByTestId('username').fill(`${prefix}${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`);
   await p.getByTestId('password').fill('matkhau-e2e-12345');
   await p.getByTestId('register').click();
   await p.getByTestId('terms').check();
@@ -113,11 +113,12 @@ test('đi trọn tuyến Đợt A và dùng trụ đá quay về', async ({ page
   await walk(page, { x: 0, y: 6 }, 'city_square'); // bản phác APK: Quảng Trường là mép trái của Hoàng Môn
   await walk(page, { x: 31, y: 5 }, 'city_palace_gate'); // Hoàng Môn là mép phải của Quảng Trường
   await walk(page, { x: 0, y: 6 }, 'city_square');
-  // Trụ đá: đi tới, mở bảng, Bãi biển, Sa Mạc, Điền Trang đều mở, về Bìa Rừng. (Lệnh gửi lúc đang tải map bị bỏ → chờ tải xong.)
+  // Trụ đá: đi tới, mở bảng, Bãi biển và Sa Mạc còn khóa cấp, Điền Trang đã mở, về Bìa Rừng. (Lệnh gửi lúc đang tải map bị bỏ → chờ tải xong.)
   await expect(page.getByTestId('loading')).toHaveCount(0, { timeout: 20_000 });
   await act(page, { kind: 'pillar' });
-  await expect(page.getByTestId('travel-treasure_beach_east_beach')).toBeEnabled({ timeout: 20_000 });
-  await expect(page.getByTestId('travel-desert_entrance')).toBeEnabled();
+  // Khóa theo cấp NGƯỜI CHƠI: mới cấp 1–2 thì Bãi biển (10) và Sa Mạc (15) chưa vào được.
+  await expect(page.getByTestId('travel-treasure_beach_east_beach')).toBeDisabled({ timeout: 20_000 });
+  await expect(page.getByTestId('travel-desert_entrance')).toBeDisabled();
   await expect(page.getByTestId('travel-city_farm')).toBeEnabled();
   await page.getByTestId('travel-emerald_forest_main_woods').click();
   await expect.poll(async () => (await pos(page)).map, { timeout: 15_000 }).toBe('emerald_forest_main_woods');
@@ -443,7 +444,7 @@ test('tải lại trang vẫn giữ phiên và vào lại đúng nhân vật; xo
 
 test('Bãi biển và Sa Mạc: trụ đá → cổng vòm → map an toàn → cửa hàng, hồi máu, trận đấu', async ({ page }) => {
   test.setTimeout(420_000);
-  await register(page);
+  await register(page, 'lv15x'); // devserver: tài khoản "lvNN…" tạo nhân vật cấp NN
   await chooseStarter(page);
   await walk(page, { x: 33, y: 6 }, 'emerald_forest_deep_woods');
   await walk(page, { x: 37, y: 5 }, 'city_palace_gate');
@@ -462,6 +463,7 @@ test('Bãi biển và Sa Mạc: trụ đá → cổng vòm → map an toàn → 
   await page.keyboard.press('Escape');
   await walk(page, { x: 25, y: 6 }, 'treasure_beach_east_beach');
   await walk(page, { x: 33, y: 6 }, 'city_square');
+  // Người chơi cấp 15: cổng sang Vực Hải Lam (13) hiện tên và dải quái, không cảnh báo cấp.
   // Sa mạc: đánh một trận ở Cửa Ngõ (nền trận sa mạc) rồi vào Sa Thạch Cổ Thành mở cửa hàng.
   await byPillar('desert_entrance');
   await actUntil(page, { kind: 'spawn', id: 'desert_entrance:z1:0' }, page.getByTestId('battle'), 60_000);
@@ -470,5 +472,10 @@ test('Bãi biển và Sa Mạc: trụ đá → cổng vòm → map an toàn → 
   await expect(page.getByTestId('battle')).toHaveCount(0, { timeout: 20_000 });
   if ((await pos(page)).map === 'desert_entrance') await walk(page, { x: 2, y: 6 }, 'desert_shicheng_ruins');
   expect((await pos(page)).map).toBe('desert_shicheng_ruins'); // thua trận cũng về đúng map an toàn này
+  await expect(page.getByTestId('portal-label-ruins_to_sealed')).toContainText('Cần nhân vật cấp 16');
+  await walk(page, { x: 13, y: 9 });
+  await act(page, { kind: 'ground', cell: { x: 13, y: 10 } });
+  await expect(page.getByText(/Cần nhân vật cấp 16 để vào Phong Ấn/).first()).toBeVisible({ timeout: 15_000 });
+  expect((await pos(page)).map).toBe('desert_shicheng_ruins');
   await actUntil(page, { kind: 'npc', id: 'desert_brisa' }, page.getByText('Cửa hàng').first(), 40_000);
 });

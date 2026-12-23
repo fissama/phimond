@@ -1607,3 +1607,9 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
 .battle .unit-bars .nm { display: none; }
 .battle .fighter.targetable .unit-bars .nm, .battle .fighter:hover .unit-bars .nm { display: flex; }
 .battle .unit-bars { gap: 1px; }
+/* Biển tên cổng vòm (Bãi biển, Sa Mạc): đi đâu và cần cấp mấy. */
+.label-portal { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 9px; background: rgba(12, 14, 20, 0.72); border-top: 1px solid rgba(226, 196, 120, 0.75); border-bottom: 1px solid rgba(226, 196, 120, 0.75); color: #f4e6c0; font-size: 12px; line-height: 1.25; white-space: nowrap; pointer-events: none; text-shadow: 0 1px 1px #000; }
+.label-portal b { font-weight: 700; }
+.label-portal i { font-style: normal; font-size: 11px; opacity: 0.85; }
+.label-portal.short { border-color: rgba(255, 128, 104, 0.8); }
+.label-portal.short i { color: #ffab98; opacity: 1; }

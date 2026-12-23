@@ -277,6 +277,8 @@ export const MapDef = z
     kind: z.string().optional().default(''),
     theme: z.string().optional().default(''),
     level: z.array(z.number()).nullable().optional().default(null),
+    /** Cấp NGƯỜI CHƠI tối thiểu để vào map (server kiểm). */
+    min_level: z.number().optional().default(0),
     width: z.number(),
     height: z.number().optional().default(0),
     spawn_default: Point.optional(),
