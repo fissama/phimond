@@ -40,5 +40,4 @@ hồi phục của NPC, chữ không tràn nút, và đo **vùng chạm thật**
 
 ## Còn nợ
 
-- Vườn trên màn dọc: biển trên cùng chật, vàng bị che một phần (có từ trước).
-- Thư, Tinh Thạch, Linh Viên trên HUD dùng icon vật phẩm trên nền xanh, chưa có hình minh hoạ riêng như 4 mục kia.
+Đã xử lý ở [UXR-polish-20261223.md](UXR-polish-20261223.md); chỉ còn chờ 2 icon menu.
