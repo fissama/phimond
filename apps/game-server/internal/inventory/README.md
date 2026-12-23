@@ -1,7 +1,7 @@
 # internal/inventory
 
-Inventory-domain package — owns `inventory.*` plus the `shop.buy` and
-`recipe.learn` branches that today live in `internal/character/apply.go`.
+Inventory-domain package — owns `inventory.*` plus the `shop.buy` branch
+that today lives in `internal/character/apply.go`.
 
 The character's `Inventory map[string]int` field still lives on
 `character.Character` because it is part of the persisted aggregate. A

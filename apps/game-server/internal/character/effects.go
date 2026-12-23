@@ -241,7 +241,7 @@ func (e *Engine) useEffectItem(c *Character, it content.Item) ([]Event, error) {
 		c.PetSlots = min(r.PetStorageMax, cur+fx.Slots) - r.PetStorageBase
 		msg = fmt.Sprintf("Kho linh thú mở rộng lên %d chỗ", e.petCapacity(c))
 	case "learn_blueprint":
-		return nil, fmt.Errorf("Học công thức từ bản vẽ chưa mở ở bản này")
+		return e.learnBlueprint(c, it)
 	default:
 		return nil, fmt.Errorf("Không dùng được vật phẩm này")
 	}

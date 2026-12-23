@@ -217,9 +217,9 @@ func runJourney(t *testing.T, share bool) journey {
 	if a.Level < recipe.MinLevel || b.Level < recipe.MinLevel {
 		t.Fatalf("%s: bố mẹ chưa đạt Lv%d sau %d trận (%d, %d)", j.Scenario, recipe.MinLevel, j.Battles, a.Level, b.Level)
 	}
-	// 3) Học công thức và dung hợp.
+	// 3) Có công thức (P20: không còn học bằng vàng) và dung hợp.
 	atService(e, c)
-	command(t, e, c, "recipe.learn", map[string]any{"recipe_id": recipe.ID})
+	c.Recipes = append(c.Recipes, recipe.ID)
 	n := len(c.Pets)
 	command(t, e, c, "breeding.synthesize", map[string]any{"parent_a": a.ID, "parent_b": b.ID, "recipe_id": recipe.ID})
 	child := c.Pets[len(c.Pets)-1]

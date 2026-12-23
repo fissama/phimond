@@ -222,19 +222,6 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 		return append([]Event{event("pet_strengthen", p.Name+" inheritance foundation strengthened")}, gearEv...), nil
 	case "breeding.synthesize":
 		return e.breed(c, d)
-	case "recipe.learn":
-		if err := e.near(c, "recipe"); err != nil {
-			return nil, err
-		}
-		if _, ok := e.Data.Recipes[d.RecipeID]; !ok || has(c.Recipes, d.RecipeID) {
-			return nil, fmt.Errorf("recipe unavailable or already learned")
-		}
-		if c.Gold < 30 {
-			return nil, fmt.Errorf("recipe study costs 30 gold")
-		}
-		c.Gold -= 30
-		c.Recipes = append(c.Recipes, d.RecipeID)
-		return []Event{event("recipe_learn", "Recipe permanently learned"), currencyEvent("gold", -30, "recipe.learn", d.RecipeID, c.Gold, "Recipe study fee paid")}, nil
 	case "pet.heal":
 		if err := e.near(c, "heal"); err != nil {
 			return nil, err

@@ -94,6 +94,8 @@ type Character struct {
 	Pets        []*pet.Pet             `json:"pets"`
 	Inventory   map[string]int         `json:"inventory"`
 	Recipes     []string               `json:"recipes"`
+	// Blueprints: loài đích đã học công thức từ bản vẽ (P20-D01: theo nhân vật, học một lần dùng mãi).
+	Blueprints []string `json:"blueprints,omitempty"`
 	Quests      map[string]*QuestState `json:"quests"`
 	// Talks đếm số lần nói chuyện với từng NPC (xoay câu thoại).
 	Talks     map[string]int `json:"talks,omitempty"`

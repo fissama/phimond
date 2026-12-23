@@ -30,7 +30,6 @@ export interface IntentMap {
   /** v1.0.0: dùng thuốc ngoài trận (mặc định linh thú đang theo). */
   'item.use': { item_id: string; pet_id?: string; map_id?: string };
   'breeding.synthesize': { parent_a: string; parent_b: string; recipe_id: string; blessing: 0 | 1 };
-  'recipe.learn': { recipe_id: string };
   'quest.accept': { quest_id: string };
   'quest.claim': { quest_id: string };
   /** P19: npc_id chọn quầy (thiếu = NPC shop gần nhất); "crystal" = quầy Tinh Thạch (mở từ menu). */
