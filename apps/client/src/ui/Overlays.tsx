@@ -25,7 +25,7 @@ import { Bag } from './Bag.tsx';
 import { MainMenu } from './MainMenu.tsx';
 import { Screen, type ScreenTab } from './Screen.tsx';
 import { itemDef, itemIcon } from './items.tsx';
-import { childGeneration, lineage, synthChecks, usablePets, type RecipeDef, type SpeciesInfo } from '../game/breeding.ts';
+import { candidates, childGeneration, lineage, starUpRecipes, synthChecks, usablePets, type RecipeDef, type SpeciesInfo } from '../game/breeding.ts';
 
 type Rules = { heal_cost?: number; learn_cost?: number; appraisal_cost?: number };
 
@@ -823,9 +823,16 @@ function Lineage({ world, ch, p }: { world: GameWorld; ch: Character; p: Pet }) 
 function Breed({ world, ch }: { world: GameWorld; ch: Character }) {
   const recipes = world.content.cat.recipes as unknown as Record<string, RecipeDef>;
   const species = world.content.cat.species as unknown as Record<string, SpeciesInfo & { element?: string }>;
-  const known = (ch.recipes ?? []).map((id) => recipes[id]).filter((r): r is RecipeDef => !!r);
+  // P20: công thức học từ bản vẽ (nâng sao theo loài đích), sau đó tới công thức cũ.
+  const { ready: starUps, later } = starUpRecipes(ch.blueprints, species, world.content.cat.rules?.star_up);
+  const known = [...starUps, ...(ch.recipes ?? []).map((id) => recipes[id]).filter((r): r is RecipeDef => !!r)];
+  const laterNote = later.length > 0 && (
+    <p class="muted altar-later" data-testid="breed-later">
+      {later.length} công thức 1★ hoặc thần thú đã học sẽ dùng được ở bản sau.
+    </p>
+  );
   const [rid, setRid] = useState(known[0]?.id ?? '');
-  const r = known.find((x) => x.id === rid);
+  const r = known.find((x) => x.id === rid) ?? known[0];
   const pets = usablePets(ch);
   const [aId, setA] = useState('');
   const [bId, setB] = useState('');
@@ -835,12 +842,15 @@ function Breed({ world, ch }: { world: GameWorld; ch: Character }) {
   if (!r)
     return (
       <div class="altar-empty" data-testid="breed-panel">
-        <p>Bạn chưa mở bản vẽ dung hợp nào.</p>
-        <p class="muted">Mở bản vẽ bằng vật phẩm bản vẽ. Sau đó mang hai linh thú đúng loài, đủ cấp tới đây.</p>
+        <p>Bạn chưa có công thức nào dung hợp được.</p>
+        <p class="muted">Học bản vẽ 2★ trở lên trong Túi đồ, rồi mang hai linh thú kém đích một sao tới đây.</p>
+        {laterNote}
       </div>
     );
-  const candA = pets.filter((p) => p.species_id === r.parent_a && p.id !== bId);
-  const candB = pets.filter((p) => p.species_id === r.parent_b && p.id !== aId);
+  const candA = candidates(r, 'a', pets, bId, species);
+  const candB = candidates(r, 'b', pets, aId, species);
+  const su = r.star_up;
+  const starOf = (id: string) => species[id]?.star ?? 1;
   const a = candA.find((p) => p.id === aId);
   const b = candB.find((p) => p.id === bId);
   const checks = synthChecks(r, a, b, ch, species, bless);
@@ -851,17 +861,17 @@ function Breed({ world, ch }: { world: GameWorld; ch: Character }) {
   const Seat = ({ p, need, role }: { p: Pet | undefined; need: string; role: string }) => (
     <div class={`altar-seat ${p ? 'filled' : ''}`}>
       <span class="altar-role">{role}</span>
-      <div class={`altar-slot stage-${species[need]?.element ?? 'neutral'}`}>
-        {p ? <PetAnimated species={p.species_id} size={96} /> : <span class="altar-ghost"><PetPortrait species={need} bust size={64} /></span>}
+      <div class={`altar-slot stage-${species[p?.species_id ?? need]?.element ?? 'neutral'}`}>
+        {p ? <PetAnimated species={p.species_id} size={96} /> : su ? <b class="altar-any">{su.from}★</b> : <span class="altar-ghost"><PetPortrait species={need} bust size={64} /></span>}
       </div>
-      <b class="altar-name">{p ? viName(p.name) : sp(need)}</b>
+      <b class="altar-name">{p ? viName(p.name) : su ? `Một linh thú ${su.from}★` : sp(need)}</b>
       <small class={`altar-meta ${p && p.level < r.min_level ? 'short' : ''}`}>{p ? `Lv ${p.level} / ${r.min_level}` : `Cần Lv ${r.min_level}+`}</small>
     </div>
   );
   // Dải ứng viên: mọi con đúng loài; con chưa đủ cấp vẫn hiện (mờ) để người chơi biết mình còn thiếu gì.
   const Strip = ({ list, cur, set, side }: { list: Pet[]; cur: string; set: (v: string) => void; side: 'a' | 'b' }) => (
     <div class="altar-strip" role="listbox" aria-label={side === 'a' ? 'Chọn con chính' : 'Chọn con phụ'}>
-      {list.length === 0 && <span class="muted">Chưa có {sp(side === 'a' ? r.parent_a : r.parent_b)}</span>}
+      {list.length === 0 && <span class="muted">Chưa có {su ? `linh thú ${su.from}★ nào` : sp(side === 'a' ? r.parent_a : r.parent_b)}</span>}
       {list.map((p) => {
         const low = p.level < r.min_level;
         return (
@@ -869,9 +879,9 @@ function Breed({ world, ch }: { world: GameWorld; ch: Character }) {
             key={p.id}
             role="option"
             aria-selected={cur === p.id}
-            class={`bslot altar-cand ${cur === p.id ? 'on' : ''} ${low ? 'low' : ''}`}
+            class={`bslot altar-cand ${cur === p.id ? 'on' : ''} ${low ? 'low' : ''} ${su && species[p.species_id]?.race === su.race ? 'kin' : ''}`}
             data-testid={`breed-${side}-${p.id}`}
-            title={`${viName(p.name)} · Lv ${p.level}${low ? ` (cần Lv ${r.min_level})` : ''}`}
+            title={`${viName(p.name)} · Lv ${p.level}${low ? ` (cần Lv ${r.min_level})` : ''}${su && species[p.species_id]?.race === su.race ? ` · tộc ${RACE_VI[su.race] ?? su.race}` : ''}`}
             onClick={() => (set(cur === p.id ? '' : p.id), setConfirm(false))}
           >
             <PetPortrait species={p.species_id} bust size={40} />
@@ -887,9 +897,9 @@ function Breed({ world, ch }: { world: GameWorld; ch: Character }) {
       {known.length > 1 && (
         <div class="altar-recipes" role="tablist" aria-label="Bản vẽ đã mở">
           {known.map((x) => (
-            <button key={x.id} role="tab" aria-selected={x.id === rid} class={`tab ${x.id === rid ? 'on' : ''}`} data-testid={`breed-recipe-${x.id}`} onClick={() => (setRid(x.id), reset())}>
+            <button key={x.id} role="tab" aria-selected={x.id === r.id} class={`tab ${x.id === r.id ? 'on' : ''}`} data-testid={`breed-recipe-${x.id}`} onClick={() => (setRid(x.id), reset())}>
               <img src={iconFor(`bp_race_${species[x.result]?.race ?? 'beast'}`) ?? ''} alt="" class="tab-ico" />
-              {sp(x.result)}
+              {sp(x.result)} {starOf(x.result)}★
             </button>
           ))}
         </div>
@@ -901,7 +911,7 @@ function Breed({ world, ch }: { world: GameWorld; ch: Character }) {
             <PetPortrait species={r.result} bust size={72} />
           </div>
           <b class="altar-name">{sp(r.result)}</b>
-          <small class="altar-meta">Lv 1{a && b ? ` · thế hệ ${childGeneration(a, b)}` : ''}</small>
+          <small class="altar-meta">{starOf(r.result)}★ · Lv 1{a && b ? ` · thế hệ ${childGeneration(a, b)}` : ''}</small>
         </div>
         <Seat p={b} need={r.parent_b} role="Con phụ" />
       </div>
@@ -957,7 +967,7 @@ function Breed({ world, ch }: { world: GameWorld; ch: Character }) {
             <button class="btn" onClick={() => setConfirm(false)}>
               Thôi
             </button>
-            <button class="btn danger" data-testid="breed-ok" onClick={() => void world.intent('breeding.synthesize', { recipe_id: r.id, parent_a: a.id, parent_b: b.id, blessing: bless ? 1 : 0 }).then(reset)}>
+            <button class="btn danger" data-testid="breed-ok" onClick={() => void world.intent('breeding.synthesize', { ...(su ? { target_species: r.result } : { recipe_id: r.id }), parent_a: a.id, parent_b: b.id, blessing: bless ? 1 : 0 }).then(reset)}>
               Dung hợp
             </button>
           </div>
@@ -970,6 +980,7 @@ function Breed({ world, ch }: { world: GameWorld; ch: Character }) {
           </button>
         </div>
       )}
+      {laterNote}
     </div>
   );
 }

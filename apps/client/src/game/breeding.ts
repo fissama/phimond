@@ -1,6 +1,7 @@
 // P03-R04 — chuẩn bị dung hợp: kiểm từng điều kiện của công thức và chi phí, để UI giải thích điều còn thiếu
 // trước khi người chơi xác nhận tiêu hai linh thú. Luật chính thức nằm ở server (breeding_methods.go); P16 nghiệm thu.
 import type { Character, Pet } from '@phimond/protocol';
+import { RACE_VI } from './content.ts';
 
 export type RecipeDef = {
   id: string;
@@ -15,8 +16,41 @@ export type RecipeDef = {
   consume_parents: boolean;
   soul_cost: number;
   gold_cost: number;
+  /** P20: nâng sao theo loài đích — hai con `from`★ bất kỳ, ít nhất một con thuộc `race`. Trống = công thức cũ (đúng hai loài). */
+  star_up?: { from: number; race: string };
 };
-export type SpeciesInfo = { name?: string; race?: string };
+export type SpeciesInfo = { name?: string; race?: string; star?: number; class?: string };
+export type StarUpRule = { min_level: number; gold: number[]; souls: number[] };
+
+/** Công thức đã học chia hai nhóm: dùng được ngay (loài thường 2★–5★, sao thấp trước) và chờ bản sau (1★ cường hoá, thần thú). */
+export function starUpRecipes(learned: string[], species: Record<string, SpeciesInfo>, rule: StarUpRule | undefined): { ready: RecipeDef[]; later: string[] } {
+  const ready: RecipeDef[] = [];
+  const later: string[] = [];
+  for (const id of learned) {
+    const s = species[id];
+    const star = s?.star ?? 0;
+    if (!s || !rule) continue;
+    if (star < 2 || s.class === 'special') {
+      later.push(id);
+      continue;
+    }
+    ready.push({
+      id: `star:${id}`, parent_a: '', parent_b: '', result: id, min_level: rule.min_level, min_player_level: 1, opposite_gender: false, same_star: false, cross_race: false,
+      consume_parents: true, soul_cost: rule.souls[star - 1] ?? 0, gold_cost: rule.gold[star - 1] ?? 0, star_up: { from: star - 1, race: s.race ?? '' },
+    });
+  }
+  ready.sort((a, b) => a.star_up!.from - b.star_up!.from || (species[a.result]?.name ?? '').localeCompare(species[b.result]?.name ?? '', 'vi'));
+  return { ready, later };
+}
+
+/** Linh thú đặt được vào một ô: công thức cũ đòi đúng loài; nâng sao đòi đúng sao, con cùng tộc đứng trước rồi tới cấp cao. */
+export function candidates(r: RecipeDef, side: 'a' | 'b', pets: Pet[], otherId: string, species: Record<string, SpeciesInfo>): Pet[] {
+  const free = pets.filter((p) => p.id !== otherId);
+  const su = r.star_up;
+  if (!su) return free.filter((p) => p.species_id === (side === 'a' ? r.parent_a : r.parent_b));
+  const kin = (p: Pet) => (species[p.species_id]?.race === su.race ? 0 : 1);
+  return free.filter((p) => species[p.species_id]?.star === su.from).sort((x, y) => kin(x) - kin(y) || y.level - x.level);
+}
 /** Một điều kiện dung hợp. kind dùng để UI xếp chỗ: chọn con (pick), cấp, vật phẩm/vàng (cost), luật thêm của bản vẽ (rule). */
 export type Check = { ok: boolean; text: string; kind: 'pick' | 'level' | 'cost' | 'rule'; icon?: string; need?: number; have?: number };
 
@@ -30,8 +64,12 @@ export const usablePets = (ch: Character) => ch.pets.filter((p) => !p.retired &&
 export function synthChecks(r: RecipeDef, a: Pet | undefined, b: Pet | undefined, ch: Character, species: Record<string, SpeciesInfo>, blessing: number): Check[] {
   const sp = (id: string) => species[id]?.name ?? id;
   const out: Check[] = [];
-  out.push({ kind: 'pick', ok: !!a && a.species_id === r.parent_a, text: `Chọn con chính (${sp(r.parent_a)})` });
-  out.push({ kind: 'pick', ok: !!b && b.species_id === r.parent_b && b.id !== a?.id, text: `Chọn con phụ (${sp(r.parent_b)})` });
+  const su = r.star_up;
+  const fits = (p: Pet | undefined, need: string) => !!p && (su ? species[p.species_id]?.star === su.from : p.species_id === need);
+  const want = (need: string) => (su ? `${su.from}★` : sp(need));
+  out.push({ kind: 'pick', ok: fits(a, r.parent_a), text: `Chọn con chính (${want(r.parent_a)})` });
+  out.push({ kind: 'pick', ok: fits(b, r.parent_b) && b!.id !== a?.id, text: `Chọn con phụ (${want(r.parent_b)})` });
+  if (su) out.push({ kind: 'rule', ok: [a, b].some((p) => !!p && species[p.species_id]?.race === su.race), text: `Một con tộc ${RACE_VI[su.race] ?? su.race}` });
   const lows = [a, b].filter((p): p is Pet => !!p && p.level < r.min_level);
   out.push({ kind: 'level', ok: !!a && !!b && lows.length === 0, text: lows.length ? `${lows.map((p) => p.name).join(', ')} cần Lv ${r.min_level}` : `Cả hai Lv ${r.min_level}+` });
   if (r.min_player_level > 1) out.push({ kind: 'level', ok: ch.level >= r.min_player_level, text: `Nhân vật cấp ${r.min_player_level}` });
