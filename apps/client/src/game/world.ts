@@ -3,6 +3,7 @@ import type { Character, IntentMap, IntentOp, MapDef } from '@phimond/protocol';
 import type { Batch, Session } from '../net/session.ts';
 import { recordWorldReady } from '../render/bench.ts';
 import { Engine, type Pick, type PortalLabel } from '../render/engine.ts';
+import { FleeGrace } from './fleeGrace.ts';
 import { npcDecor } from './quests.ts';
 import { spawnLabel } from './xp.ts';
 import { atlasPageUrls, prefetch, hd2dUrl } from '../render/assets.ts';
@@ -40,6 +41,8 @@ export class GameWorld {
   private contactLatch = new Set<string>();
   /** Quái vừa bị người khác giành mất: khi nó hiện lại, người đang đứng cạnh được giành tiếp mà không phải bước ra. */
   private lostRace = new Set<string>();
+  /** Miễn chạm quái 2 giây sau khi bấm Chạy. */
+  private readonly grace = new FleeGrace();
   private busy = false;
   private loadingMap: string | null = null;
   private readonly unsub: (() => void)[] = [];
@@ -155,6 +158,7 @@ export class GameWorld {
     const ch = b.character;
     this.absorb(ch);
     for (const e of b.events) {
+      this.grace.onEvent(e.type);
       if (ch.battle || e.type === 'battle_start' || e.type === 'battle_capture' || ['damage', 'heal', 'miss', 'skill_cast', 'status_applied', 'defend'].includes(e.type)) continue;
       if (e.type === 'npc_dialogue') continue;
       if (e.type === 'mail_new') this.refreshMail();
@@ -275,6 +279,9 @@ export class GameWorld {
   private frame(dt: number): void {
     const m = this.mover;
     if (!m) return;
+    const now = performance.now();
+    this.grace.tick(now, m.paused);
+    this.engine.setPlayerFade(!m.paused && this.grace.active(now) ? 0.75 + 0.25 * Math.cos(now / 80) : 1);
     m.update(dt);
     this.engine.setPlayer(m.pos, m.moving, m.facing);
     if (Math.random() < 0.05) this.refreshSpawns();
@@ -371,7 +378,7 @@ export class GameWorld {
     if (!map) return false;
     const portal = this.portalAt(c);
     const hitPortal = portal && !portal.locked && portal.id !== this.portalLatch;
-    const hitBeast = map.wild_spawns.some((w) => chebyshev(w, c) <= 1 && this.spawnVisible(w.id) && !this.contactLatch.has(w.id));
+    const hitBeast = map.wild_spawns.some((w) => chebyshev(w, c) <= 1 && this.spawnVisible(w.id) && !this.contactLatch.has(w.id) && this.grace.allows(w.id, performance.now()));
     return !!(hitPortal || hitBeast);
   }
 
@@ -409,7 +416,7 @@ export class GameWorld {
         this.lostRace.delete(id);
       }
     }
-    const s = map.wild_spawns.find((w) => chebyshev(w, c) <= 1 && this.spawnVisible(w.id) && !this.contactLatch.has(w.id));
+    const s = map.wild_spawns.find((w) => chebyshev(w, c) <= 1 && this.spawnVisible(w.id) && !this.contactLatch.has(w.id) && this.grace.allows(w.id, performance.now()));
     if (s) {
       this.contactLatch.add(s.id);
       m.stop();
@@ -481,6 +488,7 @@ export class GameWorld {
     const grid = this.content.grid(map.id)!;
     // Chạm để đi thì vòng qua quái (đi trong tầm 1 ô của quái là vào trận); chỉ đi sát khi chính con đó là đích hoặc hết đường.
     const aim = p.kind === 'spawn' ? p.id : null;
+    this.grace.wanted = aim;
     const beasts = map.wild_spawns.filter((w) => w.id !== aim && this.spawnVisible(w.id));
     const avoid = beasts.length ? (x: number, y: number) => (beasts.some((w) => Math.abs(w.x - x) <= 1 && Math.abs(w.y - y) <= 1) ? 12 : 0) : undefined;
     const goTo = (goals: Cell[], then: () => void) => {

@@ -140,6 +140,17 @@ export class CharacterSprite {
     this.root.add(this.ghost);
   }
 
+  /** Độ mờ của hình (1 = bình thường). alphaTest hạ theo để viền không bị cắt mất khi mờ. */
+  setOpacity(alpha: number): void {
+    if (!this.mesh) return;
+    const mat = this.mesh.material as THREE.MeshBasicMaterial;
+    this.baseAlphaTest ??= mat.alphaTest;
+    mat.opacity = alpha;
+    mat.alphaTest = this.baseAlphaTest * alpha;
+    if (!mat.transparent) (mat.transparent = true), (mat.needsUpdate = true);
+  }
+  private baseAlphaTest?: number;
+
   /** `vertical`: đang đi lên/xuống (dùng dải dọc nếu có). `faceLeft` chỉ cập nhật khi đi ngang. */
   setMotion(running: boolean, faceLeft?: boolean, vertical?: 'up' | 'down' | null): void {
     if (faceLeft !== undefined) this.flip = faceLeft;

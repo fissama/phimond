@@ -405,6 +405,14 @@ export class Engine {
     this.player?.setMotion(running, facing === 'left' ? true : facing === 'right' ? false : undefined, facing === 'up' ? 'up' : facing === 'down' ? 'down' : null);
   }
 
+  /** Nhân vật mờ/nháy (1 = bình thường): báo đang miễn chạm quái sau khi Chạy. */
+  setPlayerFade(alpha: number): void {
+    if (alpha === this.playerFade || !this.player) return;
+    this.playerFade = alpha;
+    this.player.setOpacity(alpha);
+  }
+  private playerFade = 1;
+
   setSpawnVisible(id: string, visible: boolean): void {
     const s = this.spawns.get(id);
     if (s) s.root.visible = visible;

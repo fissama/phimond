@@ -138,6 +138,11 @@ test('chạm quái → trận → chạy → quái ẩn tới khi hồi', async 
   await expect(page.getByTestId('battle-result')).toContainText('chạy thoát');
   // Cảnh trận tự đóng; kết quả đã nằm trong khung chat (không có popup chặn).
   await expect(page.getByTestId('battle')).toHaveCount(0, { timeout: 15_000 });
+  // Miễn chạm 2 giây sau khi Chạy: đứng sát quái khác cũng không bị kéo vào trận mới.
+  for (let i = 0; i < 6; i++) {
+    await page.waitForTimeout(250);
+    expect(await page.getByTestId('battle').count()).toBe(0);
+  }
   await expect(page.getByTestId('chat')).toContainText('chạy thoát');
   // Quái vừa đánh (có thể là con khác chặn đường đi) phải đang ẩn phía server.
   const hidden = await page.evaluate(
