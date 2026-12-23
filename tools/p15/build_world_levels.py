@@ -136,9 +136,10 @@ def build():
     species = jload(os.path.join(ROOT, "data/pets/species.json"))
     depth = depth_order()
     picker = Picker(species)
-    runtime = {}
+    runtime, built = {}, set()
     for f in glob.glob(os.path.join(ROOT, "data/maps/p01/*.json")):
         m = jload(f)
+        built.add(m["id"])  # map vùng khác đã dựng: bãi của nó lấy TỪ file này nên chỉ bật cờ, không đọc ngược
         if m["id"] in RUNTIME:
             runtime[m["id"]] = m
     floor_maps = {r["floor_map"] for r in tpl["regions"]} | {r["secret_map"] for r in tpl["regions"]}
@@ -169,7 +170,7 @@ def build():
             races, elems = THEMES[group]
             k = 3 if m["spawn_target"] >= 12 else 2
             zones = zones_for_band(lo, hi, k, lambda lv, avoid: picker.take(races, elems, wild_stars(lv), avoid))
-            fields.append({"map": m["id"], "name": m["name_vi"], "region": group, "band": [lo, hi], "runtime": False,
+            fields.append({"map": m["id"], "name": m["name_vi"], "region": group, "band": [lo, hi], "runtime": m["id"] in built,
                            "zones": zones})
     fields.sort(key=lambda f: (f["band"][0], f["band"][1], f["map"]))
 

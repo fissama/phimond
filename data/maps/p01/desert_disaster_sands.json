@@ -1,0 +1,139 @@
+{
+ "id": "desert_disaster_sands",
+ "name": "Tai Ương Sa Mạc",
+ "kind": "field",
+ "theme": "desert",
+ "level": [
+  19,
+  20
+ ],
+ "width": 34,
+ "height": 13,
+ "spawn_default": {
+  "x": 26,
+  "y": 6,
+  "face": "left"
+ },
+ "respawn_to": "desert_shicheng_ruins",
+ "portals": [
+  {
+   "id": "disaster_to_hulu",
+   "rect": [
+    28,
+    5,
+    2,
+    2
+   ],
+   "to": "desert_hulu_tribe",
+   "arrive": {
+    "x": 25,
+    "y": 7,
+    "face": "down"
+   }
+  }
+ ],
+ "npcs": [],
+ "spawn_zones": [
+  {
+   "id": "z1",
+   "rect": [
+    17,
+    4,
+    9,
+    6
+   ],
+   "species": [
+    "species_0108"
+   ],
+   "level": 19,
+   "spread": 1,
+   "max_alive": 3,
+   "respawn_s": 30
+  },
+  {
+   "id": "z2",
+   "rect": [
+    5,
+    5,
+    9,
+    5
+   ],
+   "species": [
+    "species_0109"
+   ],
+   "level": 19,
+   "spread": 1,
+   "max_alive": 3,
+   "respawn_s": 30
+  }
+ ],
+ "wild_spawns": [
+  {
+   "id": "desert_disaster_sands:z1:0",
+   "zone": "z1",
+   "species_id": "species_0108",
+   "x": 25,
+   "y": 4,
+   "respawn_s": 30
+  },
+  {
+   "id": "desert_disaster_sands:z1:1",
+   "zone": "z1",
+   "species_id": "species_0108",
+   "x": 22,
+   "y": 6,
+   "respawn_s": 30
+  },
+  {
+   "id": "desert_disaster_sands:z1:2",
+   "zone": "z1",
+   "species_id": "species_0108",
+   "x": 18,
+   "y": 5,
+   "respawn_s": 30
+  },
+  {
+   "id": "desert_disaster_sands:z2:0",
+   "zone": "z2",
+   "species_id": "species_0109",
+   "x": 10,
+   "y": 5,
+   "respawn_s": 30
+  },
+  {
+   "id": "desert_disaster_sands:z2:1",
+   "zone": "z2",
+   "species_id": "species_0109",
+   "x": 11,
+   "y": 9,
+   "respawn_s": 30
+  },
+  {
+   "id": "desert_disaster_sands:z2:2",
+   "zone": "z2",
+   "species_id": "species_0109",
+   "x": 7,
+   "y": 8,
+   "respawn_s": 30
+  }
+ ],
+ "walk": "34#/34#/1#32.1#/1#13.3#3.2#1.3#7.1#/1#6.5#15.4#2.1#/1#32.1#/1#32.1#/1#13.5#14.1#/1#8.1#4.5#2.1#5.1#3.3#/1#2.3#8.5#14.1#/1#9.2#10.3#8.1#/34#/34#",
+ "layout": [
+  "##################################",
+  "##################################",
+  "#................................#",
+  "#.............xVx...Mx.xDx.......#",
+  "#......xxExx......f........xxxx..#",
+  "#....f......................,,...#",
+  "#...f...f...................,,...#",
+  "#.............xxxxx.....f........#",
+  "#.......fr....xxxxx..r.....r.f.Px#",
+  "#..xVx........xxGxx..............#",
+  "#.........Mx..........xBx........#",
+  "##################################",
+  "##################################"
+ ],
+ "backdrop": "desert-dunes-mid",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

@@ -474,5 +474,282 @@
       "Cường hoá tới +5 thì yên tâm. Từ +6 trở đi trượt là tụt một cấp, nhưng đồ không bao giờ vỡ.",
       "Đồ không dùng nữa thì đem đây phân giải, Gorun trả lại phần lớn nguyên liệu."
     ]
+  },
+  "beach_guide": {
+    "id": "beach_guide",
+    "name": "Hoa Tiêu Nia",
+    "map_id": "",
+    "x": 0,
+    "y": 0,
+    "roles": [
+      "heal"
+    ],
+    "dialogue": "Gió hôm nay thuận. Để ta chăm linh thú của bạn trước khi ra bãi.",
+    "confidence": "designed",
+    "source": "Bãi biển + Sa Mạc (2026-12-23) — roster P12-S4 (vị trí trong data/maps/p01)",
+    "lines": [
+      "Bờ Đông ở phía đông, Bờ Tây ở phía tây, còn lối phía nam xuống Vực Hải Lam.",
+      "Ngoài bến này đâu cũng có linh thú hoang. Mệt thì quay về đây."
+    ]
+  },
+  "fish_shop": {
+    "id": "fish_shop",
+    "name": "Ngư Thương Coda",
+    "map_id": "",
+    "x": 0,
+    "y": 0,
+    "roles": [
+      "shop"
+    ],
+    "dialogue": "Hàng mới lên thuyền sáng nay! Thuốc, phong ấn, thứ gì cũng có.",
+    "confidence": "designed",
+    "source": "Bãi biển + Sa Mạc (2026-12-23) — roster P12-S4 (vị trí trong data/maps/p01)",
+    "lines": [
+      "Ra Vực Hải Lam thì mang dư vài lọ thuốc, dưới đó không có quán nào đâu.",
+      "Đồ phơi trên giàn không bán nhé, đó là bữa tối của Bako."
+    ]
+  },
+  "fish_skill": {
+    "id": "fish_skill",
+    "name": "Sư Phụ Hải Kỹ Marin",
+    "map_id": "",
+    "x": 0,
+    "y": 0,
+    "roles": [
+      "learn"
+    ],
+    "dialogue": "Sóng không thắng đá bằng sức, mà bằng nhịp. Linh thú của bạn muốn học nhịp nào?",
+    "confidence": "designed",
+    "source": "Bãi biển + Sa Mạc (2026-12-23) — roster P12-S4 (vị trí trong data/maps/p01)",
+    "lines": [
+      "Đánh đúng lúc quan trọng hơn đánh mạnh."
+    ]
+  },
+  "fish_free": {
+    "id": "fish_free",
+    "name": "Lão Ngư Dân Bako",
+    "map_id": "",
+    "x": 0,
+    "y": 0,
+    "roles": [
+      "free"
+    ],
+    "dialogue": "Suỵt… cá đang cắn câu. Nói nhỏ thôi.",
+    "confidence": "designed",
+    "source": "Bãi biển + Sa Mạc (2026-12-23) — roster P12-S4 (vị trí trong data/maps/p01)",
+    "lines": [
+      "Bốn mươi năm ngồi đầu cầu này, ta vẫn chưa thấy đáy Vực Hải Lam.",
+      "Dạo này Dực Long bay thấp quá, cá sợ trốn hết."
+    ]
+  },
+  "east_camp": {
+    "id": "east_camp",
+    "name": "Trạm Trưởng Rinka",
+    "map_id": "",
+    "x": 0,
+    "y": 0,
+    "roles": [
+      "free"
+    ],
+    "dialogue": "Chào mừng tới Bờ Đông Ngọc Bích. Muốn nghỉ chân thì đi về phía tây, Bến Ngư Châu ở đó.",
+    "confidence": "designed",
+    "source": "Bãi biển + Sa Mạc (2026-12-23) — roster P12-S4 (vị trí trong data/maps/p01)",
+    "lines": [
+      "Càng về phía tây linh thú càng mạnh. Đừng đi một mạch.",
+      "Cổng phía đông đưa bạn về lại Quảng Trường."
+    ]
+  },
+  "east_free": {
+    "id": "east_free",
+    "name": "Người Nhặt Vỏ Sò Pua",
+    "map_id": "",
+    "x": 0,
+    "y": 0,
+    "roles": [
+      "free"
+    ],
+    "dialogue": "Vỏ sò ở đây mỗi chiếc một màu. Tôi nhặt ba năm rồi vẫn chưa đủ bộ!",
+    "confidence": "designed",
+    "source": "Bãi biển + Sa Mạc (2026-12-23) — roster P12-S4 (vị trí trong data/maps/p01)",
+    "lines": [
+      "Hải đăng cũ kia tối nào cũng sáng, mà chẳng ai thấy người thắp."
+    ]
+  },
+  "west_healer": {
+    "id": "west_healer",
+    "name": "Y Sư Lữ Hành Kuri",
+    "map_id": "",
+    "x": 0,
+    "y": 0,
+    "roles": [
+      "free"
+    ],
+    "dialogue": "Tôi đi tìm rong thuốc nên không mang đồ chữa trị. Nia ở Bến Ngư Châu sẽ giúp bạn.",
+    "confidence": "designed",
+    "source": "Bãi biển + Sa Mạc (2026-12-23) — roster P12-S4 (vị trí trong data/maps/p01)",
+    "lines": [
+      "Rong mọc sát mép nước mới đủ vị mặn để làm thuốc."
+    ]
+  },
+  "west_free": {
+    "id": "west_free",
+    "name": "Họa Sĩ Bãi Cát Sen",
+    "map_id": "",
+    "x": 0,
+    "y": 0,
+    "roles": [
+      "free"
+    ],
+    "dialogue": "Đứng yên một chút… Ánh sáng này chỉ có vào mùa gió tây thôi.",
+    "confidence": "designed",
+    "source": "Bãi biển + Sa Mạc (2026-12-23) — roster P12-S4 (vị trí trong data/maps/p01)",
+    "lines": [
+      "Con thuyền kia mắc cạn từ trước khi tôi sinh ra. Tôi đã vẽ nó hai trăm lần."
+    ]
+  },
+  "deep_diver": {
+    "id": "deep_diver",
+    "name": "Thợ Lặn Maro",
+    "map_id": "",
+    "x": 0,
+    "y": 0,
+    "roles": [
+      "free"
+    ],
+    "dialogue": "Triều rút mới lộ ra thềm san hô này. Đứng quá lâu là nước lên đấy.",
+    "confidence": "designed",
+    "source": "Bãi biển + Sa Mạc (2026-12-23) — roster P12-S4 (vị trí trong data/maps/p01)",
+    "lines": [
+      "Dưới kia có thứ gì đó phát sáng. Ta chưa dám xuống tới nơi."
+    ]
+  },
+  "isl_captain": {
+    "id": "isl_captain",
+    "name": "Thuyền Trưởng Đảo Fenn",
+    "map_id": "",
+    "x": 0,
+    "y": 0,
+    "roles": [
+      "free"
+    ],
+    "dialogue": "Rương vàng cuối đảo à? Mở rồi, và nó vẫn đầy. Đó mới là chuyện đáng sợ.",
+    "confidence": "designed",
+    "source": "Bãi biển + Sa Mạc (2026-12-23) — roster P12-S4 (vị trí trong data/maps/p01)",
+    "lines": [
+      "Ai lấy vàng ở đảo này cũng quay lại trả. Đừng hỏi ta vì sao."
+    ]
+  },
+  "desert_aven": {
+    "id": "desert_aven",
+    "name": "Trạm Trưởng Sa Thạch Aven",
+    "map_id": "",
+    "x": 0,
+    "y": 0,
+    "roles": [
+      "heal"
+    ],
+    "dialogue": "Sa Thạch Cổ Thành còn đứng vững thì lữ khách còn chỗ nghỉ. Đưa linh thú đây, ta chữa cho.",
+    "confidence": "designed",
+    "source": "Bãi biển + Sa Mạc (2026-12-23) — roster P12-S4 (vị trí trong data/maps/p01)",
+    "lines": [
+      "Phía đông là Cửa Ngõ, phía tây là Bộ Lạc Hồ Lô, phía nam là Phong Ấn Cổ Địa.",
+      "Đừng đi qua Hồ Lô khi linh thú chưa đủ sức."
+    ]
+  },
+  "desert_brisa": {
+    "id": "desert_brisa",
+    "name": "Thương Nhân Sa Mạc Brisa",
+    "map_id": "",
+    "x": 0,
+    "y": 0,
+    "roles": [
+      "shop"
+    ],
+    "dialogue": "Nước thì hiếm, nhưng thuốc và phong ấn của tôi thì luôn đủ.",
+    "confidence": "designed",
+    "source": "Bãi biển + Sa Mạc (2026-12-23) — roster P12-S4 (vị trí trong data/maps/p01)",
+    "lines": [
+      "Vào Hoang Sa Vô Tận nhớ mang gấp đôi số thuốc bạn nghĩ là cần."
+    ]
+  },
+  "desert_calder": {
+    "id": "desert_calder",
+    "name": "Sư Phụ Hoang Sa Calder",
+    "map_id": "",
+    "x": 0,
+    "y": 0,
+    "roles": [
+      "learn"
+    ],
+    "dialogue": "Cát dạy ta kiên nhẫn. Còn ta dạy linh thú của ngươi cách dùng sự kiên nhẫn đó.",
+    "confidence": "designed",
+    "source": "Bãi biển + Sa Mạc (2026-12-23) — roster P12-S4 (vị trí trong data/maps/p01)",
+    "lines": [
+      "Chiêu tốn ít MP mới đi được đường dài."
+    ]
+  },
+  "desert_dalia": {
+    "id": "desert_dalia",
+    "name": "Lữ Khách Cát Vàng Dalia",
+    "map_id": "",
+    "x": 0,
+    "y": 0,
+    "roles": [
+      "free"
+    ],
+    "dialogue": "Tôi đi xuyên sa mạc ba lần rồi, lần nào thành cổ này cũng khác một chút.",
+    "confidence": "designed",
+    "source": "Bãi biển + Sa Mạc (2026-12-23) — roster P12-S4 (vị trí trong data/maps/p01)",
+    "lines": [
+      "Bể nước giữa thành cạn từ lâu, vậy mà đêm nào tôi cũng nghe tiếng nước."
+    ]
+  },
+  "desert_edda": {
+    "id": "desert_edda",
+    "name": "Người Tìm Nước Edda",
+    "map_id": "",
+    "x": 0,
+    "y": 0,
+    "roles": [
+      "free"
+    ],
+    "dialogue": "Cổng đá kia do gió đẽo thành. Đi qua nó về phía tây là tới Sa Thạch Cổ Thành.",
+    "confidence": "designed",
+    "source": "Bãi biển + Sa Mạc (2026-12-23) — roster P12-S4 (vị trí trong data/maps/p01)",
+    "lines": [
+      "Xương rồng nở hoa đỏ nghĩa là gần đó có mạch nước ngầm."
+    ]
+  },
+  "desert_fenwick": {
+    "id": "desert_fenwick",
+    "name": "Người Tìm Nước Fenwick",
+    "map_id": "",
+    "x": 0,
+    "y": 0,
+    "roles": [
+      "free"
+    ],
+    "dialogue": "Bộ Lạc Hồ Lô giữ nước trong quả bầu khô. Cách cổ, nhưng chưa bao giờ sai.",
+    "confidence": "designed",
+    "source": "Bãi biển + Sa Mạc (2026-12-23) — roster P12-S4 (vị trí trong data/maps/p01)",
+    "lines": [
+      "Lối phía bắc dẫn tới Tai Ương Sa Mạc. Tôi thì không đi lối đó."
+    ]
+  },
+  "desert_galen": {
+    "id": "desert_galen",
+    "name": "Người Tìm Nước Galen",
+    "map_id": "",
+    "x": 0,
+    "y": 0,
+    "roles": [
+      "free"
+    ],
+    "dialogue": "Đi hết Hoang Sa này là hết bản đồ. Tôi từng đi, rồi quay về.",
+    "confidence": "designed",
+    "source": "Bãi biển + Sa Mạc (2026-12-23) — roster P12-S4 (vị trí trong data/maps/p01)",
+    "lines": [
+      "Phiến đá la bàn chỉ sai hướng khi bão sắp tới."
+    ]
   }
 }

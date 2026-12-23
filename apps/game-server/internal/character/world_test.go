@@ -167,7 +167,6 @@ func TestPillarTravel(t *testing.T) {
 	c.MapID, c.X, c.Y = "city_square", 16, 6
 	mustFail(t, e, c, "pillar.travel", map[string]any{"map_id": "emerald_forest_main_woods"}, "gần trụ")
 	c.X, c.Y = 24, 8 // kề trụ (25,8) dưới-phải Quảng Trường (P12 U1)
-	mustFail(t, e, c, "pillar.travel", map[string]any{"map_id": "treasure_beach_east_shore"}, "chưa mở")
 	mustFail(t, e, c, "pillar.travel", map[string]any{"map_id": "nowhere"}, "Không có điểm đến")
 	command(t, e, c, "pillar.travel", map[string]any{"map_id": "emerald_forest_main_woods"})
 	if c.MapID != "emerald_forest_main_woods" || c.X != 3 || c.Y != 6 {

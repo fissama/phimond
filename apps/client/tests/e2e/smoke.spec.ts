@@ -113,10 +113,11 @@ test('đi trọn tuyến Đợt A và dùng trụ đá quay về', async ({ page
   await walk(page, { x: 0, y: 6 }, 'city_square'); // bản phác APK: Quảng Trường là mép trái của Hoàng Môn
   await walk(page, { x: 31, y: 5 }, 'city_palace_gate'); // Hoàng Môn là mép phải của Quảng Trường
   await walk(page, { x: 0, y: 6 }, 'city_square');
-  // Trụ đá: đi tới, mở bảng, đích khóa (bãi biển) không bấm được, Điền Trang đã mở, về Bìa Rừng. (Lệnh gửi lúc đang tải map bị bỏ → chờ tải xong.)
+  // Trụ đá: đi tới, mở bảng, Bãi biển, Sa Mạc, Điền Trang đều mở, về Bìa Rừng. (Lệnh gửi lúc đang tải map bị bỏ → chờ tải xong.)
   await expect(page.getByTestId('loading')).toHaveCount(0, { timeout: 20_000 });
   await act(page, { kind: 'pillar' });
-  await expect(page.getByTestId('travel-treasure_beach_east_shore')).toBeDisabled({ timeout: 20_000 });
+  await expect(page.getByTestId('travel-treasure_beach_east_beach')).toBeEnabled({ timeout: 20_000 });
+  await expect(page.getByTestId('travel-desert_entrance')).toBeEnabled();
   await expect(page.getByTestId('travel-city_farm')).toBeEnabled();
   await page.getByTestId('travel-emerald_forest_main_woods').click();
   await expect.poll(async () => (await pos(page)).map, { timeout: 15_000 }).toBe('emerald_forest_main_woods');
@@ -438,4 +439,36 @@ test('tải lại trang vẫn giữ phiên và vào lại đúng nhân vật; xo
   await expect(page.getByTestId('username')).toBeVisible({ timeout: 20_000 });
   await page.reload();
   await expect(page.getByTestId('username')).toBeVisible(); // không còn phiên để khôi phục
+});
+
+test('Bãi biển và Sa Mạc: trụ đá → cổng vòm → map an toàn → cửa hàng, hồi máu, trận đấu', async ({ page }) => {
+  test.setTimeout(420_000);
+  await register(page);
+  await chooseStarter(page);
+  await walk(page, { x: 33, y: 6 }, 'emerald_forest_deep_woods');
+  await walk(page, { x: 37, y: 5 }, 'city_palace_gate');
+  await walk(page, { x: 0, y: 6 }, 'city_square');
+  const byPillar = async (to: string) => {
+    await expect(page.getByTestId('loading')).toHaveCount(0, { timeout: 20_000 });
+    await actUntil(page, { kind: 'pillar' }, page.getByTestId(`travel-${to}`), 60_000);
+    await page.getByTestId(`travel-${to}`).click();
+    await expect.poll(async () => (await pos(page)).map, { timeout: 20_000 }).toBe(to);
+    await expect(page.getByTestId('loading')).toHaveCount(0, { timeout: 30_000 });
+  };
+  // Biển: Bờ Đông → Bến Ngư Châu (hồi máu) → về Bờ Đông → cổng về Quảng Trường.
+  await byPillar('treasure_beach_east_beach');
+  await walk(page, { x: 2, y: 6 }, 'treasure_beach_fishermen_beach');
+  await actUntil(page, { kind: 'npc', id: 'beach_guide' }, page.getByText('Hồi phục').first(), 40_000);
+  await page.keyboard.press('Escape');
+  await walk(page, { x: 25, y: 6 }, 'treasure_beach_east_beach');
+  await walk(page, { x: 33, y: 6 }, 'city_square');
+  // Sa mạc: đánh một trận ở Cửa Ngõ (nền trận sa mạc) rồi vào Sa Thạch Cổ Thành mở cửa hàng.
+  await byPillar('desert_entrance');
+  await actUntil(page, { kind: 'spawn', id: 'desert_entrance:z1:0' }, page.getByTestId('battle'), 60_000);
+  await expect(page.locator('.battle img.bg, img.bg').first()).toHaveAttribute('src', /battle-bg-desert/);
+  await page.getByTestId('act-flee').click({ timeout: 20_000 });
+  await expect(page.getByTestId('battle')).toHaveCount(0, { timeout: 20_000 });
+  if ((await pos(page)).map === 'desert_entrance') await walk(page, { x: 2, y: 6 }, 'desert_shicheng_ruins');
+  expect((await pos(page)).map).toBe('desert_shicheng_ruins'); // thua trận cũng về đúng map an toàn này
+  await actUntil(page, { kind: 'npc', id: 'desert_brisa' }, page.getByText('Cửa hàng').first(), 40_000);
 });

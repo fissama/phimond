@@ -1,0 +1,176 @@
+{
+ "id": "desert_hulu_tribe",
+ "name": "Bộ Lạc Hồ Lô",
+ "kind": "field",
+ "theme": "desert",
+ "level": [
+  17,
+  18
+ ],
+ "width": 36,
+ "height": 13,
+ "spawn_default": {
+  "x": 29,
+  "y": 6,
+  "face": "left"
+ },
+ "respawn_to": "desert_shicheng_ruins",
+ "portals": [
+  {
+   "id": "hulu_to_barren",
+   "rect": [
+    2,
+    5,
+    2,
+    2
+   ],
+   "to": "desert_barren_sands",
+   "arrive": {
+    "x": 28,
+    "y": 7,
+    "face": "left"
+   }
+  },
+  {
+   "id": "hulu_to_ruins",
+   "rect": [
+    32,
+    5,
+    2,
+    2
+   ],
+   "to": "desert_shicheng_ruins",
+   "arrive": {
+    "x": 6,
+    "y": 7,
+    "face": "right"
+   }
+  },
+  {
+   "id": "hulu_to_disaster",
+   "rect": [
+    24,
+    3,
+    2,
+    2
+   ],
+   "to": "desert_disaster_sands",
+   "arrive": {
+    "x": 26,
+    "y": 7,
+    "face": "left"
+   }
+  }
+ ],
+ "npcs": [
+  {
+   "id": "desert_fenwick",
+   "x": 28,
+   "y": 8,
+   "face": "left"
+  }
+ ],
+ "spawn_zones": [
+  {
+   "id": "z1",
+   "rect": [
+    14,
+    5,
+    8,
+    5
+   ],
+   "species": [
+    "species_0071"
+   ],
+   "level": 17,
+   "spread": 1,
+   "max_alive": 3,
+   "respawn_s": 30
+  },
+  {
+   "id": "z2",
+   "rect": [
+    5,
+    4,
+    8,
+    6
+   ],
+   "species": [
+    "species_0072"
+   ],
+   "level": 17,
+   "spread": 1,
+   "max_alive": 3,
+   "respawn_s": 30
+  }
+ ],
+ "wild_spawns": [
+  {
+   "id": "desert_hulu_tribe:z1:0",
+   "zone": "z1",
+   "species_id": "species_0071",
+   "x": 14,
+   "y": 9,
+   "respawn_s": 30
+  },
+  {
+   "id": "desert_hulu_tribe:z1:1",
+   "zone": "z1",
+   "species_id": "species_0071",
+   "x": 18,
+   "y": 6,
+   "respawn_s": 30
+  },
+  {
+   "id": "desert_hulu_tribe:z1:2",
+   "zone": "z1",
+   "species_id": "species_0071",
+   "x": 20,
+   "y": 9,
+   "respawn_s": 30
+  },
+  {
+   "id": "desert_hulu_tribe:z2:0",
+   "zone": "z2",
+   "species_id": "species_0072",
+   "x": 8,
+   "y": 4,
+   "respawn_s": 30
+  },
+  {
+   "id": "desert_hulu_tribe:z2:1",
+   "zone": "z2",
+   "species_id": "species_0072",
+   "x": 12,
+   "y": 4,
+   "respawn_s": 30
+  },
+  {
+   "id": "desert_hulu_tribe:z2:2",
+   "zone": "z2",
+   "species_id": "species_0072",
+   "x": 11,
+   "y": 9,
+   "respawn_s": 30
+  }
+ ],
+ "walk": "36#/36#/1#22.4#8.1#/1#5.1#2.2#1.5#1.4#6.3#4.1#/5#12.1#13.5#/1#34.1#/1#34.1#/1#34.1#/1#5.1#14.1#6.1#6.1#/1#26.2#1.1#4.1#/1#6.1#3.1#6.2#2.1#2.1#9.1#/36#/36#",
+ "layout": [
+  "####################################",
+  "####################################",
+  "#......................xxxx........#",
+  "#.....Y..nx.xxExx.xHxx..,,..xhx....#",
+  "#xxxx............q......,,.....xxxx#",
+  "#.,,.f..................,,...f..,,.#",
+  "#.,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.#",
+  "#...,,,,,,,,,,,,,,,,,,,,,,,,,,,,...#",
+  "#..f..r..............r.............#",
+  "#.......................f..Wx.Y....#",
+  "#......b...o......nx..k..X.........#",
+  "####################################",
+  "####################################"
+ ],
+ "backdrop": "desert-dunes-mid",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

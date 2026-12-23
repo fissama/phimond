@@ -367,7 +367,8 @@ def city_square():
         "pillar": {"x": 25, "y": 8, "npc": "sq_pillar", "dest": [
             {"map": "emerald_forest_main_woods", "arrive": {"x": 3, "y": 6, "face": "right"}},
             {"map": "city_farm", "arrive": {"x": 3, "y": 6, "face": "right"}},
-            {"map": "treasure_beach_east_shore", "locked": True},
+            {"map": "treasure_beach_east_beach", "arrive": {"x": 29, "y": 7, "face": "left"}},
+            {"map": "desert_entrance", "arrive": {"x": 29, "y": 7, "face": "left"}},
         ]},
         "npcs": [
             {"id": "trainer_elin", "x": 18, "y": 5, "face": "down"},
@@ -637,6 +638,12 @@ def city_deathmatch_arena():
 
 
 MAPS = [summoning_hall, forest_main, forest_deep, palace_gate, city_square, city_market, city_royal_palace, city_activity_hall, city_farm, city_pet_room, city_deathmatch_arena]
+
+# Bãi biển + Sa Mạc (2026-12-23): bố cục ở regions.py.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from regions import region_maps  # noqa: E402
+
+MAPS += region_maps(Grid, carve_path, scatter)
 
 
 # ---------------------------------------------------------------- xuất + kiểm

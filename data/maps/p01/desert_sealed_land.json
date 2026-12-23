@@ -1,0 +1,155 @@
+{
+ "id": "desert_sealed_land",
+ "name": "Phong Ấn Cổ Địa",
+ "kind": "field",
+ "theme": "desert",
+ "level": [
+  16,
+  17
+ ],
+ "width": 34,
+ "height": 13,
+ "spawn_default": {
+  "x": 6,
+  "y": 6,
+  "face": "right"
+ },
+ "respawn_to": "desert_shicheng_ruins",
+ "portals": [
+  {
+   "id": "sealed_to_ruins",
+   "rect": [
+    2,
+    5,
+    2,
+    2
+   ],
+   "to": "desert_shicheng_ruins",
+   "arrive": {
+    "x": 13,
+    "y": 7,
+    "face": "up"
+   }
+  }
+ ],
+ "npcs": [],
+ "spawn_zones": [
+  {
+   "id": "z1",
+   "rect": [
+    8,
+    4,
+    6,
+    6
+   ],
+   "species": [
+    "species_0040"
+   ],
+   "level": 16,
+   "spread": 1,
+   "max_alive": 2,
+   "respawn_s": 30
+  },
+  {
+   "id": "z2",
+   "rect": [
+    15,
+    4,
+    6,
+    6
+   ],
+   "species": [
+    "species_0041"
+   ],
+   "level": 16,
+   "spread": 1,
+   "max_alive": 2,
+   "respawn_s": 30
+  },
+  {
+   "id": "z3",
+   "rect": [
+    22,
+    5,
+    8,
+    5
+   ],
+   "species": [
+    "species_0070"
+   ],
+   "level": 16,
+   "spread": 1,
+   "max_alive": 2,
+   "respawn_s": 30
+  }
+ ],
+ "wild_spawns": [
+  {
+   "id": "desert_sealed_land:z1:0",
+   "zone": "z1",
+   "species_id": "species_0040",
+   "x": 10,
+   "y": 6,
+   "respawn_s": 30
+  },
+  {
+   "id": "desert_sealed_land:z1:1",
+   "zone": "z1",
+   "species_id": "species_0040",
+   "x": 9,
+   "y": 9,
+   "respawn_s": 30
+  },
+  {
+   "id": "desert_sealed_land:z2:0",
+   "zone": "z2",
+   "species_id": "species_0041",
+   "x": 16,
+   "y": 4,
+   "respawn_s": 30
+  },
+  {
+   "id": "desert_sealed_land:z2:1",
+   "zone": "z2",
+   "species_id": "species_0041",
+   "x": 16,
+   "y": 8,
+   "respawn_s": 30
+  },
+  {
+   "id": "desert_sealed_land:z3:0",
+   "zone": "z3",
+   "species_id": "species_0070",
+   "x": 25,
+   "y": 6,
+   "respawn_s": 30
+  },
+  {
+   "id": "desert_sealed_land:z3:1",
+   "zone": "z3",
+   "species_id": "species_0070",
+   "x": 27,
+   "y": 9,
+   "respawn_s": 30
+  }
+ ],
+ "walk": "34#/34#/1#32.1#/1#7.3#3.4#15.1#/5#7.1#6.1#2.1#2.4#1.1#2.1#/1#32.1#/1#32.1#/1#31.2#/1#7.1#2.1#6.1#14.1#/1#5.1#26.1#/1#11.3#5.2#3.1#5.1#1.1#/34#/34#",
+ "layout": [
+  "##################################",
+  "##################################",
+  "#................................#",
+  "#.......xDx...xzxx...............#",
+  "#xxxx.......r......r..S::xExx:S..#",
+  "#.,,..................::::::::...#",
+  "#.,,,,,,,,,,,,,,,,,,,,::::::::.f.#",
+  "#...,,,,,,,,,,,,,,,,,,::::::::..C#",
+  "#.......rf.r....f.r...::::::::...#",
+  "#.....S.................f.f......#",
+  "#...........xVx.....yx...b.....C.#",
+  "##################################",
+  "##################################"
+ ],
+ "backdrop": "desert-dunes-mid",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

@@ -73,7 +73,6 @@ export const MAP_NAMES: Record<string, string> = {
   city_market: 'Thương Phố',
   city_royal_palace: 'Vương Cung',
   city_farm: 'Điền Trang Lục Dã',
-  treasure_beach_east_shore: 'Bờ Đông Ngọc Bích',
 };
 
 export const STARTERS: Record<string, { name: string; blurb: string }> = {

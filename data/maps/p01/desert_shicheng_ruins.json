@@ -1,0 +1,109 @@
+{
+ "id": "desert_shicheng_ruins",
+ "name": "Sa Thạch Cổ Thành",
+ "kind": "safe_hub",
+ "theme": "desert",
+ "level": null,
+ "width": 28,
+ "height": 13,
+ "spawn_default": {
+  "x": 13,
+  "y": 6,
+  "face": "down"
+ },
+ "respawn_to": "desert_shicheng_ruins",
+ "portals": [
+  {
+   "id": "ruins_to_hulu",
+   "rect": [
+    2,
+    5,
+    2,
+    2
+   ],
+   "to": "desert_hulu_tribe",
+   "arrive": {
+    "x": 29,
+    "y": 7,
+    "face": "left"
+   }
+  },
+  {
+   "id": "ruins_to_entrance",
+   "rect": [
+    24,
+    5,
+    2,
+    2
+   ],
+   "to": "desert_entrance",
+   "arrive": {
+    "x": 6,
+    "y": 7,
+    "face": "right"
+   }
+  },
+  {
+   "id": "ruins_to_sealed",
+   "rect": [
+    13,
+    10,
+    2,
+    1
+   ],
+   "to": "desert_sealed_land",
+   "arrive": {
+    "x": 6,
+    "y": 7,
+    "face": "right"
+   }
+  }
+ ],
+ "npcs": [
+  {
+   "id": "desert_aven",
+   "x": 11,
+   "y": 5,
+   "face": "down"
+  },
+  {
+   "id": "desert_brisa",
+   "x": 20,
+   "y": 8,
+   "face": "left"
+  },
+  {
+   "id": "desert_calder",
+   "x": 17,
+   "y": 4,
+   "face": "down"
+  },
+  {
+   "id": "desert_dalia",
+   "x": 8,
+   "y": 8,
+   "face": "right"
+  }
+ ],
+ "spawn_zones": [],
+ "wild_spawns": [],
+ "walk": "28#/28#/1#26.1#/1#4.1#1.4#1.5#2.3#1.1#3.1#/5#12.1#5.5#/1#10.1#15.1#/1#26.1#/1#26.1#/1#7.1#9.3#6.1#/1#3.4#4.4#5.2#1.1#2.1#/1#7.1#1.1#6.2#2.1#5.1#/28#/28#",
+ "layout": [
+  "############################",
+  "############################",
+  "#..........................#",
+  "#....C.xzxx.xxExx..xAx.C...#",
+  "#xxxx...::::::::::::...xxxx#",
+  "#.,,....::::::::::::....,,.#",
+  "#.,,::::::::::::::::::::,,.#",
+  "#...::::::::::::::::::::...#",
+  "#.......::::::::::Wx.......#",
+  "#...xhxq....xxxx.....kk.Y..#",
+  "#.......X.b..,,..yx..o.....#",
+  "############################",
+  "############################"
+ ],
+ "backdrop": "desert-dunes-mid",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

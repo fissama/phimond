@@ -1,0 +1,146 @@
+{
+ "id": "treasure_beach_prosperity_island",
+ "name": "Đảo Phú Quý",
+ "kind": "field",
+ "theme": "beach",
+ "level": [
+  14,
+  15
+ ],
+ "width": 34,
+ "height": 13,
+ "spawn_default": {
+  "x": 6,
+  "y": 6,
+  "face": "right"
+ },
+ "respawn_to": "treasure_beach_fishermen_beach",
+ "portals": [
+  {
+   "id": "island_to_west",
+   "rect": [
+    2,
+    5,
+    2,
+    2
+   ],
+   "to": "treasure_beach_west_beach",
+   "arrive": {
+    "x": 6,
+    "y": 7,
+    "face": "right"
+   }
+  }
+ ],
+ "npcs": [
+  {
+   "id": "isl_captain",
+   "x": 8,
+   "y": 4,
+   "face": "down"
+  }
+ ],
+ "spawn_zones": [
+  {
+   "id": "z1",
+   "rect": [
+    9,
+    4,
+    7,
+    6
+   ],
+   "species": [
+    "species_0111"
+   ],
+   "level": 14,
+   "spread": 1,
+   "max_alive": 3,
+   "respawn_s": 30
+  },
+  {
+   "id": "z2",
+   "rect": [
+    17,
+    4,
+    7,
+    6
+   ],
+   "species": [
+    "species_0039"
+   ],
+   "level": 14,
+   "spread": 1,
+   "max_alive": 3,
+   "respawn_s": 30
+  }
+ ],
+ "wild_spawns": [
+  {
+   "id": "treasure_beach_prosperity_island:z1:0",
+   "zone": "z1",
+   "species_id": "species_0111",
+   "x": 11,
+   "y": 5,
+   "respawn_s": 30
+  },
+  {
+   "id": "treasure_beach_prosperity_island:z1:1",
+   "zone": "z1",
+   "species_id": "species_0111",
+   "x": 15,
+   "y": 5,
+   "respawn_s": 30
+  },
+  {
+   "id": "treasure_beach_prosperity_island:z1:2",
+   "zone": "z1",
+   "species_id": "species_0111",
+   "x": 11,
+   "y": 9,
+   "respawn_s": 30
+  },
+  {
+   "id": "treasure_beach_prosperity_island:z2:0",
+   "zone": "z2",
+   "species_id": "species_0039",
+   "x": 20,
+   "y": 5,
+   "respawn_s": 30
+  },
+  {
+   "id": "treasure_beach_prosperity_island:z2:1",
+   "zone": "z2",
+   "species_id": "species_0039",
+   "x": 17,
+   "y": 9,
+   "respawn_s": 30
+  },
+  {
+   "id": "treasure_beach_prosperity_island:z2:2",
+   "zone": "z2",
+   "species_id": "species_0039",
+   "x": 22,
+   "y": 8,
+   "respawn_s": 30
+  }
+ ],
+ "walk": "34#/34#/1#3.12#6.3#4.5#/1#17.1#2.1#5.1#1.5#/5#3.1#16.2#2.5#/1#28.5#/1#28.5#/1#27.6#/1#28.5#/1#25.1#1.6#/1#7.1#5.2#3.1#8.6#/34#/34#",
+ "layout": [
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "#...~~~~~~~~~~~~......xDx....~~~~~",
+  "#.................T..T.....T.~~~~~",
+  "#xxxx.....g..g...g.......Qx..~~~~~",
+  "#.,,....g......g.f...........~~~~~",
+  "#.,,.........................~~~~~",
+  "#....g.......ff..........fg.r~~~~~",
+  "#..gf................f.f.....~~~~~",
+  "#.g.............f...f.....T.~~~~~~",
+  "#.......T.....tx...b........~~~~~~",
+  "############################~~~~~~",
+  "############################~~~~~~"
+ ],
+ "backdrop": "sea-islands-far",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

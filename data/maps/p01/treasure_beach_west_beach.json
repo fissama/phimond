@@ -1,0 +1,167 @@
+{
+ "id": "treasure_beach_west_beach",
+ "name": "Bờ Tây Hoàng Sa",
+ "kind": "field",
+ "theme": "beach",
+ "level": [
+  12,
+  13
+ ],
+ "width": 34,
+ "height": 13,
+ "spawn_default": {
+  "x": 26,
+  "y": 6,
+  "face": "left"
+ },
+ "respawn_to": "treasure_beach_fishermen_beach",
+ "portals": [
+  {
+   "id": "west_to_prosperity",
+   "rect": [
+    2,
+    5,
+    2,
+    2
+   ],
+   "to": "treasure_beach_prosperity_island",
+   "arrive": {
+    "x": 6,
+    "y": 7,
+    "face": "right"
+   }
+  },
+  {
+   "id": "west_to_fishermen",
+   "rect": [
+    30,
+    5,
+    2,
+    2
+   ],
+   "to": "treasure_beach_fishermen_beach",
+   "arrive": {
+    "x": 6,
+    "y": 7,
+    "face": "right"
+   }
+  }
+ ],
+ "npcs": [
+  {
+   "id": "west_healer",
+   "x": 25,
+   "y": 4,
+   "face": "down"
+  },
+  {
+   "id": "west_free",
+   "x": 27,
+   "y": 9,
+   "face": "up"
+  }
+ ],
+ "spawn_zones": [
+  {
+   "id": "z1",
+   "rect": [
+    15,
+    4,
+    8,
+    6
+   ],
+   "species": [
+    "species_0094"
+   ],
+   "level": 12,
+   "spread": 1,
+   "max_alive": 3,
+   "respawn_s": 30
+  },
+  {
+   "id": "z2",
+   "rect": [
+    6,
+    4,
+    8,
+    6
+   ],
+   "species": [
+    "species_0095"
+   ],
+   "level": 12,
+   "spread": 1,
+   "max_alive": 3,
+   "respawn_s": 30
+  }
+ ],
+ "wild_spawns": [
+  {
+   "id": "treasure_beach_west_beach:z1:0",
+   "zone": "z1",
+   "species_id": "species_0094",
+   "x": 22,
+   "y": 9,
+   "respawn_s": 30
+  },
+  {
+   "id": "treasure_beach_west_beach:z1:1",
+   "zone": "z1",
+   "species_id": "species_0094",
+   "x": 19,
+   "y": 4,
+   "respawn_s": 30
+  },
+  {
+   "id": "treasure_beach_west_beach:z1:2",
+   "zone": "z1",
+   "species_id": "species_0094",
+   "x": 16,
+   "y": 5,
+   "respawn_s": 30
+  },
+  {
+   "id": "treasure_beach_west_beach:z2:0",
+   "zone": "z2",
+   "species_id": "species_0095",
+   "x": 13,
+   "y": 5,
+   "respawn_s": 30
+  },
+  {
+   "id": "treasure_beach_west_beach:z2:1",
+   "zone": "z2",
+   "species_id": "species_0095",
+   "x": 12,
+   "y": 9,
+   "respawn_s": 30
+  },
+  {
+   "id": "treasure_beach_west_beach:z2:2",
+   "zone": "z2",
+   "species_id": "species_0095",
+   "x": 6,
+   "y": 5,
+   "respawn_s": 30
+  }
+ ],
+ "walk": "34#/34#/1#1.7#1.3#2.4#3.9#2.1#/1#12.1#6.1#12.1#/5#20.1#3.5#/1#32.1#/1#32.1#/1#32.1#/1#32.1#/1#5.1#14.1#5.1#5.1#/1#11.2#3.1#10.1#4.1#/34#/34#",
+ "layout": [
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "#.~~~~~~~.xDx..xkxx...~~~~~~~~~..#",
+  "#............T......T............#",
+  "#xxxx......g.................xxxx#",
+  "#.,,...........f........f.....,,.#",
+  "#.,,...g........g.............,,.#",
+  "#.........g..f..g.f.........g....#",
+  "#....f............f.......gf...f.#",
+  "#.....r....g..f....f.T.g.........#",
+  "#...........tx...b..........T....#",
+  "##################################",
+  "##################################"
+ ],
+ "backdrop": "sea-islands-far",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

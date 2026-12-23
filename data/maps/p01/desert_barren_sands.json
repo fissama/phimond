@@ -1,0 +1,162 @@
+{
+ "id": "desert_barren_sands",
+ "name": "Hoang Sa Vô Tận",
+ "kind": "field",
+ "theme": "desert",
+ "level": [
+  18,
+  19
+ ],
+ "width": 34,
+ "height": 13,
+ "spawn_default": {
+  "x": 28,
+  "y": 6,
+  "face": "left"
+ },
+ "respawn_to": "desert_shicheng_ruins",
+ "portals": [
+  {
+   "id": "barren_to_hulu",
+   "rect": [
+    30,
+    5,
+    2,
+    2
+   ],
+   "to": "desert_hulu_tribe",
+   "arrive": {
+    "x": 6,
+    "y": 7,
+    "face": "right"
+   }
+  }
+ ],
+ "npcs": [
+  {
+   "id": "desert_galen",
+   "x": 26,
+   "y": 4,
+   "face": "down"
+  }
+ ],
+ "spawn_zones": [
+  {
+   "id": "z1",
+   "rect": [
+    19,
+    4,
+    6,
+    6
+   ],
+   "species": [
+    "species_0074"
+   ],
+   "level": 18,
+   "spread": 1,
+   "max_alive": 2,
+   "respawn_s": 30
+  },
+  {
+   "id": "z2",
+   "rect": [
+    12,
+    4,
+    6,
+    6
+   ],
+   "species": [
+    "species_0075"
+   ],
+   "level": 18,
+   "spread": 1,
+   "max_alive": 2,
+   "respawn_s": 30
+  },
+  {
+   "id": "z3",
+   "rect": [
+    4,
+    5,
+    7,
+    5
+   ],
+   "species": [
+    "species_0076"
+   ],
+   "level": 18,
+   "spread": 1,
+   "max_alive": 2,
+   "respawn_s": 30
+  }
+ ],
+ "wild_spawns": [
+  {
+   "id": "desert_barren_sands:z1:0",
+   "zone": "z1",
+   "species_id": "species_0074",
+   "x": 22,
+   "y": 9,
+   "respawn_s": 30
+  },
+  {
+   "id": "desert_barren_sands:z1:1",
+   "zone": "z1",
+   "species_id": "species_0074",
+   "x": 19,
+   "y": 9,
+   "respawn_s": 30
+  },
+  {
+   "id": "desert_barren_sands:z2:0",
+   "zone": "z2",
+   "species_id": "species_0075",
+   "x": 17,
+   "y": 6,
+   "respawn_s": 30
+  },
+  {
+   "id": "desert_barren_sands:z2:1",
+   "zone": "z2",
+   "species_id": "species_0075",
+   "x": 12,
+   "y": 7,
+   "respawn_s": 30
+  },
+  {
+   "id": "desert_barren_sands:z3:0",
+   "zone": "z3",
+   "species_id": "species_0076",
+   "x": 8,
+   "y": 9,
+   "respawn_s": 30
+  },
+  {
+   "id": "desert_barren_sands:z3:1",
+   "zone": "z3",
+   "species_id": "species_0076",
+   "x": 8,
+   "y": 5,
+   "respawn_s": 30
+  }
+ ],
+ "walk": "34#/34#/1#32.1#/1#12.2#2.4#2.1#9.1#/1#5.4#16.1#2.5#/1#32.1#/1#32.1#/1#32.1#/1#6.1#8.1#2.1#2.1#10.1#/1#3.2#27.1#/1#9.3#4.2#2.1#2.4#5.1#/34#/34#",
+ "layout": [
+  "##################################",
+  "##################################",
+  "#................................#",
+  "#............Px..xuxx..T.........#",
+  "#.....xExx................r..xxxx#",
+  "#.........f.f..............f..,,.#",
+  "#......f..f..f.........f...f..,,.#",
+  "#................................#",
+  "#......r........r..r..r..........#",
+  "#...Px......................f....#",
+  "#.........xBx....Mx..b..xuxx.....#",
+  "##################################",
+  "##################################"
+ ],
+ "backdrop": "desert-dunes-mid",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

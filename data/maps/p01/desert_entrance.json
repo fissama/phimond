@@ -1,0 +1,177 @@
+{
+ "id": "desert_entrance",
+ "name": "Cửa Ngõ Hoàng Mạc",
+ "kind": "field",
+ "theme": "desert",
+ "level": [
+  15,
+  16
+ ],
+ "width": 36,
+ "height": 13,
+ "spawn_default": {
+  "x": 29,
+  "y": 6,
+  "face": "left"
+ },
+ "respawn_to": "desert_shicheng_ruins",
+ "portals": [
+  {
+   "id": "entrance_to_ruins",
+   "rect": [
+    2,
+    5,
+    2,
+    2
+   ],
+   "to": "desert_shicheng_ruins",
+   "arrive": {
+    "x": 21,
+    "y": 7,
+    "face": "left"
+   }
+  },
+  {
+   "id": "entrance_to_square",
+   "rect": [
+    32,
+    5,
+    2,
+    2
+   ],
+   "to": "city_square",
+   "arrive": {
+    "x": 22,
+    "y": 9,
+    "face": "down"
+   }
+  }
+ ],
+ "npcs": [
+  {
+   "id": "desert_edda",
+   "x": 24,
+   "y": 5,
+   "face": "down"
+  }
+ ],
+ "spawn_zones": [
+  {
+   "id": "z1",
+   "rect": [
+    17,
+    4,
+    6,
+    6
+   ],
+   "species": [
+    "species_0002"
+   ],
+   "level": 15,
+   "spread": 1,
+   "max_alive": 2,
+   "respawn_s": 30
+  },
+  {
+   "id": "z2",
+   "rect": [
+    11,
+    4,
+    6,
+    6
+   ],
+   "species": [
+    "species_0005"
+   ],
+   "level": 15,
+   "spread": 1,
+   "max_alive": 2,
+   "respawn_s": 30
+  },
+  {
+   "id": "z3",
+   "rect": [
+    5,
+    4,
+    6,
+    6
+   ],
+   "species": [
+    "species_0007"
+   ],
+   "level": 15,
+   "spread": 1,
+   "max_alive": 2,
+   "respawn_s": 30
+  }
+ ],
+ "wild_spawns": [
+  {
+   "id": "desert_entrance:z1:0",
+   "zone": "z1",
+   "species_id": "species_0002",
+   "x": 18,
+   "y": 7,
+   "respawn_s": 30
+  },
+  {
+   "id": "desert_entrance:z1:1",
+   "zone": "z1",
+   "species_id": "species_0002",
+   "x": 21,
+   "y": 4,
+   "respawn_s": 30
+  },
+  {
+   "id": "desert_entrance:z2:0",
+   "zone": "z2",
+   "species_id": "species_0005",
+   "x": 15,
+   "y": 8,
+   "respawn_s": 30
+  },
+  {
+   "id": "desert_entrance:z2:1",
+   "zone": "z2",
+   "species_id": "species_0005",
+   "x": 13,
+   "y": 5,
+   "respawn_s": 30
+  },
+  {
+   "id": "desert_entrance:z3:0",
+   "zone": "z3",
+   "species_id": "species_0007",
+   "x": 6,
+   "y": 7,
+   "respawn_s": 30
+  },
+  {
+   "id": "desert_entrance:z3:1",
+   "zone": "z3",
+   "species_id": "species_0007",
+   "x": 6,
+   "y": 4,
+   "respawn_s": 30
+  }
+ ],
+ "walk": "36#/36#/1#34.1#/1#8.1#3.3#4.2#3.5#5.1#/5#2.1#3.1#18.6#/1#23.1#10.1#/1#34.1#/1#34.1#/1#9.1#2.1#21.1#/1#34.1#/1#4.3#9.3#4.1#3.1#6.1#/36#/36#",
+ "layout": [
+  "####################################",
+  "####################################",
+  "#..................................#",
+  "#........T...xDx....tx...xxExx.....#",
+  "#xxxx..r...r..................nxxxx#",
+  "#.,,.....f....f...f........f....,,.#",
+  "#.,,,,,,,,,,,,,,................,,.#",
+  "#..f,,,,,,,,,,,,,,,,,,,,,,,,,,,,,..#",
+  "#.......f.r..r,,,,,,,,,,,,,,,,,,...#",
+  "#..................................#",
+  "#....xVx.........xBx....b...b......#",
+  "####################################",
+  "####################################"
+ ],
+ "backdrop": "desert-dunes-mid",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

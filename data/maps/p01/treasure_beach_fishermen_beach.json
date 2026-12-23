@@ -1,0 +1,109 @@
+{
+ "id": "treasure_beach_fishermen_beach",
+ "name": "Bến Ngư Châu",
+ "kind": "safe_hub",
+ "theme": "beach",
+ "level": null,
+ "width": 28,
+ "height": 13,
+ "spawn_default": {
+  "x": 13,
+  "y": 6,
+  "face": "down"
+ },
+ "respawn_to": "treasure_beach_fishermen_beach",
+ "portals": [
+  {
+   "id": "fish_to_west",
+   "rect": [
+    2,
+    5,
+    2,
+    2
+   ],
+   "to": "treasure_beach_west_beach",
+   "arrive": {
+    "x": 28,
+    "y": 7,
+    "face": "left"
+   }
+  },
+  {
+   "id": "fish_to_east",
+   "rect": [
+    24,
+    5,
+    2,
+    2
+   ],
+   "to": "treasure_beach_east_beach",
+   "arrive": {
+    "x": 6,
+    "y": 7,
+    "face": "right"
+   }
+  },
+  {
+   "id": "fish_to_deep",
+   "rect": [
+    13,
+    10,
+    2,
+    1
+   ],
+   "to": "treasure_beach_deep_sea",
+   "arrive": {
+    "x": 6,
+    "y": 7,
+    "face": "right"
+   }
+  }
+ ],
+ "npcs": [
+  {
+   "id": "beach_guide",
+   "x": 11,
+   "y": 5,
+   "face": "down"
+  },
+  {
+   "id": "fish_shop",
+   "x": 18,
+   "y": 5,
+   "face": "down"
+  },
+  {
+   "id": "fish_skill",
+   "x": 7,
+   "y": 5,
+   "face": "down"
+  },
+  {
+   "id": "fish_free",
+   "x": 13,
+   "y": 1,
+   "face": "down"
+  }
+ ],
+ "spawn_zones": [],
+ "wild_spawns": [],
+ "walk": "28#/14#1.13#/1#8.4#2.4#8.1#/1#5.6#7.4#4.1#/5#12.2#4.5#/1#6.1#3.1#6.1#8.1#/1#26.1#/1#26.1#/1#26.1#/1#3.1#7.4#2.3#2.1#3.1#/1#7.2#11.1#5.1#/28#/28#",
+ "layout": [
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~k~~==~~j~~~~~~~~~~",
+  "#........~~~~==~~~~........#",
+  "#.....xHxxnx.==....xHxx....#",
+  "#xxxx............XX....xxxx#",
+  "#.,,..g.............g...,,.#",
+  "#.,,...f........f.ff....,,.#",
+  "#.g......g......f..........#",
+  "#....gf..f.................#",
+  "#...T.......xxxx..xnx..T...#",
+  "#.......tx...,,......b.....#",
+  "############################",
+  "############################"
+ ],
+ "backdrop": "sea-islands-far",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}
