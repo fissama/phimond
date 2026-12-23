@@ -197,6 +197,7 @@ Bảng tiến độ dự án: [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md).
 | P14 equipment | **Đã đóng 2026-12-15** | [P14 closure](phases/P14-equipment/P14-closure.md): 6 ô, rèn ở Thợ Rèn Gorun, cường hoá +10, đồ đúng sao, dòng chính % kèm cộng thẳng nhỏ; chơi tay → P05 |
 | P03 pet UI | **Đã đóng 2026-12-15** | [P03 closure](phases/P03-pet-ui/P03-closure.md): kho 30–100 chỗ, Thẻ Đặt Tên, danh sách/chi tiết linh thú, giám định + bàn dung hợp ở Haru, phả hệ; art Codex theo dõi riêng, dung hợp đầu-cuối → P16, học bản vẽ → P20 |
 | P15 training | **Đã đóng 2026-12-15** (chờ owner xác nhận) | [P15 closure](phases/P15-training/P15-closure.md): EXP theo bậc sao, bãi quái một loài một cấp, EXP theo chênh cấp từng pet, dải cấp toàn thế giới có validator, quái gác/mật thất, hành trình account sạch đo trên engine; P04 nghiệm thu lại từ account sạch; chưa push |
+| P20 recipe | **Đã đóng 2026-12-23** | [P20 closure](phases/P20-recipe/P20-closure.md): học bản vẽ, nâng sao theo loài đích, danh mục công thức, rơi 1★ ở 11 map, nhiệm vụ tặng 2★; 5★/thần thú chỉ event/admin. Nguồn rơi 2★–4★ chờ dựng map; cường hoá, thần thú → P16; chơi tay → P05 |
 
 160atlas art được chọn khóa đường dẫn/SHA-256 trong
 [owner-atlas-selection-160.json](phases/P10-pet-model/redraw-kit/owner-atlas-selection-160.json). Historical152snapshot giữ nguyên.0147 cần profile contact-origin/scale đã duyệt; closureART-I01–06 giữ các gate runtime.

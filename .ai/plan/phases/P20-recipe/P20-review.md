@@ -1,6 +1,6 @@
 # P20 — Review gameplay (R07)
 
-- **Ngày:** 2026-12-23. **Người review:** Claude, bằng test tự động trên server thử, ảnh chụp và số liệu mô hình. **Chưa có người chơi tay**, nên phase chưa đóng.
+- **Ngày:** 2026-12-23. **Người review:** Claude, bằng test tự động trên server thử, ảnh chụp và số liệu mô hình. **Chưa có người chơi tay**; owner chốt đóng phase 2026-12-23 ([closure](P20-closure.md)).
 - **Kịch bản:** `apps/client/tests/e2e/blueprint.spec.ts` (học từ túi, danh mục, nâng sao ở Haru, chuỗi nhiệm vụ Lv20 tới pet 2★); ảnh danh mục ở 1280×720, 1024×768, 390×844, 844×390.
 - **Số đo:** thời gian săn ở [scope §2–3](P20-scope.md), tính bằng `tools/p20/blueprint_sources.py`.
 
@@ -23,6 +23,6 @@
 - Điều kiện `created_before` của sự kiện bị bỏ qua im lặng, quà sẽ gửi cho mọi người. Nay server từ chối khởi động nếu dùng.
 - Tiệm Tinh Thạch, mốc không còn được phép cấp bản vẽ 5★/thần thú (P20-D10).
 
-## Để đóng phase
+## Chơi tay (chuyển P05)
 
 Owner chơi tay trên bản đã phát hành: nhân vật Lv20 đi hết chuỗi "Dấu Khắc Trên Cát" → "Rễ và cành", săn một lúc ở một map 1★, xem danh mục trên iPhone.

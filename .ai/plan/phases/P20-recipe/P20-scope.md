@@ -1,6 +1,6 @@
 # P20 — Scope: bản vẽ, học công thức, nguồn rơi theo map
 
-- **Ngày:** 2026-12-23. **Trạng thái: owner duyệt 2026-12-23** (gồm bảng loài theo nhánh §3b). S01–S06 xong; chờ owner chơi thử để đóng ([review](P20-review.md)).
+- **Ngày:** 2026-12-23. **Trạng thái: owner duyệt 2026-12-23** (gồm bảng loài theo nhánh §3b). S01–S06 xong. **ĐÓNG 2026-12-23** ([closure](P20-closure.md), [review](P20-review.md)).
 - **Nguồn yêu cầu:** [master spec P20-R01…R07](../../PHIMOND_MASTER_SPEC.md), P10-D23, P19 D30/D31/D35.
 
 ## 1. Quyết định owner (2026-12-23)
