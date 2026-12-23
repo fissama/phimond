@@ -25,6 +25,8 @@ const tabOf = (kind: string) => BAG_TABS.find((t) => t.kinds?.includes(kind))?.i
 
 const MAX_DOTS = 8;
 
+/** P20: bản vẽ trùng — không học được nữa, giữ lại để bán. */
+const KNOWN_RECIPE = 'known';
 type Sort = 'kind' | 'rarity' | 'name';
 type View = 'list' | 'grid';
 const SORT_VI: Record<Sort, string> = { kind: 'Loại', rarity: 'Độ hiếm', name: 'Tên' };
@@ -67,7 +69,7 @@ export function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
     if (t === 'heal_hp') return !pet ? null : pet.hp < pet.max_hp ? '' : 'HP đang đầy';
     if (t === 'restore_mp') return !pet ? null : pet.mp < pet.max_mp ? '' : 'MP đang đầy';
     if (t === 'revive') return !pet ? null : pet.hp <= 0 ? '' : 'linh thú chưa gục';
-    if (t === 'learn_blueprint') return null;
+    if (t === 'learn_blueprint') return ch.blueprints.includes(it.ref?.species_id ?? '') ? KNOWN_RECIPE : '';
     return '';
   };
   // P19e: Phù Truyền Tống — chọn nơi đã từng đến (trừ map hiện tại và sảnh triệu hồi chỉ vào một lần).
@@ -220,7 +222,7 @@ export function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
             <div class="d-act">
               {why && (
                 <p class="d-why" data-testid="use-why">
-                  Chưa dùng được: {why}.
+                  {why === KNOWN_RECIPE ? 'Bạn đã biết công thức này' : `Chưa dùng được: ${why}`}.
                 </p>
               )}
               {confirm === cur ? (
@@ -242,7 +244,7 @@ export function Bag({ world, ch }: { world: GameWorld; ch: Character }) {
                 <>
                   {u !== null && (
                     <button class="btn primary" data-primary data-testid={`use-${cur}`} disabled={why !== ''} onClick={() => (isTp ? setTp(tp === cur ? null : cur) : void world.intent('item.use', { item_id: cur }))}>
-                      {isTp ? 'Chọn nơi đến' : 'Dùng'}
+                      {isTp ? 'Chọn nơi đến' : fxType(cur) === 'learn_blueprint' ? 'Học' : 'Dùng'}
                     </button>
                   )}
                   {it.discardable !== false && (
