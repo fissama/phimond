@@ -447,6 +447,17 @@ func (f *fight) valid(u *battle.Unit, s content.Skill, ts []*battle.Unit) bool {
 
 func (f *fight) hasNegBuffNamed(u *battle.Unit, id string) bool { return false }
 
+// offense: chỉ số tấn công của kỹ năng — Công (vật lý), Phép, hoặc Thủ (effect.scale = "def").
+func (f *fight) offense(u *battle.Unit, s content.Skill) *big.Rat {
+	stat := "atk"
+	if s.Effect.Scale == "def" {
+		stat = "def"
+	} else if s.Kind == "magic" {
+		stat = "mag"
+	}
+	return f.e.eff(u, stat)
+}
+
 // cast thực thi một kỹ năng đã hợp lệ: trả MP một lần, đặt hồi chiêu, chốt chỉ số nguồn rồi xử lý từng mục tiêu theo id.
 func (f *fight) cast(u *battle.Unit, s content.Skill, rank int, ts []*battle.Unit) {
 	u.MP -= rankMP(s, rank)
@@ -460,10 +471,7 @@ func (f *fight) cast(u *battle.Unit, s content.Skill, rank int, ts []*battle.Uni
 	pn, pd := rankPower(s, rank)
 	switch s.Kind {
 	case "physical", "magic":
-		off := e.eff(u, "atk")
-		if s.Kind == "magic" {
-			off = mag
-		}
+		off := f.offense(u, s)
 		hits := max(1, s.Effect.Hits)
 		any := false
 		for _, t := range ts {

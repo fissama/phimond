@@ -114,6 +114,10 @@ for i, n in [('shield', 'Khiên'), ('regen', 'Hồi sinh lực'), ('grace', 'Mi�
 def dump(path, obj):
     Path(ROOT / path).write_text(json.dumps(obj, ensure_ascii=False, indent=1) + '\n')
 
+sys.path.insert(0, str(Path(__file__).parent))
+import skill_overrides
+skill_overrides.apply(skills, species)
+
 dump('data/pets/species.json', species)
 dump('data/skills/skills.json', skills)
 dump('data/skills/statuses.json', statuses)

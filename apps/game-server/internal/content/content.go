@@ -57,6 +57,8 @@ type Effect struct {
 	ShieldHPPM    int    `json:"shield_hp_pm,omitempty"`
 	HealMAGPM     int    `json:"heal_mag_pm,omitempty"`
 	HealFlat      int    `json:"heal_flat,omitempty"`
+	// Scale: "def" = sát thương tính theo Thủ thay vì Công/Phép (Thuẫn kích của pet thủ). Rỗng = theo kind.
+	Scale string `json:"scale,omitempty"`
 }
 
 // Skill là kỹ năng P13 v7.1. Hành vi chi tiết theo id nằm ở internal/character/combat.go.
@@ -332,7 +334,11 @@ type Rules struct {
 	CaptureCap         float64 `json:"capture_cap"`
 	XPPerLevel         int     `json:"xp_per_level"`
 	BattleXP           int     `json:"battle_xp"`
-	BattleGold         int     `json:"battle_gold"`
+	// BattleXPRamp: EXP mỗi quái giảm dần theo cấp quái — đủ 100% tới cấp From, còn Pct% từ cấp To (rỗng = luôn 100%).
+	BattleXPRamp XPRamp `json:"battle_xp_ramp"`
+	// WinMPBP: MP hồi cho pet ra trận sau trận thắng (điểm cơ bản MP tối đa, 1000 = 10%).
+	WinMPBP    int `json:"win_mp_bp"`
+	BattleGold int `json:"battle_gold"`
 	// P02-D06: vàng mỗi quái = BattleGoldBase + BattleGoldPerLevel × cấp quái (cả hai 0 = dùng BattleGold cố định, dữ liệu cũ).
 	BattleGoldBase     int `json:"battle_gold_base"`
 	BattleGoldPerLevel int `json:"battle_gold_per_level"`
@@ -393,6 +399,28 @@ type XPLevelDiff struct {
 	FullWithin int `json:"full_within"`
 	StepPct    int `json:"step_pct"`
 	ZeroBeyond int `json:"zero_beyond"`
+}
+
+// XPRamp: xem Rules.BattleXPRamp.
+type XPRamp struct {
+	From int `json:"from"`
+	To   int `json:"to"`
+	Pct  int `json:"pct"`
+}
+
+// MonsterXP: EXP gốc một quái cấp L (chưa tính chênh cấp, số quái, vai bãi).
+func (r Rules) MonsterXP(level int) int {
+	level = max(1, level)
+	xp := r.BattleXP * level
+	x := r.BattleXPRamp
+	if x.Pct <= 0 || level <= x.From {
+		return xp
+	}
+	pct := float64(x.Pct)
+	if level < x.To {
+		pct = 100 - (100-pct)*float64(level-x.From)/float64(x.To-x.From)
+	}
+	return int(math.Round(float64(xp) * pct / 100))
 }
 
 // XPTierOf: bậc đường cong EXP của một loài (P15-D01).
@@ -700,6 +728,12 @@ func (c *Catalog) validateEffects() error {
 			return fmt.Errorf("rules.xp_curve[%d] không hợp lệ: a=%v p=%v", i, t.A, t.P)
 		}
 	}
+	if x := r.BattleXPRamp; x != (XPRamp{}) && (x.From < 1 || x.To <= x.From || x.Pct < 1 || x.Pct > 100) {
+		return fmt.Errorf("rules.battle_xp_ramp không hợp lệ")
+	}
+	if r.WinMPBP < 0 || r.WinMPBP > 10000 {
+		return fmt.Errorf("rules.win_mp_bp không hợp lệ")
+	}
 	if d := r.XPLevelDiff; d.FullWithin < 0 || d.StepPct < 0 || d.ZeroBeyond < d.FullWithin {
 		return fmt.Errorf("rules.xp_level_diff không hợp lệ")
 	}
@@ -713,6 +747,9 @@ func (c *Catalog) validateEffects() error {
 	for id, s := range c.Skills {
 		if !contains(kinds, s.Kind) || !contains(targets, s.Target) || !contains([]string{"physical", "magic", "utility"}, s.Channel) || s.Confidence == "" {
 			return fmt.Errorf("invalid skill effect %s", id)
+		}
+		if s.Effect.Scale != "" && s.Effect.Scale != "def" {
+			return fmt.Errorf("skill %s: effect.scale không hợp lệ", id)
 		}
 	}
 	for id, s := range c.Statuses {

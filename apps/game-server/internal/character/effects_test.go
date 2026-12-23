@@ -39,7 +39,7 @@ func winOne(t *testing.T, e *Engine, c *Character, lv int) int {
 	if c.Battle != nil || c.History[len(c.History)-1].Result != "win" {
 		t.Fatal("trận chưa thắng")
 	}
-	return e.Data.Rules.BattleXP * lv
+	return e.Data.Rules.MonsterXP(lv)
 }
 
 func partyOf3(e *Engine, c *Character) (*Character, []string) {

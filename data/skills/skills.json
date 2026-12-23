@@ -4,11 +4,11 @@
   "name": "Cường kích",
   "kind": "physical",
   "target": "enemy_one",
-  "mp": 8,
+  "mp": 3,
   "cooldown": 0,
   "learn_level": 1,
   "element": "neutral",
-  "description": "Một địch, 1.20×ATK; không hiệu ứng phụ.",
+  "description": "Một địch, 1.10×ATK; không hiệu ứng phụ.",
   "functions": [
    "physical_dps",
    "hybrid"
@@ -23,7 +23,7 @@
    "insect",
    "spirit"
   ],
-  "power_pm": 1200,
+  "power_pm": 1100,
   "effect": {},
   "rank_policy": "damage_heal_3_ranks",
   "channel": "physical",
@@ -207,11 +207,11 @@
   "name": "Linh kích Hỏa",
   "kind": "magic",
   "target": "enemy_one",
-  "mp": 10,
+  "mp": 3,
   "cooldown": 0,
   "learn_level": 1,
   "element": "fire",
-  "description": "1.20×MAG, một địch; bảng hệ theo skill và target.",
+  "description": "1.10×MAG, một địch; bảng hệ theo skill và target.",
   "functions": [
    "magic_dps",
    "hybrid"
@@ -226,7 +226,7 @@
    "insect",
    "spirit"
   ],
-  "power_pm": 1200,
+  "power_pm": 1100,
   "effect": {},
   "rank_policy": "damage_heal_3_ranks",
   "channel": "magic",
@@ -309,11 +309,11 @@
   "name": "Linh kích Thủy",
   "kind": "magic",
   "target": "enemy_one",
-  "mp": 10,
+  "mp": 3,
   "cooldown": 0,
   "learn_level": 1,
   "element": "water",
-  "description": "1.20×MAG, một địch; bảng hệ theo skill và target.",
+  "description": "1.10×MAG, một địch; bảng hệ theo skill và target.",
   "functions": [
    "magic_dps",
    "hybrid"
@@ -328,7 +328,7 @@
    "insect",
    "spirit"
   ],
-  "power_pm": 1200,
+  "power_pm": 1100,
   "effect": {},
   "rank_policy": "damage_heal_3_ranks",
   "channel": "magic",
@@ -411,11 +411,11 @@
   "name": "Linh kích Phong",
   "kind": "magic",
   "target": "enemy_one",
-  "mp": 10,
+  "mp": 3,
   "cooldown": 0,
   "learn_level": 1,
   "element": "wind",
-  "description": "1.20×MAG, một địch; bảng hệ theo skill và target.",
+  "description": "1.10×MAG, một địch; bảng hệ theo skill và target.",
   "functions": [
    "magic_dps",
    "hybrid"
@@ -430,7 +430,7 @@
    "insect",
    "spirit"
   ],
-  "power_pm": 1200,
+  "power_pm": 1100,
   "effect": {},
   "rank_policy": "damage_heal_3_ranks",
   "channel": "magic",
@@ -513,11 +513,11 @@
   "name": "Linh kích Địa",
   "kind": "magic",
   "target": "enemy_one",
-  "mp": 10,
+  "mp": 3,
   "cooldown": 0,
   "learn_level": 1,
   "element": "earth",
-  "description": "1.20×MAG, một địch; bảng hệ theo skill và target.",
+  "description": "1.10×MAG, một địch; bảng hệ theo skill và target.",
   "functions": [
    "magic_dps",
    "hybrid"
@@ -532,7 +532,7 @@
    "insect",
    "spirit"
   ],
-  "power_pm": 1200,
+  "power_pm": 1100,
   "effect": {},
   "rank_policy": "damage_heal_3_ranks",
   "channel": "magic",
@@ -615,11 +615,11 @@
   "name": "Linh kích Quang",
   "kind": "magic",
   "target": "enemy_one",
-  "mp": 10,
+  "mp": 3,
   "cooldown": 0,
   "learn_level": 1,
   "element": "light",
-  "description": "1.20×MAG, một địch; bảng hệ theo skill và target.",
+  "description": "1.10×MAG, một địch; bảng hệ theo skill và target.",
   "functions": [
    "magic_dps",
    "hybrid"
@@ -634,7 +634,7 @@
    "insect",
    "spirit"
   ],
-  "power_pm": 1200,
+  "power_pm": 1100,
   "effect": {},
   "rank_policy": "damage_heal_3_ranks",
   "channel": "magic",
@@ -717,11 +717,11 @@
   "name": "Linh kích Âm",
   "kind": "magic",
   "target": "enemy_one",
-  "mp": 10,
+  "mp": 3,
   "cooldown": 0,
   "learn_level": 1,
   "element": "dark",
-  "description": "1.20×MAG, một địch; bảng hệ theo skill và target.",
+  "description": "1.10×MAG, một địch; bảng hệ theo skill và target.",
   "functions": [
    "magic_dps",
    "hybrid"
@@ -736,7 +736,7 @@
    "insect",
    "spirit"
   ],
-  "power_pm": 1200,
+  "power_pm": 1100,
   "effect": {},
   "rank_policy": "damage_heal_3_ranks",
   "channel": "magic",
@@ -3163,5 +3163,40 @@
   "exclusive_species": "species_0160",
   "confidence": "authored",
   "source": "P13 P13-candidate-v7.1-20261019 (phimond_authored)"
+ },
+ "shield_bash": {
+  "id": "shield_bash",
+  "name": "Thuẫn kích",
+  "kind": "physical",
+  "target": "enemy_one",
+  "mp": 3,
+  "cooldown": 0,
+  "learn_level": 1,
+  "element": "neutral",
+  "description": "Một địch, 1.00×DEF; không hiệu ứng phụ.",
+  "functions": [
+   "tank"
+  ],
+  "inheritance": [
+   "undead",
+   "plant",
+   "dragon",
+   "demon",
+   "beast",
+   "bird",
+   "insect",
+   "spirit"
+  ],
+  "power_pm": 1000,
+  "effect": {
+   "scale": "def"
+  },
+  "rank_policy": "damage_heal_3_ranks",
+  "channel": "physical",
+  "shape": "single",
+  "damage_mode": "damage_only",
+  "exclusive_species": "",
+  "confidence": "authored",
+  "source": "Owner 2026-12-23 (phimond_authored)"
  }
 }

@@ -233,6 +233,10 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 	p.MP = min(player.MP, p.MaxMP)
 	if b.Result != "" {
 		b.Phase = "FINISHED"
+		// Thắng thì hồi một phần MP, để farm bằng chiêu nhẹ không phải về hồi sau mỗi trận.
+		if bp := e.Data.Rules.WinMPBP; bp > 0 && !b.Arena && (b.Result == "win" || b.Result == "capture") {
+			p.MP = min(p.MaxMP, p.MP+max(1, (p.MaxMP*bp+9999)/10000))
+		}
 		if b.Result == "win" || b.Result == "capture" {
 			xp, gold := e.battleReward(foes)
 			// P15-D08: quái gác/mật thất nhân EXP (trainer và pet) và vàng theo rules.zone_roles.
@@ -346,7 +350,7 @@ func (e *Engine) battleReward(foes []*battle.Unit) (int, int) {
 			continue
 		}
 		lv := max(1, u.Pet.Level)
-		xp += r.BattleXP * lv
+		xp += r.MonsterXP(lv)
 		if r.BattleGoldBase > 0 || r.BattleGoldPerLevel > 0 {
 			gold += r.BattleGoldBase + r.BattleGoldPerLevel*lv
 		} else {
@@ -371,7 +375,7 @@ func (e *Engine) battleXPFor(foes []*battle.Unit, level int) int {
 			continue
 		}
 		lv := max(1, u.Pet.Level)
-		xp += float64(r.BattleXP*lv) * float64(r.XPDiffPct(lv-level)) / 100
+		xp += float64(r.MonsterXP(lv)) * float64(r.XPDiffPct(lv-level)) / 100
 	}
 	n := len(foes)
 	if n > 0 && n <= len(r.PackReward) && r.PackReward[n-1] > 0 {

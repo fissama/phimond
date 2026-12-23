@@ -33,7 +33,8 @@ func (e *Engine) aiSkills(sp content.Species, level int) []string {
 	out := []string{}
 	for _, id := range sp.Skills {
 		s := e.Data.Skills[id]
-		if s.LearnLevel > level || s.Kind == "revive" || s.Kind == "resource" {
+		// Thuẫn kích chỉ cho pet người chơi: quái thủ giữ sức đánh cũ, bãi cấp thấp không khó lên.
+		if s.LearnLevel > level || s.Kind == "revive" || s.Kind == "resource" || s.Effect.Scale == "def" {
 			continue
 		}
 		out = append(out, id)
@@ -46,6 +47,11 @@ func (f *fight) expected(u *battle.Unit, l loadout, t *battle.Unit) *big.Rat {
 	pn, pd := rankPower(l.skill, l.rank)
 	en, ed := elementFactor(l.skill.Element, f.e.Data.Species[t.SpeciesID].Element)
 	v := big.NewRat(int64(l.skill.PowerPM)*pn*en, 1000*pd*ed)
+	if l.skill.Effect.Scale == "def" { // so với chiêu khác theo sát thương thật: quy Thủ về Công
+		if atk := f.e.eff(u, "atk"); atk.Sign() > 0 {
+			v.Mul(v, new(big.Rat).Quo(f.offense(u, l.skill), atk))
+		}
+	}
 	return v.Mul(v, big.NewRat(int64(max(1, l.skill.Effect.Hits)), 1))
 }
 

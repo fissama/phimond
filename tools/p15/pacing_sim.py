@@ -3,7 +3,7 @@
 
 Mô hình (khớp server):
 - EXP lên cấp kế: need(L) = round(a × L^p) theo bậc loài (rules.xp_curve; bậc = sao−1, 5★ đặc biệt = 5);
-- EXP một trận = 20 × cấp quái × hệ số chênh cấp (rules.xp_level_diff, tính theo cấp CHÍNH pet đó) × hệ số đàn
+- EXP một trận = 20 × cấp quái × hệ số theo cấp (rules.battle_xp_ramp) × hệ số chênh cấp (rules.xp_level_diff, tính theo cấp CHÍNH pet đó) × hệ số đàn
   trung bình (encounter_weights, pack_reward) ≈ 1,48;
 - quái lấy từ bãi thường trong data/world/levels.json (field + tầng tháp); bãi cấp N lệch s → quái N…N+s đều nhau;
 - người chơi luôn đứng ở bãi cho nhiều EXP nhất với cấp hiện tại của pet (đổi map khi pet vượt dải);
@@ -54,6 +54,14 @@ class Model:
         t = self.r["trainer_xp_curve"]
         return round(t["a"] * L ** t["p"])
 
+    def monster_xp(self, lv):
+        """Khớp Rules.MonsterXP ở server."""
+        x, xp = self.r.get("battle_xp_ramp"), self.r["battle_xp"] * lv
+        if not x or lv <= x["from"]:
+            return xp
+        pct = x["pct"] if lv >= x["to"] else 100 - (100 - x["pct"]) * (lv - x["from"]) / (x["to"] - x["from"])
+        return round(xp * pct / 100)
+
     def diff(self, d):
         x = self.r["xp_level_diff"]
         d = abs(d)
@@ -69,8 +77,8 @@ class Model:
             cand = []
             for lo, hi, m in self.zones:
                 lv = range(lo, hi + 1)
-                xp = sum(20 * v * self.diff(v - L) / 100 for v in lv) / len(lv) * self.pack
-                base = sum(20 * v for v in lv) / len(lv) * self.pack
+                xp = sum(self.monster_xp(v) * self.diff(v - L) / 100 for v in lv) / len(lv) * self.pack
+                base = sum(self.monster_xp(v) for v in lv) / len(lv) * self.pack
                 cand.append((xp, base, m))
             self._best[L] = max(cand)
         return self._best[L]

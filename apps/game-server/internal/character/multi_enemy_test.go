@@ -67,7 +67,7 @@ func TestMultiFoeBattleNeedsAllDefeatedAndSumsRewards(t *testing.T) {
 	}
 }
 
-// P02-D06: ví dụ trong spec S01 (A3) — đàn 3 quái Lv8: vàng 38, EXP 256; luật cũ khi thiếu cấu hình.
+// P02-D06: ví dụ trong spec S01 (A3) — đàn 3 quái Lv8: vàng 38, EXP 164 (Lv8 còn 64% theo battle_xp_ramp); luật cũ khi thiếu cấu hình.
 func TestBattleRewardByLevelAndPack(t *testing.T) {
 	e := engine(t)
 	mk := func(n, lv int) []*battle.Unit {
@@ -77,7 +77,7 @@ func TestBattleRewardByLevelAndPack(t *testing.T) {
 		}
 		return out
 	}
-	cases := []struct{ n, lv, xp, gold int }{{1, 8, 160, 24}, {2, 8, 208, 31}, {3, 8, 256, 38}, {3, 3, 96, 22}, {3, 40, 1280, 141}}
+	cases := []struct{ n, lv, xp, gold int }{{1, 8, 102, 24}, {2, 8, 133, 31}, {3, 8, 163, 38}, {3, 3, 96, 22}, {3, 40, 512, 141}}
 	for _, k := range cases {
 		xp, gold := e.battleReward(mk(k.n, k.lv))
 		if xp != k.xp || gold != k.gold {
@@ -87,13 +87,13 @@ func TestBattleRewardByLevelAndPack(t *testing.T) {
 	// Quái còn sống (không bị hạ) không góp thưởng.
 	alive := mk(3, 8)
 	alive[2].HP = 5
-	if xp, _ := e.battleReward(alive); xp != int(math.Round(320*1.6/3)) {
+	if xp, _ := e.battleReward(alive); xp != int(math.Round(204*1.6/3)) {
 		t.Fatalf("alive foe must not pay: %d", xp)
 	}
 	// Dữ liệu cũ: không có pack_reward/gold theo cấp → nhân đủ số quái, vàng cố định.
 	e.Data.Rules.PackReward = nil
 	e.Data.Rules.BattleGoldBase, e.Data.Rules.BattleGoldPerLevel = 0, 0
-	if xp, gold := e.battleReward(mk(3, 8)); xp != 480 || gold != 3*e.Data.Rules.BattleGold {
+	if xp, gold := e.battleReward(mk(3, 8)); xp != 306 || gold != 3*e.Data.Rules.BattleGold {
 		t.Fatalf("legacy rules: %d %d", xp, gold)
 	}
 }

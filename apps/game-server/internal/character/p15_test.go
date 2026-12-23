@@ -73,7 +73,7 @@ func TestP15ShareCarriesLowPetsButNotOverLevelLead(t *testing.T) {
 	if lead.XP != leadXP || lead.Level != leadLv {
 		t.Fatalf("pet chính lệch 35 cấp không được nhận EXP (xp %d→%d)", leadXP, lead.XP)
 	}
-	full := e.Data.Rules.BattleXP * 10
+	full := e.Data.Rules.MonsterXP(10)
 	for _, id := range []string{b.ID, d.ID} {
 		p := findPetT(t, c, id)
 		if p.Level == 10 && p.XP != full {
@@ -347,7 +347,7 @@ func TestP15GuardAndSecretZoneRewards(t *testing.T) {
 			pct, gpct = zr.XPPct, zr.GoldPct
 		}
 		r := e.Data.Rules
-		base := r.BattleXP * 30
+		base := r.MonsterXP(30)
 		gold := r.BattleGoldBase + r.BattleGoldPerLevel*30
 		p = findPetT(t, c, p.ID)
 		if p.XP-xp0 != base*pct/100 || c.XP-txp0 != base*pct/100 || c.Gold-gold0 != gold*gpct/100 {

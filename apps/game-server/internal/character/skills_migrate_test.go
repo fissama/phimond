@@ -107,7 +107,7 @@ func TestMigrateLegacySaveIsIdempotent(t *testing.T) {
 
 func TestFirstQuestGiftsStarterAttack(t *testing.T) {
 	e := engine(t)
-	for sp, want := range map[string]string{"species_0071": "strike", "species_0109": "bolt_earth", "species_0021": "strike"} {
+	for sp, want := range map[string]string{"species_0071": "strike", "species_0109": "bolt_earth", "species_0021": "shield_bash"} {
 		c := e.NewCharacter("g", "G", 3)
 		e.GiveStarter(c, sp, 1)
 		m := e.Data.Maps["emerald_forest_main_woods"]

@@ -7,8 +7,8 @@ import (
 
 // Mục tiêu cân bằng v1.0.0 (REVIEW-v1.0.0-TOAN-DIEN P0-1): pet khởi đầu Lv1 chỉ bấm Tự động phải thắng
 // ≥90% trận ở Bìa Rừng với 1, 2 hay 3 quái. Sau P11 trận dài hơn (HP gấp ~10 ATK): hệ DPS vẫn 7–9 lượt, hệ phòng thủ
-// ~20 lượt (đã ghi nợ, chờ P15 chỉnh lại đường cong), nên trần lượt nới tới 25.
-var starterSkill = map[string]string{"species_0021": "strike", "species_0109": "bolt_earth", "species_0071": "strike"}
+// dùng Thuẫn kích (tính theo Thủ, owner 2026-12-23); trần 25 lượt.
+var starterSkill = map[string]string{"species_0021": "shield_bash", "species_0109": "bolt_earth", "species_0071": "strike"}
 
 func TestBalanceStarterAutoWinsBiaRung(t *testing.T) {
 	e := engine(t)
