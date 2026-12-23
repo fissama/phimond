@@ -1,6 +1,6 @@
 # P20 — Scope: bản vẽ, học công thức, nguồn rơi theo map
 
-- **Ngày:** 2026-12-23. **Trạng thái: owner duyệt 2026-12-23** (gồm bảng loài theo nhánh §3b). S01, S02 xong; tiếp theo S03.
+- **Ngày:** 2026-12-23. **Trạng thái: owner duyệt 2026-12-23** (gồm bảng loài theo nhánh §3b). S01, S02, S03, S05 xong; còn phần còn lại của S04 và S06.
 - **Nguồn yêu cầu:** [master spec P20-R01…R07](../../PHIMOND_MASTER_SPEC.md), P10-D23, P19 D30/D31/D35.
 
 ## 1. Quyết định owner (2026-12-23)
@@ -78,7 +78,7 @@ Loài do Claude đề xuất: cùng tộc với pet khởi đầu và giữ gầ
 Giờ là giờ đánh quái đúng cấp của nhân vật theo mô hình P15, chưa tính EXP nhiệm vụ và giờ luyện bố mẹ (một pet tới Lv20: 1,8–2,1 giờ).
 
 Luật chi tiết (đề xuất):
-- Mỗi mốc nhận **một lần** mỗi nhân vật. Nhánh lấy từ pet đã chọn ở bệ đá, lưu vào nhân vật; thả pet đó cũng không mất nhánh. Nhân vật cũ: suy từ pet khởi đầu còn trong danh sách (kể cả con đã dùng để dung hợp); không suy được thì cho chọn một lần.
+- Mỗi mốc nhận **một lần** mỗi nhân vật. Nhánh lấy từ pet đã chọn ở bệ đá, lưu vào nhân vật; thả pet đó cũng không mất nhánh. Nhân vật cũ: suy từ pet khởi đầu còn trong danh sách (kể cả con đã dùng để dung hợp); không suy được thì nhiệm vụ tặng loài ngẫu nhiên đúng sao.
 - Đã học công thức đó rồi (do săn được): đổi sang một loài khác cùng tộc, cùng sao chưa học.
 - Nhân vật đã xong "Rễ và cành" bản cũ vẫn nhận được nhiệm vụ bản vẽ 2★.
 - **Nhiệm vụ phụ (D07):** mỗi nhiệm vụ chỉ thưởng một lần, không lặp hằng ngày; server quay ngẫu nhiên trong các loài 2★ (hoặc 3★) **chưa học**. Danh sách nhiệm vụ do P04/P17 soạn, P20 chỉ làm loại phần thưởng.
@@ -113,6 +113,13 @@ Luật chi tiết (đề xuất):
 |---|---|
 | S01 Học bản vẽ | **Xong 2026-12-23, chưa push.** Quyền lưu ở `Character.blueprints` (loài đích). Nút Học trong túi. Tắt `recipe.learn` 30 vàng. Test: `blueprint_test.go`, `blueprint.spec.ts` |
 | S02 Công thức theo loài đích | **Xong 2026-12-23, chưa push.** `breeding.synthesize` nhận `target_species`; luật ở `character/starup.go`, phí và cấp ở `rules.json` → `star_up` (20 vàng, 1 Hồn Hợp Thành mọi bậc như công thức cũ; P16 chỉnh). Ra thẳng pet Lv1, chưa có trứng (P16). Bản vẽ 1★ và thần thú: học được, bàn dung hợp ghi "dùng được ở bản sau". Test: `starup_test.go`, `breeding.test.ts`, `blueprint.spec.ts` |
-| S03–S06 | Chưa làm. **Chưa phát hành tới khi có S03 hoặc S05**, vì trong game chưa có nguồn bản vẽ |
+| S03 Nguồn rơi | **Xong 2026-12-23, chưa push.** Entry `blueprint_star` trong `data/drops/drops.json`; 11 map đang chạy dùng chung bảng `blueprint_1` (1,5%). Server chặn sai sao so với nhóm map; tháp/mật thất thêm vào `mapBlueprintStar` (`content/drops.go`) khi dựng map |
+| S04 Giao diện | Nút Học và bàn dung hợp xong. **Còn:** danh mục công thức (đã học / chưa học / rơi ở đâu) |
+| S05 Nhiệm vụ | **Mốc 2★ xong 2026-12-23, chưa push.** `haru_blueprint` "Dấu Khắc Trên Cát" (Aven, nhân vật Lv20) → Haru tặng → "Rễ và cành" cần ra pet 2★. Quest có `min_level`, `target_star`, `gift_blueprint {star, by: starter|random}`. Nhánh ở `rules.json` → `starter_branches` (đã có sẵn 3★, 4★). Mốc 3★/4★ và nhiệm vụ phụ ngẫu nhiên: chỉ cần thêm dữ liệu quest khi dựng map |
+| S06 Nguồn 5★, review R07 | Chưa làm |
 
-**Còn giữ tới S05:** 6 công thức cũ (`recipes.json`, `Character.recipes`) vẫn chạy song song. "Rễ và cành" đang dựa vào công thức tặng ở "Người bạn đầu tiên"; bỏ sớm thì nhiệm vụ kẹt. S05 đổi nhiệm vụ xong mới quy đổi và xoá.
+**Đã bỏ:** `data/recipes/recipes.json`, `Quest.recipe`, dung hợp theo hai loài cố định. Save cũ: công thức cũ đổi thành bản vẽ đã học của loài đích; nhánh khởi đầu suy từ linh thú đầu tiên (kể cả đã thả hay đã dung hợp); không suy được thì nhiệm vụ tặng bản vẽ 2★ ngẫu nhiên (`migrateRecipes`).
+
+**Thử nhanh:** tài khoản devserver tên bắt đầu bằng `lv20` tạo nhân vật Lv20 đã xong chuỗi tới Quản Sự Tessa.
+
+**Ghi nhận cho P02/P05:** chạy khỏi trận khi đứng sát con quái khác thì vào trận mới ngay (bãi 24 con). Cân nhắc cho vài giây miễn chạm sau khi chạy. Test `smoke` "nhiều quái" thỉnh thoảng rớt vì vậy.
