@@ -45,8 +45,25 @@ Cách thử: engine thật, 3 pet khởi đầu đi săn từ Lv10 tới Lv20 qu
 | Không biết cổng dẫn đi đâu, đủ cấp chưa | Biển tên trên cổng: tên map, cấp quái, "Cần nhân vật cấp N" |
 | Hai cổng phía nam phải đi vòng ra trước mới vào được | Lòng vòm đi thẳng qua |
 
-**Còn chê, chưa sửa (thuộc phase khác)**
+**Còn chê ở lượt chơi này** (1–3 đã xử lý ở mục dưới)
 1. Hồi quá thường xuyên: cứ 1–3 trận là phải uống thuốc hoặc về NPC, nhất là hết MP. Đây là hướng D09 đã giao P03/P13/P05.
 2. Pet khởi đầu chênh nhau lớn: Tiên Chưởng 13–27 lượt/trận, Xích Ưng 4–7 lượt.
 3. Lv10 → 20 chỉ khoảng 70 trận, mỗi map 6–11 trận là đủ cấp qua map kế.
 4. Không có lý do quay lại: NPC ngoài bãi chưa có nhiệm vụ phụ, chưa có quái hiếm hay boss vùng.
+
+## Bãi quái chung, chiêu nhẹ, EXP quái (owner chốt 2026-12-23 trưa)
+
+| Việc | Luật mới | Chỗ chỉnh |
+|---|---|---|
+| Tranh quái | Một con trên map, ai chạm trước thì được, biến mất với mọi người, hiện lại 10 giây sau lúc chạm. Số quái trong trận giữ nguyên (2–3; Bìa Rừng 1–2). Bỏ chạy: trả về bãi ngay | `respawn_s` trong `build_maps.py`/`regions.py`; `internal/transport/field.go` |
+| Số quái | 24 con/map, mỗi điểm vẽ đúng 1 con (bỏ con đi kèm); Bìa Rừng 18 và Bộ Lạc Hồ Lô 22 vì hết chỗ | `max_alive` |
+| Người mới | Cấp ≤ 5 và chưa thắng trận dạy đánh: quái riêng | `character/field.go` |
+| Chiêu nhẹ | Cường kích và 6 Linh kích: 3 MP, 1.10× (trước 8–10 MP, 1.20×). Để 1.10 chứ không 1.00 vì đòn thường đã là 1.00×ATK, 0 MP | `tools/p01/skill_overrides.py` |
+| Hồi MP | Thắng trận hồi 10% MP tối đa cho pet ra trận | `win_mp_bp` |
+| Pet thủ | Thuẫn kích: 3 MP, 1.00×Thủ, có sẵn ở 22 loài Thủ > Công và Phép. Quái hoang không dùng | `skill_overrides.py`, `effect.scale` |
+| EXP quái | Đủ 100% tới Lv5, giảm dần, từ Lv10 còn 40%. Đường cong theo sao (P15-D01) giữ nguyên | `battle_xp_ramp` |
+
+Đo lại (`TestRegionPlaytest`, 3,5 giây/lượt): Lv10→20 từ 73 lên 175 trận, mỗi map 13–25 trận; không kẹt cấp giữa hai map. Tiên Chưởng 13–27 → 6–13 lượt/trận; hồi mỗi 2–6 trận.
+Mô phỏng (`tools/p15/pacing_sim.py`, 50 giây/trận): 1★ tới Lv20 1,8 giờ, Lv60 24 giờ; 5★ tới Lv20 2,5 giờ, Lv100 134 giờ. Số giờ trong P15-S04 là trước thay đổi này.
+Đông người (mô phỏng, trận 35 giây): một bãi 8 con chịu khoảng 30 người cùng cấp trước khi phải chờ; cả map 24 con khoảng 90 người.
+Giới hạn: trạng thái bãi nằm trong bộ nhớ (server một bản sao); khởi động lại thì quái hiện đủ.
