@@ -7,7 +7,6 @@ import { Post } from './post.ts';
 import { applySun, paintedShadow, sunFor } from './shadows.ts';
 import { asset, disposeTree, textures } from './assets.ts';
 import { Footsteps } from './footsteps.ts';
-import { isRegion } from './regions.ts';
 import { buildScene, THEMES, type BuiltScene } from './scene.ts';
 import { blobShadow, CharacterSprite, foeRing, PetSprite, propSprite } from './sprites.ts';
 import type { Cell, Direction } from '../world/coords.ts';
@@ -101,7 +100,7 @@ export class Engine {
   private frameDt = 1 / 60;
   private summon: { t: number; beam: THREE.Mesh } | null = null;
   private readonly npcs = new Map<string, Actor & { sprite: CharacterSprite | THREE.Object3D }>();
-  private readonly spawns = new Map<string, Actor & { sprite: PetSprite; mate: PetSprite | null; base: Cell; t: number; flip: boolean }>();
+  private readonly spawns = new Map<string, Actor & { sprite: PetSprite; base: Cell; t: number; flip: boolean }>();
   /** Thần thú 5★ trưng bày trên bệ đá (chỉ là mô hình, không nhận được). */
   private readonly showcases: { root: THREE.Group; sprite: { setRow(n: 'idle' | 'move' | 'attack' | 'cast' | 'down'): void; update(dt: number, flip?: boolean): void }; t: number; baseY: number }[] = [];
   private readonly portalTags: { el: HTMLDivElement; x: number; z: number }[] = [];
@@ -303,13 +302,7 @@ export class Engine {
     const ring = foeRing();
     ring.name = 'foe-ring';
     root.add(ring);
-    // Trận hoang là 2–3 con cùng loài: ngoài bãi hiện thêm một con đi cùng cho đúng cảm giác bầy (map người mới 1–2 con thì không).
-    let mate: PetSprite | null = null;
-    if (this.map && isRegion(this.map.theme)) {
-      mate = await PetSprite.create(s.species_id, { castShadow: real, projectShadow: !real, scale: 0.5 });
-      mate.root.position.set(-0.62, 0, -0.42);
-      root.add(mate.root);
-    }
+    // Ngoài bãi luôn một con cho mỗi điểm quái; chạm vào mới gặp cả đàn 2–3 con trong trận (owner 2026-12-23).
     root.position.set(s.x + 0.5, 0, s.y + 0.5);
     root.traverse((o) => (o.userData = { ...o.userData, kind: 'spawn', id: s.id }));
     this.scene.add(root);
@@ -323,7 +316,7 @@ export class Engine {
       label.style.cssText = 'position:absolute;transform:translate(-50%,-100%);';
       this.labels.appendChild(label);
     }
-    this.spawns.set(s.id, { root, sprite, mate, label, base: { x: s.x, y: s.y }, t: Math.random() * 40, flip: false });
+    this.spawns.set(s.id, { root, sprite, label, base: { x: s.x, y: s.y }, t: Math.random() * 40, flip: false });
   }
 
   unloadMap(): void {
@@ -532,12 +525,6 @@ export class Engine {
       if (w.moving) s.flip = w.right;
       s.sprite.setRow(w.moving ? 'move' : 'idle');
       s.sprite.update(dt, s.flip);
-      if (s.mate) {
-        const k = patrol(s.t - 0.9, s.base.x * 7 + s.base.y * 13);
-        s.mate.root.position.set(-0.62 + (k.x - w.x), 0, -0.42 + (k.z - w.z));
-        s.mate.setRow(k.moving ? 'move' : 'idle');
-        s.mate.update(dt, s.flip);
-      }
       const ring = s.root.getObjectByName('foe-ring') as THREE.Mesh | undefined;
       if (ring) (ring.material as THREE.MeshBasicMaterial).opacity = 0.45 + 0.3 * Math.sin(s.t * 3);
     }
