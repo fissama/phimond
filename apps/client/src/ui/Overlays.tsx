@@ -412,7 +412,7 @@ function PetDetail({ world, ch, p, onBack }: { world: GameWorld; ch: Character; 
         </div>
       )}
       <div class="row pd-actions">
-        <button class="btn" data-testid="pet-detail-back" onClick={onBack}>
+        <button class="btn quiet" data-testid="pet-detail-back" onClick={onBack}>
           ← Danh sách
         </button>
         {!isMain && (
@@ -608,7 +608,7 @@ function AccountSection() {
         </button>
       </div>
       {!del ? (
-        <button class="btn danger" data-testid="account-delete-open" onClick={() => setDel(true)}>Xoá tài khoản…</button>
+        <button class="btn quiet danger" data-testid="account-delete-open" onClick={() => setDel(true)}>Xoá tài khoản…</button>
       ) : (
         <div class="set-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 6 }}>
           <p class="muted set-note">Xoá vĩnh viễn tài khoản, cả 3 nhân vật, linh thú và vật phẩm. Không khôi phục được. Nhập mật khẩu để xác nhận.</p>
@@ -1199,7 +1199,7 @@ function QuestDesk({ world, ch, npcId }: { world: GameWorld; ch: Character; npcI
             <QuestReward world={world} q={q} />
           </div>
           {!s && (
-            <button class="btn small" data-testid={`quest-accept-${q.id}`} onClick={() => void world.intent('quest.accept', { quest_id: q.id })}>
+            <button class="btn small primary" data-testid={`quest-accept-${q.id}`} onClick={() => void world.intent('quest.accept', { quest_id: q.id })}>
               Nhận
             </button>
           )}

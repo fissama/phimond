@@ -10,22 +10,22 @@ import { uiUrl } from './skin.ts';
  */
 type Rep = 'stretch' | 'repeat' | 'round';
 const S = 3;
-function oc(id: string, l: number, t = l, r = l, b = t, fill = true, rep: Rep = 'stretch'): string {
+export function oc(id: string, l: number, t = l, r = l, b = t, fill = true, rep: Rep = 'stretch'): string {
   const px = (n: number) => `${n}px`;
   return `border-style:solid;border-image-source:url(${uiUrl(id)});border-image-slice:${t * S} ${r * S} ${b * S} ${l * S}${fill ? ' fill' : ''};border-image-width:${px(t)} ${px(r)} ${px(b)} ${px(l)};border-image-repeat:${rep};border-image-outset:0;image-rendering:pixelated;background:none;`;
 }
 /** Như `oc()` nhưng đặt luôn bề rộng viền bằng slice (dùng cho phần tử mới, không có bố cục cũ cần giữ). */
 const ocb = (id: string, l: number, t = l, r = l, b = t, fill = true, rep: Rep = 'stretch') => `border-width:${t}px ${r}px ${b}px ${l}px;${oc(id, l, t, r, b, fill, rep)}`;
-const img = (id: string) => `background:url(${uiUrl(id)}) center/100% 100% no-repeat;image-rendering:pixelated;`;
+export const img = (id: string) => `background:url(${uiUrl(id)}) center/100% 100% no-repeat;image-rendering:pixelated;`;
 
 /** Thêm !important cho mọi khai báo (để thắng các quy tắc !important cũ trong style.css). */
 const imp = (css: string) => css.replace(/;/g, '!important;');
-const INK = '#f2ead2';
-const GOLD = '#e8c77a';
-const DARK = '#241a08';
+export const INK = '#f2ead2';
+export const GOLD = '#e8c77a';
+export const DARK = '#241a08';
 
 /** Dải vàng tan mép (hàng đang chọn, nút chính): mép chấm lát lại theo chiều dọc nên hạt pixel luôn vuông dù hàng cao hay thấp. */
-const band = () => `${oc('oc-row-select', 30, 0, 30, 0, true, 'round')}border-image-repeat:stretch round;border-width:0;`;
+export const band = () => `${oc('oc-row-select', 30, 0, 30, 0, true, 'round')}border-image-repeat:stretch round;border-width:0;`;
 
 export function octopathCss(): string[] {
   return [
@@ -38,17 +38,7 @@ export function octopathCss(): string[] {
     `.qdetail,.qdesc,.qobj .qhint,.qrw.slots .qrw-text{color:${INK}!important}.qdesc{color:#d8cfb8!important}.qtitle{color:${GOLD}!important}`,
     `.qsec{color:${GOLD}!important;border-bottom-color:rgba(232,199,122,.25)!important}.qdetail{border-left-color:rgba(232,199,122,.25)!important}`,
     `.qrow{color:${INK}}.qrow.on,.qrow.on .qprog{color:${DARK}}`,
-    // Nút của cả game (thay nút đỏ hoa văn vàng P03-UK và ô viền trắng): chính = dải vàng tan mép, phụ = dải tối có gạch vàng
-    // ở đáy, bỏ/thả/xoá = dải đỏ sẫm. Không viền hộp nên nhiều nút cạnh nhau không thành lưới ô.
-    `.btn.btn{border:0;border-image:none;border-radius:0;box-shadow:none;min-height:40px;padding:0 18px;font-weight:700;color:${INK};text-shadow:0 1px 1px #000;background:linear-gradient(90deg,transparent,rgba(232,199,122,.75) 20%,rgba(232,199,122,.75) 80%,transparent) bottom/100% 1px no-repeat,linear-gradient(90deg,rgba(243,234,211,.05),rgba(243,234,211,.13) 50%,rgba(243,234,211,.05));}`,
-    `.btn.btn:hover:not(:disabled){filter:none;color:#fff;background:linear-gradient(90deg,transparent,${GOLD} 14%,${GOLD} 86%,transparent) bottom/100% 2px no-repeat,linear-gradient(90deg,rgba(232,199,122,.12),rgba(232,199,122,.34) 50%,rgba(232,199,122,.12));}`,
-    `.btn.btn.small{min-height:44px;padding:0 12px;}.btn.btn.btn:active:not(:disabled),.btn.btn.btn.on{border:0;border-image:none;}.btn.btn:active:not(:disabled){transform:translateY(1px)}`,
-    `.btn.btn.primary{${band()}color:${DARK};text-shadow:none;padding:0 32px;}`,
-    `.btn.btn.primary:hover:not(:disabled){${band()}color:#120b00;filter:brightness(1.14);}`,
-    `.btn.btn.danger{color:#ffd0c4;background:linear-gradient(90deg,rgba(134,40,24,.35),rgba(134,40,24,.85) 30%,rgba(134,40,24,.85) 70%,rgba(134,40,24,.35));}`,
-    `.btn.btn.danger:hover:not(:disabled){background:linear-gradient(90deg,rgba(170,52,30,.5),#a8361f 30%,#a8361f 70%,rgba(170,52,30,.5));}`,
-    `.btn.btn.quiet{background:none;color:#aaa18b;padding:0 12px;}.btn.btn.quiet:hover:not(:disabled){background:none;color:#ff9f88;}`,
-    `.btn.btn.btn:disabled{border:0;border-image:none;background:linear-gradient(90deg,transparent,rgba(243,234,211,.07) 30%,rgba(243,234,211,.07) 70%,transparent);color:#8b8474;text-shadow:none;opacity:1;}`,
+    // Nút: xem skinBtn.ts.
     // Màn quản lý (menu.css): hàng đang chọn và lệnh đang trỏ dùng dải vàng đã duyệt, con trỏ ▶ bên trái.
     `.s-row.on::before,.s-row.cmd:hover::before,.s-row.cmd:focus-visible::before{background:none!important;${band()}}`,
     `.s-row.cmd:hover{color:${DARK}}`,

@@ -278,7 +278,7 @@ function MenuFan({ garden, gardenCare }: { garden: (() => void) | null; gardenCa
           </button>
           {/* P03-UK: Hòm thư và Tiệm Tinh Thạch ra thẳng menu (trước nằm lẫn trong túi đồ). */}
           <button class="rbtn mail" data-testid="fan-mail" aria-label="Hòm thư" onClick={() => go('mail')}>
-            <i class="fan-glyph" aria-hidden="true">✉</i>
+            <i class="fan-glyph mail-ico" aria-hidden="true" />
             <span>Hòm thư</span>
             {mailUnclaimed.value > 0 && <i class="mail-dot" />}
           </button>
@@ -368,11 +368,11 @@ function Chat() {
     <div class={`chat ${open ? 'open' : 'min'} ${idle && !open ? 'idle' : ''}`} data-testid="chat">
       <div class="tabs">
         {LOG_TABS.filter((t) => t.id === 'all' || t.id === 'system' || t.id === 'area').map((t) => (
-          <button key={t.id} class={tab === t.id ? 'on' : ''} onClick={() => (setTab(t.id), setOpen(true))}>
+          <button key={t.id} class={`chat-tab${tab === t.id ? ' on' : ''}`} onClick={() => (setTab(t.id), setOpen(true))}>
             {t.label}
           </button>
         ))}
-        <button class="fold" aria-label={open ? 'Thu gọn chat' : 'Mở rộng chat'} onClick={() => setOpen(!open)}>
+        <button class="chat-tab fold" aria-label={open ? 'Thu gọn chat' : 'Mở rộng chat'} onClick={() => setOpen(!open)}>
           {open ? '▾' : '▴'}
         </button>
       </div>

@@ -41,19 +41,9 @@ export function installGardenSkin(): void {
   add('gd-ui-card', `${G} .g-card,${G} .g-row,${G} .g-order,${G} .g-book-it{${nine('gd-ui-card', [32, 32, 32, 32], 0.4)}}${G} .g-card{padding:0 2px;}${G} .g-row,${G} .g-order{padding:0 4px;}${G} .g-book-it{padding:0;}`);
   add('gd-ui-card-ready', `${G} .g-order.ready{border-image-source:url(${url('gd-ui-card-ready')});}`);
   add('gd-ui-card-locked', `${G} .g-card.locked,${G} .g-book-it.unknown{border-image-source:url(${url('gd-ui-card-locked')});}`);
-  // Nút thường (nút chính giữ skin chung tới khi có gd-ui-btn-primary).
-  const btn = (st: string, sel: string) =>
-    add(
-      `gd-ui-btn-${st}`,
-      `${G} .btn:not(.primary)${sel}{${nine(`gd-ui-btn-${st}`, [40, 24, 40, 24], 0.5)}color:#f4ecd6;}${G} .btn.small:not(.primary)${sel}{border-width:8px 12px;border-image-width:8px 12px;padding:0 2px;}`,
-    );
-  btn('normal', '');
-  btn('pressed', ':active:not(:disabled)');
-  btn('disabled', ':disabled');
-  const pbtn = (st: string, sel: string) => add(`gd-ui-btn-primary-${st}`, `${G} .btn.primary${sel}{${nine(`gd-ui-btn-primary-${st}`, [40, 24, 40, 24], 0.5)}color:#fff6e0;}`);
-  pbtn('normal', '');
-  pbtn('pressed', ':active:not(:disabled)');
-  pbtn('disabled', ':disabled');
+  // Nút chữ và nút đóng dùng bộ chung (ui/skinBtn.ts).
+  // "Lên mặt đất" là biển gỗ cùng hàng với tên vườn, không phải nút trong bảng.
+  add('gd-ui-topbar', `${G} .btn.btn.g-back,${G} .btn.btn.g-back:hover{${nine('gd-ui-topbar', [96, 32, 96, 32], 0.3)}padding:0 4px;min-height:44px;color:#f6e3a8;}`);
   // Nút cạnh phải: thường / đang mở / có việc.
   // Màn thấp (điện thoại nằm ngang): bỏ ô vuông để 6 nút vẫn vừa chiều cao.
   add('gd-ui-side-normal', `${G} .g-side{${sprite('gd-ui-side-normal')}aspect-ratio:1;align-content:center;}@media (max-height:500px){${G} .g-side{aspect-ratio:auto;}}`);
@@ -64,12 +54,10 @@ export function installGardenSkin(): void {
   add('gd-ui-topbar', `${G} .g-title,${G} .g-level,${G} .g-gold{${nine('gd-ui-topbar', [96, 32, 96, 32], 0.3)}padding:0 2px;}`);
   add('gd-ui-xpbar', `${G} .g-level .g-xp{height:16px;overflow:visible;${nine('gd-ui-xpbar', [24, 16, 24, 16], 0.5)}}${G} .g-level .g-xp i{margin:-4px 0;height:8px;}`);
   add('gd-ui-xpbar-fill', `${G} .g-level .g-xp i{background:url(${url('gd-ui-xpbar-fill')}) left/8px 8px repeat-x;image-rendering:pixelated;}`);
-  // Gợi ý nổi, huy hiệu số, nút đóng.
+  // Gợi ý nổi, huy hiệu số.
   // Như biển trên: ảnh cao 56 px, cắt 22/22 để có lòng giữa kéo giãn được.
   add('gd-ui-hint', `${G} .garden-hint{${nine('gd-ui-hint', [28, 22, 28, 22], 0.5)}padding:0 4px;}`);
   add('gd-ui-badge', `${G} .g-side em:not(.soft){${sprite('gd-ui-badge')}min-width:24px;height:24px;padding:0 3px;line-height:24px;text-shadow:0 1px 1px #000;}`);
-  add('gd-ui-close-normal', `${G} .g-x{${sprite('gd-ui-close-normal')}width:36px;height:36px;font-size:0;color:transparent;}`);
-  add('gd-ui-close-pressed', `${G} .g-x:active{background-image:url(${url('gd-ui-close-pressed')});}`);
   if (!css.length) return;
   const el = document.createElement('style');
   el.id = 'garden-skin';

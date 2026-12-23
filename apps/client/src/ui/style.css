@@ -148,7 +148,6 @@ button:disabled { opacity: 0.45; cursor: default; }
 .dialog { position: relative; width: min(560px, 100%); max-height: min(86vh, 640px); overflow: auto; padding: 4px 6px; }
 /* Khung kim loại dày hơn vùng 9-slice nên nội dung phải lùi vào để không đè lên khung (đánh giá L2). */
 .dialog.skin-large, .dialog.skin-settings, .dialog.skin-confirm, .dialog.skin-bag { padding: 30px 38px; }
-.dialog.skin-large .list > .btn { width: 100%; } /* chỉ nút đứng riêng (Hồi phục); nút trong hàng giữ cỡ chữ */
 .dialog.skin-large h2, .dialog.skin-settings h2 { text-align: center; padding-right: 0; }
 .dialog > h2, .dialog .npc-head { padding-right: 36px; }
 .dialog h2 { margin: 0 0 8px; font-size: 18px; color: var(--gold); }
@@ -161,7 +160,6 @@ button:disabled { opacity: 0.45; cursor: default; }
 .npc-head { display: flex; gap: 12px; align-items: flex-start; }
 .npc-head img { width: 96px; height: 96px; image-rendering: pixelated; object-fit: contain; flex: none; }
 .seg { display: flex; gap: 6px; flex-wrap: wrap; }
-.seg .btn.on { border-color: var(--line); background: linear-gradient(#5a4a22, #3a3018); color: var(--gold); }
 
 .loading { position: absolute; inset: 0; background: #0b0f18; display: grid; place-items: center; z-index: 40; color: var(--gold); font-size: 20px; letter-spacing: 1px; }
 
@@ -531,8 +529,6 @@ button:disabled { opacity: 0.45; cursor: default; }
 .qhint { font-size: 13px; }
 .set-h { margin: 10px 0 2px; font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; color: #c9b27c; border-bottom: 1px solid rgba(214, 178, 96, 0.35); padding-bottom: 3px; }
 .set-grid .set-h:first-child { margin-top: 0; }
-.set-row .seg .btn.on { background: linear-gradient(#6a5628, #3f3418); color: #ffe29a; border-color: var(--line); }
-.set-row .seg .btn.on::before { content: '✓ '; }
 .slider { display: flex; align-items: center; gap: 10px; }
 .slider input[type='range'] { flex: 1; accent-color: #d9b25a; height: 28px; min-width: 0; }
 .slider b { min-width: 44px; text-align: right; color: #ffe29a; font-size: 14px; }
@@ -764,7 +760,7 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
 
 .garden-top { position: absolute; z-index: 25; top: calc(8px + var(--safe-t)); left: calc(10px + var(--safe-l)); right: calc(10px + var(--safe-r)); display: flex; align-items: center; gap: 10px; pointer-events: none; }
 .garden-top > * { pointer-events: auto; }
-.g-back { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; background: linear-gradient(#3b2a18, #24170c); border-color: #b88a3a; box-shadow: 0 2px 8px rgba(0,0,0,.55); }
+.g-back { box-shadow: 0 2px 8px rgba(0,0,0,.55); }
 .g-back span { color: #f3cf7a; }
 .g-title { display: grid; line-height: 1.15; padding: 6px 14px; background: rgba(20, 13, 8, .82); border: 1px solid rgba(214,178,96,.6); border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
 .g-title b { font-family: Georgia, 'Times New Roman', serif; font-size: 17px; color: #f3dfb0; letter-spacing: .02em; text-shadow: 0 1px 2px #000; }
@@ -1620,3 +1616,12 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
 .label-portal i { font-style: normal; font-size: 11px; opacity: 0.85; }
 .label-portal.short { border-color: rgba(255, 128, 104, 0.8); }
 .label-portal.short i { color: #ffab98; opacity: 1; }
+
+/* Tạo nhân vật trên điện thoại dọc: ô nhập không đẩy form rộng hơn màn. */
+.cs-box { min-width: 0; max-width: 100%; } .cs-box .input { width: 100%; min-width: 0; box-sizing: border-box; } .cs-genders { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Đăng nhập trên điện thoại ngang: thu logo để đủ chỗ cho nút và "Quên mật khẩu". */
+@media (max-height: 460px) { .login-box > img { max-width: 210px !important; margin: -8px 0 0 !important; } }
+.dialog.skin-settings [data-testid=account-delete-open] { display: flex; width: max-content; margin: 4px auto 0 0; padding-left: 0; }
+/* Biển gỗ trong vườn: một dòng, không gãy chữ trên màn dọc. */
+.garden-screen .garden-sheet > header b, .garden-screen :is(.g-title, .g-level, .g-gold) { white-space: nowrap; }
+@media (max-width: 520px) { .garden-screen .garden-sheet > header b { font-size: 14px; } }

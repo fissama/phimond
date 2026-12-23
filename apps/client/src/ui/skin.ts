@@ -1,5 +1,6 @@
 import { assetUrl, fetchAsset } from '../assetUrl.ts';
 import { octopathCss } from './skinOc.ts';
+import { buttonCss } from './skinBtn.ts';
 /**
  * Giao diện dùng bộ UI HD-2D đã duyệt (art-src batch 06 HUD, 07 trận, 08 menu, 09 icon, 10 logo/tải).
  * Ảnh nằm ở public/ui (sinh bằng tools/p01/sync_client_assets.py). CSS được sinh lúc chạy để đường dẫn
@@ -123,19 +124,6 @@ export function installSkin(): void {
     // ================= P03-UK: bộ khung chung (đè các quy tắc cũ phía trên) =================
     // Tiêu đề bảng: bảng tên mực đêm co giãn theo chữ.
     `.dialog:not(.bottom)>h2:first-of-type,.dialog:not(.bottom) .bag-head>h2{${uk('uk-panel-title', 28, 10)}display:inline-flex;align-items:center;min-height:36px;padding:0 6px;margin:0 0 10px;color:#ffe7a8;font-size:var(--t-lg);text-shadow:0 1px 1px #000;}`,
-    // Nút: phụ (mặc định), chính, nguy hiểm — 4 trạng thái; cao 40 px (vùng chạm).
-    ...(['secondary', 'primary', 'danger'] as const).map((k) => {
-      // Mọi trạng thái khai báo đủ khung (không chỉ đổi ảnh) để thắng các quy tắc cũ cụ thể hơn.
-      const sel = k === 'secondary' ? '.btn' : `.btn.${k}`;
-      const f = (st: string) => uk(`uk-btn-${k}-${st}`, 14, 10);
-      return [
-        `${sel}{${f('normal')}min-height:40px;padding:0 8px;color:${k === 'danger' ? '#ffc9bd' : '#f4ecd6'};font-weight:${k === 'secondary' ? 600 : 700};text-shadow:0 1px 1px #000;}`,
-        `${sel}:hover:not(:disabled){${f('hover')}filter:none;}`,
-        `${sel}:active:not(:disabled),${sel}.on{${f('pressed')}}`,
-        `${sel}:disabled{${f('disabled')}color:#a9a39a;opacity:1;}`,
-      ].join('');
-    }),
-    `.btn.small{min-height:32px;font-size:13px;}`,
     `.btn-close{${ukSprite('uk-close-normal')}width:36px;height:36px;flex:none;}.btn-close:hover{background-image:url(${uiUrl('uk-close-hover')})}.btn-close:active{background-image:url(${uiUrl('uk-close-pressed')});transform:none}`,
     // Tab tự giãn theo chữ.
     `.tab,.bag-tab{${uk('uk-tab-normal', 14, 10)}min-width:0;width:auto;height:auto;min-height:40px;padding:0 6px;color:#e9e1c8;font-size:14px;white-space:nowrap;}`,
@@ -183,6 +171,8 @@ export function installSkin(): void {
   );
   // HDP F/G: ngôn ngữ Octopath đè lên bộ P03-UK (xem skinOc.ts).
   css.push(...octopathCss());
+  // Bộ nút chung nạp cuối cùng.
+  css.push(...buttonCss());
   const el = document.createElement('style');
   el.id = 'phimond-skin';
   el.textContent = css.join('\n');
