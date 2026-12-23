@@ -1,6 +1,6 @@
 # P20 — Scope: bản vẽ, học công thức, nguồn rơi theo map
 
-- **Ngày:** 2026-12-23. **Trạng thái: owner duyệt 2026-12-23** (gồm bảng loài theo nhánh §3b). S01 xong; tiếp theo S02.
+- **Ngày:** 2026-12-23. **Trạng thái: owner duyệt 2026-12-23** (gồm bảng loài theo nhánh §3b). S01, S02 xong; tiếp theo S03.
 - **Nguồn yêu cầu:** [master spec P20-R01…R07](../../PHIMOND_MASTER_SPEC.md), P10-D23, P19 D30/D31/D35.
 
 ## 1. Quyết định owner (2026-12-23)
@@ -112,5 +112,7 @@ Luật chi tiết (đề xuất):
 | Bước | Trạng thái |
 |---|---|
 | S01 Học bản vẽ | **Xong 2026-12-23, chưa push.** Quyền lưu ở `Character.blueprints` (loài đích). Nút Học trong túi. Tắt `recipe.learn` 30 vàng. Test: `blueprint_test.go`, `blueprint.spec.ts` |
-| S02 Công thức theo loài đích | Chưa làm. Trước khi có S02, học xong **chưa dùng để dung hợp được**: không phát hành S01 một mình |
-| S03–S06 | Chưa làm |
+| S02 Công thức theo loài đích | **Xong 2026-12-23, chưa push.** `breeding.synthesize` nhận `target_species`; luật ở `character/starup.go`, phí và cấp ở `rules.json` → `star_up` (20 vàng, 1 Hồn Hợp Thành mọi bậc như công thức cũ; P16 chỉnh). Ra thẳng pet Lv1, chưa có trứng (P16). Bản vẽ 1★ và thần thú: học được, bàn dung hợp ghi "dùng được ở bản sau". Test: `starup_test.go`, `breeding.test.ts`, `blueprint.spec.ts` |
+| S03–S06 | Chưa làm. **Chưa phát hành tới khi có S03 hoặc S05**, vì trong game chưa có nguồn bản vẽ |
+
+**Còn giữ tới S05:** 6 công thức cũ (`recipes.json`, `Character.recipes`) vẫn chạy song song. "Rễ và cành" đang dựa vào công thức tặng ở "Người bạn đầu tiên"; bỏ sớm thì nhiệm vụ kẹt. S05 đổi nhiệm vụ xong mới quy đổi và xoá.
