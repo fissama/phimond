@@ -145,6 +145,8 @@ Rules:
 - Current reconstruction `Pet.Generation` and `Refinement` must not be blindly renamed; migration needs a dedicated plan.
 
 ### P10-D08 — Star-up and Plus
+> **Superseded in part 2026-12-23 (owner, P16-D01/D02):** Star-up no longer resets Plus; it uses the shared Plus formula in [P16-design](../P16-breeding/P16-design.md) §2.
+
 - Star-up does not require minimum Plus.
 - Star-up always resets Plus to `+00`.
 - Both material pets must be at least Lv20.
