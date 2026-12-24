@@ -14,6 +14,7 @@ Cốt truyện chính Lv1–200. **Có spoiler ở mọi file.** Hiện là tài
 | [05 Map](P17-05-world-coverage.md) · [06 NPC](P17-06-npc-coverage.md) · [07 Linh thú](P17-07-pet-lore-roster.md) | Tra cứu |
 | [10 Soát logic](P17-10-logic-audit.md) | Khi nghi có lỗ hổng |
 | [11 Việc còn thiếu trong game](P17-11-implementation-gap.md) | Khi lên lịch làm |
+| [S01 spec](P17-S01-spec.md) · [S01 đơn vẽ](P17-S01-art-order.md) | Làm Chương 1–2 |
 | [Bản cũ "Dòng Nhớ"](P17-story-draft.md) | Chỉ để đối chiếu |
 
 **Bốn luật thế giới:** linh thú có rễ, người thì không · ở lâu trong Mạch thì mất phần không có rễ giữ · Mạch chỉ đưa ta về nơi còn nhớ · giữ một mình thì mòn, giữ chung thì nhẹ.

@@ -60,7 +60,7 @@ Giữ nguyên ID, mục tiêu, điều kiện, thưởng, thứ tự.
 | Học từ hoang dã (`field_training`) | 1 | — |
 | Lối vào rừng sâu (`first_steps`) | 1 | — |
 | Lời của Cụ Rêu (`elder_tamo`) | 1 | Tamo thêm câu chê sói tru dở |
-| Sói Rừng Sâu (`wolf_hunt`) | 1 | **Nên đổi lời, không đổi mục tiêu:** Mero nhờ "làm chúng dịu lại" thay vì chỉ thắng trận |
+| Sói Rừng Sâu (`wolf_hunt`) | 1 | **Đã đổi lời (24/12), giữ nguyên mục tiêu:** thắng để đàn sói dịu lại |
 | Tới Hoàng Môn (`to_gate`) | 1 | — |
 | Báo cáo Quản Sự (`report_tessa`) | 2 | Tessa nhắc chuyện thú lạ |
 | Tiếng Gõ Trong Vỏ (`first_hatch`) | 2 | — |

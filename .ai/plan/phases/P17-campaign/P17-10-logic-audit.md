@@ -91,7 +91,7 @@
 | 32 | Còn Đại Hồi Quy nữa không? | Còn, khoảng bảy trăm năm nữa |
 | 33 | Vì sao vẫn luyện cấp, đánh boss? | Ứ đọng ba trăm năm tan chậm. Quái gác vẫn gác, thú hoang vẫn là thú hoang |
 | 34 | Người xong và chưa xong ở chung thế nào? | Tiến độ cá nhân. Không gì biến mất khỏi thế giới chung |
-| 35 | Có cảm giác hành hạ linh thú không? | Trận truyện là làm bình tĩnh, giải thoát, thử thách. Bắt là lời mời, dung hợp giữ tên trong phả hệ và tách lại được. **Còn gợn:** nhiệm vụ *Sói Rừng Sâu* là đánh sói rồi mới biết chúng canh trứng. Lời Mero cần nói rõ là "làm chúng dịu lại" |
+| 35 | Có cảm giác hành hạ linh thú không? | Trận truyện là làm bình tĩnh, giải thoát, thử thách. Bắt là lời mời, dung hợp giữ tên trong phả hệ và tách lại được. Lời nhiệm vụ *Sói Rừng Sâu* đã đổi thành làm đàn sói dịu lại (24/12) |
 | 36 | Có lộ sớm không? | Xem mục 4 |
 | 37 | Có gì chỉ để phục vụ cú lật không? | Trang sổ dán kín hơi tiện tay. Đỡ hơn nhờ người chơi thấy nó từ Lv60 và nó đúng Luật 2 |
 | 38 | Người tắt tiếng có hiểu không? | Có. Vòng sáng hai nhỏ một lớn, và cử chỉ hai ngón tay |

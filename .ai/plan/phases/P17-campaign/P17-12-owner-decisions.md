@@ -1,6 +1,6 @@
 # P17-12 — Quyết định của owner
 
-- **Cập nhật:** 2026-12-24, 16:25.
+- **Cập nhật:** 2026-12-24, 16:45.
 
 ## 1. Đã chốt
 
@@ -14,15 +14,14 @@
 | D6 | Theron **không** nhớ lại Ezra và đời làm vua | 24/12 |
 | D7 | **Mira nói thay** ba thần thú trên bệ. Đã ghi vào P04 mục 2.1 | 24/12 |
 | D8 | Trận cuối có bản theo cấp đội; P15 chốt con số | 24/12 |
+| D9 | Làm thử **Chương 1–2 trước**, chơi thử rồi mới làm tiếp. Bắt đầu sau P04 Đợt 2. Spec: [P17-S01](P17-S01-spec.md) | 24/12 |
+| D10 | Đổi lời *Sói Rừng Sâu* thành làm đàn sói dịu lại, mục tiêu và thưởng giữ nguyên. **Đã đổi trong data** | 24/12 |
 
 **Dùng tạm, owner chưa phản đối:** N1, N2, N4–N8 ở [Story Bible](P17-01-story-bible.md) mục 13. Gạch lúc nào cũng được, trừ N2 và N5 vì đoạn kết dựa vào chúng.
 
-## 2. Cần chốt trước khi làm Quyển I
+## 2. Cần chốt
 
-| # | Câu hỏi | Khuyến nghị |
-|---|---|---|
-| Q1 | Mở phần làm P17 với phạm vi **Chương 1–2 trước**, chơi thử rồi mới làm tiếp? | Có. Rẻ nhất để biết truyện có hay trong game thật không |
-| Q2 | Đổi lời *Sói Rừng Sâu* thành "làm chúng dịu lại", mục tiêu giữ nguyên? | Có. Vài phút sau người chơi biết sói đang canh trứng |
+Chưa có gì. Lần quyết kế tiếp là sau khi owner chơi thử Chương 1–2.
 
 ## 3. Để sau, đúng phase
 
