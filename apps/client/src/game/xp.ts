@@ -25,9 +25,9 @@ export function trainerXPNeed(cat: Catalog, level: number): number {
   return need(r.trainer_xp_curve ?? r.xp_curve[0]!, level);
 }
 
-/** Nhãn bãi quái trên bản đồ: "Tên · Lv N" theo bãi có cấp cố định; bãi cũ chưa gán cấp thì chỉ tên. */
+/** Nhãn bãi quái trên bản đồ: "Tên · Lv N–M" theo bãi có cấp cố định; bãi cũ chưa gán cấp thì chỉ tên. */
 export function spawnLabel(cat: Catalog, mapId: string, zoneId: string | undefined, speciesName: string): string {
   const z = cat.maps[mapId]?.spawn_zones.find((x) => x.id === zoneId);
   const name = zoneId === 'guard' ? `Quái gác ${speciesName}` : speciesName;
-  return z && z.level > 0 ? `${name} · Lv ${z.level}` : name;
+  return z && z.level > 0 ? `${name} · Lv ${z.level}${z.spread ? `–${z.level + z.spread}` : ''}` : name;
 }
