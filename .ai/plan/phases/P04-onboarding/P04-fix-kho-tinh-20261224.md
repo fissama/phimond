@@ -1,0 +1,77 @@
+# P04 — Sửa theo góp ý người chơi khó tính (đoạn mở đầu, Lv 1–8)
+
+- **Ngày:** 2026-12-24. **Trạng thái:** KẾ HOẠCH, chờ owner chốt 6 câu ở mục 2. Chưa sửa code.
+- **Nguồn:** Claude chơi tài khoản mới tới Lv 8 (18 trận, thua 4), bản `e1edf1f3b`, Chromium 1280×720 và 844×390.
+- **Đích:** chơi lại đúng đoạn này, không còn điểm nào ở mục 1 bị chê.
+
+## 0. Đính chính sau khi đọc code và mô phỏng
+
+- **"Hoa Tinh quá mạnh" là nói quá.** Mô phỏng 400 trận mỗi ô, một đấu hai, vào trận đầy máu, đánh tự động: cả ba linh thú khởi đầu ở Lv 1–4 đều thắng 100%. Lần thua là do vào trận còn 56% máu và mất 4 lượt ném phù. Lỗi thật là **trận quá dài**: 8–16 lượt.
+- **Gốc của trận dài:** quái đi đàn bị giảm máu và sát thương (`wild_scale` × `pack_scale` = 0,33) nhưng lượng hồi máu không giảm. Hoa Tinh có 87 máu mà mỗi lần hồi 58.
+- **Máu quái tụt trước khi trúng đòn:** đã được sửa ở `93ddf3ec1`. Chỉ còn việc xem lại.
+
+| Linh thú Lv 1 đấu 2 Hoa Tinh | Hiện nay | Hồi máu giảm theo đàn | Bỏ hẳn chiêu hồi |
+|---|---|---|---|
+| Xích Ưng | 8,4 lượt, còn 68% máu | 6,1 lượt, còn 76% | 5,2 lượt, còn 75% |
+| Tiên Chưởng | 16,2 lượt, còn 63% | 9,0 lượt, còn 80% | 7,2 lượt, còn 79% |
+| Sa Hạt | 8,9 lượt, còn 62% | 5,6 lượt, còn 77% | 5,2 lượt, còn 73% |
+
+## 1. Việc phải làm
+
+### Đợt 1 — Lỗi rõ, không cần hỏi thêm
+
+| # | Bị chê | Gốc | Sửa | Đạt khi |
+|---|---|---|---|---|
+| 1.1 | Bảng chọn linh thú hoá vàng, mất chữ | `skinOc.ts` tô vàng mọi `.dialog .item:hover`, kể cả khung không bấm được | Chỉ tô phần tử bấm được | Để chuột ở mọi vị trí trên bảng vẫn đọc đủ chữ; rà các bảng khác dùng `.item` |
+| 1.2 | "NPC gần nhất" nhưng nút xám, ghi map cũ | `Overlays.tsx`: nút chỉ biết người giao việc; server cho nộp ở mọi NPC nhiệm vụ | Xong việc thì dẫn tới NPC nhiệm vụ trong map đang đứng; không có thì ghi rõ tên NPC và map | Ở Rừng Sâu, nút ghi "Đi tới Người Gác Rừng Mero" và đi tới được |
+| 1.3 | Nhiệm vụ khác map không dẫn đường | Nút tắt khi NPC hoặc đích ở map khác, không có nút cho việc "đi tới map" | Dẫn tới cổng của map kế trên đường đi | Từ Bìa Rừng bấm một nút là tới cổng Rừng Sâu, đi theo đường mòn |
+| 1.4 | Quay ngược về Lio để được bảo gặp Cụ Rêu | `quests.json`: `elder_tamo` do `forest_guide` giao | Đổi người giao thành Mero (`sau_guard`) | Nộp `first_steps` ở Mero là nhận ngay việc kế; tài khoản đang dở không kẹt |
+| 1.5 | Phím E không bỏ qua chữ đang chạy | `Typed` chỉ nhận bấm chuột | E, Space, Enter: hiện hết câu, bấm nữa mới chọn | Test bàn phím |
+| 1.6 | Bản đồ ghi Lv 1, vào trận Lv 2 | Nhãn lấy cấp gốc của bãi, quái thật có biên độ 1 cấp | Ghi "Lv 1–2" | Cấp trong trận luôn nằm trong khoảng ghi |
+| 1.7 | Nút "Vật phẩm" chớp thành "Trống" mỗi lượt | `Battle.tsx` dùng chung lý do khoá cho lúc đang diễn đòn | Chỉ ghi "Trống" khi hết thuốc thật | Xem lại một trận |
+| 1.8 | Vài giây đầu trận nền mờ | Nền vẽ tải sau khi vào trận | Nạp trước nền trận khi vào map | Vào trận đầu thấy ngay nền đúng |
+
+### Đợt 2 — Cảm giác chơi, theo câu trả lời ở mục 2
+
+| # | Bị chê | Sửa | Đạt khi |
+|---|---|---|---|
+| 2.1 | Bệ trưng thú xịn, nhận thú khác (Q1) | Bệ trưng đúng linh thú sẽ nhận | Hình trên bệ, trong bảng và trong đội là một con |
+| 2.2 | Nhận linh thú đầu tiên chỉ có màn đen | Linh thú bước khỏi bệ, loé sáng, hiện tên và đòn đầu tiên, khoảng 2 giây, bỏ qua được | Có ở cả ba con; mức đồ hoạ Thấp vẫn chạy |
+| 2.3 | Trận thường dài (Q2) | Hồi máu của quái giảm cùng tỉ lệ đàn | Trận đầu game khoảng 5–9 lượt; quái gác không đổi |
+| 2.4 | Lên cấp như không (Q3) | Thắng trận hiện "Lv 4 → 5" kèm từng chỉ số tăng, báo khi có kỹ năng mới học được | Lên cấp nào cũng thấy; đang tự động thì không chặn trận kế |
+| 2.5 | Bắt thú mò mẫm (Q4) | Lúc chọn mục tiêu hiện tỉ lệ bắt do server tính; quá thấp thì nhắc làm yếu trước | Tỉ lệ hiện bằng tỉ lệ server dùng |
+| 2.6 | Có trứng không ấp được, đánh một mình (Q5) | Cho ấp quả đầu tiên ngay Bìa Rừng | Có linh thú thứ hai trước khi vào Rừng Sâu; `first_hatch` không kẹt |
+| 2.7 | Điện thoại ngang mất mục tiêu và bản đồ (Q6) | Một dòng mục tiêu gọn, bấm mở sổ | 844×390 không đè lên HUD, D-pad, chat |
+| 2.8 | NPC không nhớ mình | Mỗi NPC giao việc có câu riêng: đang làm, vừa xong, sau khi xong. Làm trước 10 nhiệm vụ đầu | Quay lại nộp thì câu chào khác lần đầu |
+
+### Đợt 3 — Nội dung
+
+17 nhiệm vụ cho 200 cấp, việc cuối ở Mỏm Đá Gió. Thuộc P17: chờ owner duyệt `P17-story-draft.md`. Duyệt xong làm từng vùng, bắt đầu từ Đảo Ác Mộng.
+
+### Đợt 4 — Chơi lại để nghiệm thu
+
+1. Ba tài khoản mới, mỗi tài khoản một linh thú, chơi tới kinh thành; có dùng thuốc như người thường.
+2. Đo: số lượt mỗi trận, số lần thua, lúc có linh thú thứ hai, lúc tới thành.
+3. Go toàn bộ, vitest, e2e; ảnh 1280×720, 844×390, 390×844.
+4. Owner chơi thử trên iPhone thật. Phần này máy không thay được.
+
+**Mốc đạt:** không thua khi vào trận trên 80% máu và có dùng thuốc; không lúc nào phải tự đoán đi đâu; không còn mục nào ở Đợt 1 và 2.
+
+## 2. Cần owner chốt
+
+| # | Câu hỏi | Đề xuất | Phương án khác |
+|---|---|---|---|
+| Q1 | Bệ đá trưng con nào? | Đúng con sẽ nhận; ba thú lớn chuyển sang trang trí ở nơi khác | Giữ thú lớn, thêm dòng "Thần thú bảo hộ" |
+| Q2 | Rút ngắn trận Hoa Tinh? | Hồi máu giảm theo đàn: sửa đúng gốc, ăn cho mọi vùng, giữ nét riêng của Hoa Tinh | Bỏ chiêu hồi ở Bìa Rừng |
+| Q3 | Lên cấp yếu? | Chỉ làm rõ cái đang tăng, **không đổi số**: mỗi cấp cộng 2% chỉ số gốc là luật P11 đã đóng, đổi thì phải cân lại cả game | Mở lại P11/P15 |
+| Q4 | Hiện tỉ lệ bắt? | Hiện %, chỉ lúc chọn mục tiêu. Loài 24%: đầy máu 24%, nửa máu 54% | Chỉ ghi Khó / Vừa / Dễ |
+| Q5 | Ấp trứng sớm? | Rowan ấp giúp **một** quả đầu tiên | Tặng thẳng linh thú thứ hai, hoặc giữ như cũ |
+| Q6 | HUD điện thoại? HUD là phần owner đã chốt | Thêm một dòng mục tiêu, chưa thêm bản đồ nhỏ | Giữ nguyên |
+
+## 3. Thứ tự và rủi ro
+
+- Đợt 1 → Q1–Q6 → Đợt 2 → Đợt 4. Đợt 3 đi riêng theo P17.
+- 2.3 đổi luật trận: chạy lại mô phỏng P15, test sức quái gác và chơi xuyên vùng trước khi commit. Áp cùng luật cho khiên và hồi theo lượt của quái, chỉ khi tỉ lệ nhỏ hơn 1.
+- 1.4 và 2.6 đụng nhiệm vụ của tài khoản cũ: phải có test với save đang dở.
+- `Battle.tsx` và `style.css` đang được phiên khác sửa: kéo bản mới nhất trước từng mục, commit nhỏ theo mục.
+- Phát hành theo thứ tự ở `P16-closure.md`. Đợt này không thêm migration.
