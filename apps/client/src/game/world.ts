@@ -19,7 +19,7 @@ import { showAreaCard } from '../ui/areaCard.ts';
 import { chebyshev, type Cell, type Direction } from '../world/coords.ts';
 import { Mover } from '../world/mover.ts';
 import { around, findPath, rectCells } from '../world/path.ts';
-import { Content, eventText } from './content.ts';
+import { Content, eventText, viName } from './content.ts';
 
 const currentTheme = (c: Content, id?: string | null): string => (id ? (c.map(id)?.theme ?? '') : '');
 
@@ -135,7 +135,11 @@ export class GameWorld {
   private welcome(ch: Character): void {
     pushLog('Chào mừng đến Phimond!');
     if (!ch.pets.some((p) => !p.retired) && ch.eggs.length === 0) pushLog('Hãy chạm vào một bệ đá trong Triệu Linh Điện để nhận linh thú đầu tiên.');
-    pushLog('Di chuyển: chạm vào cảnh, phím mũi tên/WASD hoặc nút điều hướng. Tương tác: nút Chọn, phím E hoặc Space.');
+    pushLog(
+      matchMedia('(hover: none), (pointer: coarse)').matches
+        ? 'Chạm vào chỗ muốn tới để đi, chạm vào nhân vật để nói chuyện. Cũng có thể dùng nút điều hướng và nút Chọn.'
+        : 'Di chuyển: bấm vào cảnh, phím mũi tên/WASD hoặc nút điều hướng. Tương tác: nút Chọn, phím E hoặc Space.',
+    );
   }
 
   dispose(): void {
@@ -160,6 +164,8 @@ export class GameWorld {
   private async onBatch(b: Batch): Promise<void> {
     const ch = b.character;
     this.absorb(ch);
+    const fight = (b.presentation?.completed_battle ?? ch.battle) as { units?: { id: string; name: string }[] } | null | undefined;
+    const unitName = (id?: string) => viName(fight?.units?.find((u) => u.id === id)?.name ?? '');
     for (const e of b.events) {
       this.grace.onEvent(e.type);
       if (ch.battle || e.type === 'battle_start' || e.type === 'battle_capture' || ['damage', 'heal', 'miss', 'skill_cast', 'status_applied', 'defend'].includes(e.type)) continue;
@@ -173,7 +179,7 @@ export class GameWorld {
       } else if (e.type === 'gear_forge') sfx('level');
       else if (e.type === 'gear_equip') sfx('confirm');
       else if (e.type === 'currency_gain' && !b.presentation?.completed_battle) sfx('coin');
-      pushLog(eventText(e), e.type === 'map_enter' ? 'area' : 'system');
+      pushLog(eventText(e, unitName), e.type === 'map_enter' ? 'area' : 'system');
     }
     // Đang mở màn quản lý thì khung chat bị che: báo kết quả bằng thông báo nổi.
     if (overlay.value.kind !== 'none' && !ch.battle && !b.presentation?.completed_battle) {

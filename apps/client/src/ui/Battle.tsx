@@ -159,6 +159,9 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
   const [turnLog, setTurnLog] = useState<string[]>([]);
   const turnActor = turnLog[turnLog.length - 1] ?? null;
   if (!playing && view?.order?.length) shownOrder.current = view.order;
+  // Tương tự cho số lượt: server đã sang lượt kế khi vòng này mới bắt đầu diễn.
+  const shownTurn = useRef(1);
+  if (!playing && live) shownTurn.current = live.turn;
 
   useEffect(
     () =>
@@ -683,7 +686,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
           </button>
         )}
         <div class="turn">
-          <b>{finished ? 'Kết thúc' : `Lượt ${view.turn}`}</b>
+          <b>{finished && !playing ? 'Kết thúc' : `Lượt ${playing ? shownTurn.current : view.turn}`}</b>
         </div>
         {/* HDP: thanh thứ tự kiểu Octopath — dải tối mờ dần ở góc trên-trái, chân dung theo thứ tự ra tay của vòng,
             con đang ra tay nổi lên viền vàng, con đã hành động/gục mờ đi. Hiện cả lúc đang phát đòn. */}

@@ -291,7 +291,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 .battle .result { position: absolute; inset: 0; display: grid; place-items: start center; padding-top: 7%; cursor: pointer; animation: pop 0.25s ease-out; z-index: 4; }
 .battle .rwd { display: grid; justify-items: center; gap: 10px; }
 .battle .rwd .lines { padding: 10px 22px; border-radius: 12px; background: rgba(8, 12, 24, 0.86); border: 1px solid rgba(214, 178, 96, 0.8); display: grid; gap: 4px; text-align: center; font-size: 15px; color: #ffefc2; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55); }
-.battle .rwd small { color: #d5dcf0; font-size: 12px; opacity: 0.85; text-shadow: 0 1px 2px #000; }
+.battle .rwd small { position: absolute; left: 50%; bottom: calc(22px + var(--safe-b)); transform: translateX(-50%); color: #d5dcf0; font-size: 13px; opacity: 0.9; text-shadow: 0 1px 2px #000; }
 .battle .banner { display: grid; place-items: center; }
 .battle .banner b { font-size: 22px; color: #3a2508; margin-top: 4%; }
 .battle .banner.plain { background: rgba(10, 14, 26, 0.8); border: 1px solid #ffe29a66; border-radius: 6px; padding: 8px 28px; aspect-ratio: auto; }
@@ -353,7 +353,7 @@ button:disabled { opacity: 0.45; cursor: default; }
   .fbar.slim { height: 14px; }
   .hud-menu, .hud.compact .hud-menu { top: calc(8px + var(--safe-t)); gap: 10px; }
   .hud-menu .rbtn { width: 46px !important; height: 46px !important; }
-  .hud-menu .rbtn span { display: none; }
+  .hud-menu .rbtn.main span { display: none; }
   .round.a { width: 78px !important; height: 74px !important; font-size: 12px; }
   .round.b { width: 62px !important; height: 58px !important; }
   .game { --bar-h: calc(96px + var(--safe-b)); }
@@ -457,8 +457,12 @@ button:disabled { opacity: 0.45; cursor: default; }
 .set-row { grid-template-columns: 96px 1fr; }
 .set-note { margin-left: 104px !important; }
 .battle .aimbar span { white-space: nowrap; }
-.battle .rwd .banner:not(.plain) { width: min(460px, 88vw); height: auto; }
-.battle .rwd .banner:not(.plain) b { font-size: 17px; margin-top: 3%; letter-spacing: 0.2px; }
+.battle .rwd .banner:not(.plain) { width: min(560px, 88vw); height: auto; position: relative; }
+/* Tâm phần giấy/vải trống của từng tấm biển (đo trên ảnh 600×180): dấu niêm biển Bắt nằm bên phải, biển Thua có nếp vải ở trên. */
+.battle .rwd .banner:not(.plain) b { position: absolute; left: 50%; top: 54%; margin: 0; transform: translate(-50%, -50%); white-space: nowrap; font-size: 17px; letter-spacing: 0.2px; }
+.battle .rwd .banner.capture b { left: 46.7%; top: 43%; font-size: 16px; }
+.battle .rwd .banner.loss b { left: 52%; top: 34%; }
+@media (max-height: 500px) { .battle .rwd .banner:not(.plain) { width: 430px; } .battle .rwd .banner.capture:not(.plain) { width: 500px; } .battle .rwd .banner.capture b { font-size: 15px; } }
 .dialog { width: min(620px, 100%); }
 .set-row .seg .btn { padding: 0 10px; font-size: 13.5px; min-height: 32px; }
 .set-grid { gap: 6px; }

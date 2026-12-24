@@ -174,7 +174,7 @@ export function Hatchery({ world, ch, cost }: { world: GameWorld; ch: Character;
             <div class="d-scroll egg-born" data-testid="hatch-born">
               <div class={`egg-stage stage-${speciesOf(world, baby)?.element ?? 'neutral'}`}>
                 <i class="egg-burst" style={{ backgroundImage: `url(${iconFor('hatch-burst') ?? ''})` }} aria-hidden="true" />
-                <PetAnimated key={baby.id} species={baby.species_id} size={132} />
+                <PetAnimated key={baby.id} species={baby.species_id} size={window.innerHeight < 560 ? 104 : 132} />
               </div>
               <b class="egg-born-name">
                 {viName(baby.name)}

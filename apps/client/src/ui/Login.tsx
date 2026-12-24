@@ -125,7 +125,7 @@ export function Login() {
       {(mode === 'register' || mode === 'forgot') && (
         <div class="fld">
           <Pix name="mail" />
-          <input data-testid="email" class="input" type="email" placeholder={mode === 'register' ? 'Email (tuỳ chọn, để lấy lại mật khẩu)' : 'Email đã gắn với tài khoản'} autoComplete="email" value={email} onInput={(e) => setEmail(e.currentTarget.value)} />
+          <input data-testid="email" class="input" type="email" placeholder={mode === 'register' ? 'Email (không bắt buộc)' : 'Email đã gắn với tài khoản'} autoComplete="email" value={email} onInput={(e) => setEmail(e.currentTarget.value)} />
         </div>
       )}
       {mode === 'register' && (

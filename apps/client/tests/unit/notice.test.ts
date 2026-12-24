@@ -61,4 +61,8 @@ describe('lùi màn', () => {
     vi.useRealTimers();
     expect(toasts.value).toEqual([]);
   });
+
+  it('ấp trứng: không báo trước tên con vừa nở, màn nở tự cho thấy', () => {
+    expect(noticeOf([{ type: 'pet_hatch', message: 'Hoa Tinh đã nở và vào đội' }], (e) => e.message)).toBeNull();
+  });
 });

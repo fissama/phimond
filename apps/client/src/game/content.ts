@@ -86,7 +86,7 @@ export const MAP_NAMES: Record<string, string> = {
 
 export const STARTERS: Record<string, { name: string; blurb: string }> = {
   species_0021: { name: 'Tiên Chưởng', blurb: 'Hệ Thổ, thiên về phòng thủ: máu dày, giáp chắc nhưng đánh yếu; hợp học Giáp hộ thân, Hộ thuẫn.' },
-  species_0109: { name: 'Sa Hạt', blurb: 'Hệ Thổ, thiên về phép: sát thương phép cao, máu mỏng; học Linh kích Địa để bắt đầu.' },
+  species_0109: { name: 'Sa Hạt', blurb: 'Hệ Thổ, thiên về phép: sát thương phép cao, máu mỏng; học Linh kích Thổ để bắt đầu.' },
   species_0071: { name: 'Xích Ưng', blurb: 'Hệ Hỏa, thiên về vật lý: đánh mạnh và nhanh, dễ chơi nhất cho người mới; học Cường kích để bắt đầu.' },
 };
 
@@ -156,7 +156,7 @@ export function eventText(e: BattleEvent, unitName: (id?: string) => string = ()
     case 'counter':
       return `${a} phản kích!`;
     case 'unit_down':
-      return `${t} gục ngã`;
+      return `${t || 'Linh thú'} gục ngã`;
     case 'action_fallback':
       return `${a} đổi hành động`;
     case 'mp_burn':
