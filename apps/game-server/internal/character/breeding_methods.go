@@ -2,6 +2,8 @@ package character
 
 import (
 	"math"
+	"phimond/server/internal/battle"
+	"phimond/server/internal/content"
 	"phimond/server/internal/pet"
 )
 
@@ -33,6 +35,43 @@ func (e *Engine) Inherit(c *Character, a, b *pet.Pet, species string, blessing i
 	child.HP = child.MaxHP
 	child.MP = child.MaxMP
 	return child
+}
+
+// captureOdds: tỉ lệ bắt thật của một lần ném phù vào quái đang đứng trong trận. Lệnh bắt và số % hiện cho người chơi
+// (Snapshot) dùng chung hàm này nên không bao giờ lệch nhau.
+func (e *Engine) captureOdds(c *Character, foe *battle.Unit, seal content.Item) float64 {
+	chance := e.CaptureChanceWith(foe.Pet, foe.HP, foe.MaxHP, c.Level, sealMultiplier(seal))
+	if chance > 0 && len(foe.Statuses) > 0 {
+		chance = math.Min(e.Data.Rules.CaptureCap, chance+e.Data.Rules.CaptureStatusBonus)
+	}
+	return chance
+}
+
+// captureView: % bắt (làm tròn xuống) của từng quái còn sống theo từng loại phù đang có và dùng được cho nó.
+func (e *Engine) captureView(c *Character) map[string]map[string]int {
+	out := map[string]map[string]int{}
+	if c.Battle == nil || c.Battle.Arena {
+		return out
+	}
+	for _, u := range sideUnits(c.Battle, "enemy") {
+		if u.HP <= 0 || u.Pet == nil || !e.Data.Species[u.SpeciesID].Catchable {
+			continue
+		}
+		for id, n := range c.Inventory {
+			if n < 1 || e.Data.Items[id].Kind != "capture" {
+				continue
+			}
+			it, err := e.captureSeal(c, id, u.Pet)
+			if err != nil {
+				continue
+			}
+			if out[u.ID] == nil {
+				out[u.ID] = map[string]int{}
+			}
+			out[u.ID][id] = int(100 * e.captureOdds(c, u, it))
+		}
+	}
+	return out
 }
 
 // CaptureChance returns the capture success probability for the wild pet at

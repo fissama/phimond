@@ -143,6 +143,9 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 			}
 			c.Talks[n.ID]++
 		}
+		if say := e.questLine(c, n); say != "" {
+			line = say
+		}
 		if line == "" {
 			line = "Mỗi linh thú mang câu chuyện của mọi thế hệ trước nó."
 		}
@@ -275,6 +278,13 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 		}
 		if q.GiftSkill == "starter_attack" {
 			ev = append(ev, e.giftStarterAttack(c)...)
+		}
+		if q.GiftPet != nil {
+			gift, err := e.giftPartner(c, *q.GiftPet)
+			if err != nil {
+				return nil, err
+			}
+			ev = append(ev, gift...)
 		}
 		return ev, nil
 	case "quest.claim":

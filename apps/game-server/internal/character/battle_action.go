@@ -161,10 +161,7 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 		switch d.Choice {
 		case "capture":
 			c.Inventory[seal.ID]--
-			chance := e.CaptureChanceWith(enemy.Pet, enemy.HP, enemy.MaxHP, c.Level, sealMultiplier(seal))
-			if len(enemy.Statuses) > 0 {
-				chance = math.Min(e.Data.Rules.CaptureCap, chance+e.Data.Rules.CaptureStatusBonus)
-			}
+			chance := e.captureOdds(c, enemy, seal)
 			if seal.ID == "capture_seal" {
 				emit(event("item_spend", "Used one binding seal"))
 			} else {

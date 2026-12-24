@@ -310,6 +310,11 @@ type Quest struct {
 	TargetStar int `json:"target_star,omitempty"`
 	// GiftBlueprint: thưởng một bản vẽ chọn lúc nhận thưởng (P20-S05).
 	GiftBlueprint *BlueprintGift `json:"gift_blueprint,omitempty"`
+	// GiftPet: khi nhận nhiệm vụ, tặng một linh thú 1★ hợp với linh thú khởi đầu (rules.starter_partners) ở cấp này, để
+	// lần dung hợp đầu có sẵn con thứ hai (P04, owner 2026-12-24).
+	GiftPet *PetGift `json:"gift_pet,omitempty"`
+	// Say: câu của NPC theo tình trạng nhiệm vụ; thiếu câu nào thì dùng lời chào thường.
+	Say *QuestSay `json:"say,omitempty"`
 	Evidence
 }
 
@@ -318,6 +323,26 @@ type Quest struct {
 type BlueprintGift struct {
 	Star int    `json:"star"`
 	By   string `json:"by"`
+}
+
+// PetGift: linh thú tặng theo pet khởi đầu, ở cấp Level.
+type PetGift struct {
+	Level int `json:"level"`
+}
+
+// QuestSay: câu của người giao. Active = đang làm dở, Done = làm xong tới báo cáo, After = sau khi đã nhận thưởng.
+// Met là câu của người được nhờ gặp (talk_npc), hoặc của NPC nhiệm vụ ở map phải tới (reach_map).
+type QuestSay struct {
+	Active string `json:"active,omitempty"`
+	Met    string `json:"met,omitempty"`
+	Done   string `json:"done,omitempty"`
+	After  string `json:"after,omitempty"`
+}
+
+// StarterPartner: bạn ghép đầu tiên của một pet khởi đầu, kèm kỹ năng đã học sẵn.
+type StarterPartner struct {
+	Species string   `json:"species"`
+	Skills  []string `json:"skills"`
 }
 
 type Rules struct {
@@ -385,6 +410,8 @@ type Rules struct {
 	Fusion Fusion `json:"fusion"`
 	// StarterBranches (P20-D06): pet khởi đầu → sao → loài của bản vẽ nhiệm vụ tặng.
 	StarterBranches map[string]map[int]string `json:"starter_branches"`
+	// StarterPartners (P04): pet khởi đầu → linh thú 1★ tặng ở nhiệm vụ dung hợp đầu.
+	StarterPartners map[string]StarterPartner `json:"starter_partners"`
 	Evidence
 }
 
@@ -781,6 +808,11 @@ func (c *Catalog) validateEffects() error {
 		}
 		if g := q.GiftBlueprint; g != nil && (g.Star < 1 || g.Star > 4 || (g.By != "starter" && g.By != "random")) {
 			return fmt.Errorf("quest %s: gift_blueprint chỉ 1★–4★, by starter|random (5★ không có trong nhiệm vụ)", id)
+		}
+		if g := q.GiftPet; g != nil {
+			if err := c.validatePetGift(q, g); err != nil {
+				return err
+			}
 		}
 		if q.MinLevel < 0 || q.TargetStar < 0 || q.TargetStar > 5 {
 			return fmt.Errorf("quest %s: min_level/target_star không hợp lệ", id)

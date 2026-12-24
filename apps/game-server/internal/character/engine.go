@@ -133,6 +133,7 @@ func (e *Engine) Snapshot(c *Character) map[string]any {
 			m := u.(map[string]any)
 			delete(m, "pet")
 		}
+		b["capture_odds"] = e.captureView(c)
 	}
 	return out
 }

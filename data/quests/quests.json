@@ -16,7 +16,12 @@
   "confidence": "reconstructed",
   "source": "Phimond v1.0.0 chuỗi nhiệm vụ Đợt A (thiết kế mới, không phải dữ liệu lịch sử)",
   "gift_skill": "starter_attack",
-  "wild_pack": 1
+  "wild_pack": 1,
+  "say": {
+   "active": "Con thú ngoài kia vẫn đang chờ bạn đấy. Chạm vào nó, rồi chọn Tấn công hoặc Kỹ năng.",
+   "done": "Ta đứng đây nhìn thấy cả. Trận đầu mà đánh vậy là khá lắm!",
+   "after": "Linh thú của bạn nhìn bạn khác hẳn lúc mới tới rồi."
+  }
  },
  "first_capture": {
   "id": "first_capture",
@@ -33,7 +38,12 @@
   "confidence": "reconstructed",
   "source": "Phimond reconstruction v1; exact historical value unverified",
   "requires": "first_battle",
-  "giver": "forest_guide"
+  "giver": "forest_guide",
+  "say": {
+   "active": "Đánh cho nó yếu đi đã, rồi hãy ném Phù Phong Ấn. Còn khoẻ thì nó giằng ra ngay.",
+   "done": "Cho ta xem quả trứng nào... Ấm lắm. Trong đó có một bạn mới đang ngủ.",
+   "after": "Giữ quả trứng cẩn thận. Tới Điền Trang, có người giúp bạn ấp nó."
+  }
  },
  "meet_rowan": {
   "id": "meet_rowan",
@@ -48,7 +58,13 @@
   "requires": "first_capture",
   "giver": "forest_guide",
   "confidence": "reconstructed",
-  "source": "Phimond v1.0.0 chuỗi nhiệm vụ Đợt A (thiết kế mới, không phải dữ liệu lịch sử)"
+  "source": "Phimond v1.0.0 chuỗi nhiệm vụ Đợt A (thiết kế mới, không phải dữ liệu lịch sử)",
+  "say": {
+   "active": "Rowan đứng ngay gần đây thôi, người khoác áo lông vũ ấy.",
+   "met": "Lio gửi bạn tới à? Đưa linh thú lại gần, để ta xem dáng đứng của nó.",
+   "done": "Gặp Rowan rồi à? Ông ấy ít cười, nhưng dạy thật lòng.",
+   "after": "Có vàng thì quay lại chỗ Rowan học thêm. Một đòn hay đổi cả trận."
+  }
  },
  "field_training": {
   "id": "field_training",
@@ -66,7 +82,12 @@
   "confidence": "reconstructed",
   "source": "Phimond reconstruction v1; exact historical value unverified",
   "requires": "meet_rowan",
-  "giver": "forest_guide"
+  "giver": "forest_guide",
+  "say": {
+   "active": "Cứ từ từ. Mệt thì về đây ta chữa cho, không mất đồng nào.",
+   "done": "Ba trận rồi! Linh thú của bạn bắt đầu tin bạn rồi đấy.",
+   "after": "Bạn tiến bộ nhanh thật."
+  }
  },
  "first_steps": {
   "id": "first_steps",
@@ -83,7 +104,13 @@
   "confidence": "reconstructed",
   "source": "Phimond reconstruction v1; exact historical value unverified",
   "requires": "field_training",
-  "giver": "forest_guide"
+  "giver": "forest_guide",
+  "say": {
+   "active": "Đi theo đường mòn về phía đông. Đừng rẽ vào bụi nếu linh thú còn mệt.",
+   "met": "Bạn từ Bìa Rừng tới à? Đi được tới đây một mình là khá rồi.",
+   "done": "Tới tận Rừng Sâu rồi mà vẫn quay lại thăm ta à? Quý hoá quá.",
+   "after": "Rừng Sâu ở phía đông. Hết thuốc thì quay lại đây."
+  }
  },
  "elder_tamo": {
   "id": "elder_tamo",
@@ -100,7 +127,13 @@
   "requires": "first_steps",
   "giver": "sau_guard",
   "confidence": "reconstructed",
-  "source": "Phimond v1.0.0 chuỗi nhiệm vụ Đợt A (thiết kế mới, không phải dữ liệu lịch sử)"
+  "source": "Phimond v1.0.0 chuỗi nhiệm vụ Đợt A (thiết kế mới, không phải dữ liệu lịch sử)",
+  "say": {
+   "active": "Cụ Rêu ngồi ở phía tây, gần lối vào rừng. Cụ nói chậm, bạn chịu khó nghe.",
+   "met": "Ngồi xuống đây... Lâu lắm rồi mới có người chịu nghe lão nói hết câu.",
+   "done": "Cụ Rêu chịu nói chuyện với bạn à? Lâu lắm rồi cụ không mở lời với ai.",
+   "after": "Lời của Cụ Rêu, nghĩ kỹ sẽ thấy nhiều nghĩa."
+  }
  },
  "wolf_hunt": {
   "id": "wolf_hunt",
@@ -118,7 +151,12 @@
   "requires": "elder_tamo",
   "giver": "sau_guard",
   "confidence": "reconstructed",
-  "source": "Phimond v1.0.0 chuỗi nhiệm vụ Đợt A (thiết kế mới, không phải dữ liệu lịch sử)"
+  "source": "Phimond v1.0.0 chuỗi nhiệm vụ Đợt A (thiết kế mới, không phải dữ liệu lịch sử)",
+  "say": {
+   "active": "Đàn sói vẫn còn lảng vảng. Đánh từng con một, đừng để chúng vây.",
+   "done": "Đêm qua yên hẳn. Khách qua đường nhờ bạn mà ngủ được.",
+   "after": "Từ hôm đó đàn sói không dám ra đường mòn nữa."
+  }
  },
  "to_gate": {
   "id": "to_gate",
@@ -133,7 +171,13 @@
   "requires": "wolf_hunt",
   "giver": "sau_guard",
   "confidence": "reconstructed",
-  "source": "Phimond v1.0.0 chuỗi nhiệm vụ Đợt A (thiết kế mới, không phải dữ liệu lịch sử)"
+  "source": "Phimond v1.0.0 chuỗi nhiệm vụ Đợt A (thiết kế mới, không phải dữ liệu lịch sử)",
+  "say": {
+   "active": "Đi hết đường mòn về phía đông là thấy Hoàng Môn.",
+   "met": "Lữ khách từ Rừng Lục Bảo? Mero có nhắn trước về bạn.",
+   "done": "Thấy Hoàng Môn rồi à? Lần đầu ai cũng đứng ngẩn ra như bạn.",
+   "after": "Khi nào nhớ rừng thì cứ quay lại."
+  }
  },
  "report_tessa": {
   "id": "report_tessa",
@@ -150,7 +194,13 @@
   "requires": "to_gate",
   "giver": "gate_captain",
   "confidence": "reconstructed",
-  "source": "Phimond v1.0.0 chuỗi nhiệm vụ Đợt A (thiết kế mới, không phải dữ liệu lịch sử)"
+  "source": "Phimond v1.0.0 chuỗi nhiệm vụ Đợt A (thiết kế mới, không phải dữ liệu lịch sử)",
+  "say": {
+   "active": "Quản Sự Tessa ở Quảng Trường, đi thẳng xuống phía nam.",
+   "met": "Karn gửi bạn tới à? Tốt quá, ta đang thiếu người tin cậy.",
+   "done": "Gặp Tessa rồi à? Quản Sự nói nhanh lắm, nhưng công bằng.",
+   "after": "Kinh thành giờ quen mặt bạn rồi đấy."
+  }
  },
  "first_hatch": {
   "id": "first_hatch",
@@ -169,7 +219,12 @@
   "requires": "report_tessa",
   "giver": "sq_board",
   "confidence": "designed",
-  "source": "P16-S01 (owner duyệt 2026-12-23): dẫn người chơi tới chỗ ấp trứng đầu tiên"
+  "source": "P16-S01 (owner duyệt 2026-12-23): dẫn người chơi tới chỗ ấp trứng đầu tiên",
+  "say": {
+   "active": "Ấp Sư Nimu ở Phòng thú cưng, đi qua Điền Trang Lục Dã. Đừng để quả trứng nguội.",
+   "done": "Nở rồi à? Nhìn mặt bạn là ta biết ngay.",
+   "after": "Bạn mới của bạn khoẻ chứ? Hai linh thú đi cùng thì đỡ hẳn."
+  }
  },
  "haru_blueprint": {
   "id": "haru_blueprint",
@@ -191,12 +246,18 @@
    "by": "starter"
   },
   "confidence": "designed",
-  "source": "P20-S05 (owner 2026-12-23): bản vẽ tặng theo pet khởi đầu"
+  "source": "P20-S05 (owner 2026-12-23): bản vẽ tặng theo pet khởi đầu",
+  "say": {
+   "active": "Lão Sư Haru ở Phòng thú cưng trong kinh thành. Cho lão xem dấu khắc trên linh thú của bạn.",
+   "met": "Dấu khắc này... Ta chờ người mang nó tới đã lâu lắm rồi.",
+   "done": "Lão Haru xem dấu khắc rồi à? Ta biết ngay mà.",
+   "after": "Lão Haru nói gì về dấu khắc vậy? Thôi, để dành kể ta nghe sau."
+  }
  },
  "next_generation": {
   "id": "next_generation",
   "name": "Rễ và cành",
-  "description": "Học bản vẽ Haru tặng trong Túi đồ. Rồi mang hai linh thú 1★ đủ Lv 20, có một con cùng tộc với bản vẽ, tới dung hợp thành trứng 2★.",
+  "description": "Haru gửi bạn một linh thú 1★ Lv 20 hợp với linh thú khởi đầu. Học bản vẽ trong Túi đồ, rồi đưa hai con (đều từ Lv 20) tới Haru dung hợp thành trứng 2★.",
   "kind": "pet_breed",
   "target": "",
   "count": 1,
@@ -209,7 +270,15 @@
   "source": "P20-S05 (owner 2026-12-23): bản vẽ tặng theo pet khởi đầu",
   "requires": "haru_blueprint",
   "giver": "pet_master",
-  "target_star": 2
+  "target_star": 2,
+  "say": {
+   "active": "Con ta gửi bạn hợp với linh thú đầu tiên của bạn lắm. Học bản vẽ xong, đưa cả hai lại đây. Ghép rồi thì hai con sẽ ở lại trong phả hệ của con chúng.",
+   "done": "Thấy không? Chúng không mất đi. Chúng ở trong quả trứng này.",
+   "after": "Muốn gặp lại hai con cũ thì Ấp Sư Nimu tách ra được. Nhưng hãy nuôi thử đứa con đã."
+  },
+  "gift_pet": {
+   "level": 20
+  }
  },
  "second_generation": {
   "id": "second_generation",
@@ -227,7 +296,12 @@
   "giver": "pet_master",
   "target_star": 2,
   "confidence": "designed",
-  "source": "P16-S05 (owner duyệt 2026-12-23): thấy linh thú mới sau lần dung hợp đầu"
+  "source": "P16-S05 (owner duyệt 2026-12-23): thấy linh thú mới sau lần dung hợp đầu",
+  "say": {
+   "active": "Trứng 2★ cần hơi ấm. Nimu đứng ngay cạnh ta đấy.",
+   "done": "Nó có đôi mắt của con này, dáng đi của con kia. Đẹp lắm.",
+   "after": "Từ giờ bạn tự chọn được đời sau của linh thú mình rồi."
+  }
  },
  "wind_call": {
   "id": "wind_call",
@@ -245,7 +319,13 @@
   "giver": "sq_board",
   "min_level": 20,
   "confidence": "designed",
-  "source": "Mỏm Đá Gió (2026-12-23): chuỗi giới thiệu vùng Lv20–25"
+  "source": "Mỏm Đá Gió (2026-12-23): chuỗi giới thiệu vùng Lv20–25",
+  "say": {
+   "active": "Trại của Hesper ở Mỏm Đá Gió. Mặc ấm vào.",
+   "met": "Tessa gửi bạn lên à? Lại gần lửa đi, tay bạn cóng rồi kìa.",
+   "done": "Lên tới Mỏm Đá Gió rồi mà còn xuống đây báo tin à? Chăm thật.",
+   "after": "Mỏm Đá Gió lạnh lắm. Bạn chịu được là giỏi."
+  }
  },
  "wind_canyon": {
   "id": "wind_canyon",
@@ -264,7 +344,12 @@
   "giver": "wind_hesper",
   "min_level": 21,
   "confidence": "designed",
-  "source": "Mỏm Đá Gió (2026-12-23): chuỗi giới thiệu vùng Lv20–25"
+  "source": "Mỏm Đá Gió (2026-12-23): chuỗi giới thiệu vùng Lv20–25",
+  "say": {
+   "active": "Hẻm Gió Gào ở phía đông. Nghe tiếng gió đổi thì nép vào vách.",
+   "done": "Hẻm yên rồi. Thợ săn của ta đi lại được rồi.",
+   "after": "Nhờ bạn mà hẻm bớt đáng sợ."
+  }
  },
  "wind_goat": {
   "id": "wind_goat",
@@ -283,7 +368,12 @@
   "giver": "wind_hesper",
   "min_level": 22,
   "confidence": "designed",
-  "source": "Mỏm Đá Gió (2026-12-23): chuỗi giới thiệu vùng Lv20–25"
+  "source": "Mỏm Đá Gió (2026-12-23): chuỗi giới thiệu vùng Lv20–25",
+  "say": {
+   "active": "Dê núi nhát lắm. Đi chậm thôi.",
+   "done": "Bạn tìm được nó thật à? Có người trong trại đi cả mùa không gặp.",
+   "after": "Con dê đó khôn hơn nửa cái trại này."
+  }
  },
  "wind_summit": {
   "id": "wind_summit",
@@ -303,6 +393,12 @@
   "giver": "wind_hesper",
   "min_level": 24,
   "confidence": "designed",
-  "source": "Mỏm Đá Gió (2026-12-23): chuỗi giới thiệu vùng Lv20–25"
+  "source": "Mỏm Đá Gió (2026-12-23): chuỗi giới thiệu vùng Lv20–25",
+  "say": {
+   "active": "Orla ở trên cao, chỗ gió mạnh nhất. Bà ấy thích thế.",
+   "met": "Lên được tới đây thì ngồi xuống đã. Gió kể chuyện hay hơn ta.",
+   "done": "Bà Orla kể cho bạn nghe rồi à? Vậy bạn là người của trại này rồi.",
+   "after": "Lửa trại lúc nào cũng có chỗ cho bạn."
+  }
  }
 }

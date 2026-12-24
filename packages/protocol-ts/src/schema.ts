@@ -510,6 +510,8 @@ export const Catalog = z
         fusion: FusionRules.optional(),
         /** P20-S05: loài khởi đầu → sao → loài của bản vẽ nhiệm vụ tặng. */
         starter_branches: rec(rec(z.string())).optional(),
+        /** P04: pet khởi đầu → linh thú 1★ được tặng ở nhiệm vụ dung hợp đầu. */
+        starter_partners: rec(z.object({ species: z.string() }).passthrough()).optional(),
       })
       .passthrough()
       .optional(),

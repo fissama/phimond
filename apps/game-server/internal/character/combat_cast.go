@@ -2,6 +2,7 @@ package character
 
 import (
 	"fmt"
+	"math"
 	"math/big"
 	"phimond/server/internal/battle"
 	"phimond/server/internal/content"
@@ -76,6 +77,24 @@ func (f *fight) heal(src, t *battle.Unit, raw int) int {
 	t.HP += n
 	f.say("heal", src, t, n, fmt.Sprintf("%s recovers %d HP", t.Name, n), "")
 	return n
+}
+
+// supportScale: quái hoang yếu đi theo đàn (Power < 1) thì hồi máu và khiên của nó cũng giảm cùng tỉ lệ. Trước đây chỉ
+// HP và sát thương giảm, nên hai Hoa Tinh 87 máu hồi cho nhau 58 mỗi lần và trận đầu game kéo 8–16 lượt. Quái gác
+// (Power > 1) và linh thú người chơi không đổi.
+func supportScale(src *battle.Unit, raw int) int {
+	if src == nil || src.Power <= 0 || src.Power >= 1 || raw <= 0 {
+		return raw
+	}
+	return max(1, int(math.Round(float64(raw)*src.Power)))
+}
+
+// supportMag: như supportScale nhưng cho phần khiên tính theo Phép.
+func supportMag(src *battle.Unit, mag *big.Rat) *big.Rat {
+	if src == nil || src.Power <= 0 || src.Power >= 1 {
+		return mag
+	}
+	return new(big.Rat).Mul(mag, new(big.Rat).SetFloat64(src.Power))
 }
 
 func (f *fight) setShield(t *battle.Unit, amount, rounds int) {
@@ -531,10 +550,11 @@ func (f *fight) cast(u *battle.Unit, s content.Skill, rank int, ts []*battle.Uni
 			default: // heal: floor(1.50×MAG+10), rank ×1.15/1.30 trên lượng hồi hoàn chỉnh
 				raw = ratFloor(new(big.Rat).Mul(new(big.Rat).Add(new(big.Rat).Mul(mag, big.NewRat(150, 100)), big.NewRat(10, 1)), big.NewRat(pn, pd)))
 			}
-			f.heal(u, t, raw)
+			f.heal(u, t, supportScale(u, raw))
 		}
 	case "shield":
 		t := ts[0]
+		mag := supportMag(u, mag) // phần theo HP tối đa đã nhỏ sẵn vì HP quái đã giảm
 		switch s.ID {
 		case "love_kiss":
 			f.setShield(t, ratFloor(new(big.Rat).Add(new(big.Rat).Mul(mag, big.NewRat(180, 100)), new(big.Rat).Mul(big.NewRat(int64(u.MaxHP), 1), big.NewRat(10, 100)))), 1)
@@ -640,6 +660,7 @@ func (f *fight) castBuff(u *battle.Unit, s content.Skill, ts []*battle.Unit) {
 			continue
 		case "regen":
 			heal := ratFloor(new(big.Rat).Add(new(big.Rat).Mul(mag, big.NewRat(60, 100)), big.NewRat(4, 1)))
+			heal = supportScale(u, heal)
 			t.Regen = &battle.Regen{Heal: heal, FirstRound: f.round + 1, ExpireRound: f.round + 2}
 			f.say("buff_applied", u, t, 0, t.Name+" begins to regenerate", "regen")
 			continue
