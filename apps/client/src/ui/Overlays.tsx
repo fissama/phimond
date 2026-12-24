@@ -535,8 +535,6 @@ function Quests({ world, ch }: { world: GameWorld; ch: Character }) {
                 <i style={{ width: `${(prog / n) * 100}%` }} />
               </div>
             )}
-            <div class="qsec">Phần thưởng</div>
-            <QuestReward world={world} q={cur.q} />
             {guide && (
               <div class="row">
                 <button class="btn primary" data-testid="quest-goto" disabled={!guide.ok} onClick={go}>
@@ -544,6 +542,8 @@ function Quests({ world, ch }: { world: GameWorld; ch: Character }) {
                 </button>
               </div>
             )}
+            <div class="qsec">Phần thưởng</div>
+            <QuestReward world={world} q={cur.q} />
           </div>
         </div>
       )}
