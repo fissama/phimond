@@ -67,7 +67,7 @@ KIT = {
 MARKS = {
     "nightmare": [("batch-11-nightmare", f"nightmare_island_{x}", h) for x, h in (("survivor_camp-landmark-01", None), ("survivor_camp-landmark-02", None), ("east_magic_island-landmark-01", None), ("ruins-landmark-01", None),
                   ("resentment_path-landmark-01", None), ("despair_land-landmark-01", None), ("disaster_gate-landmark-01", None))],
-    "crossroads": [("batch-11-crossroads", "crossroads_unnamed_area_02-landmark-01", None)],
+    "crossroads": [("batch-11-crossroads", "crossroads_unnamed_area_02-landmark-01", None), (B20, "crossroads-moss-stele", None)],
     "ancient": [("batch-11-ancient", "ancient_ruins_unnamed_area_01-landmark-01", 2.8)],
     "ship": [(B20, "middle_corridor_main_hall-landmark-01", 2.1)],
     "castle": [("batch-11-ghost_castle", "ghost_castle_deep_woods-landmark-01", 1.6), ("batch-11-ghost_castle", "ghost_castle_gate-landmark-01", 1.6)],

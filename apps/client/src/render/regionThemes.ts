@@ -286,6 +286,7 @@ export const LANDMARKS: Record<string, string> = {
   nightmare_island_resentment_path: 'nightmare_island_resentment_path-landmark-01',
   nightmare_island_despair_land: 'nightmare_island_despair_land-landmark-01',
   ...Object.fromEntries(['fortress', 'treasury', 'warehouse', 'barracks', 'shop', 'pet_stable', 'battlefield_main_field'].map((m) => [`guild_${m}`, `guild_${m}-landmark-01`])),
+  crossroads_unnamed_area_02: 'crossroads-moss-stele',
   chaos_arena_main_field: 'chaos_arena_main_field-landmark-01',
   team_arena_main_field: 'team_arena_main_field-landmark-01',
   dungeon_floor_01: 'dungeon_floor_01-landmark-01',
