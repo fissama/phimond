@@ -131,7 +131,7 @@ export function installSkin(): void {
     `.tab.on,.bag-tab.on{${uk('uk-tab-active', 14, 10)}color:#3a2a14;font-weight:700;text-shadow:none;}`,
     // Hàng danh sách.
     `:is(.dialog,.s-svc) .item,.qrow{${uk('uk-row-normal', 10, 8)}min-height:40px;padding:0 4px;color:#f1ecda;}`,
-    `.qrow:hover,:is(.dialog,.s-svc) .item:hover{${uk('uk-row-hover', 10, 8)}filter:none;}`,
+    `.qrow:hover,:is(.dialog,.s-svc) button.item:hover{${uk('uk-row-hover', 10, 8)}filter:none;}`,
     `.qrow.on{${uk('uk-row-selected', 10, 8)}color:#2a1d08;}`,
     `.skin-quest .item,.skin-learn .item{${uk('uk-row-normal', 10, 8)}color:#f1ecda}`,
     // Ô vật phẩm + viền độ hiếm (lớp phủ riêng).
