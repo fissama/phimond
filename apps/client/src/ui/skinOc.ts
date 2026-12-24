@@ -58,13 +58,13 @@ export function octopathCss(): string[] {
     `.tab,.bag-tab{${oc('oc-tab', 8, 6)}color:#cfc6ae;text-shadow:0 1px 1px #000;}`,
     `.tab:hover:not(:disabled),.bag-tab:hover{${oc('oc-tab-active', 8, 6)}color:${INK};filter:none;}`,
     `.tab.on,.bag-tab.on{${oc('oc-tab-active', 8, 6)}color:${GOLD};font-weight:700;text-shadow:0 1px 1px #000;}`,
-    // Hàng danh sách: bình thường không khung (chỉ đường kẻ mờ), rê/chọn = dải vàng nhạt + con trỏ ▶ bên trái.
+    // Hàng danh sách: bình thường không khung (chỉ đường kẻ mờ), rê/chọn (chỉ hàng bấm được — button.item) = dải vàng nhạt + con trỏ ▶ bên trái.
     `:is(.dialog,.s-svc) .item,.qrow{border-image:none;border-color:transparent;background:none;box-shadow:inset 0 -1px 0 rgba(232,199,122,.16);color:${INK};position:relative;}`,
     `.skin-quest .item,.skin-learn .item{border-image:none;color:${INK}}`,
-    `.qrow:hover,:is(.dialog,.s-svc) .item:hover{${oc('oc-row-select', 30, 0, 30, 0)}color:${DARK};text-shadow:none;filter:none;}`,
-    `.qrow:hover .muted,:is(.dialog,.s-svc) .item:hover .muted,.qrow.on .muted{color:#4a3a1c}`,
+    `.qrow:hover,:is(.dialog,.s-svc) button.item:hover{${oc('oc-row-select', 30, 0, 30, 0)}color:${DARK};text-shadow:none;filter:none;}`,
+    `.qrow:hover .muted,:is(.dialog,.s-svc) button.item:hover .muted,.qrow.on .muted{color:#4a3a1c}`,
     `.qrow.on{${oc('oc-row-select', 30, 0, 30, 0)}color:${DARK};text-shadow:none;}`,
-    `.qrow.on::before,:is(.dialog,.s-svc) .list .item:hover::before{content:'';position:absolute;left:-14px;top:50%;width:14px;height:14px;margin-top:-7px;${img('oc-cursor-1')}animation:occur .8s steps(1) infinite;pointer-events:none;}`,
+    `.qrow.on::before,:is(.dialog,.s-svc) .list button.item:hover::before{content:'';position:absolute;left:-14px;top:50%;width:14px;height:14px;margin-top:-7px;${img('oc-cursor-1')}animation:occur .8s steps(1) infinite;pointer-events:none;}`,
     `@keyframes occur{50%{background-image:url(${uiUrl('oc-cursor-2')});transform:translateX(2px)}}`,
     // Ô đánh dấu, thanh cuộn, tooltip, giếng lõm.
     `.qcheck{${img('oc-check-off')}}.qcheck.on{background-image:url(${uiUrl('oc-check-on')})}`,
