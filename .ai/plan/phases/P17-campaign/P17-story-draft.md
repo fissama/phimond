@@ -1,6 +1,6 @@
 # P17 — Cốt truyện chính tuyến: "Dòng Nhớ"
 
-- **Ngày:** 2026-12-24. **Trạng thái: BẢN THẢO, chờ owner duyệt.** Chưa có dòng code hay data nhiệm vụ nào đi kèm.
+- **Ngày:** 2026-12-24. **Trạng thái: ĐÃ THAY** bằng "Tiếng Gọi Ngàn Xưa" ([01](P17-01-story-bible.md), [02](P17-02-main-story.md), [09](P17-09-finale-scene.md), [10](P17-10-logic-audit.md)). Giữ lại để đối chiếu, đừng làm theo.
 - **Phạm vi:** truyện chính từ Lv1 tới Lv200, đi theo đúng thứ tự vùng và cấp trong `data/world/levels.json`.
 - **Nguyên liệu:** map, NPC, loài và 17 nhiệm vụ đang có trong game. Truyện không cần thêm NPC, map hay loài mới.
 - **Tên mới do bản này đặt:** vua **Theron**, thiên sứ **Noemi**, rồng **Lam Sương**, **Linh Mạch**. Đổi tên nào cũng được, không ảnh hưởng cấu trúc.
