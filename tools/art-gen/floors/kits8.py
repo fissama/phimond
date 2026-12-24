@@ -1,0 +1,43 @@
+"""Sàn, mặt vách và mặt bờ cho các vùng từ Lv25 trở lên (dựng map 2026-12-24): Đảo Ác Mộng, Lăng Mộ, Giao Điểm, Hải Tặc Hào,
+Di Tích Cổ, Tinh Không, Lâu Đài Ma, Cây Thế Giới, Tháp Chim, Mê Thành và đất bang hội. Cùng công thức với kits1–7 nhưng bảng màu
+sáng hơn sàn đã duyệt: hậu kỳ trong game kéo tối thêm một nấc. Mỗi vùng năm tấm: ground, path, slab, cliff (vách sau), bank (bờ trước)."""
+from mat import *
+G={}
+def lift(cs,k,sat):
+    """Nâng sáng `k` lần và bớt màu còn `sat`: hậu kỳ trong game kéo tông trầm về xanh chàm nên vách phải vẽ sáng, nhạt màu."""
+    out=[]
+    for h in cs:
+        c=[int(h[i:i+2],16) for i in(0,2,4)];y=.299*c[0]+.587*c[1]+.114*c[2]
+        out.append(''.join('%02x'%int(min(250,max(0,(y+(v-y)*sat)*k))) for v in c))
+    return out
+def kit(k,s,base,alt,path,slab,slab2,cliff,moss,style='earth',sl='stones',cl='strata'):
+    """base/alt: nền và đốm nền; path: lối mòn; slab/slab2: phiến lát; cliff: vách; moss: cỏ/rêu."""
+    cliff=lift(cliff,1.42,.62);base=lift(base,1.12,.88);slab=lift(slab,1.12,.85);path=lift(path,1.06,.95)
+    if style=='earth': G[k+'-ground']=lambda:F(s).ground(0,1.8,.13,11,t=.5).patch(1,10,.22,t=.58,H=.6,grain=.6).pebbles(60,(1.2,3),m=1,t=.55).tufts(60,3,(4,7),5,.52).patch(3,15,.44,t=.45,H=1).out({0:base,1:(alt,.8),3:(moss,.8)},con=.85)
+    if style=='grass': G[k+'-ground']=lambda:F(s).ground(0,1.4,.13,12,t=.46).tufts(330,1,(4,8),5,.52).pebbles(20,(.9,1.6),m=2,t=.7,H=.5).out({0:base,1:moss,2:(alt,.6)},con=.8)
+    if style=='strata': G[k+'-ground']=lambda:F(s).strata(1,4,18,9,1.0,t=.52).cracks(5,(14,34),dep=1.2,t=.26,ay=.4).patch(3,13,.42,t=.5,H=.9,low=True,ay=2).out({1:(base,2.4),3:(moss,.6)},con=.85)
+    if style=='sand': G[k+'-ground']=lambda:F(s).ground(0,1.6,.13,10,3,t=.55).patch(1,9,.24,t=.62,H=.5,ay=2,grain=.5).pebbles(46,(1,2.4),m=2,t=.5).tufts(34,3,(4,7),5,.5).out({0:base,1:(alt,.9),2:(slab,.5),3:(moss,.6)},con=.85)
+    if style=='stone': G[k+'-ground']=lambda:F(s).ground(0,.9,.08,t=.36).stones(5,6,.75,4,1.3,m=1,gap=1,bev=2.6,H=2.5,tilt=.05,tj=.07,rough=.6,alt=2,altp=.3).cracks(6,(14,30),dep=1.1,t=.25).patch(3,13,.48,t=.45,H=1,low=True).out({0:(base[:3],.5),1:base,2:(alt,.8),3:(moss,.5)},con=.8)
+    if style=='wood': G[k+'-ground']=lambda:F(s).bricks(8,3,.3,.4,m=1,gap=.9,bev=1.5,H=2,tj=.08,rough=.2,alt=2,altp=.35).grain().out({0:(base[:2],.4),1:(base,2),2:(alt,.9)},con=.85)
+    G[k+'-path']=lambda:F(s+1).ground(0,1.4,.13,8,2,t=.56).patch(2,8,.24,t=.62,H=.5,ay=2,grain=.6).pebbles(80,(1.3,3.2),m=1,t=.58).out({0:path,2:(path[1:],.8),1:(slab,.6)},con=.85)
+    if sl=='stones': G[k+'-slab']=lambda:F(s+2).ground(0,1,.08,t=.42).stones(5,6,.85,5,1.1,m=1,gap=1,bev=3,H=2.6,tilt=.05,tj=.07,rough=.65,alt=2,altp=.32).cracks(6,(12,28),dep=1.1,t=.28).patch(3,12,.52,t=.48,H=1,low=True).out({0:(slab[:3],.5),1:slab,2:(slab2,.8),3:(moss,.4)},con=.8)
+    if sl=='tiles': G[k+'-slab']=lambda:F(s+2).ground(0,.8,t=.34).tiles(4,m=1,gap=1.1,bev=2,H=2.2,tilt=.03,tj=.07,rough=.45,alt=2,altp=.4).cracks(8,(12,28),dep=1.1,t=.25,on=[1,2]).patch(3,14,.55,t=.45,H=1,low=True).out({0:(slab[:3],.5),1:slab,2:(slab2,.9),3:(moss,.4)},con=.8)
+    if sl=='bricks': G[k+'-slab']=lambda:F(s+2).ground(0,.8,t=.34).bricks(8,5,.28,1.4,m=1,gap=1.1,bev=2.2,H=2.4,tilt=.05,tj=.08,rough=.55,alt=2,altp=.35).cracks(7,(10,24),dep=1.1,t=.25,on=[1,2]).out({0:(slab[:3],.5),1:slab,2:(slab2,.9)},con=.8)
+    if sl=='wood': G[k+'-slab']=lambda:F(s+2).bricks(9,3,.3,.4,m=1,gap=.9,bev=1.5,H=2,tj=.08,rough=.2).grain().out({0:(slab[:2],.4),1:(slab,2)},con=.85)
+    if cl=='strata': G[k+'-cliff']=lambda:F(s+3).strata(1,5,12,9,1.9,t=.52).cracks(9,(18,44),dep=1.6,t=.22,ay=1.6).patch(3,9,.42,t=.6,H=1.1,ay=3,grain=.5).out({1:cliff,3:(moss,.6)},k=.2)[:256]
+    if cl=='wall': G[k+'-cliff']=lambda:F(s+3).ground(0,.8,t=.2).bricks(8,5,.3,1.2,m=1,gap=1.3,bev=2.6,H=3,tilt=.05,tj=.09,rough=.6,alt=2,altp=.3).cracks(9,(12,28),dep=1.4,t=.18,on=[1,2]).patch(3,12,.5,t=.5,H=1.1,low=True).out({0:(cliff[:2],.4),1:cliff,2:(cliff[1:],.8),3:(moss,.5)},k=.2)[:256]
+    if cl=='bark': G[k+'-cliff']=lambda:F(s+3).strata(1,22,4,8,1.6,t=.5).cracks(12,(18,44),dep=1.4,t=.2,ang=1.57,ay=1.3).patch(3,11,.36,t=.55,H=1.2).out({1:(cliff,1.4),3:(moss,.8)},k=.2)[:256]
+    G[k+'-bank']=lambda:F(s+4).strata(1,4,10,9,1.6,t=.48).pebbles(34,(2,5),m=2,t=.52).out({1:cliff,2:(slab,.7)},k=.2)[:128]
+kit('nightmare',801,['51434a','72606a','938087','b09ea1','cabab6'],['5f5540','837758','a69a75','c3b896'],['5b4a42','7d675a','a08976','bda68e','d6c3a8'],['4c4858','6d687c','908b9e','b0abba','cdc9d2'],['5a4d60','7d6d84','a08fa5','bfb0c0'],['40364a','5e5068','7d6d87','9e8fa5','bcb0bf'],['4b5a34','6c7d48','8f9f60','b1bd80'])
+kit('tomb',811,['6a5c3e','8d7c55','ab9a6e','c6b68a','dccfa8'],['7a6b48','9f8f64','bfae80','d8c99e'],['6c5a40','917b58','b49c73','cfb990','e4d3b0'],['50564f','70786f','929a8e','b1b8aa','ced3c4'],['5d5a4c','807c69','a39e88','c2bda6'],['4b4a42','6a695d','8b8a7a','acab98','c9c7b4'],['55602f','78854a','9ba768','bdc68b'],'sand')
+kit('crossroads',821,['2f5a5c','447a7a','5f9b97','82b9b1','a8d3c8'],['2c4f63','427187','6294a8','8cb8c6'],['45615c','658479','87a698','a8c4b3','c8dccb'],['33505f','4d7080','6c91a0','90b1bc','b6cfd5'],['31595a','4a7c79','6b9f98','95c0b6'],['26414f','3a5f6f','53808e','75a1ab','9dc0c5'],['2f6a4c','4b8f66','71b283','9ed2a5'],'strata')
+kit('ancient',831,['5c6447','7d8762','9fa97f','bec69f','d9dfbf'],['5f6b52','828f72','a4b092','c4cdb1'],['6d6748','928a65','b5ac84','d0c8a2','e6dfc0'],['4a6152','69836f','8ba48c','adc2a9','cddcc6'],['5b6a4a','7d8d66','a0af86','c1cda8'],['34503f','4e7059','6d9176','90b196','b6cfb8'],['4c7038','6b9450','8fb46d','b5d292'],'stone','tiles','wall')
+kit('astral',841,['6a5273','8a6f92','a98fae','c5afc7','ddcddd'],['5a5686','7a78a8','9d9cc6','c0c0de'],['7b6478','9e8598','bea6b4','d9c5ce','ecdfe2'],['5f5a80','807ba2','a29ec0','c3c0d9','dfddec'],['6c5a80','8f7ca3','b1a0c2','d0c4dc'],['4e4468','6c608a','8d81ab','afa5c9','cfc8e0'],['6a5a9a','8c7cbc','ae9fd6','d0c6ec'],'earth')
+kit('castle',851,['4a4c55','686b75','898c95','a9acb2','c8cacd'],['4c4a46','6b6862','8c8981','adaaa0'],['5b4a4c','7d676a','9f888a','bda8a8','d8c8c6'],['5a4a58','7c687a','9e899a','bda9b7','d8c9d2'],['4c5160','6c7284','8e94a6','b0b5c3'],['34404f','4e5d6d','6c7d8c','8f9eaa','b4bfc6'],['4a5a48','69795f','8b9a7c','aeb99c'],'stone','stones','wall')
+kit('worldtree',861,['6b5c33','8f7e49','b1a065','cdbe85','e5d9a8'],['7a6a34','a08e4c','c3b06a','dfcf90'],['7a5c35','a07c4b','c39d67','dcbc88','efd7ac'],['6d5232','917048','b49065','d0b088','e8cfae'],['6a6a38','8d8d52','b0b071','d0cf98'],['55401f','785d33','9b7c4a','bb9c68','d8bd8b'],['4b7a2c','6b9f3f','90c05a','b8dc82'],'earth','wood','bark')
+kit('tower',871,['5a7a34','7a9d48','9cbd63','bdd785','d9eaa8'],['c8a94c','e6cc74','f6e6a6'],['7c6a3c','a28e55','c4b073','ddcc96','f0e4ba'],['7a5c3c','a07d55','c39f73','dcbd94','efd8b7'],['6a5638','8f7750','b2996e','cfb891'],['4e4024','6e5c36','907b4d','b29c69','d0bb8b'],['56862f','78aa42','9fc95e','c6e388'],'grass','wood','bark')
+kit('maze',881,['6f5a5f','927b7f','b39c9d','cfbab7','e6d6d0'],['64566e','877791','a99ab2','c9bdd0'],['7d6458','a28677','c4a897','dcc5b4','efdfd1'],['655870','877893','a99ab4','c8bbd0','e2d9e6'],['7a6668','9f8889','c0aaa8','dbc9c4'],['4c4358','6b5f7a','8c7f9b','ada1b9','cdc4d5'],['8f8468','b3a88a','d2c8ac','eae3cc'],'stone','stones','wall')
+kit('guild',891,['6e5638','93764f','b5966a','d0b389','e7d1ad'],['7b6a4c','a08d69','c1ae88','dccba9'],['7a5f3f','a08059','c2a178','dbbf99','eedabb'],['7d7362','a1967f','c2b79f','dbd2bd','eee8d8'],['86704f','aa926c','c9b28c','e2cfae'],['6e6450','938770','b5a98f','d1c7ae','e8e1cd'],['5a7a34','7c9f4b','a0bf68','c5db90'],'stone','tiles','wall')
+kit('colosseum',901,['6b6672','8d8794','afa8b4','cdc6ce','e8e2e4'],['7a6f7e','9d90a0','c0b2c0','dccfd9'],['7d7068','a3948a','c7b7aa','e0d2c4','f3e8db'],['6c6270','8f8494','b3a7b5','d2c8d2','eee7ea'],['8a7b62','b09e80','d2c1a0','eaddc2'],['6a6072','8b8094','aea3b5','ccc3d0','e6dfe6'],['8a7f5a','ada178','cdc299','e7dfbd'],'stone','tiles','wall')
+kit('dungeon',911,['6f7054','929372','b2b38f','cfcfad','e6e6ca'],['7d6f4c','a1916a','c4b48b','dfd2ad'],['7a6a48','a08d65','c3b087','dccba5','efe2c4'],['6b6c55','8d8e73','afb093','cdceb2','e6e7cf'],['7f6b4c','a58e6a','c8b18b','e1cfad'],['5f5a44','827b5f','a59d7d','c4bd9c','dfd9bd'],['6a7a38','8b9b50','adbb70','cdd998'],'stone','bricks','wall')
+kit('maya',921,['4d5a3c','6b7a53','8c9b70','adba90','ccd6b2'],['4a6257','678375','87a394','abc3b5'],['6a6040','8c8159','b0a57a','cdc39b','e4dcbc'],['4f6358','6d8375','8ea394','b0c2b3','d0dccf'],['5f6242','81855e','a4a87f','c5c9a2'],['3f4c36','596848','78885f','98a77e','b9c5a0'],['3f6e2c','5c913f','7fb45b','a9d583'],'stone','tiles','wall')
