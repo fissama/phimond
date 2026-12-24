@@ -2,8 +2,8 @@
 
 - **Ngày:** 2026-12-24. **Trạng thái:** owner đã chốt mục 2 (24/12), đang sửa.
 - **Nguồn:** Claude chơi tài khoản mới tới Lv 8 (18 trận, thua 4), bản `e1edf1f3b`, Chromium 1280×720 và 844×390.
-- **Đợt 1 xong (16:00 24/12):** 1.1–1.8 đã vào main máy. Kiểm: Go, 244 unit, e2e (trọn bộ, 4 ca nhãn cấp sửa phép kiểm rồi chạy lại đạt), ảnh 1280×720 và 844×390. Còn lại: ở 844×390 nút dẫn đường trong sổ nhiệm vụ nằm dưới mép, phải cuộn (gộp vào 2.7).
-- **Đang làm (15:15 24/12):** Đợt 2 (2.1–2.5, 2.7–2.9) do session lập kế hoạch này làm, sau khi owner chốt mục 2; session khác đừng sửa trùng.
+- **Đợt 1 xong (16:00 24/12):** 1.1–1.8 đã vào main máy. Kiểm: Go, 244 unit, e2e (trọn bộ, 4 ca nhãn cấp sửa phép kiểm rồi chạy lại đạt), ảnh 1280×720 và 844×390. Nút dẫn đường đã đưa lên ngay dưới mục tiêu, 844×390 thấy đủ không phải cuộn; đo vào trận đầu: nền đã nạp xong từ trước.
+- **Đợt 2 xong (24/12):** 2.1–2.5, 2.7–2.9. Kiểm và số đo ở [handoff](handoff-20261224.md). Chưa đạt: trận của Tiên Chưởng vẫn dài, chờ owner chọn hướng.
 - **Đích:** chơi lại đúng đoạn này, không còn điểm nào ở mục 1 bị chê.
 
 ## 0. Đính chính sau khi đọc code và mô phỏng
@@ -37,7 +37,7 @@
 
 | # | Bị chê | Sửa | Đạt khi |
 |---|---|---|---|
-| 2.1 | Bệ trưng thú xịn, nhận thú khác (Q1) | Thần thú 5★ trên bệ nói lời trao hậu duệ, bảng ghi rõ "hậu duệ của …" | Đọc bảng là hiểu vì sao con nhận được khác con trên bệ |
+| 2.1 | Bệ trưng thú xịn, nhận thú khác (Q1) | **Mira** nói lời trao hậu duệ thay thần thú 5★ trên bệ, bảng ghi rõ "hậu duệ của …" | Đọc bảng là hiểu vì sao con nhận được khác con trên bệ |
 | 2.2 | Nhận linh thú đầu tiên chỉ có màn đen | Linh thú bước khỏi bệ, loé sáng, hiện tên và đòn đầu tiên, khoảng 2 giây, bỏ qua được | Có ở cả ba con; mức đồ hoạ Thấp vẫn chạy |
 | 2.3 | Trận thường dài (Q2) | Hồi máu của quái giảm cùng tỉ lệ đàn | Trận đầu game khoảng 5–9 lượt; quái gác không đổi |
 | 2.4 | Lên cấp như không (Q3) | Thắng trận hiện "Lv 4 → 5" kèm từng chỉ số tăng, báo khi có kỹ năng mới học được | Lên cấp nào cũng thấy; đang tự động thì không chặn trận kế |
@@ -65,6 +65,7 @@
 | # | Quyết định |
 |---|---|
 | Q1 | **Giữ ba thú lớn trên bệ.** Thêm lời thoại để người chơi hiểu: đây là thần thú 5★, trao lại hậu duệ của mình |
+| Q1 bổ sung | **Mira nói thay ba thần thú**, thần thú đứng im (owner chốt 16:25 ngày 24/12 cho P17). Lý do: truyện cần linh thú im lặng cho tới lần đầu cất tiếng ở Rừng Sâu, xem [P17-02](../P17-campaign/P17-02-main-story.md) |
 | Q2 | Hồi máu của quái giảm cùng tỉ lệ đàn |
 | Q3 | Hiện rõ chỉ số tăng khi lên cấp, không đổi số |
 | Q4 | Hiện % bắt lúc chọn mục tiêu |
