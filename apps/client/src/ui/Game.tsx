@@ -7,6 +7,7 @@ import { Toasts } from './Toasts.tsx';
 import { backOverlay, fatal, loading, openOverlay, overlay } from '../state/ui.ts';
 import type { Direction } from '../world/coords.ts';
 import { Battle } from './Battle.tsx';
+import { StarterReveal } from './StarterReveal.tsx';
 import { Hud } from './Hud.tsx';
 import { Overlays } from './Overlays.tsx';
 import { GardenScreen } from './Garden.tsx';
@@ -111,6 +112,7 @@ export function Game() {
       {world && ch && <Battle world={world} ch={ch} />}
       {world && ch && <Overlays world={world} ch={ch} />}
       {world && ch?.garden?.inside && world.content.cat.garden && <GardenScreen world={world} ch={ch} />}
+      <StarterReveal />
       <Toasts />
       {fatal.value && (
         <div class="loading" data-testid="fatal" style={{ fontSize: 16, padding: 24, textAlign: 'center', lineHeight: 1.6 }}>

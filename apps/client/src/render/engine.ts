@@ -354,6 +354,13 @@ export class Engine {
   }
 
   /** Nhân vật hiện ra giữa vòng triệu hồi: cột sáng hạ xuống rồi dáng người hiện dần từ chân lên. */
+  /** Vị trí trên màn hình (px trong khung cảnh) của mặt bệ ở ô x, y. */
+  screenAt(x: number, y: number, height = 0.62): { x: number; y: number } {
+    const v = new THREE.Vector3(x + 0.5, height, y + 0.5).project(this.camera);
+    const { clientWidth: w, clientHeight: h } = this.renderer.domElement;
+    return { x: ((v.x + 1) / 2) * w, y: ((1 - v.y) / 2) * h };
+  }
+
   summonIn(): void {
     if (this.summon) {
       this.scene.remove(this.summon.beam);

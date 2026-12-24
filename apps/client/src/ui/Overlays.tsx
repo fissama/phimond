@@ -1169,6 +1169,7 @@ function PedestalConfirm({ index, world }: { index: number; world: GameWorld }) 
   const st = STARTERS[ped.starter] ?? { name: ped.starter, blurb: '' };
   const sp = world.content.cat.species[ped.starter] as unknown as { element?: string; race?: string; base?: Record<string, number>; skills?: string[] } | undefined;
   const b = sp?.base ?? {};
+  const elder = (ped as { display?: string }).display;
   // Thang thanh: HP/10 cho cùng thang với các chỉ số khác; tối đa ~50.
   const bar = (label: string, v = 0) => (
     <div class="st-bar">
@@ -1179,9 +1180,19 @@ function PedestalConfirm({ index, world }: { index: number; world: GameWorld }) 
   return (
     <>
       <h2>Bệ triệu hồi: {st.name}</h2>
+      {elder && (
+        <p class="starter-mira">
+          <b>Mira:</b> “Đừng sợ. Chúng đứng đó để trao lại con cháu của mình thôi.”
+        </p>
+      )}
       <div class="item starter-card">
         <PetPortrait species={ped.species} size={88} />
         <div class="grow">
+          {elder && (
+            <p class="starter-elder" data-testid="starter-elder">
+              Hậu duệ của <b>{world.content.speciesName(elder)}</b>, thần thú {'★'.repeat(5)} đang đứng trên bệ
+            </p>
+          )}
           <div class="pd-tags">
             {sp?.element && <span>Hệ {ELEMENT_VI[sp.element] ?? sp.element}</span>}
             {sp?.race && <span>{RACE_VI[sp.race] ?? sp.race}</span>}

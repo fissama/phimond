@@ -42,7 +42,7 @@ for (const [name, width, height] of VPS)
     await act(p, { kind: 'pedestal', index: 1 });
     await inView('starter-confirm');
     await p.getByTestId('starter-confirm').click();
-    await expect(p.getByTestId('hud-map')).toHaveText('Bìa Rừng Lục Bảo');
+    await expect(p.getByTestId('hud-map')).toHaveText('Bìa Rừng Lục Bảo', { timeout: 20_000 }); // sau cảnh nhận linh thú ~2,6 giây
     // Thông báo không đè thẻ tên khu vực (cả hai chỉ hiện vài giây: đo trong cùng một nhịp).
     const over = await p
       .waitForFunction(() => {

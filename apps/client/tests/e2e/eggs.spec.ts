@@ -64,6 +64,7 @@ test('Bắt thú hoang: nhận trứng trong túi, đội không đổi', async 
     }
     await page.getByTestId('act-capture').click();
     await page.getByTestId('seal-seal_one_star').click({ timeout: 5000 });
+    await page.getByTestId('foe-target').first().click({ timeout: 5000 }); // ném phù luôn qua bước chọn mục tiêu (hiện tỉ lệ)
     await page.waitForTimeout(3500);
   }
   const c = await ch(page);

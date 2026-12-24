@@ -152,8 +152,8 @@ test('Nhiệm vụ Lv20: Aven → Haru tặng bản vẽ theo pet khởi đầu 
   test.setTimeout(300_000);
   await newPlayer(page, 'lv20'); // devserver: cấp 20, đã xong chuỗi tới Quản Sự Tessa
   await expect(page.getByTestId('hud-goal')).toContainText('Dấu Khắc Trên Cát');
-  await gift(page, request, { pets: [{ species_id: 'species_0109', level: 20 }, { species_id: 'species_0074', level: 20 }] });
-  await expect.poll(async () => (await ch(page)).pets.length).toBe(3);
+  await gift(page, request, { pets: [{ species_id: 'species_0109', level: 20 }] });
+  await expect.poll(async () => (await ch(page)).pets.length).toBe(2);
   await page.getByTestId('overlay-close').click();
 
   await travel(page, 'desert_entrance');
@@ -177,6 +177,8 @@ test('Nhiệm vụ Lv20: Aven → Haru tặng bản vẽ theo pet khởi đầu 
   await page.getByTestId('quest-claim-haru_blueprint').click();
   await expect.poll(async () => (await ch(page)).inventory['bp_species_0117'] ?? 0).toBe(1); // Sa Hạt → Độc Giác Trùng
   await page.getByTestId('quest-accept-next_generation').click();
+  // P04 2.9: Haru tặng luôn bạn ghép 1★ Lv 20 cùng tộc (Hoa Loa), nằm trong kho.
+  await expect.poll(async () => (await ch(page)).pets.filter((p) => p.species_id === 'species_0111' && p.level === 20).length).toBe(1);
   if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/q-2-haru.png` });
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
@@ -191,7 +193,7 @@ test('Nhiệm vụ Lv20: Aven → Haru tặng bản vẽ theo pet khởi đầu 
   const pets = (await ch(page)).pets.filter((p) => p.level === 20);
   await page.getByTestId('breed-target-species_0117').click();
   await page.getByTestId(`breed-a-${pets.find((p) => p.species_id === 'species_0109')!.id}`).click();
-  await page.getByTestId(`breed-b-${pets.find((p) => p.species_id === 'species_0074')!.id}`).click();
+  await page.getByTestId(`breed-b-${pets.find((p) => p.species_id === 'species_0111')!.id}`).click();
   await page.getByTestId('breed-go').click();
   await page.getByTestId('breed-ok').click();
   await expect.poll(async () => (await ch(page)).eggs.some((g) => g.pet.species_id === 'species_0117')).toBe(true);

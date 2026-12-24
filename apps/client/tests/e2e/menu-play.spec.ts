@@ -38,6 +38,8 @@ async function newPlayer(p: Page): Promise<void> {
   await expect(p.getByTestId('loading')).toHaveCount(0, { timeout: 20_000 });
   await act(p, { kind: 'pedestal', index: 1 });
   await p.getByTestId('starter-confirm').click({ timeout: 15_000 });
+  await expect(p.getByTestId('starter-reveal')).toHaveCount(1);
+  await expect(p.getByTestId('starter-reveal')).toHaveCount(0, { timeout: 10_000 });
   await expect.poll(async () => (await ch(p)).map_id, { timeout: 15_000 }).toBe('emerald_forest_main_woods');
   await expect(p.getByTestId('loading')).toHaveCount(0, { timeout: 20_000 });
 }

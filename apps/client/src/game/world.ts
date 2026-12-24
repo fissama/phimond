@@ -13,13 +13,13 @@ import { atlasPageUrls, prefetch, hd2dUrl } from '../render/assets.ts';
 import { isRegion } from '../render/regions.ts';
 import { settings } from '../state/settings.ts';
 import { noticeOf } from './notice.ts';
-import { battleResultOpen, closeOverlay, enhanceResult, fatal, loading, mailUnclaimed, openOverlay, overlay, pushLog, toast } from '../state/ui.ts';
+import { battleResultOpen, closeOverlay, enhanceResult, fatal, loading, mailUnclaimed, openOverlay, overlay, pushLog, starterReveal, toast } from '../state/ui.ts';
 import { footstep, sfx } from '../ui/sound.ts';
 import { showAreaCard } from '../ui/areaCard.ts';
 import { chebyshev, type Cell, type Direction } from '../world/coords.ts';
 import { Mover } from '../world/mover.ts';
 import { around, findPath, rectCells } from '../world/path.ts';
-import { Content, eventText } from './content.ts';
+import { Content, eventText, viName } from './content.ts';
 
 const currentTheme = (c: Content, id?: string | null): string => (id ? (c.map(id)?.theme ?? '') : '');
 
@@ -95,7 +95,7 @@ export class GameWorld {
     this.unsub.push(
       effect(() =>
         this.updatePause(
-          overlay.value.kind !== 'none' || !!this.session.character.value?.garden?.inside,
+          overlay.value.kind !== 'none' || starterReveal.value !== null || !!this.session.character.value?.garden?.inside,
           this.session.character.value?.battle != null || battleResultOpen.value,
           loading.value !== null,
         ),
@@ -163,7 +163,11 @@ export class GameWorld {
     for (const e of b.events) {
       this.grace.onEvent(e.type);
       if (ch.battle || e.type === 'battle_start' || e.type === 'battle_capture' || ['damage', 'heal', 'miss', 'skill_cast', 'status_applied', 'defend'].includes(e.type)) continue;
-      if (e.type === 'npc_dialogue') continue;
+      if (e.type === 'npc_dialogue') {
+        // "Tên: câu" — câu do server chọn theo tiến độ nhiệm vụ.
+        this.lastLine = e.message.slice(e.message.indexOf(': ') + 2);
+        continue;
+      }
       if (e.type === 'mail_new') this.refreshMail();
       if (e.type === 'quest_complete' || e.type === 'quest_accept') sfx('level');
       else if (e.type === 'item_spend' || e.type === 'auto_care' || e.type === 'pet_heal') sfx('magic');
@@ -176,12 +180,13 @@ export class GameWorld {
       pushLog(eventText(e), e.type === 'map_enter' ? 'area' : 'system');
     }
     // Đang mở màn quản lý thì khung chat bị che: báo kết quả bằng thông báo nổi.
-    if (overlay.value.kind !== 'none' && !ch.battle && !b.presentation?.completed_battle) {
+    if (overlay.value.kind !== 'none' && !b.events.some((e) => e.type === 'starter_chosen') && !ch.battle && !b.presentation?.completed_battle) {
       const n = noticeOf(b.events, (e) => eventText(e as Parameters<typeof eventText>[0]));
       if (n) toast(n.text, n.tone === 'bad' ? 4200 : 2600, n.tone, n.key);
     }
     if (!this.mover) return;
     if (ch.map_id !== this.mover.mapId) {
+      if (b.events.some((e) => e.type === 'starter_chosen')) await this.revealStarter(ch);
       await this.enterMap(ch);
       return;
     }
@@ -192,6 +197,34 @@ export class GameWorld {
     }
   }
   private labelLevel = 0;
+  private lastLine = '';
+  private pedestal = -1;
+
+  /** Linh thú vừa chọn bước khỏi bệ rồi mới sang Bìa Rừng. Chạm hoặc bấm phím để bỏ qua. */
+  private revealStarter(ch: Character): Promise<void> {
+    const pet = ch.pets.find((p) => p.id === ch.active_pet_id);
+    const ped = currentMap.value?.pedestals.find((p) => p.index === this.pedestal);
+    if (!pet || !ped) return Promise.resolve();
+    closeOverlay();
+    sfx('sparkle');
+    const at = this.engine.screenAt(ped.x, ped.y);
+    const skill = pet.skills.map((id) => this.content.cat.skills[id]?.name).find(Boolean) ?? '';
+    const elder = (ped as { display?: string }).display;
+    return new Promise((resolve) => {
+      starterReveal.value = {
+        species: pet.species_id,
+        name: viName(pet.name),
+        skill,
+        elder: elder ? this.content.speciesName(elder) : '',
+        ...at,
+        done: () => {
+          if (!starterReveal.value) return;
+          starterReveal.value = null;
+          resolve();
+        },
+      };
+    });
+  }
 
   private async enterMap(ch: Character): Promise<void> {
     const map = this.content.map(ch.map_id);
@@ -583,11 +616,12 @@ export class GameWorld {
     const ok = await this.intent('npc.interact', { npc_id: npcId });
     if (!ok) return;
     const n = this.content.cat.npcs[npcId]!;
-    const line = n.dialogue || '…';
+    const line = this.lastLine || n.dialogue || '…';
     openOverlay({ kind: 'npc', npcId, line });
   }
 
   async chooseStarter(index: number): Promise<void> {
+    this.pedestal = index;
     const ok = await this.intent('starter.choose', { pedestal: index });
     if (ok) closeOverlay();
   }

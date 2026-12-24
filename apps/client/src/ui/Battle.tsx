@@ -1,3 +1,4 @@
+import { levelUps, type LevelUp, type PetMark, markPets } from '../game/levelUp.ts';
 import { battleBgPath } from '../game/battleBg.ts';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Battle as BattleT, BattleEvent, Character } from '@phimond/protocol';
@@ -47,6 +48,9 @@ function writeAuto(on: boolean): void {
   }
 }
 
+/** Dưới mức này thì nhắc đánh yếu trước khi ném phù. */
+const CAPTURE_LOW = 40;
+
 type Unit = BattleT['units'][number];
 type Choice = 'attack' | 'skill' | 'capture' | 'item' | 'auto' | 'flee' | 'defend';
 /** Trạng thái → icon trong ui.json (tên icon khác id trạng thái). Trạng thái chưa có icon hiện chữ. */
@@ -79,7 +83,7 @@ function hitStop(root: HTMLElement | null, ms: number): void {
 }
 
 export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
-  const [finished, setFinished] = useState<{ battle: BattleT; lines: string[] } | null>(null);
+  const [finished, setFinished] = useState<{ battle: BattleT; ups: LevelUp[]; me?: [number, number] } | null>(null);
   const [lines, setLines] = useState<string[]>([]);
   // Con vừa trúng đòn; `n` đổi mỗi đòn để đòn thứ hai liền sau vẫn chớp và giật lại.
   const [hit, setHit] = useState<{ id: string; n: number } | null>(null);
@@ -121,7 +125,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
   const last = useRef<BattleT | null>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const closeTimer = useRef(0);
-  const startLv = useRef<{ pet: number; me: number; id: string } | null>(null);
+  const startLv = useRef<{ pets: Record<string, PetMark>; me: number; id: string } | null>(null);
   const chRef = useRef(ch);
   chRef.current = ch;
   const [more, setMore] = useState(false);
@@ -215,7 +219,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
           if (pick) setTimeout(() => playFx(pick.unit, pick.sheet, ctxs[i]!.power), Math.max(0, plan.at[i]! - (fxLeads(e) ? lead : 0)));
         });
         // Gói cuối: server đã xoá `battle` nhưng cảnh phải ở yên tới hết lượt phát; đặt `finished` ngay để không tắt rồi bật lại.
-        if (!b.character.battle && b.presentation?.completed_battle) setFinished({ battle: b.presentation.completed_battle as BattleT, lines: [] });
+        if (!b.character.battle && b.presentation?.completed_battle) setFinished({ battle: b.presentation.completed_battle as BattleT, ups: [] });
         evs.forEach((e, i) =>
           setTimeout(() => {
             recordStrikeEvent(battle.id, e.type);
@@ -308,25 +312,26 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
             // Server không gửi sự kiện lên cấp: so cấp trước/sau trận để báo (cả khung thưởng lẫn chat).
             const s0 = startLv.current;
             const after = b.character;
-            const petAfter = after.pets.find((p) => p.id === after.active_pet_id);
-            if (s0 && petAfter && petAfter.level > s0.pet) {
-              const t = `${viName(petAfter.name)} lên cấp ${petAfter.level}!`;
+            const ups = s0 ? levelUps(s0.pets, after, world.content.cat) : [];
+            for (const u of ups) {
+              const t = `${viName(u.name)} lên cấp ${u.to}!${u.learn.length ? ` Có thể học: ${u.learn.join(', ')}.` : ''}`;
               rewards.push(t);
               pushLog(t, 'system');
-              setTimeout(() => sfx('level'), 500);
             }
+            if (ups.length) setTimeout(() => sfx('level'), 500);
             if (s0 && after.level > s0.me) {
               const t = `Bạn lên cấp ${after.level}!`;
               rewards.push(t);
               pushLog(t, 'system');
             }
+            const meUp: [number, number] | undefined = s0 && after.level > s0.me ? [s0.me, after.level] : undefined;
             startLv.current = null;
             // Thua: giữ bảng tới khi chạm, kèm gợi ý; thắng/bắt/lên cấp: tự đóng sau một nhịp.
             if (done.result === 'loss') pushLog('Gợi ý: hồi phục ở Kiểm Lâm Lio (Bìa Rừng) hoặc Y Sư Selka (Quảng Trường), dùng Thuốc Rễ Dại trong trận, hoặc luyện cấp ở Bìa Rừng trước khi vào Rừng Sâu.', 'system');
-            setFinished({ battle: done, lines: [] });
+            setFinished({ battle: done, ups, me: meUp });
             sfx(done.result === 'loss' ? 'lose' : done.result === 'flee' ? 'flee' : 'win');
             if (done.result === 'win' || done.result === 'capture') playJingle('victory');
-            if (done.result !== 'loss') closeTimer.current = window.setTimeout(close, done.result === 'win' || done.result === 'capture' ? 1800 : 1200);
+            if (done.result !== 'loss') closeTimer.current = window.setTimeout(close, ups.length && !readAuto() ? 4000 : done.result === 'win' || done.result === 'capture' ? 1800 : 1200); // có lên cấp: để đủ lâu cho người chơi đọc, trừ khi đang farm tự động
           }
         }, plan.end);
       }),
@@ -339,7 +344,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
     if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
   }, [lines]);
   useEffect(() => {
-    if (live && !startLv.current) startLv.current = { pet: chRef.current.pets.find((p) => p.id === chRef.current.active_pet_id)?.level ?? 0, me: chRef.current.level, id: live.id };
+    if (live && !startLv.current) startLv.current = { pets: markPets(chRef.current), me: chRef.current.level, id: live.id };
     if (live && lines.length === 0) {
       const n = live.units.filter((u) => u.side === 'enemy').length;
       setLines([n > 1 ? `${n} linh thú hoang xuất hiện!` : `Một linh thú hoang xuất hiện!`]);
@@ -421,7 +426,8 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
   // Hành động nhắm 1 mục tiêu: một quái sống → gửi thẳng; nhiều quái → vào chế độ chọn (mặc định mục tiêu lần trước).
   const aimed = aim && aliveFoes.some((u) => u.id === aim) ? aim : aliveFoes[0]?.id;
   const begin = (choice: Choice, extra: { skill_id?: string; item_id?: string } = {}) => {
-    if (aliveFoes.length <= 1) return void act(choice, { ...extra, target_id: aliveFoes[0]?.id });
+    // Ném phù luôn qua bước chọn mục tiêu, kể cả khi còn một con: chỗ đó hiện tỉ lệ bắt.
+    if (aliveFoes.length <= 1 && choice !== 'capture') return void act(choice, { ...extra, target_id: aliveFoes[0]?.id });
     setMenu(null);
     setMore(false);
     setPending({ choice, extra });
@@ -431,6 +437,13 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
     setAim(id);
     void act(pending.choice, { ...pending.extra, target_id: id });
   };
+  // Tỉ lệ bắt (phần trăm) của phù đang cầm, do server tính theo máu và trạng thái hiện tại.
+  const capturePct = (u: Unit | undefined): number | null => {
+    if (pending?.choice !== 'capture') return null;
+    const pm = (live?.units.find((x) => x.id === u?.id) as unknown as { capture_pm?: Record<string, number> } | undefined)?.capture_pm?.[pending.extra.item_id ?? 'capture_seal'];
+    return pm === undefined ? null : Math.round(pm / 10);
+  };
+  const aimedPct = capturePct(aliveFoes.find((u) => u.id === aimed));
   const bg = battleBgPath(ch.map_id, world.content.map(ch.map_id)?.theme);
   const lvOf = (u: typeof foe) => (u as unknown as { level?: number } | undefined)?.level;
   const cat = world.content.cat;
@@ -586,6 +599,11 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
         onMouseEnter={targetable ? () => setAim(u.id) : undefined}
       >
         {targetable && <div class="tmark" aria-hidden="true" />}
+        {targetable && capturePct(u) !== null && (
+          <b class={`cap-pct ${capturePct(u)! < CAPTURE_LOW ? 'low' : capturePct(u)! >= 60 ? 'high' : ''}`} data-testid="capture-pct" style={{ bottom: Math.round(bodyH + 12) }}>
+            {capturePct(u)}%
+          </b>
+        )}
         <div class="shadow" style={{ width: bodyW * 0.95, height: Math.max(10, bodyW * 0.22) }} />
         {acting?.id === u.id && acting.row === 'cast' && <div key={`aura-${acting.n}`} class={`aura el-${acting.element || 'neutral'}`} style={{ width: bodyW * 1.35, height: Math.max(16, bodyW * 0.4), animationDuration: `${Math.round(clipMs('cast', acting.fast) * 0.75)}ms` }} aria-hidden="true" />}
         <div class="sprite-wrap" style={{ marginBottom: -foot, animationDuration: row === 'attack' ? `${clipMs(row, acting?.fast)}ms` : undefined }}>
@@ -645,9 +663,19 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
         }
         return;
       }
+      if (pending && aimed && (e.code === 'Enter' || e.code === 'Space')) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return pick(aimed);
+      }
       const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
       if (!m) return;
       const n = Number(m[1]) - 1;
+      if (pending) {
+        const u = aliveFoes[n];
+        if (u) (e.preventDefault(), pick(u.id));
+        return;
+      }
       const list = menu ? root.querySelectorAll<HTMLButtonElement>('.cmdsub .btn') : root.querySelectorAll<HTMLButtonElement>('.cmds .bbtn:not(.auto)');
       const b = list[n];
       if (b && !b.disabled) {
@@ -657,7 +685,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
     };
     window.addEventListener('keydown', key, true);
     return () => window.removeEventListener('keydown', key, true);
-  }, [menu, pending]);
+  }, [menu, pending, aimed]);
   return (
     <div ref={rootRef} class={`battle ${shake ? `shake shake-${shake}` : ''} ${flash ? `flash flash-${flash}` : ''} ${settings.value.dpad ? '' : 'kb'}`} data-testid="battle">
       <div class="scene">
@@ -727,6 +755,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
                   <b>{RESULT[finished.battle.result] ?? 'Trận đấu kết thúc'}</b>
                 </div>
               )}
+              {finished.ups.length > 0 && <LevelPanel ups={finished.ups} me={finished.me} />}
               <small>Chạm để tiếp tục</small>
             </div>
           </div>
@@ -734,7 +763,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
         {live && pending && (
           <div class="cmdwrap">
             <div class="aimbar" data-testid="aim-bar">
-              <span>Chọn mục tiêu</span>
+              <span>{pending.choice !== 'capture' ? 'Chọn mục tiêu' : aimedPct !== null && aimedPct < CAPTURE_LOW ? 'Khó bắt: đánh yếu trước' : 'Ném phù vào con nào?'}</span>
               <button class="btn" data-testid="aim-cancel" onClick={() => setPending(null)}>
                 Hủy
               </button>
@@ -832,6 +861,33 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
           ))}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Lên cấp: cấp cũ → mới và từng chỉ số tăng của mỗi linh thú, kèm chiêu vừa đủ cấp học. */
+function LevelPanel({ ups, me }: { ups: LevelUp[]; me?: [number, number] }) {
+  return (
+    <div class="lvup" data-testid="level-up">
+      {ups.map((u) => (
+        <div class="lvup-pet" key={u.id}>
+          <PetPortrait species={u.species} size={48} bust />
+          <div>
+            <b>
+              {viName(u.name)} <em>Lv {u.from} → {u.to}</em>
+            </b>
+            <div class="lvup-stats">
+              {u.stats.map((s) => (
+                <span key={s.label}>
+                  {s.label} {s.to - s.gain} → {s.to} <i>+{s.gain}</i>
+                </span>
+              ))}
+            </div>
+            {u.learn.length > 0 && <div class="lvup-learn">Có thể học: {u.learn.join(', ')}</div>}
+          </div>
+        </div>
+      ))}
+      {me && <div class="lvup-me">Bạn lên cấp {me[1]}</div>}
     </div>
   );
 }

@@ -82,6 +82,10 @@ export const enhanceResult = signal<{ seq: number; detail: string; plus: number 
 /** Màn tải khi đổi map (null = ẩn). */
 export const loading = signal<string | null>(null);
 
+/** Cảnh nhận linh thú đầu tiên (P04 2.2): đang diễn thì chưa sang map. x, y = chân bệ trên màn hình (px). */
+export type Reveal = { species: string; name: string; skill: string; elder: string; x: number; y: number; done: () => void };
+export const starterReveal = signal<Reveal | null>(null);
+
 /** Bảng kết quả trận còn mở (world vẫn dừng di chuyển tới khi người chơi bấm Tiếp tục). */
 export const battleResultOpen = signal(false);
 

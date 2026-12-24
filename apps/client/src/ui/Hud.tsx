@@ -112,6 +112,14 @@ export function Hud({ world, ch }: { world: GameWorld; ch: Character }) {
         </div>
       )}
       {map && !compact && !inBattle && <Minimap world={world} ch={ch} />}
+      {goal && !compact && !inBattle && (
+        <button class="hud-goal-line" data-testid="hud-goal-line" title="Mở sổ nhiệm vụ" onClick={() => openOverlay({ kind: 'menu', page: 'quests' })}>
+          <span>
+            <b>{goal.title}</b>
+            <i>{goal.detail}</i>
+          </span>
+        </button>
+      )}
       <span data-testid="hud-pos" style={{ position: 'absolute', left: -9999 }}>
         {ch.map_id} x {ch.x} · y {ch.y}
       </span>
