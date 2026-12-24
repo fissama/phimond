@@ -2,7 +2,7 @@
 
 - **Ngày:** 2026-12-24. **Trạng thái:** owner đã chốt mục 2 (24/12), đang sửa.
 - **Nguồn:** Claude chơi tài khoản mới tới Lv 8 (18 trận, thua 4), bản `e1edf1f3b`, Chromium 1280×720 và 844×390.
-- **Đợt 1 xong (16:00 24/12):** 1.1–1.8 đã vào main máy. Kiểm: Go, 244 unit, e2e (trọn bộ, 4 ca nhãn cấp sửa phép kiểm rồi chạy lại đạt), ảnh 1280×720 và 844×390. Còn lại: ở 844×390 nút dẫn đường trong sổ nhiệm vụ nằm dưới mép, phải cuộn (gộp vào 2.7).
+- **Đợt 1 xong (16:00 24/12):** 1.1–1.8 đã vào main máy. Kiểm: Go, 244 unit, e2e (trọn bộ, 4 ca nhãn cấp sửa phép kiểm rồi chạy lại đạt), ảnh 1280×720 và 844×390. Nút dẫn đường đã đưa lên ngay dưới mục tiêu, 844×390 thấy đủ không phải cuộn; đo vào trận đầu: nền đã nạp xong từ trước.
 - **Đang làm (15:15 24/12):** Đợt 2 (2.1–2.5, 2.7–2.9) do session lập kế hoạch này làm, sau khi owner chốt mục 2; session khác đừng sửa trùng.
 - **Đích:** chơi lại đúng đoạn này, không còn điểm nào ở mục 1 bị chê.
 
