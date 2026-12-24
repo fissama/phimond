@@ -2,6 +2,7 @@
 
 - **Ngày:** 2026-12-24. **Trạng thái:** KẾ HOẠCH, chờ owner chốt 6 câu ở mục 2. Chưa sửa code.
 - **Nguồn:** Claude chơi tài khoản mới tới Lv 8 (18 trận, thua 4), bản `e1edf1f3b`, Chromium 1280×720 và 844×390.
+- **Đang làm (15:10 24/12):** Đợt 1 do session `019DBYpe…` (đã nhận lệnh owner) làm; session khác đừng sửa trùng 1.1–1.8.
 - **Đích:** chơi lại đúng đoạn này, không còn điểm nào ở mục 1 bị chê.
 
 ## 0. Đính chính sau khi đọc code và mô phỏng
