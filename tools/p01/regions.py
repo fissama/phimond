@@ -129,6 +129,7 @@ def region_maps(Grid, carve_path, scatter):
              gate(g, "west_to_fishermen", 30, 5, BEACH, 6, 7, "right")]
         put(g, "k", 16, 2, 4)
         put(g, "D", 11, 2, 3)
+        put(g, "E", 7, 3, 3)
         put(g, "T", 13, 3)
         put(g, "T", 20, 3)
         put(g, "T", 21, 9)
@@ -151,6 +152,7 @@ def region_maps(Grid, carve_path, scatter):
         put(g, "D", 21, 3, 3)
         put(g, "i", 19, 3)
         put(g, "c", 9, 4)
+        put(g, "E", 13, 4, 3)
         put(g, "e", 23, 9)
         put(g, "u", 17, 9)
         put(g, "c", 31, 5)

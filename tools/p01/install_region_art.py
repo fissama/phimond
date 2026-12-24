@@ -6,7 +6,7 @@
 
 Nguồn: batch-03-octopath (Bãi biển), batch-11-desert (Sa Mạc), batch-05 (NPC), batch-04 (đồ tàu) và sàn vẽ bằng code ở
 art/src/hd2d/region-floors (công thức: tools/art-gen/floors/kits6.py, kits7.py). Asset Codex vẽ thêm cho Bãi biển
-(CODEX-ASSETS-2026-12-23.csv, `EXTRA-beach-*`) sau khi duyệt thì thêm vào `EXTRA`; scene tự dùng nếu có.
+và nền trận Bãi biển, Sa Mạc (CODEX-ASSETS-2026-12-23.csv, Claude duyệt 2026-12-24) ở batch-22-beach.
 """
 from __future__ import annotations
 
@@ -31,6 +31,8 @@ tumbleweed-01 tumbleweed-02 small-rock-01 small-rock-02 small-rock-03 small-cact
 small-ribs sand-dune-medium palm-trunk palm-canopy chasm-ravine-02 decal-wind-sand-01 decal-wind-sand-02 decal-pebbles-desert
 decal-footprints decal-bones-scatter decal-pottery-shards decal-sandstone-rubble decal-sunken-bricks decal-cracked-earth-patch
 decal-ancient-rune-faded""".split()]
+EXTRA = ["treasure_beach_deep_sea-landmark-01", "treasure_beach_west_beach-landmark-01", "beach-portal-active"]
+EXTRA_DECALS = [f"beach-decal-{i:02d}" for i in range(1, 7)]
 WIND = ["windrock-" + x for x in """supply-crate boulder-snow-02 backpack-gear signpost-blank wooden-fence ancient-stele peaks-wall-far
 peaks-mid camp-tent trail-cairn firewood-stack stone-stairs portal-active supply-keg camp-stone-door-hut canyon-whistling-rock
 range-serrated-ridge summit-wind-cairn bridge-stone-abutment path-switchback-ledge spire-pillar-tall-01 camp-windchime bedroll
@@ -107,6 +109,13 @@ def main() -> None:
             add(i, SRC / batch / i / "final.png", by[i]["category"], by[i])
     for i, h in ({} if only else FLOORS).items() | WIND_FLOORS.items():
         add(i, SRC / "region-floors" / i / "final.png", "floor", {"tileable": "xy" if h == 4 else "x", "world": [4, h], "pivot_px": [256, h * 64]})
+    for i in [] if only else EXTRA + EXTRA_DECALS:
+        src = SRC / "batch-22-beach" / i / "final.png"
+        w, h = Image.open(src).size
+        add(i, src, "decal" if i in EXTRA_DECALS else "prop", {"pivot_px": [w / 2, h / 2 if i in EXTRA_DECALS else h - 8]})
+    for k in [] if only else ("beach", "desert"):  # nền trận: bảng 256 màu cho nhẹ, không thấy khác ở cỡ trong game
+        im = Image.open(SRC / "batch-22-beach" / f"{k}-battle-bg" / "final.png").convert("RGB")
+        im.quantize(256, dither=Image.Dither.NONE).save(ROOT / f"apps/client/public/battle/battle-bg-{k}.png")
     npc = {"pivot_px": [96, 184], "world": [1.5, 1.5]}
     for n, s in WIND_NPCS.items():
         add(f"npc-{n}", SRC / "batch-05-octopath" / f"npc-{s}" / "final.png", "npc", npc)

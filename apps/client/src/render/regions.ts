@@ -89,6 +89,8 @@ const PROPS: Record<CoreTheme, Record<string, string[]>> = {
 };
 /** Mốc của từng map (`E`). */
 const LANDMARK: Record<string, string> = {
+  treasure_beach_west_beach: 'treasure_beach_west_beach-landmark-01',
+  treasure_beach_deep_sea: 'treasure_beach_deep_sea-landmark-01',
   desert_entrance: 'desert-entrance-wind-gate',
   desert_shicheng_ruins: 'desert-shicheng-dome-ruin',
   desert_sealed_land: 'desert-sealed-land-disk',
@@ -178,7 +180,6 @@ const DECALS: Record<string, [string, number, number, number][]> = {
   windrock_mountain_summit: [['windrock-decal-ice-patch-01', 21, 4.8, 0.8], ['windrock-decal-snow-drift-01', 16, 9.2, 1.1], ['windrock-decal-ice-chips-01', 9.5, 7, 0.7], ['windrock-decal-snow-footprints-03', 24, 6.4, 0.7], ['windrock-decal-snow-drift-01', 27, 9, 0.9]],
 };
 const DECOR_BEACH: Record<string, [string, number, number, number][]> = Object.fromEntries(
-  // Decal Bãi biển do Codex đang vẽ (EXTRA-beach-decal-01..06): có trong assets.json là tự hiện.
   ['east_beach', 'west_beach', 'deep_sea', 'prosperity_island', 'fishermen_beach'].map((m, i) => [
     `treasure_beach_${m}`,
     [0, 1, 2].map((k) => [`beach-decal-0${((i + k * 2) % 6) + 1}`, 8 + k * 7 + i, 5.4 + ((i + k) % 3) * 2, 1] as [string, number, number, number]),
@@ -395,7 +396,7 @@ export function dressRegion(c: RegionCtx): (dt: number) => void {
     const cx = x + w / 2;
     const own = spec?.portal ?? `${theme}-portal-active`;
     const has = !!asset(own);
-    if (has) c.place(own, cx - 0.5, y - 0.45, { scale: spec?.portalScale });
+    if (has) c.place(own, cx - 0.5, y - 0.45, { scale: spec?.portalScale ?? (theme === 'beach' ? 0.78 : undefined) });
     else for (const s of [-1, 1]) c.place('pier-post', cx - 0.5 + s * 1.15, y - 0.45);
     const cv = document.createElement('canvas');
     cv.width = 32;
