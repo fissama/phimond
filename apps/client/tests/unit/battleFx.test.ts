@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import type { BattleEvent } from '@phimond/protocol';
 import { describe, expect, it } from 'vitest';
-import { AOE_STEP_MS, FX_COMMON, FX_ELEMENT, FX_LEAD_MS, FX_META, FX_MS, FX_OFFSETS, FX_RACE, fxFor, fxPlace, fxSheetsFor, planPlayback, shownVitals, skillPower, strikeContexts } from '../../src/ui/battlePlayback.ts';
+import { AOE_STEP_MS, FX_COMMON, FX_ELEMENT, FX_LEAD_MS, FX_META, FX_MS, FX_OFFSETS, FX_RACE, fxFor, fxPlace, fxSheetsFor, groundShift, planPlayback, shownVitals, skillPower, strikeContexts, strikeRow } from '../../src/ui/battlePlayback.ts';
 
 const ev = (type: string, x: Partial<BattleEvent> = {}): BattleEvent => ({ seq: 0, type, actor_id: '', target_id: '', amount: 0, message: '', detail: '', ...x }) as BattleEvent;
 const race = (id: string) => ({ me: 'dragon', a: 'undead' })[id];
@@ -74,4 +74,31 @@ it('chiều cao trong manifest linh thú đo từ đáy ô (gồm khoảng trố
   // Battle.tsx và PetPortrait trừ `feet` khỏi `height`; nếu cách đo đổi thì hai chỗ đó phải đổi theo.
   const j = JSON.parse(readFileSync(`${pub}pets/manifest.json`, 'utf8')) as { species: Record<string, { feet: number[][]; height: number[][] }> };
   for (const [id, v] of Object.entries(j.species)) expect(v.height[0]![0]!, id).toBeGreaterThan(v.feet[0]![0]!);
+});
+
+describe('không có gì bay lên trời (đủ 160 loài)', () => {
+  type A = { feet: number[][]; footPad: number; bodyH: number; bodyW: number; portrait: number[] };
+  const S = (JSON.parse(readFileSync(`${pub}pets/manifest.json`, 'utf8')) as { species: Record<string, A> }).species;
+  it('mọi động tác đều có khung chạm đất: ra đòn, vận phép, ngã không treo lơ lửng', () => {
+    for (const [id, a] of Object.entries(S))
+      for (let r = 0; r < 5; r++) expect(Math.min(...a.feet[r]!) - groundShift(a, r, 281).dy, `${id} hàng ${r}`).toBe(a.footPad);
+  });
+  it('hiệu ứng không vươn quá 1,6 lần chiều cao con thú (con dẹt: quá bề ngang), và luôn chạm thân', () => {
+    for (const [id, a] of Object.entries(S)) {
+      const H = a.bodyH - a.footPad;
+      for (const [f, m] of Object.entries(FX_META)) {
+        const p = fxPlace(f, H, a.bodyW);
+        const k = p.size / 192;
+        const bottom = m.base !== undefined ? 0 : H / 2 - (m.h * k) / 2;
+        const top = m.base !== undefined ? m.h * k : H / 2 + (m.h * k) / 2;
+        expect(top, `${f} trên ${id}`).toBeLessThanOrEqual(Math.max(1.3 * H, H / 2 + 0.5 * a.bodyW, 0.8 * a.bodyW) + 4);
+        expect(bottom, `${f} dưới ${id}`).toBeLessThan(H * 0.35);
+      }
+    }
+  });
+});
+
+it('chỉ đòn vật lý lao vào địch; hồi máu, khiên, buff đứng tại chỗ', () => {
+  expect([undefined, 'physical'].map(strikeRow)).toEqual(['attack', 'attack']);
+  for (const k of ['magic', 'heal', 'shield', 'buff', 'cleanse', 'control', 'debuff', 'revive']) expect(strikeRow(k)).toBe('cast');
 });

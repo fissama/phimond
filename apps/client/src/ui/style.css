@@ -188,6 +188,9 @@ button:disabled { opacity: 0.45; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .battle.shake .stage, .battle.shake .bg { animation: none; } }
 @keyframes shake { 25% { transform: translate(-4px, 2px); } 60% { transform: translate(3px, -2px); } }
 .battle .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: auto; }
+/* Điện thoại: hàng quái sau đứng cao hơn máy tính (chừa chỗ cho nút lệnh) → kéo nền lên để mép đất nằm trên chân chúng,
+   không thì chúng đứng trên tường, bụi cây hay mặt biển. */
+@media (max-width: 699px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) { .battle .bg { top: -14%; height: 114%; } }
 .battle .vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 60%, transparent 34%, rgba(4, 3, 14, 0.74) 100%); }
 .battle .scene::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgba(255, 226, 160, 0.1) 42%, transparent 54%, rgba(255, 226, 160, 0.06) 66%, transparent 78%); mix-blend-mode: screen; }
 .battle .ground { position: absolute; left: -5%; right: -5%; bottom: 0; height: 52%; background: linear-gradient(rgba(60, 90, 60, 0), rgba(46, 74, 52, 0.45) 30%, rgba(20, 34, 28, 0.75)); }

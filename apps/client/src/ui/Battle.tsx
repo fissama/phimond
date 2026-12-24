@@ -18,7 +18,7 @@ import { assetUrl } from '../assetUrl.ts';
 import { settings } from '../state/settings.ts';
 import { measureBattleArt, recordStrikeEvent } from '../render/bench.ts';
 import { hitTier, type HitTier } from './battlePlayback.ts';
-import { FX_LEAD_MS, FX_MS, clipMs, floatLabel, fxFor, fxLeads, fxPlace, fxSheetsFor, planPlayback, shownVitals, strikeContexts } from './battlePlayback.ts';
+import { FX_LEAD_MS, FX_MS, clipMs, floatLabel, fxFor, fxLeads, fxPlace, fxSheetsFor, groundShift, planPlayback, shownVitals, strikeContexts, strikeRow } from './battlePlayback.ts';
 
 /** Tên hiển thị của đơn vị; quái cùng tên (encounter 2–3 quái giống nhau) có hậu tố A/B/C theo thứ tự đội hình. */
 function labelOf(units: BattleT['units'], id?: string): string {
@@ -187,7 +187,8 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
           // Server gửi ID trong detail. Bản cũ chỉ gửi tên kỹ năng trong message.
           return catalog[event.detail ?? ''] ?? Object.values(catalog).find((sk) => event.message?.endsWith(' used ' + sk.name));
         });
-        const strikes = skills.map((sk) => sk?.kind === 'magic' ? 'cast' as const : 'attack' as const);
+        // Chỉ đòn vật lý (và đánh thường) mới lao vào mục tiêu; phép, hồi máu, khiên, buff, khống chế thì đứng tại chỗ vận.
+        const strikes = skills.map((sk) => strikeRow(sk?.kind as string | undefined));
         const plan = planPlayback(evs, batchFast, strikes);
         const mine = battle.units.find((u) => u.side === 'player')?.id;
         const raceOf = (id: string) => {
@@ -570,6 +571,9 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
     const bodyH = Math.max(cell * 0.14 * k, (art?.bodyH ?? cell * 0.7) * k - foot);
     const bodyW = (art?.bodyW ?? cell * 0.55) * k;
     sizes.current[u.id] = { bodyH, bodyW };
+    // Quái được lật gương nên lệch ngang đổi dấu.
+    const gs = art ? groundShift(art, petAtlas()?.rowNames.indexOf(row) ?? 0, cell) : { dx: 0, dy: 0 };
+    const off = { left: Math.round(gs.dx * k * (side === 'enemy' ? 1 : -1)), top: Math.round(gs.dy * k) };
     const numAt = shortLandscape ? 0.8 : 0.95; // ngay trên đỉnh đầu; màn ngang thấp hạ xuống để không chạm dải nhật ký
     return (
       <div
@@ -587,7 +591,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
         {acting?.id === u.id && acting.row === 'cast' && <div key={`aura-${acting.n}`} class={`aura el-${acting.element || 'neutral'}`} style={{ width: bodyW * 1.35, height: Math.max(16, bodyW * 0.4), animationDuration: `${Math.round(clipMs('cast', acting.fast) * 0.75)}ms` }} aria-hidden="true" />}
         <div class="sprite-wrap" style={{ marginBottom: -foot, animationDuration: row === 'attack' ? `${clipMs(row, acting?.fast)}ms` : undefined }}>
           {/* key theo lần ra đòn: hai đòn liền nhau cùng động tác vẫn chạy lại clip từ khung đầu. */}
-          <PetAnimated key={acting?.id === u.id ? `act-${acting.n}` : row} species={u.species_id} size={size} row={row} once={row !== 'idle'} fast={row === 'attack' || row === 'cast' ? acting?.fast : row === 'down' && fast} />
+          <PetAnimated key={acting?.id === u.id ? `act-${acting.n}` : row} species={u.species_id} size={size} left={off.left} top={off.top} row={row} once={row !== 'idle'} fast={row === 'attack' || row === 'cast' ? acting?.fast : row === 'down' && fast} />
           {fx
             .filter((f) => f.unit === u.id)
             .map((f) => {

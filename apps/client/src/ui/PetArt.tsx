@@ -114,7 +114,7 @@ export function chunkyCell(size: number, cell: number): number {
   return Math.max(16, Math.min(cell, Math.round((size * dpr) / 2)));
 }
 
-export function PetAnimated({ species, size, row = 'idle', once = false, fast = false }: { species: string; size: number; row?: PetRow; once?: boolean; fast?: boolean }) {
+export function PetAnimated({ species, size, row = 'idle', once = false, fast = false, left = 0, top = 0 }: { species: string; size: number; row?: PetRow; once?: boolean; fast?: boolean; left?: number; top?: number }) {
   const atlas = petAtlas();
   const art = petArt(species);
   const sprite = useRef<HTMLDivElement>(null);
@@ -155,6 +155,7 @@ export function PetAnimated({ species, size, row = 'idle', once = false, fast = 
         backgroundImage: `url(${chunky ?? url})`,
         backgroundSize: `${size * atlas.cols}px ${size * atlas.rows}px`,
         backgroundPositionY: `${-r * size}px`,
+        ...(left || top ? { position: 'relative', left, top } : {}),
       }}
     />
   );

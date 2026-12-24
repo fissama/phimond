@@ -10,6 +10,7 @@ export const PET_CLIPS = {
 } as const;
 export type PetRow = keyof typeof PET_CLIPS;
 export type StrikeRow = 'attack' | 'cast';
+export const strikeRow = (kind?: string): StrikeRow => (!kind || kind === 'physical' ? 'attack' : 'cast');
 export const TAIL_MS = 450;
 
 const STEP: Record<string, number> = {
@@ -160,40 +161,55 @@ export const FX_COMMON = ['fx-physical', 'fx-neutral', 'fx-heal', 'fx-defend', '
 /**
  * Cách đặt từng bảng lên con thú. `base`: hàng pixel (trong ô 192) phải nằm đúng mặt đất dưới chân; không có thì tâm hình
  * (`cy`) đặt giữa thân. `span`: bề rộng hình ở khung mạnh nhất, để mọi bảng hiện cùng tầm vóc dù vẽ to nhỏ khác nhau.
+ * `h`: chiều cao hình ở khung đó (bảng mọc từ đất: tính từ mặt đất), để không vươn quá đầu con thấp.
  * `dir`: hình có hướng → lật khi mục tiêu thuộc phe này (quái đứng bên trái, phe mình bên phải).
  */
-export const FX_META: Record<string, { base?: number; cy?: number; span: number; dir?: 'player' | 'enemy'; big?: number }> = {
-  'fx-fire': { base: 152, span: 138 },
-  'fx-water': { base: 141, span: 141 },
-  'fx-earth': { base: 153, span: 126 },
-  'fx-wind': { cy: 98, span: 156, dir: 'player' },
-  'fx-light': { cy: 96, span: 149 },
-  'fx-dark': { cy: 88, span: 157, dir: 'player' },
-  'fx-magic': { cy: 92, span: 122 },
-  'fx-neutral': { cy: 95, span: 151 },
-  'fx-physical': { cy: 94, span: 105, big: 0.85 },
-  'fx-beast': { cy: 105, span: 168, dir: 'player' },
-  'fx-bird': { cy: 96, span: 164, dir: 'player' },
-  'fx-demon': { cy: 96, span: 163, dir: 'player' },
-  'fx-dragon': { cy: 96, span: 166, dir: 'player' },
-  'fx-spirit': { cy: 96, span: 150 },
-  'fx-insect': { base: 176, span: 168 },
-  'fx-plant': { base: 174, span: 150 },
-  'fx-undead': { base: 172, span: 154 },
-  'fx-heal': { base: 139, span: 101, big: 0.95 },
-  'fx-buff': { base: 134, span: 98, big: 0.95 },
-  'fx-defend': { cy: 89, span: 92, big: 0.98, dir: 'enemy' },
-  'fx-ko': { cy: 95, span: 89, big: 0.8 },
-  'fx-capture': { cy: 94, span: 114, dir: 'enemy' },
-  'fx-escape': { base: 132, span: 130, dir: 'player' },
+export const FX_META: Record<string, { base?: number; cy?: number; span: number; h: number; dir?: 'player' | 'enemy'; big?: number }> = {
+  'fx-fire': { base: 152, span: 138, h: 117 },
+  'fx-water': { base: 141, span: 141, h: 95 },
+  'fx-earth': { base: 153, span: 126, h: 105 },
+  'fx-wind': { cy: 98, span: 156, dir: 'player', h: 113 },
+  'fx-light': { cy: 96, span: 149, h: 120 },
+  'fx-dark': { cy: 88, span: 157, dir: 'player', h: 113 },
+  'fx-magic': { cy: 92, span: 122, h: 98 },
+  'fx-neutral': { cy: 95, span: 151, h: 110 },
+  'fx-physical': { cy: 94, span: 105, big: 0.85, h: 95 },
+  'fx-beast': { cy: 105, span: 168, dir: 'player', h: 147 },
+  'fx-bird': { cy: 96, span: 164, dir: 'player', h: 139 },
+  'fx-demon': { cy: 96, span: 163, dir: 'player', h: 158 },
+  'fx-dragon': { cy: 96, span: 166, dir: 'player', h: 158 },
+  'fx-spirit': { cy: 96, span: 150, h: 155 },
+  'fx-insect': { base: 176, span: 168, h: 143 },
+  'fx-plant': { base: 174, span: 150, h: 162 },
+  'fx-undead': { base: 172, span: 154, h: 158 },
+  'fx-heal': { base: 139, span: 101, big: 0.95, h: 104 },
+  'fx-buff': { base: 134, span: 98, big: 0.95, h: 92 },
+  'fx-defend': { cy: 89, span: 92, big: 0.98, dir: 'enemy', h: 88 },
+  'fx-ko': { cy: 95, span: 89, big: 0.8, h: 96 },
+  'fx-capture': { cy: 94, span: 114, dir: 'enemy', h: 107 },
+  'fx-escape': { base: 132, span: 130, dir: 'player', h: 86 },
 };
+
+/**
+ * Dời hình con thú cho thân nằm giữa ô và chân chạm đúng mặt đất ở mọi động tác (đơn vị: px của ô atlas 281). Trong atlas,
+ * nhiều loài vẽ lệch ngang, và hàng ra đòn/phép/ngã đặt cao hơn hàng đứng (tới 106 px) nên cả con bị treo lơ lửng. Lấy khung
+ * THẤP nhất của hàng làm mốc: động tác nhảy trong hàng vẫn giữ.
+ */
+export function groundShift(art: { feet: number[][]; footPad?: number; portrait?: number[] }, row: number, cell: number): { dx: number; dy: number } {
+  const p = art.portrait;
+  const idle = art.footPad ?? Math.min(...(art.feet[0] ?? [0]));
+  return { dx: p && p.length >= 3 ? p[0]! + p[2]! / 2 - cell / 2 : 0, dy: Math.min(...(art.feet[row] ?? [idle])) - idle };
+}
 
 /** Cỡ ô (px CSS) và vị trí đáy ô so với mặt đất dưới chân, cho con có thân cao `bodyH`, rộng `bodyW`. */
 export function fxPlace(sheet: string, bodyH: number, bodyW: number, power = 1): { size: number; bottom: number } {
-  const m = FX_META[sheet] ?? { cy: 96, span: 150 };
+  const m = FX_META[sheet] ?? { cy: 96, span: 150, h: 150 };
   // Phủ trọn thân con thú và tràn ra một chút; con dẹt lấy theo bề ngang, có sàn để con bé vẫn thấy rõ.
   const body = Math.max(bodyH, bodyW * 0.8);
-  const size = Math.round(((body * 1.45 * power * (m.big ?? 1)) / m.span) * 192);
+  const wide = (body * 1.45 * (m.big ?? 1)) / m.span;
+  // Con dẹt: chiều cao hiệu ứng theo chiều cao con thú, không để dây leo, cột sáng… vọt lên trời.
+  const tall = Math.max(bodyH * (m.base !== undefined ? 1.25 : 1.4), bodyW * (m.base !== undefined ? 0.75 : 0.95)) / m.h;
+  const size = Math.round(Math.min(wide, tall) * power * 192);
   const k = size / 192;
   return { size, bottom: Math.round(m.base !== undefined ? -(192 - m.base) * k : bodyH * 0.5 - (192 - (m.cy ?? 96)) * k) };
 }
