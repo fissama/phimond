@@ -497,3 +497,5 @@ body, button, input, select, textarea { font-family: var(--font-text); font-size
 .egg-all { justify-self: start; align-self: flex-start; min-height: 44px; margin-top: 8px; padding: 0 22px; }
 @media (max-height: 559px) { .fu-fx { height: 76px; } .fu-fx img { height: 66px; width: 66px; margin: -33px; } }
 @media (prefers-reduced-motion: reduce) { .fu-fx .portrait, .fu-fx i, .egg-burst { display: none; } .fu-fx img, .fu-done > *, .egg-stage > *, .egg-born > * { animation: none !important; } }
+/* Điện thoại ngang: đang tẩy thì đủ sáu tư chất phải nằm trong khung; tên trứng đã có ở danh sách bên trái. */
+@media (max-height: 559px) and (min-width: 700px) { [data-testid='egg-ask']:has(.egg-stats) > :first-child { display: none; } }

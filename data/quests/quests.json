@@ -155,14 +155,16 @@
  "first_hatch": {
   "id": "first_hatch",
   "name": "Tiếng Gõ Trong Vỏ",
-  "description": "Trứng trong túi của bạn sắp nở rồi. Mang tới Ấp Sư Nimu ở Phòng thú cưng, đi qua Điền Trang Lục Dã. Chưa có trứng thì bắt một linh thú hoang.",
+  "description": "Trứng trong túi của bạn sắp nở rồi. Mang tới Ấp Sư Nimu ở Phòng thú cưng, đi qua Điền Trang Lục Dã. Chưa có trứng thì bắt một linh thú hoang. Nở xong nhớ nộp nhiệm vụ: có Bùa Đồng Tâm (chia EXP) và Song Tinh Đan (nhân 2 EXP), mở Túi để dùng.",
   "kind": "pet_hatch",
   "target": "",
   "count": 1,
   "gold": 80,
   "xp": 80,
   "items": {
-   "potion": 3
+   "potion": 3,
+   "exp_share_120": 2,
+   "exp_boost_x2_60": 1
   },
   "requires": "report_tessa",
   "giver": "sq_board",

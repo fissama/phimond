@@ -24,6 +24,16 @@ type Egg struct {
 	Source string `json:"source"`
 	// Pet: linh thú bên trong (Lv1). Tư chất ẩn tới khi giám định, như linh thú đã nở.
 	Pet *pet.Pet `json:"pet"`
+	// Roll: lần tẩy gần nhất, để người chơi thấy vừa ra gì; Pending = chờ chọn bộ cũ hay bộ mới.
+	Roll *EggRoll `json:"roll,omitempty"`
+}
+
+// EggRoll là kết quả một lần tẩy tư chất.
+type EggRoll struct {
+	Stat    string            `json:"stat,omitempty"`
+	Old     map[string]string `json:"old"`
+	New     map[string]string `json:"new"`
+	Pending bool              `json:"pending,omitempty"`
 }
 
 // bagInstanceSlots: số ô túi do món không xếp chồng chiếm (trang bị chưa mặc và trứng).
@@ -80,6 +90,9 @@ func (e *Engine) hatchEgg(c *Character, id string) ([]Event, error) {
 	i, err := e.eggAt(c, id)
 	if err != nil {
 		return nil, err
+	}
+	if c.Eggs[i].pending() {
+		return nil, errPickFirst
 	}
 	party := c.EffectiveParty()
 	if len(party) >= MaxParty {

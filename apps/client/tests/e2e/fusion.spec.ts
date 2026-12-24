@@ -4,7 +4,7 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 
 const GRANT = `http://127.0.0.1:${process.env.PHIMOND_GRANT_PORT ?? 8096}`;
 type P = { id: string; species_id: string; level: number; plus?: number; grades?: Record<string, string> };
-type C = { id: string; map_id: string; gold: number; party: string[]; inventory: Record<string, number>; blueprints: string[]; pets: P[]; eggs: { id: string; pet: P }[] };
+type C = { id: string; map_id: string; gold: number; party: string[]; inventory: Record<string, number>; blueprints: string[]; pets: P[]; eggs: { id: string; pet: P; roll?: { new: Record<string, string>; pending: boolean } | null }[] };
 type W = { __phimond: { world: { act(a: unknown): void }; session: { character: { value: C } } } };
 const ch = (p: Page) => p.evaluate(() => (window as unknown as W).__phimond.session.character.value);
 const VIEWS = { may: [1280, 720], ngang: [932, 430], doc: [390, 844] } as const;
@@ -92,7 +92,7 @@ test('Cường hoá rồi tách, tẩy, hoàn noãn', async ({ page, request }) 
   test.setTimeout(300_000);
   await newPlayer(page, 'ch');
   await gift(page, request, {
-    gold: 2000, items: { bp_species_0021: 1, synthesis_soul: 3, blessing_leaf: 1, egg_split: 1, egg_return: 1, grade_reroll: 1, grade_reroll_one: 1 },
+    gold: 2000, items: { bp_species_0021: 1, synthesis_soul: 3, blessing_leaf: 1, egg_split: 1, egg_return: 1, grade_reroll: 12, grade_reroll_one: 1 },
     pets: [{ species_id: 'species_0021', level: 60 }, { species_id: 'species_0074', level: 60 }, { species_id: 'species_0074', level: 12 }],
   });
   await expect.poll(async () => (await ch(page)).pets.length).toBe(4);
@@ -168,8 +168,41 @@ test('Cường hoá rồi tách, tẩy, hoàn noãn', async ({ page, request }) 
   await shots(page, 'p16-4b-sau-tay', 'egg-ask-close');
   await page.getByTestId('egg-ask-close').click();
   await page.getByTestId('egg-tool-all').click();
-  await page.getByTestId('egg-ask-ok').click();
-  await expect.poll(async () => (await ch(page)).inventory['grade_reroll'] ?? 0).toBe(0);
+  // Tẩy tới khi ra bộ có chỗ lên chỗ xuống: phải được chọn, chưa chọn thì chưa mất gì, đóng màn mở lại vẫn chọn được.
+  const egg = async () => (await ch(page)).eggs[0]!;
+  const waiting = async (left: number) => {
+    for (; left > 0; left--) {
+      await page.getByTestId('egg-ask-ok').click();
+      await expect.poll(async () => (await ch(page)).inventory['grade_reroll'] ?? 0).toBe(left - 1);
+      if ((await egg()).roll?.pending) return left - 1;
+    }
+    throw new Error('không lần nào ra bộ có lên có xuống');
+  };
+  const old = (await egg()).pet.grades!;
+  let left = await waiting(12);
+  const had = (await egg()).pet.grades!;
+  if (left === 11) expect(had).toEqual(old);
+  await expect(page.getByTestId('egg-take-new')).toBeVisible();
+  await shots(page, 'p16-4c-chon-bo', 'egg-keep-old');
+  await page.setViewportSize({ width: 932, height: 430 });
+  await page.waitForTimeout(200);
+  const last = (await page.getByTestId('egg-stat-status_resistance').boundingBox())!;
+  const pickAt = (await page.getByTestId('egg-ask-why').boundingBox())!;
+  expect(last.y + last.height, 'điện thoại ngang phải thấy đủ sáu tư chất khi chọn').toBeLessThanOrEqual(pickAt.y + 1);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('egg-ask')).toHaveCount(0);
+  await go(page, { kind: 'npc', id: 'pet_hatch' });
+  await page.getByTestId('npc-role-hatch').click({ timeout: 30_000 });
+  await page.getByTestId('egg-keep-old').click();
+  await expect.poll(async () => (await egg()).roll).toBeNull();
+  expect((await egg()).pet.grades).toEqual(had);
+  await page.getByTestId('egg-ask-close').count().then((n) => (n ? page.getByTestId('egg-ask-close').click() : undefined));
+  await page.getByTestId('egg-tool-all').click();
+  left = await waiting(left);
+  const fresh = (await egg()).roll!.new;
+  await page.getByTestId('egg-take-new').click();
+  await expect.poll(async () => (await egg()).pet.grades).toEqual(fresh);
   await page.getByTestId('egg-ask-close').click();
 
   // Ấp, đưa về trứng, rồi tách: lấy lại đúng hai con đã ghép.

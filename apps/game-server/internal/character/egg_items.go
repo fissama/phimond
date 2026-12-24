@@ -1,7 +1,9 @@
 package character
 
 import (
+	"errors"
 	"fmt"
+	"maps"
 
 	"phimond/server/internal/inventory"
 	"phimond/server/internal/pet"
@@ -25,13 +27,23 @@ func (e *Engine) spend(c *Character, id string) error {
 	return inventory.Remove(c.Inventory, id, 1)
 }
 
-// rerollEgg rút lại tư chất. Phải giám định trước, để không ai tẩy mù mất một bậc cao mà không biết.
+var errPickFirst = errors.New("Chọn giữ bộ tư chất cũ hay lấy bộ mới trước đã")
+
+func (g *Egg) pending() bool { return g.Roll != nil && g.Roll.Pending }
+
+// rerollEgg rút lại tư chất; viên đá luôn mất nhưng tư chất không bao giờ bị kéo xuống ngoài ý muốn (chủ dự án chốt
+// 24/12): bộ mới hơn hẳn thì lấy, không hơn chỗ nào thì giữ bộ cũ, có lên có xuống thì chờ người chơi chọn.
+// Phải giám định trước, để thấy đang có gì.
 func (e *Engine) rerollEgg(c *Character, id, stat string) ([]Event, error) {
 	i, err := e.eggAt(c, id)
 	if err != nil {
 		return nil, err
 	}
-	p := c.Eggs[i].Pet
+	g := c.Eggs[i]
+	p := g.Pet
+	if g.pending() {
+		return nil, errPickFirst
+	}
 	if !p.Appraised {
 		return nil, fmt.Errorf("Giám định trứng trước rồi hãy tẩy")
 	}
@@ -46,13 +58,47 @@ func (e *Engine) rerollEgg(c *Character, id, stat string) ([]Event, error) {
 		return nil, err
 	}
 	fresh := rollGrades(&c.RNG)
-	if stat == "" {
-		p.Grades = fresh
-	} else {
-		p.Grades[stat] = fresh[stat]
+	if stat != "" {
+		one := maps.Clone(p.Grades)
+		one[stat] = fresh[stat]
+		fresh = one
 	}
-	e.refill(p)
-	return []Event{event("item_spend", "Đã dùng "+e.Data.Items[item].Name), {Type: "egg_reroll", ActorID: p.ID, Detail: stat, Message: "Tư chất trứng " + p.Name + " đã đổi"}}, nil
+	up, down := false, false
+	for _, k := range StatKeys {
+		d := gradeRank(fresh[k]) - gradeRank(p.Grades[k])
+		up, down = up || d > 0, down || d < 0
+	}
+	g.Roll = &EggRoll{Stat: stat, Old: maps.Clone(p.Grades), New: fresh, Pending: up && down}
+	msg := "Ra không hơn, trứng " + p.Name + " giữ tư chất cũ"
+	switch {
+	case up && down:
+		msg = "Trứng " + p.Name + " có chỗ lên chỗ xuống, chọn bộ muốn giữ"
+	case up:
+		msg = "Tư chất trứng " + p.Name + " đã lên"
+		p.Grades = maps.Clone(fresh)
+		e.refill(p)
+	}
+	return []Event{event("item_spend", "Đã dùng "+e.Data.Items[item].Name), {Type: "egg_reroll", ActorID: p.ID, Detail: stat, Message: msg}}, nil
+}
+
+// pickRoll chốt lần tẩy cả sáu có lên có xuống.
+func (e *Engine) pickRoll(c *Character, id string, fresh bool) ([]Event, error) {
+	i, err := e.eggAt(c, id)
+	if err != nil {
+		return nil, err
+	}
+	g := c.Eggs[i]
+	if !g.pending() {
+		return nil, fmt.Errorf("Trứng này không có tư chất nào đang chờ chọn")
+	}
+	msg := "Trứng " + g.Pet.Name + " giữ tư chất cũ"
+	if fresh {
+		g.Pet.Grades = maps.Clone(g.Roll.New)
+		e.refill(g.Pet)
+		msg = "Trứng " + g.Pet.Name + " nhận tư chất mới"
+	}
+	g.Roll = nil
+	return []Event{{Type: "egg_reroll", ActorID: g.Pet.ID, Message: msg}}, nil
 }
 
 // returnToEgg: linh thú về lại trứng. Giữ loài, sao, độ cộng, tư chất, kế thừa, kỹ năng, bố mẹ; cấp và EXP về đầu.

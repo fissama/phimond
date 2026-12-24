@@ -205,6 +205,8 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 		return e.reinforce(c, d)
 	case "egg.reroll":
 		return e.rerollEgg(c, d.EggID, d.Stat)
+	case "egg.reroll_pick":
+		return e.pickRoll(c, d.EggID, d.Fresh)
 	case "egg.split":
 		return e.splitEgg(c, d.EggID)
 	case "pet.to_egg":
@@ -298,11 +300,15 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 			reward[gift]++
 			mailGift = append(mailGift, event("item_gain", e.itemList(map[string]int{gift: 1})))
 		}
+		supplies := event("item_gain", "Quest supplies received")
+		if len(q.Items) > 0 { // nói rõ tên món: người mới phải biết mình vừa có bùa EXP
+			supplies = event("item_gain", e.itemList(q.Items))
+		}
 		mailEv, err := e.deliverItems(c, reward, mail.KindQuestOverflow, "quest:"+q.ID, "Thưởng nhiệm vụ: "+q.Name)
 		if err != nil {
 			return nil, err
 		}
-		return append([]Event{event("quest_complete", q.Name), currencyEvent("gold", q.Gold, "quest.claim", q.ID, c.Gold, fmt.Sprintf("Received %d gold", q.Gold)), event("item_gain", "Quest supplies received")}, append(mailGift, mailEv...)...), nil
+		return append([]Event{event("quest_complete", q.Name), currencyEvent("gold", q.Gold, "quest.claim", q.ID, c.Gold, fmt.Sprintf("Received %d gold", q.Gold)), supplies}, append(mailGift, mailEv...)...), nil
 	case "mail.claim":
 		return e.mailClaim(c, d.MailID)
 	case "mail.claim_all":

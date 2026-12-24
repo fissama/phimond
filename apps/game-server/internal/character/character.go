@@ -216,6 +216,8 @@ type Intent struct {
 	EggID string `json:"egg_id,omitempty"`
 	// Stat: chỉ số chọn tẩy bằng Đá Tẩy Đơn (rỗng = tẩy cả sáu).
 	Stat string `json:"stat,omitempty"`
+	// Fresh: chọn sau khi tẩy cả sáu, true = lấy bộ mới, false = giữ bộ cũ.
+	Fresh bool `json:"fresh,omitempty"`
 	// settings.auto_care: ngưỡng %, thuốc chọn sẵn, tiết kiệm MP.
 	HPPct  int    `json:"hp_pct,omitempty"`
 	MPPct  int    `json:"mp_pct,omitempty"`

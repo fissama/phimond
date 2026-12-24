@@ -5,12 +5,14 @@ export type Notice = { text: string; tone: Tone; key: string };
 
 /** Chi tiết phụ (đã hiện ở ví, ô nguyên liệu) hoặc có chỗ báo riêng: không đưa lên thông báo. */
 const QUIET = new Set(['gear_cost', 'gear_enhance', 'gear_consume', 'currency_spend', 'npc_dialogue', 'map_enter', 'teleport']);
-const GOOD = new Set(['gear_forge', 'gear_equip', 'gear_salvage', 'item_gain', 'mail_claim', 'pet_gain', 'pet_heal', 'pet_learn', 'pet_upgrade', 'pet_breed', 'pet_hatch', 'egg_gain', 'egg_reroll', 'egg_split', 'recipe_learn', 'quest_complete', 'effect_start', 'currency_gain', 'gear_return']);
+const GOOD = new Set(['gear_forge', 'gear_equip', 'gear_salvage', 'item_gain', 'mail_claim', 'pet_gain', 'pet_heal', 'pet_learn', 'pet_upgrade', 'pet_breed', 'pet_hatch', 'egg_gain', 'egg_split', 'recipe_learn', 'quest_complete', 'effect_start', 'currency_gain', 'gear_return']);
 const BAD = new Set(['item_lost', 'mail_stop']);
 const MAX = 3;
 
 /** Gộp các sự kiện của một lần bấm trong màn quản lý thành một câu. null = không có gì để báo. */
 export function noticeOf(events: Ev[], text: (e: Ev) => string): Notice | null {
+  // Tẩy tư chất: màn đang mở hiện sẵn kết quả từng chỉ số, thông báo nổi chỉ che mất nó.
+  if (events.some((e) => e.type === 'egg_reroll')) return null;
   let list = events.filter((e) => !QUIET.has(e.type));
   // Có việc chính thì tiền chỉ là phần kèm (số vàng đã nhảy ở ví); bán đồ thì tiền là điều cần biết nên vẫn giữ.
   if (list.some((e) => e.type === 'mail_claim')) list = list.filter((e) => e.type !== 'currency_gain' || events.length <= MAX);

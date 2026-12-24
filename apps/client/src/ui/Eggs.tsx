@@ -196,8 +196,8 @@ export function Hatchery({ world, ch, cost }: { world: GameWorld; ch: Character;
               )}
             </div>
           </>
-        ) : cur && tool ? (
-          <UseTool key={cur.id + tool} world={world} ch={ch} g={cur} tool={tool} close={() => setTool(null)} />
+        ) : cur && (tool || cur.roll?.pending) ? (
+          <UseTool key={cur.id + (tool ?? 'all')} world={world} ch={ch} g={cur} tool={cur.roll?.pending ? 'all' : tool!} close={() => setTool(null)} />
         ) : cur ? (
           <>
             <div class="d-scroll">
@@ -284,21 +284,30 @@ function EggTools({ world, ch, g, pick }: { world: GameWorld; ch: Character; g: 
 function UseTool({ world, ch, g, tool, close }: { world: GameWorld; ch: Character; g: Egg; tool: Tool; close: () => void }) {
   const [stat, setStat] = useState('');
   const [busy, setBusy] = useState(false);
-  // Tư chất trước lần tẩy vừa rồi: người chơi tẩy nhiều lần liền nhau, phải thấy lên hay xuống ngay tại chỗ.
-  const [was, setWas] = useState<Record<string, string> | null>(null);
+  // Kết quả lần tẩy vừa rồi: tẩy nhiều lần liền nhau phải thấy lên hay xuống ngay tại chỗ. Đang chờ chọn thì hiện cả khi mở lại màn.
+  const [rolled, setRolled] = useState(false);
+  const wait = !!g.roll?.pending;
+  const roll = wait || rolled ? g.roll : null;
   const left = ch.inventory[TOOL_ITEM[tool]] ?? 0;
-  useBack(true, close);
+  useBack(!wait, close); // đang chờ chọn: Trở về đóng cả màn, lựa chọn vẫn còn đó
   const label = GRADE_ROWS.find(([k]) => k === stat)?.[1];
-  const same = !!was && GRADE_ROWS.every(([k]) => was[k] === g.pet.grades?.[k]);
+  const better = !!roll && GRADE_ROWS.some(([k]) => gradeDelta(roll.old[k], roll.new[k]) > 0);
+  const short = (x: string | undefined) => (x === 'Perfect' ? 'P' : x);
   const run = async () => {
     if (busy) return;
     setBusy(true);
-    const before = { ...g.pet.grades };
     const ok = tool === 'split' ? await world.intent('egg.split', { egg_id: g.id }) : await world.intent('egg.reroll', tool === 'one' ? { egg_id: g.id, stat } : { egg_id: g.id });
     setBusy(false);
     if (ok) sfx('sparkle');
     if (tool === 'split' || !ok) close();
-    else setWas(before);
+    else setRolled(true);
+  };
+  const choose = async (fresh: boolean) => {
+    if (busy) return;
+    setBusy(true);
+    await world.intent('egg.reroll_pick', { egg_id: g.id, fresh });
+    setBusy(false);
+    setRolled(true);
   };
   return (
     <>
@@ -315,28 +324,42 @@ function UseTool({ world, ch, g, tool, close }: { world: GameWorld; ch: Characte
         ) : (
           <div class="egg-stats" data-testid="egg-stats">
             {GRADE_ROWS.map(([k, name]) => (
-              <button key={k} class={`btn${stat === k ? ' on' : ''}`} disabled={tool === 'all'} aria-pressed={stat === k} data-testid={`egg-stat-${k}`} onClick={() => setStat(k)}>
+              <button key={k} class={`btn${stat === k ? ' on' : ''}`} disabled={tool === 'all' || wait} aria-pressed={stat === k} data-testid={`egg-stat-${k}`} onClick={() => setStat(k)}>
                 {name}
                 <span class="egg-g">
-                  {was && gradeDelta(was[k], g.pet.grades?.[k]) !== 0 && (
-                    <small class={gradeDelta(was[k], g.pet.grades?.[k]) > 0 ? 'good' : 'bad'}>
-                      {was[k] === 'Perfect' ? 'P' : was[k]} {gradeDelta(was[k], g.pet.grades?.[k]) > 0 ? '▲' : '▼'}
+                  {roll && (wait || better) && gradeDelta(roll.old[k], roll.new[k]) !== 0 && (
+                    <small class={gradeDelta(roll.old[k], roll.new[k]) > 0 ? 'good' : 'bad'}>
+                      {short(roll.old[k])} {gradeDelta(roll.old[k], roll.new[k]) > 0 ? '▲' : '▼'}
                     </small>
                   )}
-                  <GradeMedal g={g.pet.grades?.[k]} />
+                  <GradeMedal g={wait ? roll?.new[k] : g.pet.grades?.[k]} />
                 </span>
               </button>
             ))}
           </div>
         )}
       </div>
-      <div class="d-act">
-        <p class={was ? 'd-note' : 'd-why'} data-testid="egg-ask-why">
-          {same && 'Ra đúng bậc cũ. '}
-          {tool === 'split' ? 'Mất trứng này. Không hoàn vàng và nguyên liệu.' : left === 0 ? `Hết ${world.content.itemName(TOOL_ITEM[tool])}. Mua ở Tiệm Tinh Thạch.` : tool === 'one' && !stat ? 'Chọn tư chất muốn rút lại.' : `${tool === 'one' ? label : 'Cả sáu tư chất'} sẽ rút lại, có thể tệ hơn bây giờ.`}
+      {wait ? (
+        // Không đặt nút chính: bấm Tẩy hai lần liền tay không được tự chọn hộ. "Giữ bộ cũ" đứng ở chỗ nút Tẩy.
+        <div class="d-act" key="pick">
+          <p class="d-note" data-testid="egg-ask-why">
+            Ra bộ mới như trên, có chỗ lên có chỗ xuống.
+          </p>
+          <button class="btn" data-testid="egg-keep-old" disabled={busy} onClick={() => void choose(false)}>
+            Giữ bộ cũ
+          </button>
+          <button class="btn" data-testid="egg-take-new" disabled={busy} onClick={() => void choose(true)}>
+            Lấy bộ mới
+          </button>
+        </div>
+      ) : (
+      <div class="d-act" key="ask">
+        <p class={rolled ? 'd-note' : 'd-why'} data-testid="egg-ask-why">
+          {roll && !better && (roll.stat ? `Ra ${short(roll.new[roll.stat])}, giữ ${short(roll.old[roll.stat])}. ` : 'Bộ mới không hơn chỗ nào, giữ bộ cũ. ')}
+          {tool === 'split' ? 'Mất trứng này. Không hoàn vàng và nguyên liệu.' : left === 0 ? `Hết ${world.content.itemName(TOOL_ITEM[tool])}. Mua ở Tiệm Tinh Thạch.` : tool === 'one' && !stat ? 'Chọn tư chất muốn rút lại.' : tool === 'one' ? `Rút lại ${label}. Ra không hơn thì giữ bậc cũ, vẫn mất đá.` : 'Rút lại cả sáu, rồi chọn lấy bộ mới hoặc giữ bộ cũ.'}
         </p>
-        {(left > 0 || !was) && <button class="btn danger" data-primary data-testid="egg-ask-ok" disabled={busy || left === 0 || (tool === 'one' && !stat)} onClick={() => void run()}>
-          {tool === 'split' ? 'Tách' : was ? 'Tẩy tiếp' : 'Tẩy'}
+        {(left > 0 || !rolled) && <button class="btn danger" data-primary data-testid="egg-ask-ok" disabled={busy || left === 0 || (tool === 'one' && !stat)} onClick={() => void run()}>
+          {tool === 'split' ? 'Tách' : rolled ? 'Tẩy tiếp' : 'Tẩy'}
         </button>}
         {left === 0 && (
           <button class="btn" data-testid="egg-buy" onClick={() => goOverlay({ kind: 'menu', page: 'crystal' })}>
@@ -344,9 +367,10 @@ function UseTool({ world, ch, g, tool, close }: { world: GameWorld; ch: Characte
           </button>
         )}
         <button class="btn" data-testid="egg-ask-close" onClick={close}>
-          {was ? 'Xong' : 'Thôi'}
+          {rolled ? 'Xong' : 'Thôi'}
         </button>
       </div>
+      )}
     </>
   );
 }
@@ -375,7 +399,7 @@ export function Return({ world, ch }: { world: GameWorld; ch: Character }) {
       </section>
       <aside class="s-detail" data-testid="return-detail">
         <div class="d-scroll">
-          <DetailHead src={eggIcon(world, { id: '', source: '', pet: cur })} rarity={star} name={<b class={`rn r${star}`}>Trứng {viName(cur.name)}{cur.plus ? ` +${cur.plus}` : ''}</b>} sub={<PetTags world={world} p={cur} text />} />
+          <DetailHead src={eggIcon(world, { id: '', source: '', pet: cur, roll: null })} rarity={star} name={<b class={`rn r${star}`}>Trứng {viName(cur.name)}{cur.plus ? ` +${cur.plus}` : ''}</b>} sub={<PetTags world={world} p={cur} text />} />
           <dl class="d-facts">
             <div>
               <dt>Mất</dt>

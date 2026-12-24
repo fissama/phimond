@@ -189,6 +189,37 @@ func TestHatchRules(t *testing.T) {
 	mustRefuse(t, e, c, "egg.hatch", arg, "Không tìm thấy trứng") // gửi lại lệnh: không nhân đôi
 }
 
+// Quà người mới (owner 2026-12-24): nở trứng đầu tiên được bùa Chia EXP và thuốc nhân 2, ít mà đủ hai loại; dùng được ngay.
+func TestFirstHatchGift(t *testing.T) {
+	e := engine(t)
+	c := veteran(e, "gift", "Quà", 5)
+	c.Quests["first_hatch"] = &QuestState{Progress: 1}
+	standNear(t, e, c, "sq_board")
+	share, boost := c.Inventory["exp_share_120"], c.Inventory["exp_boost_x2_60"]
+	claim := map[string]any{"quest_id": "first_hatch"}
+	command(t, e, c, "quest.claim", claim)
+	if c.Inventory["exp_share_120"] != share+2 || c.Inventory["exp_boost_x2_60"] != boost+1 {
+		t.Fatalf("thiếu quà: %v", c.Inventory)
+	}
+	mustRefuse(t, e, c, "quest.claim", claim, "")
+	for _, id := range []string{"exp_share_120", "exp_share_120", "exp_boost_x2_60"} {
+		command(t, e, c, "item.use", map[string]any{"item_id": id})
+	}
+	v := e.effectsView(c)
+	if len(v) != 2 {
+		t.Fatalf("hai loại phải chạy cùng lúc: %v", v)
+	}
+	for _, f := range v {
+		want := int64(4 * 3_600_000)
+		if f["kind"] == EffectExpBoost {
+			want = 3_600_000
+		}
+		if got := f["remaining_ms"].(int64); got > want || got < want-5000 {
+			t.Fatalf("sai thời lượng: %v", f)
+		}
+	}
+}
+
 func TestHatchNeedsTeamSlot(t *testing.T) {
 	e := engine(t)
 	c := veteran(e, "tm", "Đội", 5)

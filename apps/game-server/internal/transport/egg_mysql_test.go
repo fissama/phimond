@@ -126,12 +126,16 @@ func TestAttackDisconnectAtEveryFusionStep(t *testing.T) {
 			}, 1, 1, 200},
 			{"egg.appraise", "", func() map[string]any { return map[string]any{"egg_id": egg()} }, 1, 1, a.engine.Data.Rules.AppraisalCost},
 			{"egg.reroll", "grade_reroll", func() map[string]any { return map[string]any{"egg_id": egg()} }, 1, 1, 0},
+			{"egg.reroll_pick", "", func() map[string]any { return map[string]any{"egg_id": egg(), "fresh": true} }, 1, 1, 0},
 			{"egg.reroll", "grade_reroll_one", func() map[string]any { return map[string]any{"egg_id": egg(), "stat": "atk"} }, 1, 1, 0},
 			{"egg.hatch", "", func() map[string]any { return map[string]any{"egg_id": egg()} }, 2, 0, 0},
 			{"pet.to_egg", "egg_return", func() map[string]any { return map[string]any{"pet_id": child} }, 1, 1, 0},
 			{"egg.split", "egg_split", func() map[string]any { return map[string]any{"egg_id": egg()} }, 3, 0, 0},
 		} {
 			before := a.read(t, id)
+			if s.op == "egg.reroll_pick" && (before.Eggs[0].Roll == nil || !before.Eggs[0].Roll.Pending) {
+				continue // lần tẩy này không phải chọn
+			}
 			d, rid := s.data(), fmt.Sprintf("cut-%d-%d", round, i)
 			w := a.dial(t, token)
 			raw, _ := json.Marshal(map[string]any{"op": s.op, "request_id": rid, "data": d})

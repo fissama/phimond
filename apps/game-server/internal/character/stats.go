@@ -60,6 +60,15 @@ func rollGrades(r *RNG) map[string]string {
 	return g
 }
 
+func gradeRank(g string) int {
+	for i, row := range gradeTable {
+		if row.name == g {
+			return i
+		}
+	}
+	return -1
+}
+
 // raiseGrades nâng mọi bậc thấp hơn floor lên floor.
 func raiseGrades(g map[string]string, floor string) {
 	rank := map[string]int{}

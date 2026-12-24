@@ -101,7 +101,15 @@ export const Pet = z
 export type Pet = z.infer<typeof Pet>;
 
 /** P16: trứng trong túi (1 ô mỗi quả). pet = linh thú Lv1 bên trong; tư chất ẩn tới khi giám định. */
-export const Egg = z.object({ id: z.string(), source: z.string().optional().default(''), pet: Pet }).passthrough();
+export const Egg = z
+  .object({
+    id: z.string(),
+    source: z.string().optional().default(''),
+    pet: Pet,
+    // Lần tẩy gần nhất; pending = đang chờ chọn bộ cũ hay bộ mới.
+    roll: z.object({ stat: z.string().optional().default(''), old: z.record(z.string()), new: z.record(z.string()), pending: z.boolean().optional().default(false) }).passthrough().nullable().optional().default(null),
+  })
+  .passthrough();
 export type Egg = z.infer<typeof Egg>;
 
 export const Ancestor = z.object({ species_id: z.string(), name: z.string(), level: z.number(), star: z.number(), plus: z.number().optional().default(0), parents: list(z.string()) }).passthrough();

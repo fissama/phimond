@@ -23,6 +23,7 @@ export interface IntentMap {
   /** P16: tẩy tư chất; có stat = Đá Tẩy Đơn, không có = Đá Tẩy Tư Chất (cả sáu). */
   'egg.reroll': { egg_id: string; stat?: string };
   /** P16: Phù Phân Linh — trứng dung hợp về lại hai bố mẹ. */
+  'egg.reroll_pick': { egg_id: string; fresh: boolean };
   'egg.split': { egg_id: string };
   /** P16: Phù Hoàn Noãn — linh thú về trứng. */
   'pet.to_egg': { pet_id: string };

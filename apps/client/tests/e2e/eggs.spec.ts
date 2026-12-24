@@ -103,6 +103,7 @@ test('Ấp Sư Nimu: nhiệm vụ dẫn tới, giám định, ấp, đội đủ
   await arrive(page, 'city_square');
   await go(page, { kind: 'npc', id: 'sq_board' });
   await page.getByTestId('npc-role-quest').click({ timeout: 40_000 });
+  await shot(page, 'egg-0-thuong');
   await page.getByTestId('quest-accept-first_hatch').click();
   await expect.poll(async () => (await ch(page)).quests['first_hatch']?.progress).toBe(0);
   await page.keyboard.press('Escape');

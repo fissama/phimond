@@ -1,6 +1,7 @@
 package character
 
 import (
+	"maps"
 	"bytes"
 	"encoding/json"
 	"strings"
@@ -420,6 +421,9 @@ func TestRerollEgg(t *testing.T) {
 		}
 	}
 	command(t, e, c, "egg.reroll", map[string]any{"egg_id": id})
+	if c.Eggs[0].pending() {
+		command(t, e, c, "egg.reroll_pick", map[string]any{"egg_id": id, "fresh": true})
+	}
 	same := 0
 	for _, v := range c.Eggs[0].Pet.Grades {
 		if v == "D" {
@@ -428,6 +432,68 @@ func TestRerollEgg(t *testing.T) {
 	}
 	if same == 6 || c.Inventory[itemReroll] != 2 || c.Inventory[itemRerollOne] != 2 {
 		t.Fatalf("tẩy cả sáu phải rút lại: %v %v", c.Eggs[0].Pet.Grades, c.Inventory)
+	}
+}
+
+// Chủ dự án chốt 24/12: tẩy xong được giữ kết quả cũ. Không lần tẩy nào kéo tư chất xuống nếu người chơi không chọn.
+func TestRerollNeverLosesGrades(t *testing.T) {
+	e, c, _, _ := hatchery(t)
+	standNear(t, e, c, "pet_hatch")
+	e.addEgg(c, e.newPet(c, "species_0021", 1, uniformGrades("B")), EggCapture)
+	id := c.Eggs[0].ID
+	c.Eggs[0].Pet.Appraised = true
+	mustRefuse(t, e, c, "egg.reroll_pick", map[string]any{"egg_id": id, "fresh": true}, "đang chờ chọn")
+	c.Inventory[itemReroll], c.Inventory[itemRerollOne] = 99, 99
+	kept, taken, up, down := 0, 0, 0, 0
+	for n := range 80 {
+		old := maps.Clone(c.Eggs[0].Pet.Grades)
+		if n%2 == 0 {
+			stat := StatKeys[n/2%6]
+			command(t, e, c, "egg.reroll", map[string]any{"egg_id": id, "stat": stat})
+			g := c.Eggs[0]
+			if g.pending() || gradeRank(g.Pet.Grades[stat]) != max(gradeRank(old[stat]), gradeRank(g.Roll.New[stat])) {
+				t.Fatalf("Đá Tẩy Đơn phải giữ bậc cao hơn: %v → %v", old, g.Pet.Grades)
+			}
+			continue
+		}
+		command(t, e, c, "egg.reroll", map[string]any{"egg_id": id})
+		g := c.Eggs[0]
+		if !g.pending() {
+			for _, k := range StatKeys {
+				if gradeRank(g.Pet.Grades[k]) < gradeRank(old[k]) {
+					t.Fatalf("tự lấy bộ có chỗ xuống: %v → %v", old, g.Pet.Grades)
+				}
+			}
+			if maps.Equal(old, g.Pet.Grades) {
+				down++
+			} else {
+				up++
+			}
+			continue
+		}
+		if !maps.Equal(old, g.Pet.Grades) {
+			t.Fatal("chưa chọn mà tư chất đã đổi")
+		}
+		have := c.Inventory[itemReroll]
+		mustRefuse(t, e, c, "egg.reroll", map[string]any{"egg_id": id}, "Chọn giữ")
+		mustRefuse(t, e, c, "egg.reroll", map[string]any{"egg_id": id, "stat": "atk"}, "Chọn giữ")
+		mustRefuse(t, e, c, "egg.hatch", map[string]any{"egg_id": id}, "Chọn giữ")
+		if c.Inventory[itemReroll] != have {
+			t.Fatal("bị từ chối thì không được mất đá")
+		}
+		fresh, want := n%4 == 1, old
+		if fresh {
+			want, taken = maps.Clone(g.Roll.New), taken+1
+		} else {
+			kept++
+		}
+		command(t, e, c, "egg.reroll_pick", map[string]any{"egg_id": id, "fresh": fresh})
+		if g = c.Eggs[0]; g.Roll != nil || !maps.Equal(g.Pet.Grades, want) {
+			t.Fatalf("chọn mới=%v phải ra %v, đang là %v", fresh, want, g.Pet.Grades)
+		}
+	}
+	if kept == 0 || taken == 0 {
+		t.Fatalf("chưa thử đủ hai lựa chọn: giữ %d, lấy %d, lên %d, không hơn %d", kept, taken, up, down)
 	}
 }
 
