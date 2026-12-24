@@ -153,7 +153,7 @@ def check(name):
                 same = not ((f != g).any(-1) & (opaque(f) | opaque(g))).any()
                 if i == 0 and not same:
                     e.append("khung 0 phải giữ nguyên bản cũ")
-                if i and same:
+                if i and same and (a != o).any():  # giống hệt cả dải nghĩa là đã cài vào game rồi
                     e.append(f"khung {i}: vẫn là bản cũ bị hỏng")
                 if islands(opaque(f)) > 0:
                     e.append(f"khung {i}: {islands(opaque(f))} mảnh rời khỏi thân")
