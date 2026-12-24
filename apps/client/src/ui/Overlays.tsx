@@ -1151,20 +1151,22 @@ function PillarMenu({ world, ch }: { world: GameWorld; ch: Character }) {
   if (!pillar) return <p>Không có trụ dịch chuyển ở đây.</p>;
   return (
     <>
-      <h2>Trụ Thạch dịch chuyển</h2>
+      <h2>{pillar.npc ? 'Trụ Thạch dịch chuyển' : 'Bia Hồi Quy'}</h2>
       <p class="muted">Chọn nơi muốn tới.</p>
       <div class="list">
         {pillar.dest.map((d) => {
           const need = Math.max(d.min_level ?? 0, world.content.map(d.map)?.min_level ?? 0);
           const low = need > ch.level;
+          const guard = world.content.guardNeeded(d.map, ch.tower_cleared);
           return (
             <div class="item" key={d.map}>
               <div class="grow">
                 {world.content.mapName(d.map)}
                 {d.locked && <div class="muted">Chưa mở</div>}
+                {guard > 0 && <div class="muted">Hạ quái gác tầng {guard} để mở</div>}
                 {low && <div class="muted">Cần nhân vật cấp {need} (bạn cấp {ch.level})</div>}
               </div>
-              <button class="btn small" disabled={d.locked || low} data-testid={`travel-${d.map}`} onClick={() => void world.travel(d.map)}>
+              <button class="btn small" disabled={d.locked || low || guard > 0} data-testid={`travel-${d.map}`} onClick={() => void world.travel(d.map)}>
                 Đi
               </button>
             </div>

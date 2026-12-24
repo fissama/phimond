@@ -53,9 +53,17 @@ let atlas: AtlasJson | null = null;
 export function atlasInfo(): AtlasJson | null {
   return atlas;
 }
+/** Tầng tháp dùng chung vài tầng mẫu (content/towers.go): atlas chỉ ghi một tầng đại diện cho mỗi mẫu. */
+export function atlasMap(mapId: string): string {
+  const m = /^(.*)_f(\d+)$/.exec(mapId);
+  if (!m) return mapId;
+  const f = Number(m[2]);
+  const rep = /secret/.test(m[1]!) ? 2 : f % 10 === 0 ? 10 : f % 10 === 9 ? 9 : ((f - 1) % 4) + 1;
+  return `${m[1]}_f${String(rep).padStart(2, '0')}`;
+}
 /** URL các trang atlas mà một map dùng ở một preset (nạp sẵn map kề). */
 export function atlasPageUrls(mapId: string, quality: string): string[] {
-  return (atlas?.maps[`${mapId}@${quality}`] ?? []).map((i) => assetUrl(atlas!.pages[i]!.file));
+  return (atlas?.maps[`${atlasMap(mapId)}@${quality}`] ?? []).map((i) => assetUrl(atlas!.pages[i]!.file));
 }
 
 export async function loadManifests(): Promise<void> {

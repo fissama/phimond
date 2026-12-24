@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { hd2dUrl, textures } from './assets.ts';
+import { specOf } from './regionThemes.ts';
 
 /**
  * HDP C1–C2 (R6) — khối diorama **chỉ để nhìn** (owner chốt Q9): không đổi lưới đi, không đổi server.
@@ -55,14 +56,16 @@ export function buildDiorama(s: Spec): Diorama {
 
   // Bậc sau: chỉ rừng, cần ít nhất 1 hàng chặn ở mép trên và không có cổng ở mép trên.
   const wind = s.theme === 'windrock'; // vách đá phía sau + bờ đá phía trước; `~` ở mép trái là biển mây nên vách dừng ở đó
+  const spec = specOf(s.theme);
+  const ship = s.theme === 'ship'; // boong tàu: không vách, không bờ (thành tàu dựng ở regions.ts)
   const gap = wind ? (/^~*/.exec(s.layout[0] ?? '')?.[0].length ?? 0) : 0;
-  const kTop = forest || desert ? blockedRows(s.layout) : wind ? blockedRows(s.layout, false, /^~*#+$/) : 0;
+  const kTop = forest || desert || (spec && !ship) ? blockedRows(s.layout) : wind ? blockedRows(s.layout, false, /^~*#+$/) : 0;
   const topPortal = s.portals.some((r) => r[1] < kTop + 1);
   const backZ = kTop >= 1 && !topPortal ? kTop : null;
   // Bờ hạ trước: rừng/phố, không có cổng ở mép dưới.
   const kBot = blockedRows(s.layout, true, wind ? /^~*#+$/ : undefined);
   const botPortal = s.portals.some((r) => r[1] + r[3] >= s.H - Math.max(1, kBot));
-  const frontZ = (forest || city || desert || beach || wind) && !botPortal ? s.H + (city ? 0.3 : 0.95) : null;
+  const frontZ = (forest || city || desert || beach || wind || (spec && !ship)) && !botPortal ? s.H + (city ? 0.3 : 0.95) : null;
 
   const mat = (map: THREE.Texture | null, color: number, alpha = false): THREE.Material => {
     const o = { map, color, transparent: alpha, alphaTest: alpha ? 0.5 : 0, side: THREE.FrontSide } as const;
@@ -125,7 +128,10 @@ export function buildDiorama(s: Spec): Diorama {
 
   const x0 = -MARGIN;
   const x1 = s.W + MARGIN;
-  if (backZ !== null && wind) {
+  if (backZ !== null && spec) {
+    top(`${spec.kit}-ground`, 4, x0, x1, -MARGIN, backZ, BACK_H, 0xe6e6e6);
+    face(`${spec.kit}-cliff`, 4, 2, x0, x1, 0, BACK_H, backZ, 0xe0e0e0);
+  } else if (backZ !== null && wind) {
     const xl = gap ? gap + 0.35 : x0;
     top('windrock-ground-snow', 4, xl, x1, -MARGIN, backZ, BACK_H, 0xf4f4f4);
     face('windrock-cliff-face', 4, 2, xl, x1, 0, BACK_H, backZ, 0xdcdcdc);
@@ -145,6 +151,7 @@ export function buildDiorama(s: Spec): Diorama {
   if (frontZ !== null) {
     // Bờ rừng tối hơn mặt đất (mặt cắt quay về camera, khuất nắng) và lùi sau dải bụi để chỉ lộ mép.
     if (forest) face('earth-bank-face', 4, 1, x0, x1, -FRONT_DROP, FRONT_DROP, frontZ, s.theme === 'deep_forest' ? 0x6f7a6a : 0x9a8f80);
+    else if (spec) face(`${spec.kit}-bank`, 4, 1, x0, x1, -FRONT_DROP, FRONT_DROP, frontZ, 0xa8a6a4);
     else if (wind) face('windrock-bank-face', 4, 1, x0, x1, -FRONT_DROP, FRONT_DROP, frontZ, 0xa8a6a2);
     else if (desert || beach) face(desert ? 'desert-bank-face' : 'beach-bank-face', 4, 1, x0, x1, -FRONT_DROP, FRONT_DROP, frontZ, 0xb8a898);
     else face('city-plinth-face', 4, 1, x0, x1, -FRONT_DROP, FRONT_DROP, frontZ, 0xece6dc);

@@ -1,16 +1,18 @@
 import * as THREE from 'three';
 import type { MapDef } from '@phimond/protocol';
 import { asset, hd2dUrl, ownedClone, textures } from './assets.ts';
+import { LANDMARKS, REGION_SPECS, specOf, type GenTheme } from './regionThemes.ts';
 
 /**
  * Vùng Bãi biển, Sa Mạc và Mỏm Đá Gió (dựng 2026-12-23): bảng ký tự → asset, lớp sàn mép tự nhiên (splat), mặt biển động, nền xa,
- * cổng vòm và cây đá ngoài rìa map. Lưới đi vẫn là của server; mọi thứ ở đây chỉ để nhìn.
+ * cổng vòm và cây đá ngoài rìa map. Lưới đi vẫn là của server; mọi thứ ở đây chỉ để nhìn. Vùng từ Lv25 trở lên khai báo ở regionThemes.ts.
  */
-export type RegionTheme = 'beach' | 'desert' | 'windrock';
-export const isRegion = (theme: string): theme is RegionTheme => theme === 'beach' || theme === 'desert' || theme === 'windrock';
+type CoreTheme = 'beach' | 'desert' | 'windrock';
+export type RegionTheme = CoreTheme | GenTheme;
+export const isRegion = (theme: string): theme is RegionTheme => theme === 'beach' || theme === 'desert' || theme === 'windrock' || theme in REGION_SPECS;
 
 /** Ký tự bố cục riêng của vùng (tools/p01/regions.py). `x` = thân vật rộng, chặn nhưng không vẽ. */
-const PROPS: Record<RegionTheme, Record<string, string[]>> = {
+const PROPS: Record<CoreTheme, Record<string, string[]>> = {
   beach: {
     T: ['palm-01', 'palm-02', 'palm-03'],
     t: ['driftwood'],
@@ -102,8 +104,10 @@ const LANDMARK: Record<string, string> = {
 };
 export function regionProps(theme: string, ch: string, mapId: string): string[] | null {
   if (!isRegion(theme)) return null;
-  if (ch === 'E') return LANDMARK[mapId] ? [LANDMARK[mapId]!] : [];
-  return PROPS[theme][ch] ?? [];
+  if (ch === 'O' && theme === 'ship') return ['teleport-pillar-high']; // trụ dịch chuyển trên boong
+  const spec = specOf(theme);
+  if (ch === 'E') return LANDMARK[mapId] ? [LANDMARK[mapId]!] : LANDMARKS[mapId] ? [LANDMARKS[mapId]!] : (spec?.props.E ?? []);
+  return (spec ? spec.props : PROPS[theme as CoreTheme])[ch] ?? [];
 }
 
 /** Cọ = thân + tán: ngọn thân (px từ gốc dưới-giữa của ảnh thân) là chỗ gắn cuống tán. */
@@ -116,6 +120,8 @@ export const PALMS: Record<string, [number, number]> = {
 
 /** Sàn nền (phủ cả map) và màu nhân; bãi cát ấm/lạnh theo map. */
 export function regionFloor(theme: RegionTheme, mapId: string): { id: string; tint: number } {
+  const spec = specOf(theme);
+  if (spec) return { id: spec.floor ?? `${spec.kit}-ground`, tint: theme === 'ship' ? 0xe8e4e6 : 0xffffff };
   if (theme === 'desert') return { id: 'desert-sand-soft', tint: mapId === 'desert_disaster_sands' ? 0xf2d6bc : 0xffffff };
   if (theme === 'windrock') {
     // Càng lên cao càng nhiều tuyết: trại, cầu và hẻm lát phiến đá; sống núi, sơn đạo và đỉnh là đá vỉa bám tuyết.
@@ -128,6 +134,9 @@ export function regionFloor(theme: RegionTheme, mapId: string): { id: string; ti
 
 /** Vật quá lớn so với nhân vật thì thu nhỏ lại. */
 export const REGION_SCALE: Record<string, number> = {
+  'tomb-sandstone-boulder': 0.8,
+  'nightmare-wisp-lantern': 0.8,
+  'windrock-ancient-stele': 0.85,
   'desert-cactus-03': 0.72,
   'desert-cactus-tall': 0.8,
   'desert-cactus-01': 0.85,
@@ -241,7 +250,7 @@ export interface RegionCtx {
   decor: number;
   frontZ: number | null;
   elev: (x: number, z: number) => number;
-  place: (id: string, x: number, y: number, opts?: { decor?: boolean; jitter?: boolean; scaleX?: number }) => void;
+  place: (id: string, x: number, y: number, opts?: { decor?: boolean; jitter?: boolean; scaleX?: number; scale?: number }) => void;
   decal: (id: string, x: number, z: number, scale?: number, spin?: number) => Promise<void>;
   jobs: Promise<void>[];
   disposables: { dispose(): void }[];
@@ -323,7 +332,20 @@ export function dressRegion(c: RegionCtx): (dt: number) => void {
     );
   };
 
-  if (theme === 'beach') {
+  const spec = specOf(theme);
+  if (spec) {
+    if (theme === 'ship') ticks.push(makeSea(c, front, true));
+    else {
+      splat(`${spec.kit}-slab`, (ch) => ch === ':', 0.004, 0.7, 0.2);
+      splat(`${spec.kit}-path`, (ch) => ch === ',', 0.006, 0.9);
+      const tick = abyss();
+      if (tick) ticks.push(tick);
+    }
+    for (const [id, z, dy, ppu, gain] of spec.bands) band(id, z, c.elev(0, z) + dy, ppu, 0xffffff, hash(W, map.id.length + ppu) * 0.9, gain);
+    if (c.fx && spec.motes) ticks.push(motes(spec.motes));
+    scatterDecals(spec.decals);
+    if (theme === 'ship') shipRail();
+  } else if (theme === 'beach') {
     ticks.push(makeSea(c, front));
     band('sea-islands-far', -9, -0.55, 64, 0xffffff, hash(W, map.id.length) * 0.8);
     boardwalk();
@@ -347,12 +369,12 @@ export function dressRegion(c: RegionCtx): (dt: number) => void {
 
   // Rìa map: đá, cọ, xương rồng thưa ở hai bên và mép trước để không lộ khoảng trống.
   const rock = theme === 'windrock';
-  const side = rock ? ['windrock-boulder-snow-02', 'windrock-spire-pillar-tall-01', 'windrock-tuft-02', 'windrock-range-serrated-ridge', 'windrock-tuft-01', 'windrock-boulder-snow-02'] : theme === 'beach' ? ['palm-01', 'shore-rock-large', 'palm-03', 'seagrass', 'shore-rock-medium', 'palm-02'] : ['desert-boulder-02', 'desert-cactus-tall', 'desert-small-rock-01', 'desert-boulder-03', 'desert-cactus-02', 'desert-sand-dune-medium'];
-  const low = rock ? ['windrock-tuft-01', 'windrock-tuft-03', 'windrock-tuft-05', 'windrock-tuft-02', 'windrock-tuft-06'] : theme === 'beach' ? ['seagrass', 'shore-rock-small', 'seagrass', 'driftwood', 'seagrass'] : ['desert-small-rock-02', 'desert-small-cactus-02', 'desert-small-rock-03', 'desert-small-cactus-01', 'desert-tumbleweed-01'];
+  const side = spec ? spec.side : rock ? ['windrock-boulder-snow-02', 'windrock-spire-pillar-tall-01', 'windrock-tuft-02', 'windrock-range-serrated-ridge', 'windrock-tuft-01', 'windrock-boulder-snow-02'] : theme === 'beach' ? ['palm-01', 'shore-rock-large', 'palm-03', 'seagrass', 'shore-rock-medium', 'palm-02'] : ['desert-boulder-02', 'desert-cactus-tall', 'desert-small-rock-01', 'desert-boulder-03', 'desert-cactus-02', 'desert-sand-dune-medium'];
+  const low = spec ? spec.low : rock ? ['windrock-tuft-01', 'windrock-tuft-03', 'windrock-tuft-05', 'windrock-tuft-02', 'windrock-tuft-06'] : theme === 'beach' ? ['seagrass', 'shore-rock-small', 'seagrass', 'driftwood', 'seagrass'] : ['desert-small-rock-02', 'desert-small-cactus-02', 'desert-small-rock-03', 'desert-small-cactus-01', 'desert-tumbleweed-01'];
   const pick = (l: string[], x: number, y: number) => l[Math.floor(hash(x * 3 + 7, y * 5 + 1) * l.length)]!;
   for (let y = 2; y < H; y++)
     for (let x = -9; x < W + 9; x++) {
-      if (at(x, y) === '~' || (rock && (at(x - 1, y) === '~' || at(x + 1, y) === '~'))) continue;
+      if (!side.length || at(x, y) === '~' || ((rock || spec) && (at(x - 1, y) === '~' || at(x + 1, y) === '~'))) continue;
       const out = x < 0 || x >= W;
       const r = hash(x + 211, y + 87);
       if (out && y < H - 2 && r < 0.16) c.place(pick(side, x, y), x, y, { jitter: true });
@@ -360,6 +382,8 @@ export function dressRegion(c: RegionCtx): (dt: number) => void {
     }
   // Gờ trên vách: đá và khóm cỏ, chừa phía trên biển mây.
   if (rock) for (let x = -8; x < W + 8; x += 2) if (hash(x, 5) < 0.6 && at(x, 0) !== '~' && at(x + 1, 0) !== '~') c.place(pick(['windrock-tuft-02', 'windrock-boulder-snow-02', 'windrock-tuft-01', 'windrock-tuft-05', 'windrock-spire-pillar-tall-01'], x, 0), x, 0.4, { jitter: true });
+  if (spec?.ledge.length)
+    for (let x = -8; x < W + 8; x += 2) if (hash(x, 5) < (spec.ledgeP ?? 0.6) && at(x, 2) !== '~') c.place(pick(spec.ledge, x, 0), x, 0.4, { jitter: true });
   if (theme === 'desert') for (let x = -8; x < W + 8; x += 2) if (hash(x, 5) < 0.42) c.place(pick(['desert-cactus-01', 'desert-small-rock-02', 'desert-boulder-02', 'desert-cactus-02', 'desert-small-cactus-03'], x, 0), x, 0.4, { jitter: true });
 
   for (const p of map.portals ?? []) if (p.rect) gate(p.rect as [number, number, number, number]);
@@ -369,9 +393,9 @@ export function dressRegion(c: RegionCtx): (dt: number) => void {
   /** Cổng vòm đứng sau vùng chạm; lòng vòm có màn sáng thở nhẹ. */
   function gate([x, y, w]: [number, number, number, number]): void {
     const cx = x + w / 2;
-    const own = `${theme}-portal-active`;
+    const own = spec?.portal ?? `${theme}-portal-active`;
     const has = !!asset(own);
-    if (has) c.place(own, cx - 0.5, y - 0.45);
+    if (has) c.place(own, cx - 0.5, y - 0.45, { scale: spec?.portalScale });
     else for (const s of [-1, 1]) c.place('pier-post', cx - 0.5 + s * 1.15, y - 0.45);
     const cv = document.createElement('canvas');
     cv.width = 32;
@@ -385,7 +409,7 @@ export function dressRegion(c: RegionCtx): (dt: number) => void {
         const swirl = 0.5 + 0.5 * Math.sin(Math.atan2(v, u) * 3 + r * 9);
         const edge = Math.min(1, (1 - Math.abs(u)) * 3) * Math.min(1, j / 6) * Math.min(1, (47 - j) / 9);
         const k = Math.max(0, 1 - r) * edge * (0.55 + 0.45 * swirl);
-        g.fillStyle = theme !== 'desert' ? `rgba(${rock ? '150,210,255' : '120,235,240'},${k})` : `rgba(255,205,120,${k})`;
+        g.fillStyle = spec ? `rgba(${spec.glow},${k})` : theme !== 'desert' ? `rgba(${rock ? '150,210,255' : '120,235,240'},${k})` : `rgba(255,205,120,${k})`;
         g.fillRect(i, j, 1, 1);
       }
     const tex = new THREE.CanvasTexture(cv);
@@ -416,6 +440,7 @@ export function dressRegion(c: RegionCtx): (dt: number) => void {
   function abyss(): ((dt: number) => void) | null {
     if (!layout.some((r) => r.includes('~'))) return null;
     const open = at(0, 5) === '~'; // vực mở ra ngoài mép map
+    const water = spec?.pool.kind === 'water';
     const R = 32;
     const x0 = open ? -M : 0;
     const w = W - x0;
@@ -440,13 +465,13 @@ export function dressRegion(c: RegionCtx): (dt: number) => void {
       for (let i = 0; i < 256; i++) {
         const n = wrap(i, j, 7) * 0.65 + wrap((i + 40) % 256, j * 2.3, 15) * 0.35;
         const q = Math.floor(Math.max(0, n - 0.42) * 14) / 14;
-        mi.data.set([222, 234, 246, Math.min(255, q * 520)], (j * 256 + i) * 4);
+        mi.data.set([...(spec?.pool.mist ?? [222, 234, 246]), Math.min(255, q * 520)], (j * 256 + i) * 4);
       }
     mg.putImageData(mi, 0, 0);
     const uT = { value: 0 };
     c.jobs.push(
       (async () => {
-        const face = await textures.get(hd2dUrl('windrock-cliff-face'), { repeat: true });
+        const face = await textures.get(hd2dUrl(spec ? `${spec.kit}-cliff` : 'windrock-cliff-face'), { repeat: true });
         const img = face.image as CanvasImageSource & { width: number; height: number };
         const fc = document.createElement('canvas');
         fc.width = 512;
@@ -469,7 +494,19 @@ export function dressRegion(c: RegionCtx): (dt: number) => void {
             if (top[i]! < 0) top[i] = j;
             const depth = (j - top[i]!) / R; // ô, tính từ mép bắc xuống
             const f = ((Math.min(255, Math.floor(depth * 104)) & ~1) * 512 + ((i * 4) & 510)) * 4;
-            const deep = open ? [150, 176, 204] : [10, 11, 16];
+            const deep = open ? [150, 176, 204] : (spec?.pool.colors[0] ?? [10, 11, 16]);
+            if (water) {
+              // Mặt nước đứng: viền sáng sát mép, ba nấc nông → sâu, gợn ngang.
+              const wet = spec!.pool.colors;
+              const s = e + (noise(i / 15, j / 6) - 0.5) * 0.5;
+              const wv = noise(i / 20, j / 4.5) > 0.7 ? 1.14 : 1;
+              const cw = wet[s < 0.42 ? 0 : s < 0.95 ? 1 : 2]!;
+              const lip = depth < 0.34 && top[i]! > 2; // gờ đất tối ở mép bắc
+              const bright = e < 0.1;
+              for (let q = 0; q < 3; q++) out.data[k + q] = Math.min(255, lip ? fd[(((j * 2) & 254) * 512 + ((i * 4) & 510)) * 4 + q]! * (depth < 0.08 ? 0.95 : 0.6) : bright ? cw[q]! * 0.55 + 118 : cw[q]! * wv);
+              out.data[k + 3] = 255;
+              continue;
+            }
             // Mây: bốn nấc sáng, cụm kéo ngang.
             const cloud = open ? noise(i / 90, j / 26) * 0.5 + noise(i / 34, j / 11 + 9) * 0.3 + noise(i / 11, j / 5 + 3) * 0.2 : 0;
             const base = cloud > 0.6 ? [236, 242, 248] : cloud > 0.52 ? [214, 226, 238] : cloud > 0.44 ? [188, 206, 226] : deep;
@@ -500,7 +537,7 @@ export function dressRegion(c: RegionCtx): (dt: number) => void {
         const mm = new THREE.ShaderMaterial({
           transparent: true,
           depthWrite: false,
-          uniforms: { uM: { value: mt }, uA: { value: tex }, uT, uS: { value: new THREE.Vector2(w / 9, h / 5) }, uK: { value: open ? 0.95 : 0.14 } },
+          uniforms: { uM: { value: mt }, uA: { value: tex }, uT, uS: { value: new THREE.Vector2(w / 9, h / 5) }, uK: { value: open ? 0.95 : water ? 0.3 : spec ? 0.24 : 0.14 } },
           vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
           fragmentShader: `uniform sampler2D uM,uA; uniform float uT,uK; uniform vec2 uS; varying vec2 vU;
             void main(){ if(texture2D(uA,vU).a<.5) discard;
@@ -516,6 +553,82 @@ export function dressRegion(c: RegionCtx): (dt: number) => void {
     return (dt) => {
       uT.value += dt;
     };
+  }
+
+  /** Rải mảnh vụn trên sàn theo mẫu cố định của map, tránh vật chặn, cổng và hồ. */
+  function scatterDecals(ids: string[]): void {
+    if (!ids.length) return;
+    const seed = [...map.id].reduce((s, ch) => (s * 31 + ch.charCodeAt(0)) | 0, 7);
+    const used: [number, number][] = [];
+    for (let i = 0, n = 0; i < 60 && n < Math.round(W / 5); i++) {
+      const x = 3 + hash(seed + i, 3) * (W - 6);
+      const z = 3.8 + hash(seed + i, 9) * 6;
+      const cells = [-1, 0, 1].map((d) => at(Math.floor(x) + d, Math.floor(z)));
+      if (cells.some((ch) => !'.,:f'.includes(ch)) || used.some(([a, b]) => Math.hypot(a - x, b - z) < 4)) continue;
+      used.push([x, z]);
+      c.jobs.push(c.decal(ids[(Math.floor(hash(seed, 5) * 90) + n) % ids.length]!, x, z, 0.62 + hash(seed + i, 21) * 0.2));
+      n++;
+    }
+  }
+
+  /** Đốm sáng trôi chậm (hồn đèn, phấn hoa, bụi sao). */
+  function motes(rgb: string): (dt: number) => void {
+    const n = 34;
+    const pos = new Float32Array(n * 3);
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 8;
+    const g = cv.getContext('2d')!;
+    for (const [r, a] of [[3, 0.3], [2, 0.6], [1, 1]] as const) {
+      g.fillStyle = `rgba(${rgb},${a})`;
+      g.fillRect(4 - r, 4 - r, r * 2, r * 2);
+    }
+    const tex = new THREE.CanvasTexture(cv);
+    tex.magFilter = THREE.NearestFilter;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const mat = new THREE.PointsMaterial({ map: tex, size: 0.13, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+    const pts = new THREE.Points(geo, mat);
+    pts.frustumCulled = false;
+    pts.renderOrder = 5;
+    group.add(pts);
+    c.disposables.push(geo, mat, tex);
+    let t = 0;
+    return (dt) => {
+      t += dt;
+      for (let i = 0; i < n; i++) {
+        const p = hash(i, 77);
+        pos[i * 3] = hash(i, 11) * (W + 6) - 3 + Math.sin(t * (0.18 + p * 0.2) + i) * 1.4;
+        pos[i * 3 + 1] = 0.3 + ((p * 3 + t * (0.05 + p * 0.07)) % 3);
+        pos[i * 3 + 2] = 2 + hash(i, 31) * (H - 3) + Math.cos(t * 0.21 + i * 2.1) * 0.7;
+      }
+      geo.attributes.position!.needsUpdate = true;
+      mat.opacity = 0.62 + 0.2 * Math.sin(t * 1.1);
+    };
+  }
+
+  /** Lan can boong tàu: thành gỗ sau, trước và hai đầu. */
+  function shipRail(): void {
+    c.jobs.push(
+      (async () => {
+        const a = asset('ship-hull-backdrop');
+        if (!a) return;
+        const tex = ownedClone(await textures.get(hd2dUrl('ship-hull-backdrop'), { repeat: true }));
+        tex.wrapT = THREE.ClampToEdgeWrapping;
+        tex.repeat.set(W / 8, 0.62);
+        tex.needsUpdate = true;
+        const wall = (y0: number, h: number, z: number, color: number) => {
+          const geo = new THREE.PlaneGeometry(W, h);
+          const mat = new THREE.MeshBasicMaterial({ map: tex, color, alphaTest: 0.3 });
+          const m = new THREE.Mesh(geo, mat);
+          m.position.set(W / 2, y0 + h / 2, z);
+          group.add(m);
+          c.disposables.push(geo, mat);
+        };
+        wall(0, 1.5, 2, 0xd8d0d0);
+        wall(-1.6, 1.6, H - 1.05, 0xc0a894);
+        c.disposables.push(tex);
+      })(),
+    );
   }
 
   /** Cầu treo bắc ngang khe (ô `=`): ván xếp dọc theo lối đi, dây thừng và cọc hai bên. */
@@ -676,12 +789,12 @@ void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xz; vec4 mvPosition=view
 }`;
 
 /** Mặt biển: một mặt phẳng tính nông/sâu theo khoảng cách tới bờ (từ ô `~`), sóng và bọt chạy theo thời gian, cắt theo pixel. */
-function makeSea(c: RegionCtx, front: number): (dt: number) => void {
+function makeSea(c: RegionCtx, front: number, ship = false): (dt: number) => void {
   const { W, H, layout } = c;
   const z0 = -26;
   const w = W + 2 * M;
   const h = H + 2 - z0;
-  const water = (x: number, z: number) => z < 0 || layout[Math.min(H - 1, z)]?.[Math.min(W - 1, Math.max(0, x))] === '~' || layout[Math.min(H - 1, z)]?.[Math.min(W - 1, Math.max(0, x))] === '=';
+  const water = (x: number, z: number) => (ship && (x < -1 || x > W || z < 1)) || z < 0 || layout[Math.min(H - 1, z)]?.[Math.min(W - 1, Math.max(0, x))] === '~' || layout[Math.min(H - 1, z)]?.[Math.min(W - 1, Math.max(0, x))] === '=';
   const sd = signedDistance(water, -M, z0, w, h, 4);
   const px = new Uint8Array(sd.data.length * 4);
   for (let i = 0; i < sd.data.length; i++) {

@@ -256,7 +256,7 @@ export class GameWorld {
     const need = to.min_level ?? 0;
     const short = (this.session.character.value?.level ?? 1) < need;
     const lv = to.level;
-    return { name: to.name, short, sub: short ? `Cần nhân vật cấp ${need}` : lv ? `Quái Lv ${lv[0]}–${lv[1]}` : to.kind === 'safe_hub' ? 'An toàn' : undefined };
+    return { name: to.name, short, sub: short ? `Cần nhân vật cấp ${need}` : lv ? `Quái Lv ${lv[0] === lv[1] ? lv[0] : `${lv[0]}–${lv[1]}`}` : to.kind === 'safe_hub' ? 'An toàn' : undefined };
   }
 
   private prefetchNeighbors(map: MapDef): void {
@@ -305,7 +305,7 @@ export class GameWorld {
     if (npc) return { label: 'Nói', run: () => void this.talk(npc.id) };
     const ped = map.pedestals.find((p) => chebyshev(p, c) <= 1);
     if (ped) return { label: 'Chọn bệ', run: () => openOverlay({ kind: 'pedestal', index: ped.index }) };
-    if (map.pillar && chebyshev(map.pillar, c) <= 1) return { label: 'Dùng trụ', run: () => openOverlay({ kind: 'pillar' }) };
+    if (map.pillar && chebyshev(map.pillar, c) <= 1) return { label: map.pillar.npc ? 'Dùng trụ' : 'Chạm bia', run: () => openOverlay({ kind: 'pillar' }) };
     const well = this.gardenWell(map.id);
     if (well && chebyshev(well, c) <= 1) return { label: 'Xuống vườn', run: () => void this.enterGarden('well') };
     return null;

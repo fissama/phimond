@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Light } from './daylight.ts';
 import type { Lamp } from './atmosphere.ts';
+import { specOf } from './regionThemes.ts';
 
 /**
  * Tương phản sáng/tối kiểu HD-2D: một lớp NHÂN màu phủ mặt đất — nền hơi tối ngả xanh tím, chỗ có nắng/đèn sáng trắng ấm —
@@ -49,7 +50,8 @@ export interface LightMask {
 }
 
 export function makeLightMask(group: THREE.Group, o: LightMaskOpts): LightMask {
-  const st = STYLES[o.theme] ?? STYLES.forest!;
+  const spec = specOf(o.theme);
+  const st = spec ? { base: spec.mask, dapple: 0.06, rMin: 1.8, rMax: 3.8, warm: spec.warm } : (STYLES[o.theme] ?? STYLES.forest!);
   const cw = Math.max(16, Math.ceil(o.W * PPU));
   const ch = Math.max(16, Math.ceil(o.H * PPU));
   const c = document.createElement('canvas');
@@ -79,7 +81,7 @@ export function makeLightMask(group: THREE.Group, o: LightMaskOpts): LightMask {
   }
   for (const l of o.lamps) pool(l.x, l.z, (l.size ?? 2) * 1.1, 0.9);
   // Bãi biển / Sa Mạc: cảnh mở, lớp nhân kéo dài ra ngoài map (mép ảnh = màu nền) để không lộ cạnh map trên mặt cát.
-  const open = o.theme === 'beach' || o.theme === 'desert' || o.theme === 'windrock';
+  const open = !!spec || o.theme === 'beach' || o.theme === 'desert' || o.theme === 'windrock';
   if (open) {
     // Vệt nắng chạm mép thì tan dần, không bị cắt thành đường thẳng.
     const fade = 2.5 * PPU;

@@ -100,7 +100,7 @@ test('Danh mục công thức: thấy nơi rơi, học thẳng từ danh mục',
   await expect(page.getByTestId('recipe-count')).toHaveText('Đã học 1/30');
   await expect(page.getByTestId('recipe-species_0029')).toContainText('Đã học');
   await page.getByTestId('recipe-tab-1').click();
-  await expect(page.getByTestId('recipe-sources').locator('li')).toHaveCount(16);
+  await expect(page.getByTestId('recipe-sources').locator('li')).toHaveCount(35);
   await expect(page.getByTestId('recipe-sources')).toContainText('Bìa Rừng Lục Bảo');
   if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/ct-2.png` });
   await page.getByTestId('recipe-tab-special').click();

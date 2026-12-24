@@ -1,3 +1,4 @@
+import { specOf } from '../render/regionThemes.ts';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Battle as BattleT, BattleEvent, Character } from '@phimond/protocol';
 import { skillPower, skillText } from '../game/skillText.ts';
@@ -357,7 +358,8 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
     setAim(id);
     void act(pending.choice, { ...pending.extra, target_id: id });
   };
-  const bgKey = ch.map_id.startsWith('treasure_beach') ? 'beach' : ch.map_id.startsWith('desert_') ? 'desert' : ch.map_id.startsWith('windrock_') ? 'windrock' : ch.map_id.includes('deep') ? 'deep_forest' : ch.map_id.includes('gate') ? 'gate' : ch.map_id.startsWith('city') ? 'city' : ch.map_id.includes('hall') ? 'hall' : 'forest';
+  const themed = world.content.map(ch.map_id)?.theme ?? '';
+  const bgKey = specOf(themed) ? themed : ch.map_id.startsWith('treasure_beach') ? 'beach' : ch.map_id.startsWith('desert_') ? 'desert' : ch.map_id.startsWith('windrock_') ? 'windrock' : ch.map_id.includes('deep') ? 'deep_forest' : ch.map_id.includes('gate') ? 'gate' : ch.map_id.startsWith('city') ? 'city' : ch.map_id.includes('hall') ? 'hall' : 'forest';
   const lvOf = (u: typeof foe) => (u as unknown as { level?: number } | undefined)?.level;
   const cat = world.content.cat;
   // P19e: mọi loại phù bắt đang có (Phù Phong Ấn, Nhất/Nhị Tinh, Linh Ấn, Phù Tộc).

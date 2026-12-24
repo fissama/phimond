@@ -296,7 +296,8 @@ export class Engine {
   }
 
   private async addSpawn(s: WildSpawn, real: boolean, text?: string): Promise<void> {
-    const sprite = await PetSprite.create(s.species_id, { castShadow: real, projectShadow: !real });
+    // Quái gác tầng tháp to hơn hẳn quái thường để nhận ra từ xa.
+    const sprite = await PetSprite.create(s.species_id, { castShadow: real, projectShadow: !real, ...(s.zone === 'guard' ? { scale: 1.05 } : {}) });
     const root = new THREE.Group();
     root.add(sprite.root);
     // Vòng đỏ dưới chân: quái hoang đụng vào là vào trận, khác hẳn đồ trang trí (đánh giá v1.0.0).

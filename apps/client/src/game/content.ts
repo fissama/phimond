@@ -46,6 +46,15 @@ export class Content {
   grid(id: string): Grid | undefined {
     return this.grids.get(id);
   }
+  /** Tầng gác phải hạ trước khi vào map này (0 = không cần, hoặc nhân vật đã hạ). */
+  guardNeeded(mapId: string, cleared: Record<string, number> | undefined): number {
+    const m = /^(.*)_f(\d+)$/.exec(mapId);
+    const own = m && this.cat.towers?.[m[1]!];
+    if (!own) return 0;
+    const base = own.secret_of ?? m[1]!;
+    const need = Math.max(0, ...(this.cat.towers![base]?.guard_floors ?? []).filter((g) => g < Number(m[2])));
+    return need > (cleared?.[base] ?? 0) ? need : 0;
+  }
   npcsOn(mapId: string): Npc[] {
     return Object.values(this.cat.npcs).filter((n) => n.map_id === mapId);
   }
@@ -59,7 +68,7 @@ export class Content {
     return this.cat.skills[id]?.name ?? id;
   }
   mapName(id: string): string {
-    return this.cat.maps[id]?.name ?? MAP_NAMES[id] ?? id;
+    return this.cat.maps[id]?.name ?? this.cat.towers?.[id]?.name ?? MAP_NAMES[id] ?? id;
   }
 }
 

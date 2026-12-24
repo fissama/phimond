@@ -1,4 +1,5 @@
 import type { MapDef } from '@phimond/protocol';
+import { specOf } from '../render/regionThemes.ts';
 
 /**
  * HDP G2 — thẻ tên khu vực kiểu Octopath: khi bước vào map mới (không phải tải lại cảnh), tên map hiện giữa màn trên
@@ -8,7 +9,7 @@ import type { MapDef } from '@phimond/protocol';
 let last = '';
 export function areaSubtitle(map: Pick<MapDef, 'kind' | 'theme' | 'level'>): string {
   const lv = map.level;
-  if (lv && lv.length >= 2 && lv[1]! > 0) return `Cấp ${lv[0]}–${lv[1]}`;
+  if (lv && lv.length >= 2 && lv[1]! > 0) return lv[0] === lv[1] ? `Cấp ${lv[0]}` : `Cấp ${lv[0]}–${lv[1]}`;
   if (lv && lv.length === 1 && lv[0]! > 0) return `Cấp ${lv[0]}`;
   const t = map.theme;
   if (t === 'city') return 'Thành thị';
@@ -17,6 +18,8 @@ export function areaSubtitle(map: Pick<MapDef, 'kind' | 'theme' | 'level'>): str
   if (t === 'beach') return 'Bến cảng an toàn';
   if (t === 'desert') return 'Thành cổ an toàn';
   if (t === 'windrock') return 'Trại núi an toàn';
+  const spec = specOf(t);
+  if (spec) return spec.hub;
   if (t === 'arena') return 'Đấu trường';
   return '';
 }

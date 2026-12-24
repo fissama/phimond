@@ -1,3 +1,4 @@
+import { specOf } from './regionThemes.ts';
 import * as THREE from 'three';
 import type { Light } from './daylight.ts';
 import type { Lamp } from './atmosphere.ts';
@@ -198,7 +199,8 @@ export function setSpriteLamps(lamps: Lamp[]): void {
 
 /** Tông nắng/bóng theo chủ đề map và giờ trong ngày; `sunDx` lấy từ `sunFor` (hướng bóng đổ). */
 export function setSpriteLightTone(theme: string, l: Light, indoor: boolean, sunDx: number, sunDz: number): void {
-  const T = TONES[theme] ?? TONES.forest!;
+  const spec = specOf(theme);
+  const T = spec ? { sun: spec.sunTone, shade: spec.shade, flat: 0.9 } : (TONES[theme] ?? TONES.forest!);
   const night = indoor ? 0 : l.night;
   // Đêm: nắng tắt dần → cả hai tông về lạnh, chỉ còn đèn.
   shared.uSL_SunTint.value.setRGB(...lerp3(T.sun, T.shade, night * 0.8));

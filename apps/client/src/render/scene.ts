@@ -11,6 +11,7 @@ import { paintedShadow, type ShadowKind } from './shadows.ts';
 import { buildDiorama } from './diorama.ts';
 import { buildForeground, type Foreground, type FgItem } from './foreground.ts';
 import { dressRegion, isRegion, PALMS, REGION_FLAT, REGION_SCALE, regionFloor, regionProps } from './regions.ts';
+import { REGION_SPECS } from './regionThemes.ts';
 import { setSpriteLamps, setSpriteLightMask } from './spriteLight.ts';
 
 /** Ánh sáng/không khí theo chủ đề map. */
@@ -27,6 +28,7 @@ export const THEMES: Record<string, { indoor?: boolean; sky: number; fog: [numbe
   windrock: { sky: 0xd9d8cc, fog: [0xc6d2de, 24, 58], ambient: 1.4, sun: 1.75, sunColor: 0xf6f7ff, tint: 0xffffff, ground: 0xffffff },
   city: { sky: 0x8ec3ef, fog: [0xc4dcef, 30, 70], ambient: 1.0, sun: 1.25, sunColor: 0xfff4e2, tint: 0xffffff, ground: 0xffffff },
 };
+for (const [k, s] of Object.entries(REGION_SPECS)) THEMES[k] = { sky: s.sky, fog: s.fog, ambient: s.ambient, sun: s.sun, sunColor: s.sunColor, tint: 0xffffff, ground: 0xffffff };
 
 /** Ký tự bố cục → nền (tile sàn). */
 function floorFor(theme: string, ch: string, x: number, y: number, mapId = ''): string {
@@ -296,7 +298,7 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
     });
     if (mats.length) occluders.push({ obj, mats, hw, h, cur: 1 });
   };
-  const place = (id: string, x: number, y: number, opts: { decor?: boolean; pick?: Record<string, unknown>; jitter?: boolean; scaleX?: number } = {}) => {
+  const place = (id: string, x: number, y: number, opts: { decor?: boolean; pick?: Record<string, unknown>; jitter?: boolean; scaleX?: number; scale?: number } = {}) => {
     propJobs.push(
       (async () => {
         const palm = PALMS[id];
@@ -345,7 +347,7 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
         const jx = opts.jitter ? (hash(x, y) - 0.5) * 0.5 : 0;
         const jz = opts.jitter ? (hash(y, x) - 0.5) * 0.4 : 0;
         s.position.set(x + 0.5 + jx, elev(x + 0.5, y + 0.55 + jz), y + 0.55 + jz);
-        const k = REGION_SCALE[id];
+        const k = opts.scale ?? REGION_SCALE[id];
         if (k) s.scale.setScalar(k);
         if (opts.scaleX) s.scale.x *= opts.scaleX;
         if (opts.pick) {
@@ -376,7 +378,7 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
       if (opts.length === 0) continue;
       const decor = DECOR.has(ch);
       if (decor && hash(x, y) > P.decor) continue;
-      const pick = /[1-3]/.test(ch) ? { kind: 'pedestal', index: Number(ch) - 1 } : ch === 'O' ? { kind: 'pillar' } : undefined;
+      const pick = /[1-3]/.test(ch) ? { kind: 'pedestal', index: Number(ch) - 1 } : (ch === 'O' && !isRegion(theme)) || (map.pillar?.x === x && map.pillar.y === y) ? { kind: 'pillar' } : undefined;
       const pickId = theme === 'hall' && ch === 'K' && x > W / 2 ? 'hall-globe' : opts[Math.floor(hash(x, y) * opts.length)]!;
       place(pickId, x, y, { decor, jitter: decor || ch === 'b' || ch === 'r', ...(pick ? { pick } : {}) });
       if (ch === 'L' && P.fx) {
@@ -386,8 +388,8 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
         lamps.push({ x: x + 0.5, y: h * (theme === 'hall' ? 0.5 : 0.92), z: y + 0.5, size: theme === 'hall' ? 1.3 : 3.2, color: theme === 'hall' ? 0xffa850 : 0xffc878 });
       }
       if (ch === 'A' && !isRegion(theme)) place(['market-produce', 'market-cloth', 'market-weapons'][Math.floor(hash(y, x) * 3)]!, x, y + 0.35);
-      if (ch === 'F' && P.fx) propJobs.push(fx('fountain-water', x + 0.5, y + 0.3, 1.2));
-      if (ch === 'O' && P.fx) propJobs.push(fx('city-teleport-ring', x + 0.5, y + 0.6, 0.05));
+      if (ch === 'F' && P.fx && !isRegion(theme)) propJobs.push(fx('fountain-water', x + 0.5, y + 0.3, 1.2));
+      if (ch === 'O' && P.fx && (!isRegion(theme) || map.pillar)) propJobs.push(fx('city-teleport-ring', x + 0.5, y + 0.6, 0.05));
     }
 
   // Rìa rừng: cây/bụi dày trên các ô chặn kề vùng đi được để không lộ khoảng trống.
@@ -701,6 +703,12 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
     } else if (theme === 'desert') {
       add({ id: 'desert-boulder-02', ax: -0.94, ay: -1.06, h: 0.2, maxW: 0.24, tint: 0xc8b8a8, par: 0.08 });
       add({ id: 'desert-cactus-02', ax: 0.96, ay: -1.06, h: 0.2, maxW: 0.2, tint: 0xc4bca8, par: 0.06 });
+    } else if (REGION_SPECS[theme as keyof typeof REGION_SPECS]) {
+      const f = REGION_SPECS[theme as keyof typeof REGION_SPECS].fg;
+      if (f) {
+        add({ id: f[0], ax: -0.95, ay: -1.05, h: 0.2, maxW: 0.2, tint: 0xa8a8ae, par: 0.08 });
+        add({ id: f[1], ax: 0.95, ay: -1.05, h: 0.2, maxW: 0.2, tint: 0xa8a8ae, par: 0.06 });
+      }
     } else if (theme === 'windrock') {
       add({ id: 'windrock-tuft-02', ax: -0.95, ay: -1.04, h: 0.2, maxW: 0.2, tint: 0xb8c0cc, par: 0.08 });
       add({ id: 'windrock-tuft-01', ax: 0.95, ay: -1.05, h: 0.2, maxW: 0.2, tint: 0xb8c0cc, par: 0.06 });
@@ -968,7 +976,7 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
       const ch = layout[y]![x] ?? '.';
       if (theme === 'city' && ch === 'H') nightLamps.push({ x: x + 0.5, y: 1.7, z: y + 1.05, size: 2.4, color: 0xffb35c });
       if (theme === 'city' && ch === 'A') nightLamps.push({ x: x + 0.5, y: 1.1, z: y + 0.6, size: 1.6, color: 0xffc070 });
-      if (ch === 'F') water.push({ x: x + 0.5, y: 0.55, z: y + 0.45, r: 0.7 });
+      if (ch === 'F' && !isRegion(theme)) water.push({ x: x + 0.5, y: 0.55, z: y + 0.45, r: 0.7 });
     }
   const forest = theme === 'forest' || theme === 'deep_forest';
   const atmo = P.fx
