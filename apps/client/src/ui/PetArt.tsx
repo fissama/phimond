@@ -11,8 +11,9 @@ export function PetPortrait({ species, size = 44, bust = false, pad = 1 }: { spe
     // Cắt phần thân trên: lấy khung idle đầu, ô vuông L quanh phần thân thật (bỏ khoảng trống quanh con thú).
     const cell = atlas.cell;
     const w = art.width[0]?.[0] ?? cell * 0.5;
-    const h = art.height[0]?.[0] ?? cell * 0.5;
     const feet = art.feet[0]?.[0] ?? 0;
+    // `height` trong manifest đo từ đáy ô tới đỉnh con thú (gồm cả khoảng trống dưới chân).
+    const h = Math.max(cell * 0.12, (art.height[0]?.[0] ?? cell * 0.5) - feet);
     const L = Math.min(cell, Math.max(w * 1.02, h * 0.8) * pad);
     const top = Math.max(0, cell - feet - h - L * 0.04);
     const x0 = Math.min(cell - L, Math.max(0, cell / 2 - L / 2));
@@ -53,7 +54,10 @@ export function PetPortrait({ species, size = 44, bust = false, pad = 1 }: { spe
  * sạch, cùng cỡ pixel với nhân vật ngoài bản đồ (uSL_Px = 2). Cache theo (ảnh, cỡ ô).
  */
 const chunkyCache = new Map<string, Promise<string | null>>();
-function chunkySheet(url: string, cols: number, rows: number, cellOut: number): Promise<string | null> {
+/** Bản đã xong, lấy được ngay trong lần vẽ đầu: đổi động tác (gắn lại phần tử) không nháy mất hình chờ giải mã. */
+const chunkyDone = new Map<string, string>();
+export const chunkyReady = (url: string, cellOut: number): string | null => chunkyDone.get(`${url}@${cellOut}`) ?? null;
+export function chunkySheet(url: string, cols: number, rows: number, cellOut: number): Promise<string | null> {
   const key = `${url}@${cellOut}`;
   let p = chunkyCache.get(key);
   if (!p) {
@@ -89,7 +93,9 @@ function chunkySheet(url: string, cols: number, rows: number, cellOut: number): 
           const px = d.data;
           for (let i = 3; i < px.length; i += 4) px[i] = px[i]! >= 110 ? 255 : 0;
           g.putImageData(d, 0, 0);
-          resolve(c.toDataURL('image/png'));
+          const out = c.toDataURL('image/png');
+          chunkyDone.set(key, out);
+          resolve(out);
         } catch {
           resolve(null);
         }
@@ -128,7 +134,7 @@ export function PetAnimated({ species, size, row = 'idle', once = false, fast = 
   }, [row, size, once, fast, cols, art?.file]);
   const url = art ? petUrl(art.file) : '';
   const cellOut = atlas ? chunkyCell(size, atlas.cell) : 0;
-  const [chunky, setChunky] = useState<string | null>(null);
+  const [chunky, setChunky] = useState<string | null>(() => chunkyReady(url, cellOut));
   useEffect(() => {
     if (!atlas || !art) return;
     let live = true;

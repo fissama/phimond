@@ -10,14 +10,15 @@ import { PetAnimated, PetPortrait } from './PetArt.tsx';
 import { petArt, petAtlas } from '../render/assets.ts';
 import { MiniBar } from './Hud.tsx';
 import { battleResultOpen, pushLog } from '../state/ui.ts';
-import { damageGlyphs, iconFor, uiUrl } from './skin.ts';
-import { sfx } from './sound.ts';
+import { damageGlyphs, glyphMargin, iconFor, uiUrl } from './skin.ts';
+import { sfx, strikeSfx } from './sound.ts';
+import { FxSprite, warmFx } from './BattleFx.tsx';
 import { playJingle } from './music.ts';
 import { assetUrl } from '../assetUrl.ts';
 import { settings } from '../state/settings.ts';
 import { measureBattleArt, recordStrikeEvent } from '../render/bench.ts';
 import { hitTier, type HitTier } from './battlePlayback.ts';
-import { FX_MS, clipMs, floatLabel, fxFor, planPlayback } from './battlePlayback.ts';
+import { FX_LEAD_MS, FX_MS, clipMs, floatLabel, fxFor, fxLeads, fxPlace, fxSheetsFor, planPlayback, shownVitals, strikeContexts } from './battlePlayback.ts';
 
 /** Tên hiển thị của đơn vị; quái cùng tên (encounter 2–3 quái giống nhau) có hậu tố A/B/C theo thứ tự đội hình. */
 function labelOf(units: BattleT['units'], id?: string): string {
@@ -46,6 +47,7 @@ function writeAuto(on: boolean): void {
   }
 }
 
+type Unit = BattleT['units'][number];
 type Choice = 'attack' | 'skill' | 'capture' | 'item' | 'auto' | 'flee' | 'defend';
 /** Trạng thái → icon trong ui.json (tên icon khác id trạng thái). Trạng thái chưa có icon hiện chữ. */
 const STATUS_ICON: Record<string, string> = { confuse: 'status_confusion' };
@@ -62,11 +64,14 @@ const RANK: Record<'s' | 'm' | 'l', number> = { s: 1, m: 2, l: 3 };
 const HITSTOP_MS: Record<HitTier, number> = { weak: 0, normal: 60, super: 90, crit: 120, ko: 140 };
 const TIER_LABEL: Partial<Record<HitTier, string>> = { crit: 'Chí mạng!', super: 'Khắc hệ', weak: 'Kháng', ko: 'Hạ gục!' };
 
-/** Khựng hình: dừng mọi hoạt ảnh trong cảnh trận trong chốc lát rồi chạy tiếp (tắt khi giảm chuyển động). */
+/**
+ * Khựng hình: hai bên đứng sững một nhịp lúc va chạm (tắt khi giảm chuyển động). Chỉ dừng con thú; hiệu ứng, số sát thương
+ * và thanh máu vẫn chạy, nếu không chiêu diện rộng khựng liên tiếp sẽ giữ chúng ở khung còn bé.
+ */
 function hitStop(root: HTMLElement | null, ms: number): void {
   if (!root || ms <= 0 || typeof root.getAnimations !== 'function') return;
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-  const anims = root.getAnimations({ subtree: true }).filter((a) => a.playState === 'running');
+  const anims = root.getAnimations({ subtree: true }).filter((a) => a.playState === 'running' && !!((a.effect as KeyframeEffect | null)?.target as Element | null)?.matches?.('.sprite, .sprite-wrap'));
   for (const a of anims) a.pause();
   window.setTimeout(() => {
     for (const a of anims) if (a.playState === 'paused') a.play();
@@ -76,9 +81,11 @@ function hitStop(root: HTMLElement | null, ms: number): void {
 export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
   const [finished, setFinished] = useState<{ battle: BattleT; lines: string[] } | null>(null);
   const [lines, setLines] = useState<string[]>([]);
-  const [hit, setHit] = useState<string | null>(null);
+  // Con vừa trúng đòn; `n` đổi mỗi đòn để đòn thứ hai liền sau vẫn chớp và giật lại.
+  const [hit, setHit] = useState<{ id: string; n: number } | null>(null);
+  const hitN = useRef(0);
   // Đơn vị đang ra đòn và động tác (đánh thường/kỹ năng vật lý = attack, phép = cast), giữ trọn một clip.
-  const [acting, setActing] = useState<{ id: string; row: 'attack' | 'cast'; n: number; fast: boolean } | null>(null);
+  const [acting, setActing] = useState<{ id: string; row: 'attack' | 'cast'; n: number; fast: boolean; element: string } | null>(null);
   const actN = useRef(0);
   // Chữ nổi không phải số máu: Hụt, trạng thái, buff, khiên, Phòng thủ, MP (P02-S02).
   const [labels, setLabels] = useState<{ id: number; unit: string; text: string; tone: string }[]>([]);
@@ -102,10 +109,13 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
   const fastRef = useRef(fast);
   fastRef.current = fast;
   const actRef = useRef<(c: Choice) => Promise<void>>(async () => undefined);
-  // Hiệu ứng đòn đánh trên mục tiêu (vệt chém / quả cầu phép), theo loại kỹ năng vừa dùng.
-  const [fx, setFx] = useState<{ id: number; unit: string; kind: string; sheet?: string }[]>([]);
-  const lastKind = useRef('physical');
-  const lastElement = useRef('');
+  // Bảng hiệu ứng đang phát trên từng con.
+  const [fx, setFx] = useState<{ id: number; unit: string; sheet: string; power: number; fast: boolean }[]>([]);
+  // Phát lại một vòng: máu/MP hiện trên thanh đi theo từng sự kiện (server gửi sẵn kết quả cuối vòng, không hiện sớm).
+  const [replay, setReplay] = useState<{ before: Unit[]; events: BattleEvent[]; upto: number } | null>(null);
+  // Kết cục có chuyển động riêng: con bị bắt thu vào phù, phe mình chạy khỏi cảnh.
+  const [leaving, setLeaving] = useState<{ id: string; how: 'captured' | 'fled' } | null>(null);
+  const captureTarget = useRef('');
   const [sending, setSending] = useState(false);
   const [playing, setPlaying] = useState(false);
   const last = useRef<BattleT | null>(null);
@@ -123,6 +133,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
     window.clearTimeout(closeTimer.current);
     setFinished(null);
     setLines([]);
+    setLeaving(null);
   };
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -165,8 +176,12 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
         setRoundOrder(ro.length > 1 ? ro : null);
         setTurnLog([]);
         setPlaying(true);
+        // `last` còn giữ bản trước vòng này (render chưa chạy lại); trận mới thì lấy chính nó.
+        const before = last.current?.id === battle.id ? last.current.units : battle.units;
+        setReplay({ before, events: evs, upto: -1 });
         const batchFast = fastRef.current;
         const catalog = world.content.cat.skills;
+        const catalogSpecies = world.content.cat.species;
         const skills = evs.map((event) => {
           if (event.type !== 'skill_cast') return;
           // Server gửi ID trong detail. Bản cũ chỉ gửi tên kỹ năng trong message.
@@ -174,6 +189,30 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
         });
         const strikes = skills.map((sk) => sk?.kind === 'magic' ? 'cast' as const : 'attack' as const);
         const plan = planPlayback(evs, batchFast, strikes);
+        const mine = battle.units.find((u) => u.side === 'player')?.id;
+        const raceOf = (id: string) => {
+          const u = battle.units.find((x) => x.id === id);
+          return u ? (catalogSpecies[u.species_id] as unknown as { race?: string } | undefined)?.race : undefined;
+        };
+        const ctxs = strikeContexts(evs, skills as { id?: string; kind?: string; element?: string }[], raceOf, mine);
+        const playFx = (unit: string, sheet: string, power = 1) => {
+          const fid = Math.random();
+          setFx((f) => [...f, { id: fid, unit, sheet, power, fast: batchFast }]);
+          // Dư một nhịp cho khựng hình; khung cuối tự tắt nên không lộ.
+          setTimeout(() => setFx((f) => f.filter((x) => x.id !== fid)), (batchFast ? FX_MS / 2 : FX_MS) + 260);
+        };
+        // Hiệu ứng cú đánh phóng sớm để khung mạnh nhất rơi đúng lúc số sát thương bật ra và cảnh khựng lại.
+        const lead = batchFast ? FX_LEAD_MS / 2 : FX_LEAD_MS;
+        evs.forEach((e, i) => {
+          // Ném phù: tấm phù bay tới rồi mới biết bắt được hay trượt.
+          if (e.type === 'pet_capture' || e.type === 'capture_failed') {
+            const unit = e.target_id || captureTarget.current;
+            if (unit) setTimeout(() => playFx(unit, 'fx-capture'), Math.max(0, plan.at[i]! - (batchFast ? 150 : 300)));
+            return;
+          }
+          const pick = fxFor(e, ctxs[i]!);
+          if (pick) setTimeout(() => playFx(pick.unit, pick.sheet, ctxs[i]!.power), Math.max(0, plan.at[i]! - (fxLeads(e) ? lead : 0)));
+        });
         // Gói cuối: server đã xoá `battle` nhưng cảnh phải ở yên tới hết lượt phát; đặt `finished` ngay để không tắt rồi bật lại.
         if (!b.character.battle && b.presentation?.completed_battle) setFinished({ battle: b.presentation.completed_battle as BattleT, lines: [] });
         evs.forEach((e, i) =>
@@ -187,28 +226,31 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
               const who = e.actor_id;
               setTurnLog((l) => (l[l.length - 1] === who ? l : [...l, who]));
             }
-            if (e.type === 'skill_cast') {
-              const sk = skills[i] as { kind?: string; element?: string } | undefined;
-              lastKind.current = sk?.kind ?? 'physical';
-              lastElement.current = sk?.element ?? '';
-            }
-            // Hiệu ứng theo sự kiện (bảng 6 khung đã duyệt cho mọi hệ, hồi, buff/khiên, Phòng thủ, bắt, gục, chạy).
-            const actor = battle.units.find((u) => u.id === e.actor_id);
-            const actorRace = actor ? (world.content.cat.species[actor.species_id] as unknown as { race?: string } | undefined)?.race : undefined;
-            const fxPick = fxFor(e, { kind: lastKind.current, element: lastElement.current, actorRace, playerId: battle.units.find((u) => u.side === 'player')?.id });
-            if (fxPick) {
-              const fid = Math.random();
-              setFx((f) => [...f, { id: fid, unit: fxPick.unit, kind: 'sheet', sheet: fxPick.sheet }]);
-              setTimeout(() => setFx((f) => f.filter((x) => x.id !== fid)), FX_MS);
-            }
-            if (e.type === 'damage' && e.target_id) sfx(lastKind.current === 'magic' ? 'magic' : 'hit');
+            const cx = ctxs[i]!;
+            setReplay((r) => (r && r.events === evs ? { ...r, upto: i } : r));
+            if (e.type === 'pet_capture') setLeaving({ id: e.target_id, how: 'captured' });
+            if (e.type === 'battle_flee' && mine) setLeaving({ id: mine, how: 'fled' });
             if (e.type === 'miss') sfx('miss');
+            else if (e.type === 'heal' || e.type === 'status_cleansed') sfx('heal');
+            else if (e.type === 'buff_applied') sfx(e.detail === 'shield' ? 'guard' : 'buff');
+            else if (e.type === 'shield_absorb' || e.type === 'defend') sfx('guard');
+            else if (e.type === 'unit_down') sfx('down');
+            else if (e.type === 'pet_capture') sfx('sparkle');
             if (e.type === 'skill_cast' && e.actor_id) {
               const id = e.actor_id;
               const n = ++actN.current;
               const row = strikes[i]!;
-              setActing({ id, row, n, fast: batchFast });
+              // Con vừa bị giật lùi mà ra đòn ngay thì bỏ động tác giật, không thì nó đè mất động tác lao tới.
+              setHit((h) => (h?.id === id ? null : h));
+              setActing({ id, row, n, fast: batchFast, element: cx.element });
               setTimeout(() => setActing((a) => (a?.n === n ? null : a)), clipMs(row, batchFast));
+            }
+            if (e.type === 'counter' && e.actor_id) {
+              const id = e.actor_id;
+              const n = ++actN.current;
+              setHit((h) => (h?.id === id ? null : h));
+              setActing({ id, row: 'attack', n, fast: true, element: '' });
+              setTimeout(() => setActing((a) => (a?.n === n ? null : a)), clipMs('attack', true));
             }
             const lbl = floatLabel(e, (sid) => viName(world.content.cat.statuses[sid]?.name ?? sid));
             if (lbl) {
@@ -217,13 +259,18 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
               setTimeout(() => setLabels((f) => f.filter((x) => x.id !== lid)), 1000);
             }
             if ((e.type === 'damage' || e.type === 'heal') && e.target_id) {
-              setHit(e.type === 'damage' ? e.target_id : null);
+              if (e.type === 'damage') {
+                const n = ++hitN.current;
+                setHit({ id: e.target_id, n });
+                setTimeout(() => setHit((h) => (h?.n === n ? null : h)), 360);
+              }
               let tier: HitTier | undefined;
               if (e.type === 'damage') {
                 const tgt = battle.units.find((u) => u.id === e.target_id);
                 // Hạ gục chỉ tính ở đòn cuối cùng vào mục tiêu đó trong gói và mục tiêu thật sự gục sau gói.
                 const lastHit = evs.findLastIndex((x) => x.type === 'damage' && x.target_id === e.target_id) === i;
                 tier = hitTier(e.detail ?? '', e.amount ?? 0, tgt?.max_hp ?? 0, lastHit && (tgt?.hp ?? 1) <= 0);
+                strikeSfx(cx.kind, cx.element, tier);
                 const lvl = SHAKE_OF[tier];
                 // Đòn nặng hơn mới thay rung đang chạy (không cộng dồn).
                 setShake((cur) => (RANK[lvl] >= RANK[cur || 's'] || !cur ? lvl : cur));
@@ -236,8 +283,8 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
                   setLabels((f) => [...f, { id: lid, unit: e.target_id!, text: tag, tone: `tier-${tier}` }]);
                   setTimeout(() => setLabels((f) => f.filter((x) => x.id !== lid)), 1000);
                 }
-                if (lastKind.current === 'magic') {
-                  setFlash(lastElement.current || 'neutral');
+                if (cx.kind === 'magic') {
+                  setFlash(cx.element || 'neutral');
                   setTimeout(() => setFlash(''), 180);
                 }
               }
@@ -250,9 +297,9 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
         // Gói phát xong (sau đuôi chờ hiệu ứng cuối) mới mở khóa lệnh và hiện kết quả.
         setTimeout(() => {
           setPlaying(false);
+          setReplay((r) => (r && r.events === evs ? null : r));
           setRoundOrder(null);
           setTurnLog([]);
-          setTimeout(() => setHit(null), 250);
           if (!b.character.battle && b.presentation?.completed_battle) {
             const done = b.presentation.completed_battle as BattleT;
             const rewards = evs.filter((x) => /currency|pet_capture|respawn|item_gain|level_up|pet_learn/.test(x.type)).map((x) => eventText(x, unitName));
@@ -298,6 +345,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
     }
     setPending(null);
     setAim(null);
+    if (live) setLeaving(null);
     setAutoOn(readAuto());
     if (!live && !finished) setLines([]);
   }, [live?.id]);
@@ -321,10 +369,33 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
     return () => window.clearTimeout(t);
   }, [autoOn, idle, live?.turn, fast]);
 
+  // Tải sẵn mọi bảng hiệu ứng trận này có thể dùng, đúng cỡ sẽ hiện: cú đánh đầu tiên đã thấy đủ.
+  const sizes = useRef<Record<string, { bodyH: number; bodyW: number }>>({});
+  useEffect(() => {
+    if (!live) return;
+    const sp = live.units.map((u) => world.content.cat.species[u.species_id] as unknown as { race?: string; skills?: string[] } | undefined);
+    const learned = chRef.current.pets.find((p) => p.id === live.units.find((u) => u.side === 'player')?.id)?.skills ?? [];
+    const els = [...learned, ...sp.flatMap((x) => x?.skills ?? [])].map((id) => world.content.cat.skills[id] as unknown as { kind?: string; element?: string } | undefined).filter((k) => k && k.kind !== 'buff');
+    const sheets = fxSheetsFor(sp.map((x) => x?.race), els.map((k) => k?.element));
+    const t = window.setTimeout(() => {
+      for (const b of Object.values(sizes.current)) for (const f of sheets) warmFx(f, fxPlace(f, b.bodyH, b.bodyW).size);
+    }, 60);
+    return () => window.clearTimeout(t);
+  }, [live?.id, viewport.width, viewport.height]);
+
   if (!view) return null;
-  const me = view.units.find((u) => u.side === 'player');
-  const foes = view.units.filter((u) => u.side === 'enemy');
-  const allies = view.units.filter((u) => u.side === 'player');
+  // Khi đang phát lại: máu/MP theo từng đòn; trạng thái, khiên, buff giữ bản cũ tới khi có sự kiện chạm vào con đó.
+  const units: Unit[] = (() => {
+    if (!replay) return view.units;
+    const by = (l: Unit[]) => Object.fromEntries(l.map((u) => [u.id, u]));
+    const before = by(replay.before);
+    const vit = shownVitals(before, by(view.units), replay.events, replay.upto);
+    const touched = new Set(replay.events.slice(0, replay.upto + 1).filter((e) => /^(status_|buff_|shield_|skill_cast|damage|heal)/.test(e.type)).flatMap((e) => (e.type === 'skill_cast' ? [] : [e.target_id])));
+    return view.units.map((u) => ({ ...(touched.has(u.id) ? u : { ...u, statuses: before[u.id]?.statuses ?? u.statuses, buffs: before[u.id]?.buffs ?? u.buffs, shield: before[u.id]?.shield ?? null }), ...vit[u.id] }));
+  })();
+  const me = units.find((u) => u.side === 'player');
+  const foes = units.filter((u) => u.side === 'enemy');
+  const allies = units.filter((u) => u.side === 'player');
   const aliveFoes = foes.filter((u) => u.hp > 0);
   const foe = foes[0];
   const pet = ch.pets.find((p) => p.id === me?.id);
@@ -332,6 +403,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
 
   const act = async (choice: Choice, extra: { skill_id?: string; item_id?: string; target_id?: string } = {}) => {
     if (!live) return;
+    if (choice === 'capture') captureTarget.current = extra.target_id ?? aliveFoes[0]?.id ?? '';
     setMenu(null);
     setPending(null);
     setSending(true);
@@ -480,7 +552,9 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
   const sceneH = Math.max(240, viewport.height - (portrait ? 110 : shortLandscape ? 30 : 50));
   const fighter = (u: typeof me, side: 'player' | 'enemy', i: number, n: number) => {
     if (!u) return null;
-    const row = u.hp <= 0 ? 'down' : acting?.id === u.id ? acting.row : 'idle';
+    // Máu về 0 nhưng sự kiện gục chưa tới: vẫn đứng chịu đòn, tới lúc gục mới ngã.
+    const falling = !!replay && replay.events.some((e, k) => k > replay.upto && e.type === 'unit_down' && e.target_id === u.id);
+    const row = u.hp <= 0 && !falling ? 'down' : acting?.id === u.id ? acting.row : 'idle';
     const targetable = side === 'enemy' && pending !== null && u.hp > 0;
     const at = slotOf(side, i, n);
     const art = petArt(u.species_id) as (ReturnType<typeof petArt> & { footPad?: number; bodyH?: number; bodyW?: number }) | null;
@@ -492,12 +566,15 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
     const size = Math.round(sceneH * (portrait ? 0.34 : shortLandscape ? 0.48 : 0.38) * depth * crowd);
     const k = size / cell;
     const foot = (art?.footPad ?? cell * 0.2) * k; // khoảng trống trong khung dưới chân
-    const bodyH = (art?.bodyH ?? cell * 0.6) * k;
+    // `bodyH` trong manifest đo từ đáy ô nên phải bỏ khoảng trống dưới chân mới ra chiều cao thân thật.
+    const bodyH = Math.max(cell * 0.14 * k, (art?.bodyH ?? cell * 0.7) * k - foot);
     const bodyW = (art?.bodyW ?? cell * 0.55) * k;
+    sizes.current[u.id] = { bodyH, bodyW };
+    const numAt = shortLandscape ? 0.8 : 0.95; // ngay trên đỉnh đầu; màn ngang thấp hạ xuống để không chạm dải nhật ký
     return (
       <div
         key={u.id}
-        class={`fighter ${side} ${hit === u.id ? 'hit' : ''} ${row} ${targetable ? 'targetable' : ''} ${targetable && aimed === u.id ? 'aimed' : ''}`}
+        class={`fighter ${side} ${hit?.id === u.id ? `hit ${hit.n % 2 ? 'alt' : ''}` : ''} ${leaving?.id === u.id ? leaving.how : ''} ${row} ${targetable ? 'targetable' : ''} ${targetable && aimed === u.id ? 'aimed' : ''}`}
         data-testid={targetable ? 'foe-target' : undefined}
         data-unit={u.id}
         title={`${labelOf(view.units, u.id)} · HP ${Math.max(0, u.hp)}/${u.max_hp} · MP ${u.mp}/${u.max_mp}`}
@@ -507,37 +584,30 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
       >
         {targetable && <div class="tmark" aria-hidden="true" />}
         <div class="shadow" style={{ width: bodyW * 0.95, height: Math.max(10, bodyW * 0.22) }} />
+        {acting?.id === u.id && acting.row === 'cast' && <div key={`aura-${acting.n}`} class={`aura el-${acting.element || 'neutral'}`} style={{ width: bodyW * 1.35, height: Math.max(16, bodyW * 0.4), animationDuration: `${Math.round(clipMs('cast', acting.fast) * 0.75)}ms` }} aria-hidden="true" />}
         <div class="sprite-wrap" style={{ marginBottom: -foot, animationDuration: row === 'attack' ? `${clipMs(row, acting?.fast)}ms` : undefined }}>
           {/* key theo lần ra đòn: hai đòn liền nhau cùng động tác vẫn chạy lại clip từ khung đầu. */}
           <PetAnimated key={acting?.id === u.id ? `act-${acting.n}` : row} species={u.species_id} size={size} row={row} once={row !== 'idle'} fast={row === 'attack' || row === 'cast' ? acting?.fast : row === 'down' && fast} />
           {fx
             .filter((f) => f.unit === u.id)
-            .map((f) => (
-              <span
-                key={f.id}
-                class={`fx ${f.kind}`}
-                style={{
-                  bottom: foot + bodyH * 0.25,
-                  width: f.sheet ? bodyH * 0.9 : bodyW * 1.1,
-                  height: f.sheet ? bodyH * 0.9 : bodyH * 0.8,
-                  ...(f.sheet ? { backgroundImage: `url(${assetUrl(`battle/${f.sheet}.png`)})` } : {}),
-                }}
-                aria-hidden="true"
-              />
-            ))}
+            .map((f) => {
+              const at = fxPlace(f.sheet, bodyH, bodyW, f.power);
+              return <FxSprite key={f.id} sheet={f.sheet} size={at.size} bottom={foot + at.bottom} side={side} fast={f.fast} />;
+            })}
           {labels
             .filter((f) => f.unit === u.id)
             .map((f) => (
-              <span key={f.id} class={`float lbl ${f.tone}`} data-testid="battle-float-label" style={{ bottom: foot + bodyH * 1.02 }}>
+              <span key={f.id} class={`float lbl ${f.tone}`} data-testid="battle-float-label" style={{ bottom: f.tone.startsWith('tier-') ? `calc(${Math.round(foot + bodyH * numAt)}px + var(--dg) * 1)` : foot + bodyH * 1.02 }}>
                 {f.text}
               </span>
             ))}
           {floats
             .filter((f) => f.unit === u.id)
-            .map((f) => (
-              <span key={f.id} class={`float dmg ${f.heal ? 'heal' : 'hurt'} ${f.tier ? `tier-${f.tier}` : ''}`} style={{ bottom: foot + bodyH * 0.8 }}>
+            .map((f, k, all) => (
+              // Số cũ chưa tan thì bị số mới đẩy lên trên, không in chồng.
+              <span key={f.id} class={`float dmg ${f.heal ? 'heal' : 'hurt'} ${f.tier ? `tier-${f.tier}` : ''}`} style={{ bottom: `calc(${Math.round(foot + bodyH * numAt)}px + var(--dg) * ${((all.length - 1 - k) * 0.62).toFixed(2)})` }}>
                 {damageGlyphs(f.text).map((src, j) => (
-                  <img key={j} src={src} alt={j === 0 ? f.text : ''} />
+                  <img key={j} src={src} alt={j === 0 ? f.text : ''} style={glyphMargin(f.text[j]!)} />
                 ))}
               </span>
             ))}
@@ -616,7 +686,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
             con đang ra tay nổi lên viền vàng, con đã hành động/gục mờ đi. Hiện cả lúc đang phát đòn. */}
         {!finished && (() => {
           const order = (playing ? roundOrder : view.order) ?? view.order ?? [];
-          const list = order.map((id) => view.units.find((x) => x.id === id)).filter((u): u is NonNullable<typeof u> => !!u);
+          const list = order.map((id) => units.find((x) => x.id === id)).filter((u): u is NonNullable<typeof u> => !!u);
           if (list.length < 2) return null;
           return (
             <div class="torder" data-testid="turn-order" aria-label="Thứ tự ra tay vòng này">

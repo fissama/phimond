@@ -178,6 +178,12 @@ export function installSkin(): void {
 }
 
 /** Ảnh số sát thương (font batch 07). */
+/** Lề trống trái/phải của từng ảnh số (tỉ lệ bề ngang ảnh): cắt đi để các chữ số đứng sát nhau thành một con số. */
+const GLYPH_PAD: Record<string, [number, number]> = { '0': [0.43, 0.18], '1': [0.41, 0.3], '2': [0.3, 0.34], '3': [0.28, 0.36], '4': [0.27, 0.34], '5': [0.2, 0.39], '6': [0.18, 0.45], '7': [0.41, 0.25], '8': [0.32, 0.3], '9': [0.27, 0.31], '-': [0.27, 0.23], '+': [0.26, 0.2] };
+export function glyphMargin(ch: string): { marginLeft: string; marginRight: string } {
+  const [l, r] = GLYPH_PAD[ch] ?? [0, 0];
+  return { marginLeft: `calc(var(--gh) * ${(0.02 - l).toFixed(2)})`, marginRight: `calc(var(--gh) * ${(0.02 - r).toFixed(2)})` };
+}
 export function damageGlyphs(text: string): string[] {
   const map: Record<string, string> = { '+': 'damage_plus', '-': 'damage_minus' };
   return [...text].map((ch) => uiUrl(map[ch] ?? (/\d/.test(ch) ? `damage_${ch}` : 'damage_miss')));

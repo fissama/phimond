@@ -6,7 +6,7 @@ import { assetUrl } from '../assetUrl.ts';
  * nhặt tiền, bấm nút, mở bảng. AudioContext chỉ tạo sau thao tác đầu tiên của người chơi (chính sách autoplay).
  * Âm lượng theo Cài đặt (0 = tắt). Nợ: thay bằng bộ âm thanh thật + nhạc nền theo map.
  */
-export type Sfx = 'hit' | 'magic' | 'miss' | 'win' | 'lose' | 'flee' | 'coin' | 'click' | 'open' | 'level' | 'close' | 'confirm' | 'error' | 'select' | 'tick' | 'sparkle' | 'back' | 'portal';
+export type Sfx = 'hit' | 'magic' | 'miss' | 'win' | 'lose' | 'flee' | 'coin' | 'click' | 'open' | 'level' | 'close' | 'confirm' | 'error' | 'select' | 'tick' | 'sparkle' | 'back' | 'portal' | 'heal' | 'buff' | 'guard' | 'down';
 
 /**
  * HDP E1–E2: âm thanh ghi thật (Kenney Interface Sounds, CC0 — xem `public/audio/sfx/AUDIO.md`). Mỗi sự kiện có 2–3 bản,
@@ -124,6 +124,27 @@ function tone(a: AudioContext, out: GainNode, type: OscillatorType, f0: number, 
   o.stop(t0 + dur + 0.02);
 }
 
+/** Tiếng ồn lọc quét từ tần số f0 sang f1: lửa bùng, gió rít, nước tạt, đá vỡ tuỳ dải lọc. */
+function sweep(a: AudioContext, out: AudioNode, t0: number, dur: number, vol: number, type: BiquadFilterType, f0: number, f1: number, q = 0.8, attack = 0.01) {
+  const len = Math.floor(a.sampleRate * dur);
+  const buf = a.createBuffer(1, len, a.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const src = a.createBufferSource();
+  src.buffer = buf;
+  const f = a.createBiquadFilter();
+  f.type = type;
+  f.Q.value = q;
+  f.frequency.setValueAtTime(f0, t0);
+  f.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t0 + dur);
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0 + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(f).connect(g).connect(out);
+  src.start(t0);
+}
+
 function noise(a: AudioContext, out: GainNode, t0: number, dur: number, vol: number, hp = 800) {
   const len = Math.floor(a.sampleRate * dur);
   const buf = a.createBuffer(1, len, a.sampleRate);
@@ -186,6 +207,68 @@ export function typeTick(): void {
   tone(a, out, 'triangle', 1500 + Math.random() * 200, 1300, a.currentTime + 0.002, 0.025, 0.08);
 }
 
+/** Trải các tiếng đòn dày (chiêu diện rộng trúng 3 con trong ~0,2 giây) để không chồng thành tiếng nổ chói. */
+let lastStrike = 0;
+/**
+ * Tiếng trúng đòn theo hệ và độ nặng: phép mỗi hệ một chất tiếng, vật lý là cú đập có thân trầm; chí mạng và hạ gục
+ * thêm lớp trầm; bị kháng thì nhỏ và đục. Lệch cao độ nhẹ để đánh nhiều lần không nghe như máy.
+ */
+export function strikeSfx(kind: string, element: string, tier: 'weak' | 'normal' | 'super' | 'crit' | 'ko'): void {
+  const vol = settings.value.sound;
+  if (vol <= 0) return;
+  const a = audio();
+  if (!a) return;
+  const now = a.currentTime;
+  const near = now - lastStrike < 0.2;
+  lastStrike = now;
+  const out = a.createGain();
+  out.gain.value = vol * 0.68 * (tier === 'weak' ? 0.55 : near ? 0.65 : 1);
+  out.connect(a.destination);
+  const t = now + 0.004;
+  const p = 0.94 + Math.random() * 0.12;
+  if (kind === 'dot') {
+    if (element === 'fire') sweep(a, out, t, 0.2, 0.3, 'bandpass', 900 * p, 400);
+    else [0, 0.07].forEach((d) => tone(a, out, 'sine', 300 * p, 520 * p, t + d, 0.06, 0.2));
+    return;
+  }
+  // Thân cú đập: mọi đòn đều có để cảm được va chạm.
+  tone(a, out, 'sine', 170 * p, 52, t, 0.16, kind === 'magic' ? 0.35 : 0.6);
+  switch (element) {
+    case 'fire':
+      sweep(a, out, t, 0.42, 0.75, 'lowpass', 2600 * p, 260, 0.7, 0.025);
+      sweep(a, out, t + 0.05, 0.3, 0.16, 'bandpass', 3800, 1800, 3);
+      break;
+    case 'water':
+      sweep(a, out, t, 0.34, 0.5, 'bandpass', 2400 * p, 620, 1);
+      [0, 0.06, 0.12].forEach((d, i) => tone(a, out, 'sine', (420 + i * 150) * p, (760 + i * 210) * p, t + 0.05 + d, 0.07, 0.16));
+      break;
+    case 'wind':
+      sweep(a, out, t, 0.36, 0.7, 'bandpass', 900 * p, 3600, 2.2, 0.06);
+      break;
+    case 'earth':
+      tone(a, out, 'triangle', 95 * p, 38, t, 0.32, 0.8);
+      [0, 0.06, 0.13].forEach((d) => sweep(a, out, t + d, 0.1, 0.5, 'lowpass', 900, 220));
+      break;
+    case 'light':
+      [1175, 1760, 2349].forEach((f, i) => tone(a, out, 'sine', f * p, f * p, t + i * 0.035, 0.4 - i * 0.06, 0.2 - i * 0.04));
+      break;
+    case 'dark':
+      tone(a, out, 'sawtooth', 210 * p, 62, t, 0.4, 0.2);
+      tone(a, out, 'sawtooth', 217 * p, 58, t, 0.4, 0.18);
+      sweep(a, out, t, 0.36, 0.3, 'lowpass', 300, 1100, 2, 0.12);
+      break;
+    default:
+      if (kind === 'magic') {
+        tone(a, out, 'sine', 560 * p, 1320 * p, t, 0.22, 0.26);
+        sweep(a, out, t, 0.2, 0.22, 'highpass', 2600, 5200);
+      } else sweep(a, out, t, 0.1, 0.85, 'bandpass', 1900 * p, 700, 0.9, 0.004);
+  }
+  if (tier === 'crit' || tier === 'ko' || tier === 'super') {
+    tone(a, out, 'sine', 90, 34, t, tier === 'super' ? 0.22 : 0.34, tier === 'super' ? 0.5 : 0.85);
+    if (tier !== 'super') sweep(a, out, t, 0.14, 0.5, 'highpass', 3200, 1500);
+  }
+}
+
 export function sfx(kind: Sfx): void {
   const vol = settings.value.sound;
   if (vol <= 0) return;
@@ -246,6 +329,20 @@ export function sfx(kind: Sfx): void {
       break;
     case 'sparkle':
       tone(a, out, 'sine', 1800, 2600, t, 0.18, 0.12);
+      break;
+    case 'heal':
+      [784, 988, 1319].forEach((f, i) => tone(a, out, 'sine', f, f, t + i * 0.07, 0.28, 0.2));
+      break;
+    case 'buff':
+      [440, 587, 880].forEach((f, i) => tone(a, out, 'triangle', f, f * 1.02, t + i * 0.055, 0.18, 0.18));
+      break;
+    case 'guard':
+      [1050, 1590, 2310].forEach((f, i) => tone(a, out, 'triangle', f, f * 0.985, t, 0.26 - i * 0.05, 0.16 - i * 0.03));
+      tone(a, out, 'sine', 210, 120, t, 0.12, 0.3);
+      break;
+    case 'down':
+      tone(a, out, 'triangle', 420, 90, t, 0.42, 0.28);
+      sweep(a, out, t + 0.12, 0.35, 0.25, 'lowpass', 900, 160);
       break;
     case 'portal':
       // E3: cổng dịch chuyển — tiếng gió quét lên + chuông nhẹ.

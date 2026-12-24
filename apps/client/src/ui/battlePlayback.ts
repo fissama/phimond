@@ -45,13 +45,20 @@ export function eventStep(e: Pick<BattleEvent, 'type'>, fast = false, strike: St
   return fast ? Math.round(base / 2) : base;
 }
 
+/** Chiêu diện rộng: các mục tiêu dính đòn gần như cùng lúc (lan nhanh), không lần lượt từng con như nhiều đòn riêng. */
+export const AOE_STEP_MS = 110;
+type PlanEvent = Pick<BattleEvent, 'type'> & Partial<Pick<BattleEvent, 'actor_id' | 'target_id'>>;
+const isStrike = (e?: PlanEvent) => e?.type === 'damage' || e?.type === 'miss';
+
 /** Mốc bắt đầu (ms) của từng sự kiện trong gói và thời điểm gói phát xong (sau đuôi chờ hiệu ứng). */
-export function planPlayback(events: Pick<BattleEvent, 'type'>[], fast = false, strikes: readonly StrikeRow[] = []): { at: number[]; end: number } {
+export function planPlayback(events: PlanEvent[], fast = false, strikes: readonly StrikeRow[] = []): { at: number[]; end: number } {
   const at: number[] = [];
   let t = 0;
   for (const [i, e] of events.entries()) {
     at.push(t);
-    t += eventStep(e, fast, strikes[i]);
+    const next = events[i + 1];
+    const spread = isStrike(e) && isStrike(next) && !!e.actor_id && e.actor_id === next!.actor_id && e.target_id !== next!.target_id;
+    t += spread ? (fast ? AOE_STEP_MS / 2 : AOE_STEP_MS) : eventStep(e, fast, strikes[i]);
   }
   return { at, end: t + (fast ? Math.round(TAIL_MS / 2) : TAIL_MS) };
 }
@@ -99,11 +106,41 @@ export function floatLabel(
   }
 }
 
+/** Bối cảnh của một sự kiện: ra bởi chiêu nào, hệ nào, tộc nào đánh, chiêu mạnh hay nhẹ. */
+export interface StrikeCtx {
+  kind: string;
+  element: string;
+  actorRace?: string;
+  playerId?: string;
+  /** hệ số cỡ hiệu ứng theo bậc chiêu (nhẹ/thường/cao cấp/siêu cấp) */
+  power?: number;
+}
+type SkillLike = { id?: string; kind?: string; element?: string } | undefined;
+
+export function skillPower(id = ''): number {
+  return id.endsWith('_super') ? 1.3 : id.endsWith('_advanced') ? 1.15 : id.endsWith('_light') ? 0.88 : 1;
+}
+
+/**
+ * Bối cảnh cho từng sự kiện trong gói. Chiêu có hiệu lực từ `skill_cast` tới chiêu kế tiếp; phản kích là đòn vật lý của
+ * chính con phản kích (không mượn hệ của chiêu vừa trúng); sát thương độc/bỏng cuối vòng không có người ra đòn.
+ */
+export function strikeContexts(events: BattleEvent[], skills: SkillLike[], raceOf: (unit: string) => string | undefined, playerId?: string): StrikeCtx[] {
+  let cur: StrikeCtx = { kind: 'physical', element: '' };
+  return events.map((e, i) => {
+    if (e.type === 'skill_cast') cur = { kind: skills[i]?.kind ?? 'physical', element: skills[i]?.element ?? '', actorRace: raceOf(e.actor_id), power: skillPower(skills[i]?.id ?? e.detail) };
+    else if (e.type === 'counter') cur = { kind: 'physical', element: '', actorRace: raceOf(e.actor_id) };
+    if (e.type === 'damage' && !e.actor_id) return { kind: 'dot', element: e.detail === 'burn' ? 'fire' : '', playerId, power: 0.7 };
+    return { ...cur, playerId };
+  });
+}
+
 /**
  * Bảng hiệu ứng (public/battle/fx-*.png, 6 khung 192 px) cho một sự kiện, hoặc null (P02, 2026-11-26).
  * - trúng đòn: theo hệ kỹ năng (lửa/nước/đất/phong/quang/ám); hệ vô hoặc đòn thường: phép → fx-neutral/fx-magic,
  *   vật lý → bảng tộc của bên ra đòn (đủ 8 tộc), không rõ tộc thì fx-physical;
- * - hồi máu → fx-heal; khiên → fx-defend; buff khác → fx-buff; Phòng thủ → fx-defend lên chính pet;
+ * - bỏng → lửa nhỏ; độc và trạng thái khác không có bảng (hiện icon trạng thái); hụt không có bảng;
+ * - hồi máu/gỡ trạng thái → fx-heal; khiên (nhận hoặc đỡ đòn) → fx-defend; buff khác → fx-buff; Phòng thủ → fx-defend;
  * - bắt thành công → fx-capture lên con bị bắt; gục → fx-ko; chạy → fx-escape lên pet mình.
  */
 export const FX_ELEMENT: Record<string, string> = { fire: 'fx-fire', water: 'fx-water', earth: 'fx-earth', wind: 'fx-wind', light: 'fx-light', dark: 'fx-dark' };
@@ -117,22 +154,75 @@ export const FX_RACE: Record<string, string> = {
   spirit: 'fx-spirit',
   undead: 'fx-undead',
 };
-export const FX_MS = 640;
+/** Bảng dùng được ở mọi trận, tải trước cùng bảng của tộc và hệ có mặt. */
+export const FX_COMMON = ['fx-physical', 'fx-neutral', 'fx-heal', 'fx-defend', 'fx-buff', 'fx-ko', 'fx-capture', 'fx-escape'];
 
-export function fxFor(
-  e: BattleEvent,
-  ctx: { kind: string; element: string; actorRace?: string; playerId?: string },
-): { unit: string; sheet: string } | null {
+/**
+ * Cách đặt từng bảng lên con thú. `base`: hàng pixel (trong ô 192) phải nằm đúng mặt đất dưới chân; không có thì tâm hình
+ * (`cy`) đặt giữa thân. `span`: bề rộng hình ở khung mạnh nhất, để mọi bảng hiện cùng tầm vóc dù vẽ to nhỏ khác nhau.
+ * `dir`: hình có hướng → lật khi mục tiêu thuộc phe này (quái đứng bên trái, phe mình bên phải).
+ */
+export const FX_META: Record<string, { base?: number; cy?: number; span: number; dir?: 'player' | 'enemy'; big?: number }> = {
+  'fx-fire': { base: 152, span: 138 },
+  'fx-water': { base: 141, span: 141 },
+  'fx-earth': { base: 153, span: 126 },
+  'fx-wind': { cy: 98, span: 156, dir: 'player' },
+  'fx-light': { cy: 96, span: 149 },
+  'fx-dark': { cy: 88, span: 157, dir: 'player' },
+  'fx-magic': { cy: 92, span: 122 },
+  'fx-neutral': { cy: 95, span: 151 },
+  'fx-physical': { cy: 94, span: 105, big: 0.85 },
+  'fx-beast': { cy: 105, span: 168, dir: 'player' },
+  'fx-bird': { cy: 96, span: 164, dir: 'player' },
+  'fx-demon': { cy: 96, span: 163, dir: 'player' },
+  'fx-dragon': { cy: 96, span: 166, dir: 'player' },
+  'fx-spirit': { cy: 96, span: 150 },
+  'fx-insect': { base: 176, span: 168 },
+  'fx-plant': { base: 174, span: 150 },
+  'fx-undead': { base: 172, span: 154 },
+  'fx-heal': { base: 139, span: 101, big: 0.95 },
+  'fx-buff': { base: 134, span: 98, big: 0.95 },
+  'fx-defend': { cy: 89, span: 92, big: 0.98, dir: 'enemy' },
+  'fx-ko': { cy: 95, span: 89, big: 0.8 },
+  'fx-capture': { cy: 94, span: 114, dir: 'enemy' },
+  'fx-escape': { base: 132, span: 130, dir: 'player' },
+};
+
+/** Cỡ ô (px CSS) và vị trí đáy ô so với mặt đất dưới chân, cho con có thân cao `bodyH`, rộng `bodyW`. */
+export function fxPlace(sheet: string, bodyH: number, bodyW: number, power = 1): { size: number; bottom: number } {
+  const m = FX_META[sheet] ?? { cy: 96, span: 150 };
+  // Phủ trọn thân con thú và tràn ra một chút; con dẹt lấy theo bề ngang, có sàn để con bé vẫn thấy rõ.
+  const body = Math.max(bodyH, bodyW * 0.8);
+  const size = Math.round(((body * 1.45 * power * (m.big ?? 1)) / m.span) * 192);
+  const k = size / 192;
+  return { size, bottom: Math.round(m.base !== undefined ? -(192 - m.base) * k : bodyH * 0.5 - (192 - (m.cy ?? 96)) * k) };
+}
+
+/**
+ * Nhịp 6 khung: loé nhanh, **đỉnh (khung 2) rơi đúng lúc sát thương hiện ra**, giữ đỉnh rồi tan. Hiệu ứng vì vậy bắt đầu
+ * sớm hơn sự kiện `FX_LEAD_MS`.
+ */
+export const FX_MS = 620;
+export const FX_OFFSETS = [0, 0.08, 0.16, 0.44, 0.64, 0.82];
+export const FX_LEAD_MS = Math.round(FX_MS * FX_OFFSETS[2]!);
+/** Bảng đến cùng cú đánh (được phóng sớm); các bảng khác (hồi, buff, gục…) bắt đầu đúng lúc sự kiện. */
+export const fxLeads = (e: Pick<BattleEvent, 'type'>): boolean => e.type === 'damage';
+
+export function fxFor(e: BattleEvent, ctx: StrikeCtx): { unit: string; sheet: string } | null {
   switch (e.type) {
     case 'damage': {
       if (!e.target_id) return null;
       const el = FX_ELEMENT[ctx.element];
       if (el) return { unit: e.target_id, sheet: el };
+      if (ctx.kind === 'dot') return null;
       if (ctx.kind === 'magic') return { unit: e.target_id, sheet: ctx.element === 'neutral' ? 'fx-neutral' : 'fx-magic' };
       return { unit: e.target_id, sheet: (ctx.actorRace && FX_RACE[ctx.actorRace]) || 'fx-physical' };
     }
     case 'heal':
+    case 'status_cleansed':
       return e.target_id ? { unit: e.target_id, sheet: 'fx-heal' } : null;
+    case 'shield_absorb':
+      return e.target_id ? { unit: e.target_id, sheet: 'fx-defend' } : null;
     case 'buff_applied':
       return e.target_id ? { unit: e.target_id, sheet: e.detail === 'shield' ? 'fx-defend' : 'fx-buff' } : null;
     case 'defend':
@@ -146,6 +236,38 @@ export function fxFor(
     default:
       return null;
   }
+}
+
+/** Các bảng có thể dùng trong trận: tải sẵn để cú đánh đầu tiên đã thấy hiệu ứng. */
+export function fxSheetsFor(races: (string | undefined)[], elements: (string | undefined)[]): string[] {
+  const out = new Set(FX_COMMON);
+  for (const r of races) if (r && FX_RACE[r]) out.add(FX_RACE[r]!);
+  for (const x of elements) if (x && FX_ELEMENT[x]) out.add(FX_ELEMENT[x]!);
+  if (elements.some((x) => !x)) out.add('fx-magic');
+  return [...out];
+}
+
+type Shown = { hp: number; mp: number; max_hp: number; max_mp: number };
+/**
+ * Máu/MP hiện trên thanh trong lúc phát lại. Server gửi trạng thái SAU cả vòng nên không được hiện ngay (thanh tụt và quái
+ * gục trước khi đòn trúng); ở đây đi từ trạng thái trước vòng và trừ/cộng theo từng sự kiện tới sự kiện thứ `upto`.
+ */
+export function shownVitals(before: Record<string, Shown>, after: Record<string, Shown>, events: BattleEvent[], upto: number): Record<string, { hp: number; mp: number }> {
+  const out: Record<string, { hp: number; mp: number }> = {};
+  for (const id of Object.keys(after)) out[id] = { hp: (before[id] ?? after[id]!).hp, mp: (before[id] ?? after[id]!).mp };
+  for (let i = 0; i <= upto && i < events.length; i++) {
+    const e = events[i]!;
+    const t = out[e.target_id];
+    const a = out[e.actor_id];
+    const n = e.amount ?? 0;
+    if (e.type === 'damage' && t) t.hp = Math.max(0, t.hp - n);
+    else if (e.type === 'heal' && t) t.hp = Math.min(after[e.target_id]!.max_hp, t.hp + n);
+    else if (e.type === 'unit_down' && t) t.hp = 0;
+    else if (e.type === 'mp_burn' && t) t.mp = Math.max(0, t.mp - n);
+    // Giá MP không có trong sự kiện: con vừa ra chiêu nhảy tới MP cuối vòng.
+    else if ((e.type === 'skill_cast' || e.type === 'defend') && a) a.mp = after[e.actor_id]!.mp;
+  }
+  return out;
 }
 
 /** HDP D4: cấp phản hồi của một đòn — thường < khắc hệ < chí mạng < hạ gục; đòn bị kháng nhỏ lại. */
