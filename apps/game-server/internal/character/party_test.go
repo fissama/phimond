@@ -45,7 +45,7 @@ func TestPartySetRejectsBadInput(t *testing.T) {
 	e, c, id := threePets(t)
 	mustFail(t, e, c, "pet.party_set", map[string]any{"pet_ids": []string{}}, "party must have")
 	mustFail(t, e, c, "pet.party_set", map[string]any{"pet_ids": []string{id[0], id[0]}}, "duplicate")
-	mustFail(t, e, c, "pet.party_set", map[string]any{"pet_ids": []string{"nope"}}, "not owned")
+	mustFail(t, e, c, "pet.party_set", map[string]any{"pet_ids": []string{"nope"}}, "Không tìm thấy linh thú")
 	mustFail(t, e, c, "pet.party_set", map[string]any{"pet_ids": []string{id[0], id[1], id[2], "x"}}, "party must have")
 }
 
@@ -59,5 +59,5 @@ func TestActivateKeepsSubsAndReleasedPetLeavesParty(t *testing.T) {
 	if got, want := c.EffectiveParty(), []string{id[2], id[0]}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("sau khi thả: %v, cần %v", got, want)
 	}
-	mustFail(t, e, c, "pet.party_set", map[string]any{"pet_ids": []string{id[1]}}, "not owned")
+	mustFail(t, e, c, "pet.party_set", map[string]any{"pet_ids": []string{id[1]}}, "Không tìm thấy linh thú")
 }

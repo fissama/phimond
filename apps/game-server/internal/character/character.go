@@ -253,7 +253,7 @@ func findPet(c *Character, id string) (*pet.Pet, error) {
 			return p, nil
 		}
 	}
-	return nil, fmt.Errorf("pet is not owned or is retired")
+	return nil, fmt.Errorf("Không tìm thấy linh thú này")
 }
 
 // LineageNode is the read-only tree shape returned by Engine.Lineage.

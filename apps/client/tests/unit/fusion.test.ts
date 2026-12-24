@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Character, FusionRules, Pet } from '@phimond/protocol';
 import golden from './fusion-golden.json';
-import { candidates, canSplit, costNeeds, fusionBlock, inheritPreview, inheritSkills, levelCap, lineage, pairFits, parentsReady, plusBonus, plusPreview, targets, type SpeciesMap, type SpecialRecipe } from '../../src/game/fusion.ts';
+import { candidates, canSplit, compareChild, costNeeds, eggOrder, fusionBlock, gradeDelta, gradeSummary, inheritPreview, inheritSkills, levelCap, lineage, pairFits, parentsReady, plusBonus, plusPreview, targets, type SpeciesMap, type SpecialRecipe } from '../../src/game/fusion.ts';
 
 const caps = [60, 70, 80, 90, 100];
 const best = [17, 18, 20, 22, 25];
@@ -79,6 +79,21 @@ describe('P16 con thừa hưởng', () => {
       const got = Object.fromEntries((inheritPreview(c.a as unknown as Pet, c.b as unknown as Pet, golden.species as unknown as SpeciesMap, caps) ?? []).map((x) => [x.label, x.add]));
       for (const [k, milli] of Object.entries(c.bonus)) expect([k, got[LABEL[k]!] ?? 0]).toEqual([k, Math.floor(milli / 1000)]);
     }
+  });
+  it('so với con đang có: cùng cấp, tính tư chất B; tẩy lên/xuống bậc', () => {
+    const c = golden.cases[0]!;
+    const [a, b] = [c.a as unknown as Pet, c.b as unknown as Pet];
+    const cmp = compareChild(a, b, a.species_id, golden.species as unknown as SpeciesMap, caps)!;
+    expect(cmp.level).toBe(60);
+    expect(cmp.rows[0]).toMatchObject({ label: 'HP', now: a.max_hp });
+    expect(compareChild({ ...a, appraised: false }, b, a.species_id, golden.species as unknown as SpeciesMap, caps)).toBeNull();
+    expect([gradeDelta('C', 'A'), gradeDelta('SS', 'B'), gradeDelta('B', 'B'), gradeDelta('S', 'Perfect')]).toEqual([1, -1, 0, 1]);
+  });
+  it('tóm tắt tư chất và xếp trứng: tốt đứng trước, chưa giám định đứng sau', () => {
+    const g = (l: string) => Object.fromEntries(l.split(' ').map((x, i) => [`k${i}`, x]));
+    const [good, poor, blind, high] = [pet('g', 'p1', { grades: g('S S A B B C') }), pet('p', 'p1', { grades: g('A A A A A A') }), pet('u', 'p1', { appraised: false }), pet('h', 'p2', { appraised: false })];
+    expect([gradeSummary(good!), gradeSummary(poor!), gradeSummary(blind!)]).toEqual(['2 S, 1 A', '6 A', null]);
+    expect([blind, poor, good, high].map((p) => ({ pet: p! })).sort(eggOrder((p) => p.star)).map((x) => x.pet.id)).toEqual(['h', 'g', 'p', 'u']);
   });
   it('chưa giám định thì không đoán; kỹ năng lọc theo tộc, bỏ kỹ năng riêng', () => {
     expect(inheritPreview(pet('a', 'p1', { appraised: false }), pet('b', 'p1'), species, caps)).toBeNull();

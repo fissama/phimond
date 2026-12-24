@@ -1,10 +1,11 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Character, Egg, Pet } from '@phimond/protocol';
 import type { GameWorld } from '../game/world.ts';
 import { viName } from '../game/content.ts';
-import { candidates, costNeeds, fusionBlock, fusionCost, inheritPreview, inheritSkills, levelCap, pairFits, plusPreview, raceName, targets, usablePets, type FusionMode, type SpeciesMap } from '../game/fusion.ts';
-import { goOverlay } from '../state/ui.ts';
-import { EggFacts } from './Eggs.tsx';
+import { candidates, compareChild, costNeeds, fusionBlock, fusionCost, gradeSummary, inheritPreview, inheritSkills, levelCap, pairFits, plusPreview, raceName, targets, usablePets, type FusionMode, type SpeciesMap } from '../game/fusion.ts';
+import { partyOf } from '../game/party.ts';
+import { closeOverlay, goOverlay } from '../state/ui.ts';
+import { EggFacts, eggIcon } from './Eggs.tsx';
 import { PetPortrait } from './PetArt.tsx';
 import { itemIcon } from './items.tsx';
 import { Row } from './Screen.tsx';
@@ -14,6 +15,8 @@ import { useBack } from './useBack.ts';
 
 export const FUSION_MODES: [FusionMode, string][] = [['star', 'Nâng sao'], ['plus', 'Cường hoá'], ['myth', 'Thần thú']];
 type Step = 'target' | 'a' | 'b';
+/** Lần ghép vừa xong: trứng và loài hai bố mẹ (để diễn cảnh nhập vào nhau). */
+type Done = { egg: string; from: [string, string] };
 const plusText = (n: number) => (n > 0 ? ` +${n}` : '');
 
 /**
@@ -33,15 +36,32 @@ export function Fusion({ world, ch, mode }: { world: GameWorld; ch: Character; m
   const [step, setStep] = useState<Step>(mode === 'plus' ? 'a' : 'target');
   const [leaf, setLeaf] = useState(false);
   const [sure, setSure] = useState(false);
-  const [done, setDone] = useState<string | null>(null);
+  const [done, setDone] = useState<Done | null>(null);
   useBack(sure, () => setSure(false));
+  // Chơi bằng phím: chọn xong thì danh sách đổi và mất tiêu điểm, nên đưa tới chỗ làm tiếp (hàng đầu, hoặc nút chính).
+  const byKey = useRef(false);
+  useEffect(() => {
+    const down = () => (byKey.current = true);
+    const point = () => (byKey.current = false);
+    window.addEventListener('keydown', down, true);
+    window.addEventListener('pointerdown', point, true);
+    return () => (window.removeEventListener('keydown', down, true), window.removeEventListener('pointerdown', point, true));
+  }, []);
+  useEffect(() => {
+    if (!byKey.current) return;
+    const both = (aId && bId) || done;
+    if (!both && document.activeElement?.closest('.scr .s-body')) return;
+    (document.querySelector<HTMLElement>(both ? '.s-fuse [data-primary]:not(:disabled)' : '.s-fuse .s-rows [data-nav]') ?? document.querySelector<HTMLElement>('.s-fuse .fu-slot'))?.focus();
+  }, [goal, aId, bId, step, sure, done]);
   if (!f) return null;
   const a = pets.find((p) => p.id === aId);
   const b = pets.find((p) => p.id === bId);
   const target = mode === 'plus' ? (a?.species_id ?? '') : goals.includes(goal) ? goal : '';
   const t = species[target];
   const name = (id: string) => viName(species[id]?.name ?? id);
-  const egg = done ? ch.eggs.find((g) => g.id === done) : undefined;
+  const egg = done ? ch.eggs.find((g) => g.id === done.egg) : undefined;
+  const team = partyOf(ch);
+  const ready = (id: string) => pets.some((x) => x.level >= f.min_level && pets.some((y) => y.level >= f.min_level && pairFits(mode, id, x, y, species, special)));
   const at: Step = mode !== 'plus' && !target ? 'target' : step === 'target' && mode === 'plus' ? 'a' : step;
   const list = (slot: 'a' | 'b') => candidates(mode, target, slot, slot === 'a' ? b : a, pets, species, special, ch.blueprints);
 
@@ -68,10 +88,10 @@ export function Fusion({ world, ch, mode }: { world: GameWorld; ch: Character; m
       </section>
     );
 
-  const Slot = ({ id, label, p }: { id: Step; label: string; p?: Pet }) => {
+  const slot = (id: Step, label: string, p?: Pet) => {
     const art = id === 'target' ? target : p?.species_id;
     return (
-      <button class={`fu-slot${at === id && !egg ? ' on' : ''}${art ? ' full' : ''}`} data-testid={`fuse-slot-${id}`} aria-pressed={at === id} onClick={() => (setStep(id), setDone(null))}>
+      <button class={`fu-slot${at === id && !egg ? ' on' : ''}${art ? ' full' : ''}`} data-testid={`fuse-slot-${id}`} aria-pressed={at === id} data-nav="cmd" onClick={() => (setStep(id), setDone(null))}>
         <span class="fu-art">{art ? <PetPortrait species={art} bust size={44} /> : <i />}</span>
         <span class="fu-txt">
           <small>{label}</small>
@@ -87,6 +107,7 @@ export function Fusion({ world, ch, mode }: { world: GameWorld; ch: Character; m
     const cap = levelCap(cat.rules?.level_caps, s?.star ?? p.star, 0);
     return (
       <Row
+        act
         key={p.id}
         on={(slot === 'a' ? aId : bId) === p.id}
         testid={`breed-${slot}-${p.id}`}
@@ -94,7 +115,7 @@ export function Fusion({ world, ch, mode }: { world: GameWorld; ch: Character; m
         name={`${viName(p.name)}${plusText(p.plus)}`}
         rarity={s?.star ?? p.star}
         dim={p.level < f.min_level}
-        sub={`${s?.star ?? p.star}★, tộc ${raceName(s?.race)}${p.level < f.min_level ? `, cần Lv ${f.min_level}` : ''}`}
+        sub={[team[0] === p ? 'Ra trận' : team.includes(p) ? 'Dự bị' : '', ch.gear.some((g) => g.pet_id === p.id) ? 'mặc đồ' : '', raceName(s?.race), p.level < f.min_level ? `cần Lv ${f.min_level}` : (gradeSummary(p) ?? 'chưa giám định')].filter(Boolean).join(', ')}
         end={<small class={p.level >= cap ? 'fu-max' : ''}>Lv {p.level}</small>}
         onClick={() => pick(slot, p)}
       />
@@ -111,16 +132,16 @@ export function Fusion({ world, ch, mode }: { world: GameWorld; ch: Character; m
     <>
       <section class="s-list" data-testid="breed-panel">
         <div class={`fu-slots${mode === 'plus' ? ' duo' : ''}`}>
-          {mode !== 'plus' && <Slot id="target" label={mode === 'myth' ? 'Thần thú' : 'Loài ra'} />}
-          <Slot id="a" label={mode === 'plus' ? 'Con chính, giữ loài' : 'Linh thú 1'} p={a} />
-          <Slot id="b" label={mode === 'plus' ? 'Con phụ' : 'Linh thú 2'} p={b} />
+          {mode !== 'plus' && slot('target', mode === 'myth' ? 'Thần thú' : 'Loài ra')}
+          {slot('a', mode === 'plus' ? 'Con chính, giữ loài' : 'Linh thú 1', a)}
+          {slot('b', mode === 'plus' ? 'Con phụ' : 'Linh thú 2', b)}
         </div>
         {!egg && <div class="s-rows two" key={at} data-testid={`fuse-list-${at}`}>
           {at === 'target'
-            ? goals.map((id) => {
+            ? [...goals].sort((x, y) => Number(ready(y)) - Number(ready(x))).map((id) => {
                 const s = species[id]!;
-                const ok = pets.some((x) => x.level >= f.min_level && pets.some((y) => y.level >= f.min_level && pairFits(mode, id, x, y, species, special)));
-                return <Row key={id} on={target === id} testid={`breed-target-${id}`} icon={<PetPortrait species={id} bust size={34} />} name={name(id)} rarity={s.star} sub={`${s.star}★, tộc ${raceName(s.race)}`} end={ok ? <small class="r-known">Đủ bố mẹ</small> : undefined} onClick={() => pickGoal(id)} />;
+                const ok = ready(id);
+                return <Row act key={id} on={target === id} testid={`breed-target-${id}`} icon={<PetPortrait species={id} bust size={34} />} name={name(id)} rarity={s.star} sub={`${s.star}★, tộc ${raceName(s.race)}`} end={ok ? <small class="r-known">Đủ bố mẹ</small> : undefined} onClick={() => pickGoal(id)} />;
               })
             : cur.map((p) => petRow(at, p))}
         </div>}
@@ -128,33 +149,44 @@ export function Fusion({ world, ch, mode }: { world: GameWorld; ch: Character; m
       </section>
       <aside class="s-detail" data-testid="fuse-detail">
         {egg ? (
-          <Result world={world} g={egg} again={() => (setDone(null), setStep(mode === 'plus' ? 'a' : 'target'))} />
+          <Result key={egg.id} world={world} g={egg} from={done!.from} again={() => (setDone(null), setStep(mode === 'plus' ? 'a' : 'target'))} />
         ) : (
-          <Preview {...{ world, ch, mode, target, a, b, leaf, sure, setSure }} toggleLeaf={() => (setLeaf(!leaf), setSure(false))} onDone={(id) => (setA(''), setB(''), setSure(false), setLeaf(false), setDone(id))} />
+          <Preview {...{ world, ch, mode, target, a, b, leaf, sure, setSure }} toggleLeaf={() => (setLeaf(!leaf), setSure(false))} onDone={(d) => (setA(''), setB(''), setSure(false), setLeaf(false), setStep(mode === 'plus' ? 'a' : 'target'), setDone(d))} />
         )}
       </aside>
     </>
   );
 }
 
-function Result({ world, g, again }: { world: GameWorld; g: Egg; again: () => void }) {
+/** Hai bố mẹ nhập vào nhau, trứng hiện ra; phần chữ vào sau. Chạy bằng CSS, tắt khi máy đặt giảm chuyển động. */
+function Result({ world, g, from, again }: { world: GameWorld; g: Egg; from: [string, string]; again: () => void }) {
   return (
     <>
-      <div class="d-scroll" data-testid="fuse-result">
+      <div class="d-scroll fu-done" data-testid="fuse-result">
+        <div class="fu-fx" aria-hidden="true">
+          <PetPortrait species={from[0]} bust size={72} />
+          <PetPortrait species={from[1]} bust size={72} />
+          <i />
+          <img src={eggIcon(world, g) ?? ''} alt="" />
+        </div>
         <EggFacts world={world} g={g} />
-        <p class="d-desc">Trứng đã vào túi. Mang sang Ấp Sư Nimu ngay cạnh để ấp.</p>
+        <p class="d-desc">Trứng đã vào túi. Ấp Sư Nimu ở ngay trong phòng này.</p>
       </div>
       <div class="d-act">
         <button class="btn primary" data-primary data-testid="fuse-again" onClick={again}>
           Ghép tiếp
+        </button>
+        <button class="btn" data-testid="fuse-to-nest" onClick={() => (closeOverlay(), setTimeout(() => world.act({ kind: 'npc', id: 'pet_hatch' }), 30))}>
+          Tới chỗ ấp
         </button>
       </div>
     </>
   );
 }
 
-type PreviewProps = { world: GameWorld; ch: Character; mode: FusionMode; target: string; a?: Pet; b?: Pet; leaf: boolean; toggleLeaf: () => void; sure: boolean; setSure: (v: boolean) => void; onDone: (egg: string | null) => void };
+type PreviewProps = { world: GameWorld; ch: Character; mode: FusionMode; target: string; a?: Pet; b?: Pet; leaf: boolean; toggleLeaf: () => void; sure: boolean; setSure: (v: boolean) => void; onDone: (d: Done | null) => void };
 function Preview({ world, ch, mode, target, a, b, leaf, toggleLeaf, sure, setSure, onDone }: PreviewProps) {
+  const [busy, setBusy] = useState(false);
   const cat = world.content.cat;
   const species = cat.species as unknown as SpeciesMap;
   const f = cat.rules!.fusion!;
@@ -171,14 +203,24 @@ function Preview({ world, ch, mode, target, a, b, leaf, toggleLeaf, sure, setSur
   const inherit = a && b ? inheritPreview(a, b, species, cat.rules?.level_caps) : null;
   const skills = a && b ? inheritSkills(a, b, t.race ?? '', cat.skills) : [];
   const geared = ch.gear.some((g) => g.pet_id === a?.id || g.pet_id === b?.id);
+  const team = partyOf(ch);
+  const cmp = a && b ? compareChild(a, b, target, species, cat.rules?.level_caps) : null;
+  const lost = [a, b].filter((p): p is Pet => !!p);
+  const fighting = lost.filter((p) => team.includes(p));
+  const last = usablePets(ch).length <= 2;
+  const lack = needs.find((n) => n.have < n.need);
+  const crystal = lack && lack.id !== 'gold' && (cat.items[lack.id] as { kind?: string } | undefined)?.kind === 'special_material';
   const go = async () => {
-    if (!a || !b) return;
+    if (!a || !b || busy) return;
+    setBusy(true);
     const had = new Set(ch.eggs.map((g) => g.id));
     const blessing = leaf ? 1 : 0;
     const ok = mode === 'plus' ? await world.intent('breeding.reinforce', { parent_a: a.id, parent_b: b.id, blessing }) : await world.intent('breeding.synthesize', { parent_a: a.id, parent_b: b.id, target_species: target, blessing });
+    setBusy(false);
     if (!ok) return setSure(false);
     sfx('sparkle');
-    onDone(world.session.character.value?.eggs.find((g) => !had.has(g.id))?.id ?? null);
+    const egg = world.session.character.value?.eggs.find((g) => !had.has(g.id))?.id;
+    onDone(egg ? { egg, from: [a.species_id, b.species_id] } : null);
   };
   return (
     <>
@@ -215,11 +257,24 @@ function Preview({ world, ch, mode, target, a, b, leaf, toggleLeaf, sure, setSur
               <dt>Trần cấp</dt>
               <dd data-testid="fuse-cap">Lv {levelCap(cat.rules?.level_caps, star, pv.total)}</dd>
             </div>
-            <div>
+            <div class="fu-inh">
               <dt>Chỉ số kế thừa</dt>
               <dd data-testid="fuse-inherit">{inherit === null ? 'Giám định cả hai để xem' : inherit.length ? inherit.map((x) => `${x.label} +${x.add}`).join(', ') : 'Không có'}</dd>
             </div>
             {Math.min(a.level, b.level) <= 20 && <p class="d-note">Có con mới Lv 20 nên lần ghép này không thêm chỉ số kế thừa.</p>}
+            {cmp && (
+              <div data-testid="fuse-compare">
+                <dt>Luyện lại tới Lv {cmp.level}</dt>
+                <dd class="fu-cmp">
+                  {cmp.rows.map((r) => (
+                    <span key={r.label}>
+                      {r.label} {r.then} <em class={r.then > r.now ? 'good' : r.then < r.now ? 'bad' : ''}>({r.then >= r.now ? '+' : ''}{r.then - r.now})</em>
+                    </span>
+                  ))}
+                  <small>so với {viName(cmp.than)}, tư chất B</small>
+                </dd>
+              </div>
+            )}
             <div>
               <dt>Kỹ năng học được</dt>
               <dd>{skills.length ? skills.map((id) => (cat.skills[id] as { name?: string } | undefined)?.name ?? id).join(', ') : 'Không có'}</dd>
@@ -234,7 +289,7 @@ function Preview({ world, ch, mode, target, a, b, leaf, toggleLeaf, sure, setSur
               {n.id === 'gold' ? `${n.need.toLocaleString('vi-VN')} vàng` : `${itemName(n.id)} (có ${n.have})`}
             </span>
           ))}
-          <button class={`fu-leaf${leaf ? ' on' : ''}`} role="checkbox" aria-checked={leaf} data-testid="fuse-leaf" onClick={toggleLeaf}>
+          <button class={`fu-leaf${leaf ? ' on' : ''}`} role="checkbox" aria-checked={leaf} data-testid="fuse-leaf" data-nav="cmd" onClick={toggleLeaf}>
             <i class={`qcheck${leaf ? ' on' : ''}`} aria-hidden="true" />
             <img src={itemIcon(world, leafId) ?? ''} alt="" />
             <span>
@@ -247,9 +302,12 @@ function Preview({ world, ch, mode, target, a, b, leaf, toggleLeaf, sure, setSur
         {sure && !block && a && b ? (
           <>
             <p class="d-why" data-testid="breed-confirm">
-              {viName(a.name)} và {viName(b.name)} sẽ mất, đổi lấy một trứng.{geared ? ' Trang bị của chúng về túi.' : ''}
+              {viName(a.name)} và {viName(b.name)} sẽ mất, đổi lấy một trứng nở ra Lv 1.
+              {fighting.length > 0 ? ` ${fighting.map((p) => viName(p.name)).join(' và ')} đang trong đội.` : ''}
+              {last ? ' Bạn sẽ không còn linh thú nào cho tới khi ấp trứng.' : ''}
+              {geared ? ' Trang bị của chúng về túi.' : ''}
             </p>
-            <button class="btn danger" data-primary data-testid="breed-ok" onClick={() => void go()}>
+            <button class="btn danger" data-primary data-testid="breed-ok" disabled={busy} onClick={() => void go()}>
               Ghép
             </button>
             <button class="btn" onClick={() => setSure(false)}>
@@ -261,7 +319,13 @@ function Preview({ world, ch, mode, target, a, b, leaf, toggleLeaf, sure, setSur
             {block && a && b && (
               <p class="d-why" data-testid="fuse-block">
                 {block}
+                {lack && lack.id !== 'gold' && (crystal ? ' Bán ở Tiệm Tinh Thạch.' : ' Bán ở quầy ngay trong phòng này.')}
               </p>
+            )}
+            {crystal && a && b && (
+              <button class="btn" data-testid="fuse-buy" onClick={() => goOverlay({ kind: 'menu', page: 'crystal' })}>
+                Tới tiệm
+              </button>
             )}
             <button class="btn primary" data-primary data-testid="breed-go" disabled={!!block} onClick={() => setSure(true)}>
               {!a || !b ? 'Chọn đủ hai linh thú' : mode === 'plus' ? 'Cường hoá' : 'Ghép'}

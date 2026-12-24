@@ -219,7 +219,7 @@ func TestGearAppliesInBattleSnapshotAndBlocksDuringBattle(t *testing.T) {
 	if me.Pet.Gear == nil || me.Pet.Gear.PctBP["atk"] != 500 {
 		t.Fatalf("đơn vị trong trận phải mang ảnh chụp trang bị: %+v", me.Pet.Gear)
 	}
-	mustRefuse(t, e, c, "gear.unequip", map[string]any{"gear_id": w.ID}, "finish your battle")
+	mustRefuse(t, e, c, "gear.unequip", map[string]any{"gear_id": w.ID}, "trận đang đánh")
 	snap := e.Snapshot(c)
 	b, _ := json.Marshal(snap["battle"])
 	if strings.Contains(string(b), "pct_bp") {

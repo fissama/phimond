@@ -447,6 +447,7 @@ body, button, input, select, textarea { font-family: var(--font-text); font-size
 .fu-txt small.bad { color: var(--bad); }
 .fu-slot:not(.full) b { color: var(--dim); font-weight: 500; }
 .s-row:not(.on) .fu-max { color: var(--gold); }
+.s-fuse .s-rows.two .s-txt b.rn, .s-rows.two[data-testid='egg-list'] .s-txt b.rn, .s-rows.two[data-testid='return-list'] .s-txt b.rn { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fu-empty { justify-items: start; align-items: flex-start; }
 .fu-cost { display: grid; gap: 4px; font-size: 15.5px; }
 .fu-cost > span { display: flex; align-items: center; gap: 8px; }
@@ -457,10 +458,10 @@ body, button, input, select, textarea { font-family: var(--font-text); font-size
 .fu-leaf:hover { background: rgba(232, 199, 122, 0.1); } .fu-leaf.on { border-color: var(--gold); }
 .r-pairs { display: grid; gap: 2px; }
 .egg-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding-top: 6px; }
-.egg-stats .btn { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.egg-stats .btn { padding: 0 12px; font-size: 15px; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 @media (max-height: 559px) {
   .s-fuse .d-scroll > h3 { display: none; } .s-fuse .fu-cost { padding-top: 6px; } .s-fuse .d-facts { gap: 3px; font-size: 14px; } .s-fuse .d-facts > div { padding-bottom: 2px; } .s-fuse .d-note { font-size: 13px; padding-top: 0 !important; line-height: 1.2; }
-  .egg-stats .btn { padding: 0 8px; font-size: 14.5px; gap: 4px; } .egg-stats .grade { flex: none; }
+  .egg-stats .btn { padding: 0 8px; font-size: 13.5px; gap: 3px; } .s-fuse .fu-cmp small, .s-fuse .d-facts:has(.fu-cmp) > .fu-inh { display: none; } .egg-stats .grade { flex: none; }
   .fu-slot { min-height: 50px; padding: 2px 8px; grid-template-columns: 38px minmax(0, 1fr); gap: 6px; } .fu-art { width: 38px; height: 38px; } .fu-art .portrait { zoom: 0.8; }
   .fu-cost { grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; font-size: 14.5px; } .fu-cost img { width: 20px; height: 20px; } .fu-leaf { grid-column: 1 / -1; margin: 0; font-size: 14.5px; } .fu-leaf small { font-size: 12.5px; }
   .fu-txt b { font-size: 14.5px; } .fu-txt small { font-size: 12.5px; } .fu-slots { padding-bottom: 6px; }
@@ -469,3 +470,30 @@ body, button, input, select, textarea { font-family: var(--font-text); font-size
   .fu-slot { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 0; padding: 6px 4px; } .fu-txt b { font-size: 14px; } .fu-txt { max-width: 100%; }
   .s-fuse .s-detail { max-height: 50vh; }
 }
+/* P16 — cảnh ghép: hai bố mẹ trượt vào nhau, loé sáng, trứng hiện ra. */
+.fu-fx { position: relative; height: 104px; overflow: hidden; margin-bottom: 6px; background: radial-gradient(ellipse 46% 40% at 50% 62%, rgba(232, 199, 122, 0.28), transparent); }
+.fu-fx > * { position: absolute; left: 50%; top: 50%; }
+.fu-fx .portrait { width: 72px; height: 72px; margin: -36px; border: 0; background-color: transparent; opacity: 0; animation: fumeet 0.75s ease-in both; --from: -110px; }
+.fu-fx .portrait + .portrait { --from: 110px; }
+.fu-fx i { width: 90px; height: 90px; margin: -45px; border-radius: 50%; background: radial-gradient(circle, #fff6d8 0 24%, rgba(255, 214, 120, 0.7) 45%, transparent 70%); opacity: 0; animation: fuflash 0.5s ease-out 0.68s both; }
+.fu-fx img { height: 88px; width: 88px; margin: -44px; object-fit: contain; image-rendering: pixelated; animation: fuegg 0.45s cubic-bezier(0.2, 1.5, 0.5, 1) 0.8s both; }
+.fu-done > :not(.fu-fx) { animation: scrin 0.3s ease-out 1.05s both; }
+.fu-done .d-art { display: none; } .fu-done .d-head { grid-template-columns: minmax(0, 1fr); text-align: center; } .fu-done .ptags { justify-content: center; }
+@keyframes fumeet { 0% { transform: translateX(var(--from)); opacity: 0; } 25% { opacity: 1; } 90% { transform: none; opacity: 1; filter: none; } 100% { opacity: 0; filter: brightness(4); } }
+@keyframes fuflash { 0% { opacity: 0; transform: scale(0.3); } 35% { opacity: 1; } 100% { opacity: 0; transform: scale(2); } }
+@keyframes fuegg { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: none; } }
+.fu-cmp > span + span::before { content: ', '; } .fu-cmp small { display: block; } .fu-cmp em { font-style: normal; } .fu-cmp small { color: var(--dim); font-weight: 500; }
+.good { color: var(--good); } .bad { color: var(--bad); }
+/* Trứng nở: 6 khung vẽ sẵn, linh thú hiện ra ở khung vỏ tách. */
+.egg-stage { position: relative; animation: none; }
+.egg-stage > * { grid-area: 1 / 1; }
+.egg-burst { width: 144px; height: 144px; background-size: 600% 100%; image-rendering: pixelated; z-index: 1; animation: eggburst 1.2s steps(6, jump-none) both, egggone 0.25s linear 1.35s both; }
+.egg-stage > :not(.egg-burst) { animation: eggpet 0.35s ease-out 0.85s both; }
+.egg-born > :not(.egg-stage) { animation: scrin 0.3s ease-out 1.15s both; }
+@keyframes eggburst { from { background-position: 0 0; } to { background-position: 100% 0; } }
+@keyframes egggone { to { opacity: 0; } }
+@keyframes eggpet { from { opacity: 0; filter: brightness(3); } to { opacity: 1; filter: none; } }
+.egg-g { display: inline-flex; align-items: center; gap: 4px; } .egg-g small { font-size: 12.5px; font-weight: 700; } .egg-stats .btn.on { color: var(--gold); box-shadow: inset 0 0 0 2px var(--gold); } .egg-stats .btn:disabled { opacity: 1; }
+.egg-all { justify-self: start; align-self: flex-start; min-height: 44px; margin-top: 8px; padding: 0 22px; }
+@media (max-height: 559px) { .fu-fx { height: 76px; } .fu-fx img { height: 66px; width: 66px; margin: -33px; } }
+@media (prefers-reduced-motion: reduce) { .fu-fx .portrait, .fu-fx i, .egg-burst { display: none; } .fu-fx img, .fu-done > *, .egg-stage > *, .egg-born > * { animation: none !important; } }

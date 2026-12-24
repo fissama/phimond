@@ -51,7 +51,7 @@ func (e *Engine) learnSkill(c *Character, d Intent) ([]Event, error) {
 	}
 	price, relearn := learnPrice(p, s)
 	if c.Gold < price {
-		return nil, fmt.Errorf("insufficient gold")
+		return nil, fmt.Errorf("Không đủ vàng")
 	}
 	slots := e.Data.Rules.SkillSlots
 	if len(p.Skills) >= slots {
@@ -109,7 +109,7 @@ func (e *Engine) upgradeSkill(c *Character, d Intent) ([]Event, error) {
 	}
 	price := rank1Price(s) * mult
 	if c.Gold < price {
-		return nil, fmt.Errorf("insufficient gold")
+		return nil, fmt.Errorf("Không đủ vàng")
 	}
 	c.Gold -= price
 	if p.SkillRanks == nil {

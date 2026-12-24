@@ -90,7 +90,7 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 		return e.battleAction(c, d)
 	}
 	if c.Battle != nil {
-		return nil, fmt.Errorf("finish your battle first")
+		return nil, fmt.Errorf("Hãy xong trận đang đánh đã")
 	}
 	if isGardenOp(op) {
 		return e.gardenOp(c, op, d)
@@ -214,7 +214,7 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 			return nil, err
 		}
 		if c.Gold < e.Data.Rules.HealCost {
-			return nil, fmt.Errorf("insufficient gold")
+			return nil, fmt.Errorf("Không đủ vàng")
 		}
 		c.Gold -= e.Data.Rules.HealCost
 		for _, p := range c.Pets {

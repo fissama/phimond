@@ -136,6 +136,45 @@ export function inheritPreview(a: Pet, b: Pet, species: SpeciesMap, caps: number
   }).filter((x) => x.add > 0);
 }
 
+const permanent = (s: SpeciesInfo | undefined, k: string, level: number, grade: string, bonus: number) => {
+  const mult = (k === 'spd' || k === 'status_resistance' ? GRADE_AUX : GRADE_MAIN)[grade] ?? 1000;
+  return (s?.base?.[k] ?? 0) + Math.floor(((s?.growth_milli?.[k] ?? 0) * mult * (Math.max(1, level) - 1)) / 1e6) + bonus;
+};
+export type Compare = { level: number; than: string; rows: { label: string; now: number; then: number }[] };
+/**
+ * "Có đáng không?": cùng cấp với con mạnh hơn trong hai bố mẹ thì con mới (tính tư chất B, bậc hay ra nhất) hơn kém bao
+ * nhiêu. Chỉ số gốc, không tính trang bị. null khi chưa giám định đủ.
+ */
+export function compareChild(a: Pet, b: Pet, target: string, species: SpeciesMap, caps: number[] | undefined): Compare | null {
+  const inherit = inheritPreview(a, b, species, caps);
+  if (!inherit) return null;
+  const old = b.level > a.level && a.species_id !== target ? b : a;
+  const [so, st] = [species[old.species_id], species[target]];
+  const plus = (label: string) => inherit.find((x) => x.label === label)?.add ?? 0;
+  const row = (k: string, label: string) => ({
+    label,
+    now: permanent(so, k, old.level, old.grades?.[k] ?? 'B', Math.floor((old.bonus_milli?.[k] ?? 0) / 1000)),
+    then: permanent(st, k, old.level, 'B', plus(label)),
+  });
+  const [atk, mag] = [row('atk', 'Tấn công'), row('mag', 'Phép')];
+  return { level: old.level, than: old.name, rows: [row('hp', 'HP'), mag.then > atk.then ? mag : atk, row('def', 'Phòng thủ')] };
+}
+
+/** So tư chất trước/sau khi tẩy: 1 = lên bậc, −1 = xuống, 0 = như cũ. */
+const GRADE_ORDER = ['D', 'C', 'B', 'A', 'S', 'SS', 'Perfect'];
+/** Tóm tắt tư chất cho hàng danh sách: hai bậc cao nhất đang có, vd "1 S, 2 A". null = chưa giám định. */
+export function gradeSummary(p: Pet): string | null {
+  if (!p.appraised || !p.grades) return null;
+  const all = Object.values(p.grades);
+  return [...GRADE_ORDER].reverse().map((g) => [g, all.filter((x) => x === g).length] as const).filter(([, n]) => n > 0).slice(0, 2).map(([g, n]) => `${n} ${g}`).join(', ');
+}
+/** Thứ tự trứng trong ổ: sao cao, độ cộng cao, tư chất tốt đứng trước; bằng nhau thì trứng cũ trước. */
+export const eggOrder = (star: (p: Pet) => number) => {
+  const score = (p: Pet) => (p.appraised && p.grades ? Object.values(p.grades).reduce((s, g) => s + 3 ** GRADE_ORDER.indexOf(g), 0) : -1);
+  return (x: { pet: Pet }, y: { pet: Pet }) => star(y.pet) - star(x.pet) || y.pet.plus - x.pet.plus || score(y.pet) - score(x.pet);
+};
+export const gradeDelta = (before: string | undefined, after: string | undefined) => Math.sign(GRADE_ORDER.indexOf(after ?? '') - GRADE_ORDER.indexOf(before ?? ''));
+
 export const raceName = (race: string | undefined) => RACE_VI[race ?? ''] ?? race ?? '';
 
 /** Người trong phả hệ: linh thú còn giữ, trứng, hoặc bản ghi rút gọn của con đã rời tay. */

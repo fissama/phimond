@@ -117,8 +117,10 @@ test('Ấp Sư Nimu: nhiệm vụ dẫn tới, giám định, ấp, đội đủ
   await shot(page, 'egg-3-phong');
   await go(page, { kind: 'npc', id: 'pet_hatch' });
   await page.getByTestId('npc-role-hatch').click({ timeout: 30_000 });
+  const goldBefore = (await ch(page)).gold;
 
-  await page.getByTestId('egg-appraise').click();
+  await page.getByTestId('egg-appraise-all').click();
+  await expect.poll(async () => (await ch(page)).gold).toBe(goldBefore - 15);
   await expect(page.getByTestId('egg-grades')).toBeVisible();
   await shot(page, 'egg-4-soi');
   for (let team = 2; team <= 3; team++) {

@@ -72,7 +72,7 @@ func TestGardenEnterRules(t *testing.T) {
 	c := veteran(e, "m", "Menu", 2) // đang ở Bìa Rừng
 	mustFail(t, e, c, "garden.enter", map[string]any{"source": "nowhere"}, "Nguồn")
 	c.Battle = &Battle{ID: "b"}
-	mustFail(t, e, c, "garden.enter", map[string]any{"source": "menu"}, "finish your battle")
+	mustFail(t, e, c, "garden.enter", map[string]any{"source": "menu"}, "trận đang đánh")
 	c.Battle = nil
 	command(t, e, c, "garden.enter", map[string]any{"source": "menu"})
 	if !c.Garden.Inside || c.MapID != "emerald_forest_main_woods" {

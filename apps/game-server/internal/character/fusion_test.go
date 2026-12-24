@@ -194,7 +194,7 @@ func TestFusionRejectsWithoutCost(t *testing.T) {
 		}
 	})
 	reject("đứng xa", "species_0021", "species_0074", "species_0029", "Haru", 20, k("species_0029"), func(e *Engine, c *Character, _, _ *pet.Pet) { standNear(t, e, c, "pet_shop") })
-	reject("đang trong trận", "species_0021", "species_0074", "species_0029", "battle", 20, k("species_0029"), func(_ *Engine, c *Character, _, _ *pet.Pet) { c.Battle = &Battle{ID: "b"} })
+	reject("đang trong trận", "species_0021", "species_0074", "species_0029", "trận đang đánh", 20, k("species_0029"), func(_ *Engine, c *Character, _, _ *pet.Pet) { c.Battle = &Battle{ID: "b"} })
 
 	e, c, a, _ := fusionCase(t, "species_0021", "species_0074", 20, "species_0029")
 	if fuse(e, c, a, a, "species_0029") == nil || reinforce(e, c, a, a) == nil {

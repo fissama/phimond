@@ -3,11 +3,12 @@ import type { Character, Egg, Pet } from '@phimond/protocol';
 import type { GameWorld } from '../game/world.ts';
 import { RACE_VI, viName } from '../game/content.ts';
 import { eggArt, hatchBlock, partyWithout } from '../game/eggs.ts';
-import { canSplit, levelCap, usablePets } from '../game/fusion.ts';
+import { canSplit, eggOrder, gradeDelta, gradeSummary, levelCap, usablePets } from '../game/fusion.ts';
 import { partyOf } from '../game/party.ts';
 import { GradeMedal, PetTags, StarRow } from './Overlays.tsx';
 import { PetAnimated, PetPortrait } from './PetArt.tsx';
 import { itemIcon } from './items.tsx';
+import { goOverlay } from '../state/ui.ts';
 import { DetailHead, Row } from './Screen.tsx';
 import { iconFor } from './skin.ts';
 import { sfx } from './sound.ts';
@@ -32,7 +33,7 @@ export function EggRow({ world, g, on, onClick }: { world: GameWorld; g: Egg; on
       icon={src ? <img src={src} alt="" /> : <span class="noicon">?</span>}
       name={eggName(g)}
       rarity={eggStar(world, g)}
-      sub={`${RACE_VI[race] ?? race}${g.pet.appraised ? ', đã giám định' : ''}`}
+      sub={`${RACE_VI[race] ?? race}, ${gradeSummary(g.pet) ?? 'chưa giám định'}`}
       end={<small>{eggStar(world, g)}★</small>}
       onClick={onClick}
     />
@@ -126,13 +127,25 @@ export function Hatchery({ world, ch, cost }: { world: GameWorld; ch: Character;
   const [sel, setSel] = useState<string | null>(null);
   const [born, setBorn] = useState<string | null>(null);
   const [tool, setTool] = useState<Tool | null>(null);
-  const eggs = ch.eggs;
+  const eggs = [...ch.eggs].sort(eggOrder((p) => speciesOf(world, p)?.star ?? p.star));
   const cur = eggs.find((g) => g.id === sel) ?? eggs[0];
   const baby = born ? ch.pets.find((p) => p.id === born) : undefined;
   const block = hatchBlock(ch);
   const team = partyOf(ch);
+  const [busy, setBusy] = useState(false);
+  const blind = eggs.filter((g) => !g.pet.appraised);
+  const appraiseAll = async () => {
+    setBusy(true);
+    if (cur) setSel(cur.id); // danh sách xếp lại theo tư chất: vẫn giữ quả đang xem
+    for (const g of blind) if (!(await world.intent('egg.appraise', { egg_id: g.id }))) break;
+    setBusy(false);
+  };
   const hatch = async (g: Egg) => {
-    if (!(await world.intent('egg.hatch', { egg_id: g.id }))) return;
+    if (busy) return;
+    setBusy(true);
+    const ok = await world.intent('egg.hatch', { egg_id: g.id });
+    setBusy(false);
+    if (!ok) return;
     sfx('sparkle');
     setSel(null);
     setBorn(g.pet.id);
@@ -148,6 +161,11 @@ export function Hatchery({ world, ch, cost }: { world: GameWorld; ch: Character;
             <EggRow key={g.id} world={world} g={g} on={!baby && cur === g} onClick={() => (setSel(g.id), setBorn(null), setTool(null))} />
           ))}
         </div>
+        {blind.length > 1 && (
+          <button class="btn egg-all" data-testid="egg-appraise-all" disabled={busy || ch.gold < cost * blind.length} title={ch.gold < cost * blind.length ? `Cần ${cost * blind.length} vàng` : ''} onClick={() => void appraiseAll()}>
+            Giám định cả {blind.length} trứng, {cost * blind.length} vàng
+          </button>
+        )}
         {eggs.length === 0 && <p class="s-none">Chưa có trứng. Bắt linh thú ngoài đồng sẽ được trứng.</p>}
       </section>
       <aside class="s-detail" data-testid="hatch-detail">
@@ -155,16 +173,27 @@ export function Hatchery({ world, ch, cost }: { world: GameWorld; ch: Character;
           <>
             <div class="d-scroll egg-born" data-testid="hatch-born">
               <div class={`egg-stage stage-${speciesOf(world, baby)?.element ?? 'neutral'}`}>
+                <i class="egg-burst" style={{ backgroundImage: `url(${iconFor('hatch-burst') ?? ''})` }} aria-hidden="true" />
                 <PetAnimated key={baby.id} species={baby.species_id} size={132} />
               </div>
-              <b class="egg-born-name">{viName(baby.name)} đã nở!</b>
+              <b class="egg-born-name">
+                {viName(baby.name)}
+                {baby.plus ? ` +${baby.plus}` : ''} đã nở!
+              </b>
               <StarRow n={baby.star} size={16} />
-              <p class="d-desc">Lv {baby.level}, đã vào đội.</p>
+              <p class="d-desc">
+                Lv {baby.level}, luyện được tới Lv {levelCap(world.content.cat.rules?.level_caps, speciesOf(world, baby)?.star ?? baby.star, baby.plus)}. {team.includes(baby) ? 'Đã vào đội.' : 'Đang trong kho.'}
+              </p>
             </div>
             <div class="d-act">
               <button class="btn primary" data-primary data-testid="hatch-more" onClick={() => setBorn(null)}>
                 {eggs.length ? 'Ấp trứng khác' : 'Xong'}
               </button>
+              {team.length > 1 && team.includes(baby) && (
+                <button class="btn" data-testid="hatch-store-born" onClick={() => void world.intent('pet.party_set', { pet_ids: partyWithout(ch, baby) })}>
+                  Cất về kho
+                </button>
+              )}
             </div>
           </>
         ) : cur && tool ? (
@@ -172,7 +201,7 @@ export function Hatchery({ world, ch, cost }: { world: GameWorld; ch: Character;
         ) : cur ? (
           <>
             <div class="d-scroll">
-              <EggFacts world={world} g={cur} brief={block === 'team'} />
+              <EggFacts world={world} g={cur} brief />
               {block === 'team' && (
                 <div class="d-picks" data-testid="hatch-store">
                   <h3>Đội đã đủ 3, cất một con về kho</h3>
@@ -190,7 +219,8 @@ export function Hatchery({ world, ch, cost }: { world: GameWorld; ch: Character;
                   ))}
                 </div>
               )}
-              {block !== 'team' && <EggTools world={world} ch={ch} g={cur} pick={setTool} />}
+              <EggLines star={eggStar(world, cur)} g={cur} cap={levelCap(world.content.cat.rules?.level_caps, eggStar(world, cur), cur.pet.plus)} />
+              <EggTools world={world} ch={ch} g={cur} pick={(t) => (setSel(cur.id), setTool(t))} />
             </div>
             <div class="d-act">
               {block === 'storage' && (
@@ -198,11 +228,11 @@ export function Hatchery({ world, ch, cost }: { world: GameWorld; ch: Character;
                   Kho linh thú đầy {ch.pet_storage.used}/{ch.pet_storage.max}. Thả bớt hoặc dùng Chuồng Mở Rộng.
                 </p>
               )}
-              <button class="btn primary" data-primary data-testid="hatch-go" disabled={block !== null} onClick={() => void hatch(cur)}>
+              <button class="btn primary" data-primary data-testid="hatch-go" disabled={block !== null || busy} onClick={() => void hatch(cur)}>
                 Ấp
               </button>
               {!cur.pet.appraised && (
-                <button class="btn" data-testid="egg-appraise" disabled={ch.gold < cost} title={ch.gold < cost ? `Cần ${cost} vàng` : 'Xem tư chất trước khi ấp'} onClick={() => void world.intent('egg.appraise', { egg_id: cur.id })}>
+                <button class="btn" data-testid="egg-appraise" disabled={ch.gold < cost} title={ch.gold < cost ? `Cần ${cost} vàng` : 'Xem tư chất trước khi ấp'} onClick={() => (setSel(cur.id), void world.intent('egg.appraise', { egg_id: cur.id }))}>
                   Giám định, {cost} vàng
                 </button>
               )}
@@ -253,18 +283,30 @@ function EggTools({ world, ch, g, pick }: { world: GameWorld; ch: Character; g: 
 /** Đang dùng một vật phẩm lên trứng: chọn chỉ số (Đá Tẩy Đơn) hoặc xem hai bố mẹ sẽ về, rồi xác nhận. */
 function UseTool({ world, ch, g, tool, close }: { world: GameWorld; ch: Character; g: Egg; tool: Tool; close: () => void }) {
   const [stat, setStat] = useState('');
+  const [busy, setBusy] = useState(false);
+  // Tư chất trước lần tẩy vừa rồi: người chơi tẩy nhiều lần liền nhau, phải thấy lên hay xuống ngay tại chỗ.
+  const [was, setWas] = useState<Record<string, string> | null>(null);
+  const left = ch.inventory[TOOL_ITEM[tool]] ?? 0;
   useBack(true, close);
   const label = GRADE_ROWS.find(([k]) => k === stat)?.[1];
+  const same = !!was && GRADE_ROWS.every(([k]) => was[k] === g.pet.grades?.[k]);
   const run = async () => {
+    if (busy) return;
+    setBusy(true);
+    const before = { ...g.pet.grades };
     const ok = tool === 'split' ? await world.intent('egg.split', { egg_id: g.id }) : await world.intent('egg.reroll', tool === 'one' ? { egg_id: g.id, stat } : { egg_id: g.id });
+    setBusy(false);
     if (ok) sfx('sparkle');
-    close();
+    if (tool === 'split' || !ok) close();
+    else setWas(before);
   };
   return (
     <>
       <div class="d-scroll" data-testid="egg-ask">
         <EggFacts world={world} g={g} brief />
-        <h3>{world.content.itemName(TOOL_ITEM[tool])}</h3>
+        <h3>
+          {world.content.itemName(TOOL_ITEM[tool])}, còn {left}
+        </h3>
         {tool === 'split' ? (
           g.pet.parents.map((id) => {
             const p = ch.ancestors[id];
@@ -273,22 +315,36 @@ function UseTool({ world, ch, g, tool, close }: { world: GameWorld; ch: Characte
         ) : (
           <div class="egg-stats" data-testid="egg-stats">
             {GRADE_ROWS.map(([k, name]) => (
-              <button key={k} class={`btn${stat === k ? ' primary' : ''}`} disabled={tool === 'all'} aria-pressed={stat === k} data-testid={`egg-stat-${k}`} onClick={() => setStat(k)}>
-                {name} <GradeMedal g={g.pet.grades?.[k]} />
+              <button key={k} class={`btn${stat === k ? ' on' : ''}`} disabled={tool === 'all'} aria-pressed={stat === k} data-testid={`egg-stat-${k}`} onClick={() => setStat(k)}>
+                {name}
+                <span class="egg-g">
+                  {was && gradeDelta(was[k], g.pet.grades?.[k]) !== 0 && (
+                    <small class={gradeDelta(was[k], g.pet.grades?.[k]) > 0 ? 'good' : 'bad'}>
+                      {was[k] === 'Perfect' ? 'P' : was[k]} {gradeDelta(was[k], g.pet.grades?.[k]) > 0 ? '▲' : '▼'}
+                    </small>
+                  )}
+                  <GradeMedal g={g.pet.grades?.[k]} />
+                </span>
               </button>
             ))}
           </div>
         )}
       </div>
       <div class="d-act">
-        <p class="d-why">
-          {tool === 'split' ? 'Mất trứng này. Không hoàn vàng và nguyên liệu.' : tool === 'one' && !stat ? 'Chọn tư chất muốn rút lại.' : `${tool === 'one' ? label : 'Cả sáu tư chất'} sẽ rút lại, có thể tệ hơn bây giờ.`}
+        <p class={was ? 'd-note' : 'd-why'} data-testid="egg-ask-why">
+          {same && 'Ra đúng bậc cũ. '}
+          {tool === 'split' ? 'Mất trứng này. Không hoàn vàng và nguyên liệu.' : left === 0 ? `Hết ${world.content.itemName(TOOL_ITEM[tool])}. Mua ở Tiệm Tinh Thạch.` : tool === 'one' && !stat ? 'Chọn tư chất muốn rút lại.' : `${tool === 'one' ? label : 'Cả sáu tư chất'} sẽ rút lại, có thể tệ hơn bây giờ.`}
         </p>
-        <button class="btn danger" data-primary data-testid="egg-ask-ok" disabled={tool === 'one' && !stat} onClick={() => void run()}>
-          {tool === 'split' ? 'Tách' : 'Tẩy'}
-        </button>
-        <button class="btn" onClick={close}>
-          Thôi
+        {(left > 0 || !was) && <button class="btn danger" data-primary data-testid="egg-ask-ok" disabled={busy || left === 0 || (tool === 'one' && !stat)} onClick={() => void run()}>
+          {tool === 'split' ? 'Tách' : was ? 'Tẩy tiếp' : 'Tẩy'}
+        </button>}
+        {left === 0 && (
+          <button class="btn" data-testid="egg-buy" onClick={() => goOverlay({ kind: 'menu', page: 'crystal' })}>
+            Tới tiệm
+          </button>
+        )}
+        <button class="btn" data-testid="egg-ask-close" onClick={close}>
+          {was ? 'Xong' : 'Thôi'}
         </button>
       </div>
     </>

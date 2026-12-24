@@ -203,7 +203,7 @@ function Pets({ world, ch }: { world: GameWorld; ch: Character }) {
           </span>
         )}
       </div>
-      {pets.length === 0 && <p class="muted">Bạn chưa có linh thú. Hãy chọn một bệ đá ở Triệu Linh Điện.</p>}
+      {pets.length === 0 && <p class="muted">{ch.eggs.length ? 'Đội đang trống. Mang trứng trong túi tới Ấp Sư Nimu ở Phòng thú cưng để ấp.' : 'Bạn chưa có linh thú. Hãy chọn một bệ đá ở Triệu Linh Điện.'}</p>}
       {party.length > 0 && (
         <>
           <h3 class="pd-h" title="Chỉ con ở vị trí đầu ra trận; con dự bị đi theo nhưng không chiến đấu.">
@@ -233,7 +233,10 @@ function Pets({ world, ch }: { world: GameWorld; ch: Character }) {
                     <PetPortrait species={x.species_id} bust size={40} />
                   </span>
                   <span class="psrow-info">
-                    <b class="pname">{viName(x.name)}</b>
+                    <b class="pname">
+                      {viName(x.name)}
+                      {x.plus > 0 && ` +${x.plus}`}
+                    </b>
                     <span class="pcard-sub">
                       <em>Lv {x.level}</em>
                       <StarRow n={x.star ?? 1} size={11} />
@@ -325,7 +328,11 @@ function PetDetail({ world, ch, p, onBack }: { world: GameWorld; ch: Character; 
             </div>
             <div class="pd-plate">
               <b>Lv {p.level}</b>
-              {p.plus > 0 && <em data-testid="pet-plus">+{p.plus}</em>}
+              {p.plus > 0 && (
+                <em data-testid="pet-plus" title={`Độ cộng nâng trần cấp lên Lv ${levelCapOf(world, p)}`}>
+                  +{p.plus}
+                </em>
+              )}
             </div>
             <span class={`pd-main ${inParty ? '' : 'home'}`} data-testid="pet-role">
               {isMain ? 'Ra trận' : inParty ? 'Dự bị' : 'Trong kho'}
