@@ -1255,10 +1255,10 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
 }
 .nb-main { position: static; }
 .dialog.bottom .nb-name { top: -16px; left: 160px; }
-.nb-sock .crop { position: absolute; left: 8px; top: 8px; width: 120px; height: 120px; background-size: 384px 384px; background-repeat: no-repeat; background-position: center calc(6px - var(--ty, 20) * 2px); image-rendering: pixelated; z-index: -1; }
+.nb-sock .crop { position: absolute; left: 8px; top: 8px; width: 120px; height: 120px; background-size: 384px 384px; background-repeat: no-repeat; background-position: calc(60px - var(--fx, 96) * 2px) calc(6px - var(--ty, 20) * 2px); image-rendering: pixelated; z-index: -1; }
 @media (max-width: 640px) {
   .dialog.bottom .nb-name { left: 110px; }
-  .nb-sock .crop { left: 5px; top: 5px; width: 82px; height: 82px; background-size: 288px 288px; background-position: center calc(4px - var(--ty, 20) * 1.5px); }
+  .nb-sock .crop { left: 5px; top: 5px; width: 82px; height: 82px; background-size: 288px 288px; background-position: calc(41px - var(--fx, 96) * 1.5px) calc(4px - var(--ty, 20) * 1.5px); }
 }
 .hud-status .hud-goal { position: static !important; top: auto !important; left: auto !important; margin-top: 4px; max-width: min(280px, 42vw); pointer-events: auto; }
 .hud-menu .fan-glyph { font-style: normal; font-size: 24px; color: #f6e3a8; text-shadow: 0 1px 2px #000; margin-top: -4px; }

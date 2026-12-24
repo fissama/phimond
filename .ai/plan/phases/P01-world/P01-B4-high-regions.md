@@ -79,7 +79,7 @@ Hai tháp cuối vì vậy đi lại và vào trận được, nhưng chưa ch�
 | Nhiệm vụ cho mọi vùng Lv25+; nối Mỏm Đá Gió với chuỗi trứng P16 | P04, P17 |
 | Mở 7 map bang hội (cần bang hội), 2 đấu trường, Cổ Điện, Địa Lao, 6 map Lang Dương | phase của từng tính năng |
 | Cân bằng Lv100–200 (trần cấp pet 60–100), quái gác tầng 39 Cây Thế Giới, mật tầng | P15 |
-| 53 NPC từ Mỏm Đá Gió trở lên dùng hình người trong thành đổi màu (chỉ Hesper có hình riêng) → [phiếu vẽ Codex](../../../design/map-checklists/CODEX-NPC-REGIONS-2026-12-24.md) | art |
+| ~~53 NPC từ Mỏm Đá Gió trở lên dùng hình người trong thành đổi màu~~ **Xong 2026-12-24**: Codex vẽ 53 hình, Claude duyệt và cài (`art/src/hd2d/batch-21-npc/install.py`). Còn nợ dải idle và chân dung vẽ riêng → [phiếu vẽ Codex](../../../design/map-checklists/CODEX-NPC-REGIONS-2026-12-24.md) | art |
 | Kiểm trên iPhone/Safari, FPS máy thật, MySQL thật | trước khi phát hành |
 
 ## Sửa ở đâu

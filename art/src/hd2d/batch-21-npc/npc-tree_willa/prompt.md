@@ -1,0 +1,5 @@
+Single full-body standing NPC sprite for Phimond, an HD-2D pixel-art RPG in the spirit of Octopath Traveler. Match the attached references exactly in pixel density, body proportions, outline weight and shading, but design a completely different person: different silhouette, face, hair, clothing and pose. Front three-quarter view, standing on level ground, both feet or hem fully visible, whole figure and every held prop inside the frame. Clean pixel clusters, dark hue-tinted outline, 3-4 tone hue-shifted ramps, warm key light from top-left-front, slightly cool shadows. Plain flat background in a color absent from the character, for clean removal. No text, letters, ground shadow, glow, frame or extra characters. Transparent background preferred.
+
+Character tree_willa: Female 55, noticeably plump, brown hair with leaves, deep blue knitted sweater dominant and floral apron, mortar under arm, basket of leaves on back, gaze left. Mature round face and soft broad silhouette.
+
+The four attached reference images are style-only references; do not copy their identity, clothing, hair, face, or pose. Output one isolated character on transparency.

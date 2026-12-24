@@ -714,7 +714,7 @@ function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: str
       <div class="npc-bottom" data-testid="npc-bottom">
         <div class="nb-portrait">
           <div class="nb-sock" data-testid="npc-portrait">
-            {iconFor(`bust-${npcId}`) ? <img src={iconFor(`bust-${npcId}`)!} alt="" data-bust="1" /> : img ? <SpriteBust src={img} /> : <div class="nb-ph" />}
+            {iconFor(`bust-${npcId}`) ? <img src={iconFor(`bust-${npcId}`)!} alt="" data-bust="1" /> : img ? <SpriteBust src={img} npcId={npcId} /> : <div class="nb-ph" />}
           </div>
         </div>
         <div class="nb-main">
@@ -903,7 +903,17 @@ function Appraise({ world, ch, cost }: { world: GameWorld; ch: Character; cost: 
 
 /** Chữ hiện dần; toàn bộ câu luôn nằm trong DOM (phần chưa hiện bị ẩn) để đọc/kiểm thử không phụ thuộc nhịp gõ. Bấm để hiện hết. */
 /** Chưa có chân dung bán thân: cắt nửa trên sprite NPC, phóng ×2 (nearest), canh đầu sát mép trên. */
-function SpriteBust({ src }: { src: string }) {
+/** Tâm ngang và đỉnh đầu (px trên sprite 192) của NPC có đạo cụ cao hơn đầu hoặc đầu lệch khỏi giữa; người khác tự dò. */
+const BUST_FOCUS: Record<string, [x: number, top: number]> = {
+  astral_lars: [68, 50],
+  cross_ines: [100, 43],
+  night_ulric: [92, 37],
+  ship_free: [117, 16],
+  wind_orla: [116, 41],
+};
+
+function SpriteBust({ src, npcId }: { src: string; npcId: string }) {
+  const focus = BUST_FOCUS[npcId];
   const [top, setTop] = useState<number | null>(null);
   useEffect(() => {
     const im = new Image();
@@ -925,7 +935,7 @@ function SpriteBust({ src }: { src: string }) {
     im.src = src;
   }, [src]);
   // Sprite 192×192 phóng ×2 (điện thoại ×1.5); CSS canh giữa ngang, đầu cách mép trên vài px theo --ty.
-  return <div class="crop" style={{ backgroundImage: `url(${src})`, ['--ty' as string]: top ?? 20 }} />;
+  return <div class="crop" style={{ backgroundImage: `url(${src})`, ['--ty' as string]: focus?.[1] ?? top ?? 20, ['--fx' as string]: focus?.[0] ?? 96 }} />;
 }
 
 function Typed({ text }: { text: string }) {
