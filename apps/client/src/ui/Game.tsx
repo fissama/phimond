@@ -52,6 +52,8 @@ export function Game() {
       }
       if (e.repeat) return;
       if (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyE') {
+        // Đang mở bảng và trỏ vào một nút: để trình duyệt bấm nút đó.
+        if (e.code !== 'KeyE' && overlay.value.kind !== 'none' && (e.target as HTMLElement)?.tagName === 'BUTTON') return;
         e.preventDefault();
         if (overlay.value.kind === 'none' && !session.character.value?.battle) w.primary();
       } else if (e.code === 'Escape' || e.code === 'Backspace') {

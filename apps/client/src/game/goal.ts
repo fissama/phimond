@@ -1,5 +1,6 @@
 import type { Character } from '@phimond/protocol';
 import type { Content } from './content.ts';
+import { questGoal } from './guide.ts';
 import { npcLabel, questHint, questViews } from './quests.ts';
 
 /**
@@ -18,7 +19,7 @@ export function currentGoal(ch: Character, content: Content): { title: string; d
   }
   const views = questViews(ch, content);
   const ready = views.find((v) => v.ready);
-  if (ready) return { title: ready.q.name, detail: 'Xong — báo cáo ở NPC nhiệm vụ gần nhất để nhận thưởng' };
+  if (ready) return { title: ready.q.name, detail: `Xong. Gặp ${npcLabel(content, questGoal(ready, content, ch, ch.map_id)?.npc) || 'NPC nhiệm vụ'} để nhận thưởng` };
   const active = views.find((v) => v.s && !v.s.claimed);
   if (active) return { title: active.q.name, detail: questHint(active, content) };
   const next = views.find((v) => v.available);

@@ -5,6 +5,9 @@ import { recordWorldReady } from '../render/bench.ts';
 import { Engine, type Pick, type PortalLabel } from '../render/engine.ts';
 import { FleeGrace } from './fleeGrace.ts';
 import { npcDecor } from './quests.ts';
+import { assetUrl } from '../assetUrl.ts';
+import { battleBgPath } from './battleBg.ts';
+import { routes, type Goal } from './guide.ts';
 import { spawnLabel } from './xp.ts';
 import { atlasPageUrls, prefetch, hd2dUrl } from '../render/assets.ts';
 import { isRegion } from '../render/regions.ts';
@@ -235,7 +238,14 @@ export class GameWorld {
     }, Math.max(0, 250 - spent));
     this.loadingMap = null;
     this.prefetchNeighbors(map);
+    if (map.wild_spawns.length) {
+      // Nền trận nặng 1–2 MB: giải mã sẵn để trận đầu tiên trong map không mờ.
+      this.battleBg = new Image();
+      this.battleBg.src = assetUrl(battleBgPath(map.id, map.theme));
+      void this.battleBg.decode().catch(() => undefined);
+    }
   }
+  private battleBg: HTMLImageElement | null = null;
 
   private async reloadScene(q: typeof settings.value.quality): Promise<void> {
     const ch = this.session.character.value;
@@ -540,6 +550,26 @@ export class GameWorld {
         return goTo([s, ...around(s)], () => undefined);
       }
     }
+  }
+
+  /** Dẫn đường theo nhiệm vụ: tới NPC hoặc bãi quái trong map này; đích ở map khác thì tới cổng/trụ của chặng kế. */
+  guideTo(goal: Goal): void {
+    const map = currentMap.value;
+    const m = this.mover;
+    const ch = this.session.character.value;
+    if (!map || !m || !ch) return;
+    if (goal.map === map.id) {
+      if (goal.npc) return this.act({ kind: 'npc', id: goal.npc });
+      const near = map.wild_spawns
+        .filter((w) => (!goal.species || w.species_id === goal.species) && w.zone !== 'guard' && this.spawnVisible(w.id))
+        .sort((a, b) => chebyshev(a, m.cell) - chebyshev(b, m.cell))[0];
+      return near ? this.act({ kind: 'spawn', id: near.id }) : void toast('Quái vừa bị đánh hết, chờ vài giây');
+    }
+    const hop = routes(this.content, ch, map.id).get(goal.map);
+    if (!hop) return void toast('Chưa có đường tới đó');
+    if ('pillar' in hop) return this.act({ kind: 'pillar' });
+    const [x, y, w, h] = hop.portal.rect!;
+    this.act({ kind: 'ground', cell: { x: x + Math.floor((w - 1) / 2), y: y + Math.floor((h - 1) / 2) } });
   }
 
   /** Nút "Chọn": tương tác với thứ gần nhất trong tầm 1 ô (NPC, bệ, trụ). */

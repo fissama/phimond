@@ -91,7 +91,7 @@ export function npcDecor(ch: Character, content: Content): Record<string, NpcDec
   };
   for (const v of questViews(ch, content)) {
     if (v.available) mark(v.q.giver, 'new');
-    else if (v.ready) mark(v.q.giver, 'done');
+    else if (v.ready) for (const [id, n] of Object.entries(content.cat.npcs)) n.roles.includes('quest') && mark(id, 'done'); // báo cáo ở NPC nhiệm vụ nào cũng được
     else if (v.s && !v.s.claimed && v.q.kind === 'talk_npc') mark(v.q.target, 'active');
     else if (v.s && !v.s.claimed && v.q.kind === 'pet_hatch') mark('pet_hatch', 'active');
   }
