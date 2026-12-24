@@ -1,6 +1,6 @@
 # P16 — Closure (bản nháp, 2026-12-23)
 
-**Kết luận: CHƯA ĐÓNG.** Phần làm được bằng code và test tự động đã xong. Chờ ba việc: owner sao lưu DB, phát hành, owner chơi thử.
+**Kết luận: CHƯA ĐÓNG.** Phần làm được bằng code và test tự động đã xong. Chờ sửa đường phát hành (xem dưới) và owner chơi thử. Lượt soi khó tính: [review](P16-review-kho-tinh-20261224.md).
 
 ## Exit gate
 
@@ -21,15 +21,15 @@
 | Bản đang chạy có P16, CI xanh | **Chưa:** chưa phát hành |
 | Owner chơi thử, gồm iPhone/Safari | **Chưa** |
 
-## Trước khi phát hành
+## Vì sao chưa phát hành được
 
-Không cần migration SQL. Nhưng khi nạp nhân vật, server mới đổi định dạng save; quay lại image cũ sẽ làm mất trứng và bố mẹ đã lưu. Vì vậy dump DB trước:
+Phát hiện 2026-12-24: workflow `release-main` **hỏng ở mọi lần push từ 2026-12-02** (lần 6–20). Bản đang chạy vẫn là `v1.1.1` (2026-11-19); P14, P15, P19, P20 và P16 đều chưa tới người chơi. Nguyên nhân: bước Build images tự dừng khi một thư mục ảnh vượt 90 MB (`hd2d` 138 MB, `pets` 255 MB khi đo với bản P16).
 
-```sh
-mysqldump --single-transaction phimond_reconstruction > phimond-20261223.sql
-```
+Bản sửa có sẵn ở nhánh `fix/release-layers`, đo với bản build P16: 6/10 phần, mỗi phần ≤ 80 MB. **Gộp nhánh đó là phát hành cả đợt hơn một tháng**, nên làm theo đúng thứ tự:
 
-Lỗi sau phát hành thì sửa tiến lên; chỉ khôi phục dump khi chấp nhận mất tiến độ từ lúc dump.
+1. Dump DB: `mysqldump --single-transaction phimond_reconstruction > phimond-truoc-dot-lon.sql`. Từ `v1.1.1` lên thẳng bản này có migration `004_mail` và nhiều lần đổi định dạng save, không lùi lại được.
+2. `git merge fix/release-layers` vào `main`, push.
+3. Có image mới thì chạy lại job migrate **trước khi** server mới nhận người chơi (`docs/DEPLOY-HOMELAB.md`, mục "Phát hành các bản sau"). Thiếu bảng thì server không Ready và game ngừng.
 
 ## Sau khi phát hành
 
@@ -41,6 +41,5 @@ Lỗi sau phát hành thì sửa tiến lên; chỉ khôi phục dump khi chấp
 
 | Việc | Nơi |
 |---|---|
-| Ba icon, hiệu ứng nở | Codex, [prompt](P16-art-prompts.md) |
 | Chặng tới lần ghép đầu dài, dư vàng, chỉnh M và số mũ | P04/P05 |
 | Trao đổi trứng, quyền tách đi kèm | P08 |

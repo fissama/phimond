@@ -1,5 +1,7 @@
 # P16 — Đặt vẽ icon và hiệu ứng còn thiếu
 
+**Đã giao, duyệt và cài 2026-12-24** (`art/src/hd2d/p16-breeding/`). Phần dưới giữ làm tham khảo.
+
 Mỗi mục là một yêu cầu riêng, đính kèm trực tiếp ảnh tham chiếu, không gửi zip. Giao về `art/src/hd2d/p16-breeding/<id>/final.png`. Khi cài xong: bỏ trường `icon` mượn tạm của ba vật phẩm trong `data/items/items.json`.
 
 **Tham chiếu chung:** icon `grade_reroll`, `synthesis_soul_5`, `egg-gold-blue` đang có trong game (cắt từ `apps/client/public/ui/`).
