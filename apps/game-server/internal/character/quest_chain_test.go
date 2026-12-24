@@ -43,3 +43,35 @@ func TestItemUseOutsideBattle(t *testing.T) {
 		t.Fatal("full HP must refuse")
 	}
 }
+
+// P04 Đợt 1: Trưởng lão Tamo do Mero giao ngay ở Rừng Sâu; bản lưu đã nhận từ Lio vẫn báo cáo được ở cả hai nơi.
+func TestElderTamoGivenInDeepWoods(t *testing.T) {
+	e := engine(t)
+	at := func(c *Character, id string) {
+		n := e.Data.NPCs[id]
+		c.MapID, c.X, c.Y = n.MapID, n.X, n.Y+1
+	}
+	fresh := func() *Character {
+		c := veteran(e, "tm", "TM", 5)
+		for _, id := range []string{"first_battle", "first_capture", "meet_rowan", "field_training", "first_steps"} {
+			c.Quests[id] = &QuestState{Progress: 9, Claimed: true}
+		}
+		return c
+	}
+	c := fresh()
+	at(c, "forest_guide")
+	if _, err := e.Apply(c, "quest.accept", json.RawMessage(`{"quest_id":"elder_tamo"}`)); err == nil {
+		t.Fatal("elder_tamo must be given by Mero")
+	}
+	at(c, "sau_guard")
+	command(t, e, c, "quest.accept", map[string]any{"quest_id": "elder_tamo"})
+	for _, npc := range []string{"forest_guide", "sau_guard"} {
+		c := fresh()
+		c.Quests["elder_tamo"] = &QuestState{Progress: 1}
+		at(c, npc)
+		command(t, e, c, "quest.claim", map[string]any{"quest_id": "elder_tamo"})
+		if !c.Quests["elder_tamo"].Claimed {
+			t.Fatalf("in-progress save must be claimable at %s", npc)
+		}
+	}
+}
