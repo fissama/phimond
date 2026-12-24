@@ -46,6 +46,7 @@ D01–D08 ở [P15-scope.md §0](P15-scope.md). Thêm trong S02–S03 (đề xu�
   - **tự dùng thuốc theo thiết lập của người chơi** (vd dùng thuốc HP khi máu dưới X%, Sương Sao khi MP dưới Y%, chọn loại thuốc), áp cho cả HP và MP;
   - **auto ưu tiên kỹ năng "nhẹ"** (Càn quét nhẹ 10 MP, các sóng hệ nhẹ 12 MP — đã có trong P13) khi farm; MP tối đa tăng theo sao nên pet 4★ dùng kỹ năng nhẹ tốn ít so với MP, 5★ gần như dùng không hết → farm dễ;
   - **hồi HP/MP tự nhiên ở mức thấp** (ngoài trận) để giữ cân bằng, không thay thế thuốc.
+  - **Đã làm 2026-12-24** (`character/auto_care.go`, Cài đặt → "Khi đi farm"): tự dùng thuốc sau mỗi trận quái hoang theo ngưỡng HP/MP và loại thuốc người chơi chọn; "Tiết kiệm MP" cho đánh tự động (chỉ chiêu ≤ 12 MP và hồi máu khi nguy cấp). Mặc định tắt hết. Để "Tự chọn" thì không đụng thuốc giá trên 100 vàng. Thắng trận hồi 10% MP (`win_mp_bp`, 2026-12-23) đóng vai hồi tự nhiên; HP chưa có hồi tự nhiên.
   - Chủ sở hữu: P03 (thiết lập + UI), P13 (lựa chọn kỹ năng của auto), P05 (HUD); số liệu hồi tự nhiên đo lại bằng `TestP15CombatSample`/hành trình P15.
 - **P04:** nghiệm thu lại toàn bộ từ account sạch với trang bị/kỹ năng thật; kiểm pet 1★ không trang bị thua 4–12% trận đàn Lv10–30.
 - **P16:** mở độ cộng +99 (đường tới Lv199 đã mô phỏng); lợi ích chỉ số trứng khi luyện sâu; có cho bắt quái gác không; `min_level` công thức đầu nếu muốn rút ngắn trước khi có map Lv10–20.
