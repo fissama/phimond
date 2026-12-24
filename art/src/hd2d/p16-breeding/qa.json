@@ -1,0 +1,247 @@
+{
+  "assets": [
+    {
+      "id": "grade_reroll_one",
+      "file": "grade_reroll_one/final.png",
+      "sha256": "b3d08f0599a9c03df5a6c205a978062e1f4c94f360f4918998c8e921ddb7bde8",
+      "px": [
+        256,
+        256
+      ],
+      "alpha_values": [
+        0,
+        255
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "alpha_bbox": [
+        98,
+        54,
+        154,
+        198
+      ],
+      "clear_margin_px": [
+        98,
+        54,
+        102,
+        58
+      ],
+      "opaque_rgb_colors": 3874,
+      "grid_method": "exact 6× nearest reduction from ImageGen raster followed by 256px centered canvas",
+      "different_from_R1_at_32px": true
+    },
+    {
+      "id": "egg_return",
+      "file": "egg_return/final.png",
+      "sha256": "f45fd48bee661a213b1566832bc2c5421d8b67755d4c11f172caed6e12382e75",
+      "px": [
+        256,
+        256
+      ],
+      "alpha_values": [
+        0,
+        255
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "alpha_bbox": [
+        66,
+        45,
+        189,
+        214
+      ],
+      "clear_margin_px": [
+        66,
+        45,
+        67,
+        42
+      ],
+      "opaque_rgb_colors": 6493,
+      "grid_method": "exact 6× nearest reduction from ImageGen raster followed by 256px centered canvas"
+    },
+    {
+      "id": "egg_split",
+      "file": "egg_split/final.png",
+      "sha256": "77cd27f4945c9ffafa489ac8e0936b3d67d056159ccf944f8c4be1a3605b1e0f",
+      "px": [
+        256,
+        256
+      ],
+      "alpha_values": [
+        0,
+        255
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "alpha_bbox": [
+        41,
+        67,
+        214,
+        193
+      ],
+      "clear_margin_px": [
+        41,
+        67,
+        42,
+        63
+      ],
+      "opaque_rgb_colors": 8154,
+      "grid_method": "exact 6× nearest reduction from ImageGen raster followed by 256px centered canvas"
+    }
+  ],
+  "hatch_burst": {
+    "file": "hatch-burst/final.png",
+    "sha256": "732c3165d6fb2c119a739864ba2e4938215d68f6f7629cba7b4f0d253d4cfe9f",
+    "size": [
+      3456,
+      576
+    ],
+    "alpha_values": [
+      0,
+      255
+    ],
+    "corners": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "roundtrip_1over3_nearest_then_3x_nearest_exact": true,
+    "frames": [
+      {
+        "index": 1,
+        "size": [
+          576,
+          576
+        ],
+        "bbox": [
+          123,
+          93,
+          459,
+          498
+        ],
+        "edge_alpha": {
+          "top": 1,
+          "bottom": 1,
+          "left": 1,
+          "right": 1
+        },
+        "center_x": 291.0,
+        "bottom_y": 498
+      },
+      {
+        "index": 2,
+        "size": [
+          576,
+          576
+        ],
+        "bbox": [
+          123,
+          93,
+          459,
+          498
+        ],
+        "edge_alpha": {
+          "top": 1,
+          "bottom": 1,
+          "left": 1,
+          "right": 1
+        },
+        "center_x": 867.0,
+        "bottom_y": 498
+      },
+      {
+        "index": 3,
+        "size": [
+          576,
+          576
+        ],
+        "bbox": [
+          123,
+          93,
+          459,
+          498
+        ],
+        "edge_alpha": {
+          "top": 1,
+          "bottom": 1,
+          "left": 1,
+          "right": 1
+        },
+        "center_x": 1443.0,
+        "bottom_y": 498
+      },
+      {
+        "index": 4,
+        "size": [
+          576,
+          576
+        ],
+        "bbox": [
+          123,
+          93,
+          459,
+          498
+        ],
+        "edge_alpha": {
+          "top": 1,
+          "bottom": 1,
+          "left": 1,
+          "right": 1
+        },
+        "center_x": 2019.0,
+        "bottom_y": 498
+      },
+      {
+        "index": 5,
+        "size": [
+          576,
+          576
+        ],
+        "bbox": [
+          66,
+          72,
+          492,
+          525
+        ],
+        "edge_alpha": {
+          "top": 1,
+          "bottom": 1,
+          "left": 1,
+          "right": 1
+        }
+      },
+      {
+        "index": 6,
+        "size": [
+          576,
+          576
+        ],
+        "bbox": [
+          141,
+          243,
+          423,
+          513
+        ],
+        "edge_alpha": {
+          "top": 1,
+          "bottom": 1,
+          "left": 1,
+          "right": 1
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,3 @@
+One six-frame egg-hatching sequence in a 3×2 reference storyboard, reading top-left to right then second row. Frame 1 plain cream egg. Frame 2 first thin crack. Frame 3 wider cracks with only a solid warm color visible in them. Frame 4 the same egg split into two shell halves. Frame 5 shell pieces fly outward with small sparkles. Frame 6 only a few fading sparkles and shell chips low in the cell. All references are actually attached: art/src/hd2d/batch-08-octopath/egg-gold-blue/final.png. Script operations were limited to alpha threshold, per-frame framing, nearest-neighbour pixel-grid reduction, and exact 3× block expansion.
+
+ImageGen raw SHA-256: d071386a1409ddcdda6f9cc46e87e23d14a750604c0e3d28fa6ac7b500de16f8
