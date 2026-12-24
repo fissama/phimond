@@ -1,0 +1,322 @@
+{
+ "id": "nightmare_island_east_magic_island",
+ "name": "Đông Đảo Huyền Thuật",
+ "kind": "field",
+ "theme": "nightmare",
+ "level": [
+  25,
+  26
+ ],
+ "min_level": 25,
+ "width": 36,
+ "height": 13,
+ "spawn_default": {
+  "x": 29,
+  "y": 6,
+  "face": "left"
+ },
+ "respawn_to": "nightmare_island_survivor_camp",
+ "portals": [
+  {
+   "id": "magic_to_camp",
+   "rect": [
+    2,
+    5,
+    2,
+    2
+   ],
+   "to": "nightmare_island_survivor_camp",
+   "arrive": {
+    "x": 29,
+    "y": 7,
+    "face": "left"
+   }
+  },
+  {
+   "id": "magic_to_square",
+   "rect": [
+    32,
+    5,
+    2,
+    2
+   ],
+   "to": "city_square",
+   "arrive": {
+    "x": 22,
+    "y": 9,
+    "face": "down"
+   }
+  }
+ ],
+ "npcs": [
+  {
+   "id": "night_soren",
+   "x": 29,
+   "y": 4,
+   "face": "down"
+  }
+ ],
+ "spawn_zones": [
+  {
+   "id": "z1",
+   "rect": [
+    23,
+    3,
+    9,
+    8
+   ],
+   "species": [
+    "species_0001"
+   ],
+   "level": 25,
+   "spread": 1,
+   "max_alive": 8,
+   "respawn_s": 10
+  },
+  {
+   "id": "z2",
+   "rect": [
+    13,
+    3,
+    10,
+    8
+   ],
+   "species": [
+    "species_0003"
+   ],
+   "level": 25,
+   "spread": 1,
+   "max_alive": 8,
+   "respawn_s": 10
+  },
+  {
+   "id": "z3",
+   "rect": [
+    4,
+    3,
+    9,
+    8
+   ],
+   "species": [
+    "species_0004"
+   ],
+   "level": 25,
+   "spread": 1,
+   "max_alive": 8,
+   "respawn_s": 10
+  }
+ ],
+ "wild_spawns": [
+  {
+   "id": "nightmare_island_east_magic_island:z1:0",
+   "zone": "z1",
+   "species_id": "species_0001",
+   "x": 31,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_east_magic_island:z1:1",
+   "zone": "z1",
+   "species_id": "species_0001",
+   "x": 24,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_east_magic_island:z1:2",
+   "zone": "z1",
+   "species_id": "species_0001",
+   "x": 24,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_east_magic_island:z1:3",
+   "zone": "z1",
+   "species_id": "species_0001",
+   "x": 28,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_east_magic_island:z1:4",
+   "zone": "z1",
+   "species_id": "species_0001",
+   "x": 26,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_east_magic_island:z1:5",
+   "zone": "z1",
+   "species_id": "species_0001",
+   "x": 26,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_east_magic_island:z1:6",
+   "zone": "z1",
+   "species_id": "species_0001",
+   "x": 26,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_east_magic_island:z1:7",
+   "zone": "z1",
+   "species_id": "species_0001",
+   "x": 24,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_east_magic_island:z2:0",
+   "zone": "z2",
+   "species_id": "species_0003",
+   "x": 17,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_east_magic_island:z2:1",
+   "zone": "z2",
+   "species_id": "species_0003",
+   "x": 15,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_east_magic_island:z2:2",
+   "zone": "z2",
+   "species_id": "species_0003",
+   "x": 20,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_east_magic_island:z2:3",
+   "zone": "z2",
+   "species_id": "species_0003",
+   "x": 22,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_east_magic_island:z2:4",
+   "zone": "z2",
+   "species_id": "species_0003",
+   "x": 15,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_east_magic_island:z2:5",
+   "zone": "z2",
+   "species_id": "species_0003",
+   "x": 17,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_east_magic_island:z2:6",
+   "zone": "z2",
+   "species_id": "species_0003",
+   "x": 13,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_east_magic_island:z2:7",
+   "zone": "z2",
+   "species_id": "species_0003",
+   "x": 13,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_east_magic_island:z3:0",
+   "zone": "z3",
+   "species_id": "species_0004",
+   "x": 4,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_east_magic_island:z3:1",
+   "zone": "z3",
+   "species_id": "species_0004",
+   "x": 7,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_east_magic_island:z3:2",
+   "zone": "z3",
+   "species_id": "species_0004",
+   "x": 11,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_east_magic_island:z3:3",
+   "zone": "z3",
+   "species_id": "species_0004",
+   "x": 9,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_east_magic_island:z3:4",
+   "zone": "z3",
+   "species_id": "species_0004",
+   "x": 7,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_east_magic_island:z3:5",
+   "zone": "z3",
+   "species_id": "species_0004",
+   "x": 9,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_east_magic_island:z3:6",
+   "zone": "z3",
+   "species_id": "species_0004",
+   "x": 12,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_east_magic_island:z3:7",
+   "zone": "z3",
+   "species_id": "species_0004",
+   "x": 10,
+   "y": 3,
+   "respawn_s": 10
+  }
+ ],
+ "walk": "36#/36#/1#34.1#/1#6.1#3.1#2.4#3.1#3.1#6.1#2.1#/5#4.1#13.1#5.1#1.5#/1#34.1#/1#34.1#/1#34.1#/1#6.1#2.1#24.1#/1#18.5#11.1#/1#5.1#6.1#4.7#5.1#4.1#/36#/36#",
+ "layout": [
+  "####################################",
+  "####################################",
+  "#..................................#",
+  "#......T...b..xExx...t...T......L..#",
+  "#xxxx....r.............rf......xxxx#",
+  "#.,,............................,,.#",
+  "#.,,,,,,,,,,,,,,......ff.f......,,.#",
+  "#...,,,,,,,,,,,,,,,,,,,,,,,,,,,,,..#",
+  "#...f..r..r..f,,,,,,,,,,,,,,,,,,...#",
+  "#..................~~~~~.f.........#",
+  "#.....b......b....t~~~~~b.....b....#",
+  "####################################",
+  "####################################"
+ ],
+ "backdrop": "nightmare-backdrop-mid",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

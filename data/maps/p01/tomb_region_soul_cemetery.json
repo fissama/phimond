@@ -1,0 +1,326 @@
+{
+ "id": "tomb_region_soul_cemetery",
+ "name": "Bãi Vãng Sinh",
+ "kind": "field",
+ "theme": "tomb",
+ "level": [
+  32,
+  33
+ ],
+ "min_level": 32,
+ "width": 38,
+ "height": 13,
+ "spawn_default": {
+  "x": 19,
+  "y": 7,
+  "face": "down"
+ },
+ "respawn_to": "tomb_region_camp",
+ "portals": [
+  {
+   "id": "tsoul_to_camp",
+   "rect": [
+    18,
+    3,
+    2,
+    2
+   ],
+   "to": "tomb_region_camp",
+   "arrive": {
+    "x": 14,
+    "y": 7,
+    "face": "up"
+   }
+  },
+  {
+   "id": "tsoul_to_gods",
+   "rect": [
+    2,
+    5,
+    2,
+    2
+   ],
+   "to": "tomb_region_gods_tomb",
+   "arrive": {
+    "x": 27,
+    "y": 7,
+    "face": "left"
+   }
+  },
+  {
+   "id": "tsoul_to_c01",
+   "rect": [
+    34,
+    5,
+    2,
+    2
+   ],
+   "to": "tomb_region_unnamed_area_01",
+   "arrive": {
+    "x": 6,
+    "y": 7,
+    "face": "right"
+   }
+  },
+  {
+   "id": "tsoul_to_c02",
+   "rect": [
+    18,
+    10,
+    2,
+    1
+   ],
+   "to": "tomb_region_unnamed_area_02",
+   "arrive": {
+    "x": 6,
+    "y": 7,
+    "face": "down"
+   }
+  }
+ ],
+ "npcs": [
+  {
+   "id": "tomb_cora",
+   "x": 16,
+   "y": 5,
+   "face": "right"
+  },
+  {
+   "id": "tomb_dov",
+   "x": 22,
+   "y": 5,
+   "face": "left"
+  }
+ ],
+ "spawn_zones": [
+  {
+   "id": "z1",
+   "rect": [
+    4,
+    3,
+    15,
+    8
+   ],
+   "species": [
+    "species_0006"
+   ],
+   "level": 32,
+   "spread": 1,
+   "max_alive": 11,
+   "respawn_s": 10
+  },
+  {
+   "id": "z2",
+   "rect": [
+    19,
+    3,
+    15,
+    8
+   ],
+   "species": [
+    "species_0009"
+   ],
+   "level": 32,
+   "spread": 1,
+   "max_alive": 11,
+   "respawn_s": 10
+  }
+ ],
+ "wild_spawns": [
+  {
+   "id": "tomb_region_soul_cemetery:z1:0",
+   "zone": "z1",
+   "species_id": "species_0006",
+   "x": 9,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_soul_cemetery:z1:1",
+   "zone": "z1",
+   "species_id": "species_0006",
+   "x": 4,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_soul_cemetery:z1:2",
+   "zone": "z1",
+   "species_id": "species_0006",
+   "x": 13,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_soul_cemetery:z1:3",
+   "zone": "z1",
+   "species_id": "species_0006",
+   "x": 6,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_soul_cemetery:z1:4",
+   "zone": "z1",
+   "species_id": "species_0006",
+   "x": 15,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_soul_cemetery:z1:5",
+   "zone": "z1",
+   "species_id": "species_0006",
+   "x": 13,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_soul_cemetery:z1:6",
+   "zone": "z1",
+   "species_id": "species_0006",
+   "x": 11,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_soul_cemetery:z1:7",
+   "zone": "z1",
+   "species_id": "species_0006",
+   "x": 8,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_soul_cemetery:z1:8",
+   "zone": "z1",
+   "species_id": "species_0006",
+   "x": 11,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_soul_cemetery:z1:9",
+   "zone": "z1",
+   "species_id": "species_0006",
+   "x": 6,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_soul_cemetery:z1:10",
+   "zone": "z1",
+   "species_id": "species_0006",
+   "x": 8,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_soul_cemetery:z2:0",
+   "zone": "z2",
+   "species_id": "species_0009",
+   "x": 29,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_soul_cemetery:z2:1",
+   "zone": "z2",
+   "species_id": "species_0009",
+   "x": 33,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_soul_cemetery:z2:2",
+   "zone": "z2",
+   "species_id": "species_0009",
+   "x": 26,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_soul_cemetery:z2:3",
+   "zone": "z2",
+   "species_id": "species_0009",
+   "x": 28,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_soul_cemetery:z2:4",
+   "zone": "z2",
+   "species_id": "species_0009",
+   "x": 27,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_soul_cemetery:z2:5",
+   "zone": "z2",
+   "species_id": "species_0009",
+   "x": 27,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_soul_cemetery:z2:6",
+   "zone": "z2",
+   "species_id": "species_0009",
+   "x": 22,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_soul_cemetery:z2:7",
+   "zone": "z2",
+   "species_id": "species_0009",
+   "x": 31,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_soul_cemetery:z2:8",
+   "zone": "z2",
+   "species_id": "species_0009",
+   "x": 25,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_soul_cemetery:z2:9",
+   "zone": "z2",
+   "species_id": "species_0009",
+   "x": 24,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_soul_cemetery:z2:10",
+   "zone": "z2",
+   "species_id": "species_0009",
+   "x": 31,
+   "y": 5,
+   "respawn_s": 10
+  }
+ ],
+ "walk": "38#/38#/1#16.4#16.1#/1#6.1#2.1#2.1#2.1#5.1#2.1#2.1#2.1#5.1#/5#28.5#/1#15.1#5.1#14.1#/1#36.1#/1#36.1#/1#14.1#7.1#6.1#6.1#/1#16.1#2.1#16.1#/1#5.1#2.1#2.3#9.1#2.3#3.1#3.1#/38#/38#",
+ "layout": [
+  "######################################",
+  "######################################",
+  "#................xxxx................#",
+  "#......S..G..S..L.,,..L..G..S..G.....#",
+  "#xxxx...........::,,:::...f......xxxx#",
+  "#.,,..........f.:::::::...........,,.#",
+  "#.,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.#",
+  "#..f,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,...#",
+  "#...ff.......f.r:::::::r......r......#",
+  "#...............:x::x::.........f....#",
+  "#.....G..G..xCx.::,,:::.G..xCx...G...#",
+  "######################################",
+  "######################################"
+ ],
+ "backdrop": "tomb-necropolis-wall-mid",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

@@ -89,7 +89,36 @@ func (e *Engine) mapGate(c *Character, dest content.Map) error {
 	if c.ArenaTier < dest.ArenaRequired {
 		return fmt.Errorf("Chưa đủ bậc đấu trường để vào %s", dest.Name)
 	}
+	return e.floorGate(c, dest)
+}
+
+// floorGate: tầng tháp chỉ mở khi nhân vật đã từng hạ quái gác của mốc trước (tầng 9, 19, 29…). Mật tầng theo tháp chính.
+func (e *Engine) floorGate(c *Character, dest content.Map) error {
+	base, floor, ok := e.Data.SplitFloor(dest.ID)
+	if !ok {
+		return nil
+	}
+	if of := e.Data.Towers[base].SecretOf; of != "" {
+		base = of
+	}
+	t := e.Data.Towers[base]
+	if need := t.GuardFor(floor); need > c.TowerCleared[base] {
+		return fmt.Errorf("Hãy hạ quái gác ở tầng %d của %s để mở tầng %d", need, t.Name, floor)
+	}
 	return nil
+}
+
+// clearGuard ghi mốc quái gác đã hạ (vĩnh viễn, theo nhân vật).
+func (e *Engine) clearGuard(c *Character) []Event {
+	base, floor, ok := e.Data.SplitFloor(c.MapID)
+	if !ok || floor <= c.TowerCleared[base] {
+		return nil
+	}
+	if c.TowerCleared == nil {
+		c.TowerCleared = map[string]int{}
+	}
+	c.TowerCleared[base] = floor
+	return []Event{event("tower_unlock", fmt.Sprintf("Đã hạ quái gác tầng %d, %s mở thêm tầng mới", floor, e.Data.Towers[base].Name))}
 }
 
 func (e *Engine) portal(c *Character, id string) ([]Event, error) {
@@ -168,8 +197,8 @@ func (e *Engine) pillarTravel(c *Character, mapID string) ([]Event, error) {
 	if p == nil {
 		return nil, fmt.Errorf("Không có trụ dịch chuyển ở đây")
 	}
-	n := e.Data.NPCs[p.NPC]
-	if world.Chebyshev(c.X, c.Y, p.X, p.Y) > interactRange && world.Chebyshev(c.X, c.Y, n.X, n.Y) > interactRange {
+	n, staffed := e.Data.NPCs[p.NPC] // Bia Hồi Quy ở tháp không có người trông
+	if world.Chebyshev(c.X, c.Y, p.X, p.Y) > interactRange && (!staffed || world.Chebyshev(c.X, c.Y, n.X, n.Y) > interactRange) {
 		return nil, fmt.Errorf("Hãy đến gần trụ dịch chuyển")
 	}
 	for _, d := range p.Dest {

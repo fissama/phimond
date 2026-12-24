@@ -1,0 +1,85 @@
+{
+ "id": "wolf_sheep_waiting_hall",
+ "name": "Sảnh Đối Quyết Lang Dương",
+ "kind": "safe_hub",
+ "theme": "pasture",
+ "level": null,
+ "min_level": 1,
+ "width": 32,
+ "height": 13,
+ "spawn_default": {
+  "x": 16,
+  "y": 7,
+  "face": "down"
+ },
+ "respawn_to": "wolf_sheep_waiting_hall",
+ "portals": [
+  {
+   "id": "ws_to_sheep",
+   "rect": [
+    2,
+    5,
+    2,
+    2
+   ],
+   "to": "wolf_sheep_sheep_house",
+   "arrive": {
+    "x": 23,
+    "y": 7,
+    "face": "left"
+   }
+  },
+  {
+   "id": "ws_to_wolf",
+   "rect": [
+    28,
+    5,
+    2,
+    2
+   ],
+   "to": "wolf_sheep_wolf_house",
+   "arrive": {
+    "x": 6,
+    "y": 7,
+    "face": "right"
+   }
+  },
+  {
+   "id": "ws_out",
+   "rect": [
+    15,
+    3,
+    2,
+    2
+   ],
+   "to": "city_square",
+   "arrive": {
+    "x": 22,
+    "y": 9,
+    "face": "down"
+   }
+  }
+ ],
+ "npcs": [],
+ "spawn_zones": [],
+ "wild_spawns": [],
+ "walk": "32#/32#/1#13.4#13.1#/1#6.1#2.1#9.1#3.1#6.1#/5#22.5#/1#30.1#/1#30.1#/1#30.1#/1#30.1#/1#30.1#/1#6.1#4.4#1.4#3.1#6.1#/32#/32#",
+ "layout": [
+  "################################",
+  "################################",
+  "#.............xxxx.............#",
+  "#......P..T....,,...c...P......#",
+  "#xxxx........f.,,..........xxxx#",
+  "#.,,....f..........f........,,.#",
+  "#.,,,,,,,,,,,,,,,,,,,,,,,,,,,,.#",
+  "#..f,,,,,,,,,,,,,,,,,,,,,,,,...#",
+  "#...................f..........#",
+  "#..............................#",
+  "#......h....xFxx.xFxx...h......#",
+  "################################",
+  "################################"
+ ],
+ "backdrop": "minigame-backdrop-mid",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

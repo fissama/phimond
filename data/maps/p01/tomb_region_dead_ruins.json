@@ -1,0 +1,315 @@
+{
+ "id": "tomb_region_dead_ruins",
+ "name": "Tàn Tích Tịch Diệt",
+ "kind": "field",
+ "theme": "tomb",
+ "level": [
+  31,
+  32
+ ],
+ "min_level": 31,
+ "width": 36,
+ "height": 13,
+ "spawn_default": {
+  "x": 6,
+  "y": 6,
+  "face": "right"
+ },
+ "respawn_to": "tomb_region_camp",
+ "portals": [
+  {
+   "id": "tdead_to_camp",
+   "rect": [
+    2,
+    5,
+    2,
+    2
+   ],
+   "to": "tomb_region_camp",
+   "arrive": {
+    "x": 23,
+    "y": 7,
+    "face": "left"
+   }
+  },
+  {
+   "id": "tdead_to_deep",
+   "rect": [
+    32,
+    5,
+    2,
+    2
+   ],
+   "to": "tomb_region_deep_ruins",
+   "arrive": {
+    "x": 6,
+    "y": 7,
+    "face": "right"
+   }
+  }
+ ],
+ "npcs": [],
+ "spawn_zones": [
+  {
+   "id": "z1",
+   "rect": [
+    4,
+    3,
+    9,
+    8
+   ],
+   "species": [
+    "species_0003"
+   ],
+   "level": 31,
+   "spread": 1,
+   "max_alive": 8,
+   "respawn_s": 10
+  },
+  {
+   "id": "z2",
+   "rect": [
+    13,
+    3,
+    10,
+    8
+   ],
+   "species": [
+    "species_0004"
+   ],
+   "level": 31,
+   "spread": 1,
+   "max_alive": 8,
+   "respawn_s": 10
+  },
+  {
+   "id": "z3",
+   "rect": [
+    23,
+    3,
+    9,
+    8
+   ],
+   "species": [
+    "species_0005"
+   ],
+   "level": 31,
+   "spread": 1,
+   "max_alive": 8,
+   "respawn_s": 10
+  }
+ ],
+ "wild_spawns": [
+  {
+   "id": "tomb_region_dead_ruins:z1:0",
+   "zone": "z1",
+   "species_id": "species_0003",
+   "x": 5,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_dead_ruins:z1:1",
+   "zone": "z1",
+   "species_id": "species_0003",
+   "x": 7,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_dead_ruins:z1:2",
+   "zone": "z1",
+   "species_id": "species_0003",
+   "x": 7,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_dead_ruins:z1:3",
+   "zone": "z1",
+   "species_id": "species_0003",
+   "x": 11,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_dead_ruins:z1:4",
+   "zone": "z1",
+   "species_id": "species_0003",
+   "x": 10,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_dead_ruins:z1:5",
+   "zone": "z1",
+   "species_id": "species_0003",
+   "x": 12,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_dead_ruins:z1:6",
+   "zone": "z1",
+   "species_id": "species_0003",
+   "x": 9,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_dead_ruins:z1:7",
+   "zone": "z1",
+   "species_id": "species_0003",
+   "x": 9,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_dead_ruins:z2:0",
+   "zone": "z2",
+   "species_id": "species_0004",
+   "x": 14,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_dead_ruins:z2:1",
+   "zone": "z2",
+   "species_id": "species_0004",
+   "x": 19,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_dead_ruins:z2:2",
+   "zone": "z2",
+   "species_id": "species_0004",
+   "x": 19,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_dead_ruins:z2:3",
+   "zone": "z2",
+   "species_id": "species_0004",
+   "x": 13,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_dead_ruins:z2:4",
+   "zone": "z2",
+   "species_id": "species_0004",
+   "x": 17,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_dead_ruins:z2:5",
+   "zone": "z2",
+   "species_id": "species_0004",
+   "x": 22,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_dead_ruins:z2:6",
+   "zone": "z2",
+   "species_id": "species_0004",
+   "x": 21,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_dead_ruins:z2:7",
+   "zone": "z2",
+   "species_id": "species_0004",
+   "x": 13,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_dead_ruins:z3:0",
+   "zone": "z3",
+   "species_id": "species_0005",
+   "x": 30,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_dead_ruins:z3:1",
+   "zone": "z3",
+   "species_id": "species_0005",
+   "x": 23,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_dead_ruins:z3:2",
+   "zone": "z3",
+   "species_id": "species_0005",
+   "x": 28,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_dead_ruins:z3:3",
+   "zone": "z3",
+   "species_id": "species_0005",
+   "x": 28,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_dead_ruins:z3:4",
+   "zone": "z3",
+   "species_id": "species_0005",
+   "x": 25,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_dead_ruins:z3:5",
+   "zone": "z3",
+   "species_id": "species_0005",
+   "x": 25,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_dead_ruins:z3:6",
+   "zone": "z3",
+   "species_id": "species_0005",
+   "x": 27,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_dead_ruins:z3:7",
+   "zone": "z3",
+   "species_id": "species_0005",
+   "x": 23,
+   "y": 3,
+   "respawn_s": 10
+  }
+ ],
+ "walk": "36#/36#/1#34.1#/1#6.1#2.3#3.1#3.3#2.1#3.3#3.1#/5#13.1#12.5#/1#34.1#/1#34.1#/1#34.1#/1#7.1#2.1#6.1#16.1#/1#34.1#/1#8.2#3.1#4.1#4.1#3.3#4.1#/36#/36#",
+ "layout": [
+  "####################################",
+  "####################################",
+  "#..................................#",
+  "#......P..xDx...t...xAx..t...xDx...#",
+  "#xxxx.:::::::::...r::::::::::..xxxx#",
+  "#.,,..:::::::::....::::::::::...,,.#",
+  "#.,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.#",
+  "#...,,,,,,,,,,,,,,,,,,,,,,,,,,,,...#",
+  "#...f...r..r......r::::::::::......#",
+  "#....f.f...f.........f...f.....f...#",
+  "#........sx...P....y....P...xDx....#",
+  "####################################",
+  "####################################"
+ ],
+ "backdrop": "tomb-necropolis-wall-mid",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

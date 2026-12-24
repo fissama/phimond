@@ -525,6 +525,8 @@ type Catalog struct {
 	Gear *Gear `json:"gear,omitempty"`
 	// World: dải cấp toàn thế giới (P15 S03, data/world/levels.json); nil = chưa có. Không gửi cho client.
 	World *WorldLevels `json:"-"`
+	// Towers: tháp nhiều tầng đã sinh (P01-B4), theo id map tháp.
+	Towers map[string]TowerInfo `json:"towers,omitempty"`
 	// BlueprintMaps: sao → map đang rơi bản vẽ sao đó, map cấp thấp trước (P20-S04, suy từ Drops; không kèm tỉ lệ).
 	BlueprintMaps map[int][]string `json:"blueprint_maps"`
 	// SpecialRecipes: các cặp ghép ra thần thú (P16, 28 cặp P13 v7).
@@ -573,6 +575,9 @@ func LoadFS(root fs.FS) (*Catalog, error) {
 		return nil, err
 	}
 	if err := c.loadWorldLevels(root); err != nil {
+		return nil, err
+	}
+	if err := c.expandTowers(root); err != nil {
 		return nil, err
 	}
 	if err := c.loadSpecialRecipes(root); err != nil {

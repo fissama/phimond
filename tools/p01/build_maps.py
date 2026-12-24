@@ -21,11 +21,13 @@ from __future__ import annotations
 
 import json
 import random
+import re
 import sys
 from collections import deque
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+GEN = re.compile(r"_f\d\d$")  # tầng tháp do server sinh (content/towers.go)
 OUT = ROOT / "data/maps/p01"
 
 WALK = set(".,:=_+fgmRN")  # R/N: luống đất Điền Trang (đi được)
@@ -373,6 +375,10 @@ def city_square():
             {"map": "treasure_beach_east_beach", "arrive": {"x": 29, "y": 7, "face": "left"}},
             {"map": "desert_entrance", "arrive": {"x": 29, "y": 7, "face": "left"}},
             {"map": "windrock_mountain_stone_bridge", "arrive": {"x": 6, "y": 7, "face": "right"}},
+            {"map": "nightmare_island_east_magic_island", "arrive": {"x": 29, "y": 7, "face": "left"}},
+            {"map": "tomb_region_resentment_path", "arrive": {"x": 6, "y": 7, "face": "right"}},
+            {"map": "crossroads_unnamed_area_01", "arrive": {"x": 6, "y": 7, "face": "right"}},
+            {"map": "middle_corridor_main_hall", "arrive": {"x": 15, "y": 7, "face": "down"}},
         ]},
         "npcs": [
             {"id": "trainer_elin", "x": 18, "y": 5, "face": "down"},
@@ -649,6 +655,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from regions import region_maps  # noqa: E402
 
 MAPS += region_maps(Grid, carve_path, scatter)
+from regions2 import region_maps2, tower_templates  # noqa: E402
+
+MAPS += region_maps2(Grid, carve_path, scatter)
 
 
 # ---------------------------------------------------------------- xuất + kiểm
@@ -757,7 +766,7 @@ def check(all_maps):
                 continue
             if not any(c in seen for c in cells):
                 errs.append(f"{m['id']}/{p['id']}: không tới được vùng cổng")
-            if p["to"] not in ids:
+            if p["to"] not in ids and p["to"][0] != "@" and not GEN.search(p["to"]):
                 errs.append(f"{m['id']}/{p['id']}: map đích {p['to']} không có (thiếu locked?)")
         for n in m["npcs"] + ([m["pillar"]] if m.get("pillar") else []):
             if not any((n["x"] + dx, n["y"] + dy) in seen for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
@@ -793,13 +802,13 @@ def check(all_maps):
     arrivals = []
     for m in all_maps:
         for p in m["portals"]:
-            if not p.get("locked"):
+            if not p.get("locked") and p["to"][0] != "@" and not GEN.search(p["to"]):
                 arrivals.append((m["id"], p["id"], p["to"], p["arrive"]))
                 if p.get("redirect"):
                     arrivals.append((m["id"], p["id"] + "(redirect)", p["redirect"]["to"], p["redirect"]["arrive"]))
         if m.get("pillar"):
             for d in m["pillar"]["dest"]:
-                if not d.get("locked"):
+                if not d.get("locked") and not GEN.search(d["map"]):
                     arrivals.append((m["id"], "pillar", d["map"], d["arrive"]))
     for src, pid, to, a in arrivals:
         if to not in by:
@@ -840,15 +849,20 @@ def export(m):
 
 def main():
     maps = [f() for f in MAPS]
-    errs = check(maps)
+    floors = tower_templates(Grid, carve_path, scatter)
+    errs = check(maps + floors)
     for e in errs:
         print("LỖI:", e)
     if errs:
         sys.exit(1)
     if "--check" in sys.argv:
-        print(f"OK: {len(maps)} map hợp lệ")
+        print(f"OK: {len(maps)} map + {len(floors)} tầng mẫu hợp lệ")
         return
     OUT.mkdir(parents=True, exist_ok=True)
+    tw = OUT.parent / "towers"
+    tw.mkdir(exist_ok=True)
+    for m in floors:
+        (tw / f"{m['id']}.json").write_text(json.dumps(export(m), ensure_ascii=False, indent=1) + "\n")
     for m in maps:
         (OUT / f"{m['id']}.json").write_text(json.dumps(export(m), ensure_ascii=False, indent=1) + "\n")
         print("ghi", m["id"], f"{m['grid'].w}x{m['grid'].h}")

@@ -1,0 +1,138 @@
+{
+ "id": "world_tree_gate",
+ "name": "Thế Thụ Môn",
+ "kind": "safe_hub",
+ "theme": "worldtree",
+ "level": null,
+ "min_level": 61,
+ "width": 30,
+ "height": 13,
+ "spawn_default": {
+  "x": 14,
+  "y": 7,
+  "face": "down"
+ },
+ "respawn_to": "world_tree_gate",
+ "portals": [
+  {
+   "id": "world_tree_gate_to_ship",
+   "rect": [
+    2,
+    5,
+    2,
+    2
+   ],
+   "to": "middle_corridor_main_hall",
+   "arrive": {
+    "x": 21,
+    "y": 7,
+    "face": "left"
+   }
+  },
+  {
+   "id": "world_tree_gate_to_f01",
+   "rect": [
+    26,
+    5,
+    2,
+    2
+   ],
+   "to": "world_tree_deep_woods_f01",
+   "arrive": {
+    "x": 6,
+    "y": 7,
+    "face": "right"
+   }
+  }
+ ],
+ "pillar": {
+  "x": 24,
+  "y": 4,
+  "npc": "",
+  "dest": [
+   {
+    "map": "world_tree_deep_woods_f10",
+    "arrive": {
+     "x": 6,
+     "y": 7,
+     "face": "right"
+    }
+   },
+   {
+    "map": "world_tree_deep_woods_f20",
+    "arrive": {
+     "x": 6,
+     "y": 7,
+     "face": "right"
+    }
+   },
+   {
+    "map": "world_tree_deep_woods_f30",
+    "arrive": {
+     "x": 6,
+     "y": 7,
+     "face": "right"
+    }
+   },
+   {
+    "map": "world_tree_deep_woods_f40",
+    "arrive": {
+     "x": 6,
+     "y": 7,
+     "face": "right"
+    }
+   },
+   {
+    "map": "world_tree_deep_woods_f50",
+    "arrive": {
+     "x": 6,
+     "y": 7,
+     "face": "right"
+    }
+   },
+   {
+    "map": "world_tree_deep_woods_f60",
+    "arrive": {
+     "x": 6,
+     "y": 7,
+     "face": "right"
+    }
+   }
+  ]
+ },
+ "npcs": [
+  {
+   "id": "tree_vik",
+   "x": 12,
+   "y": 5,
+   "face": "down"
+  },
+  {
+   "id": "tree_willa",
+   "x": 17,
+   "y": 5,
+   "face": "down"
+  }
+ ],
+ "spawn_zones": [],
+ "wild_spawns": [],
+ "walk": "30#/30#/1#11.1#16.1#/1#5.1#3.1#1.1#1.4#2.1#8.1#/5#19.6#/1#11.1#4.1#11.1#/1#28.1#/1#28.1#/1#28.1#/1#28.1#/1#5.1#3.1#7.3#3.1#4.1#/30#/30#",
+ "layout": [
+  "##############################",
+  "##############################",
+  "#...........~................#",
+  "#.....T...P.~.xExx..P........#",
+  "#xxxx...................Sxxxx#",
+  "#.,,......f...............,,.#",
+  "#.,,,,,,,,,,,,,,,,,,,,,,,,,,.#",
+  "#...,,,,,,,,,,,,,,,,,,,,,,...#",
+  "#.f....f............f........#",
+  "#.............f..............#",
+  "#.....b...c.......xzx...b....#",
+  "##############################",
+  "##############################"
+ ],
+ "backdrop": "world_tree-backdrop-mid",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

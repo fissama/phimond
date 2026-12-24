@@ -1,0 +1,254 @@
+{
+ "id": "world_tree_deep_woods_g",
+ "name": "",
+ "kind": "field",
+ "theme": "worldtree",
+ "level": null,
+ "width": 34,
+ "height": 13,
+ "spawn_default": {
+  "x": 6,
+  "y": 6,
+  "face": "right"
+ },
+ "respawn_to": "world_tree_gate",
+ "portals": [
+  {
+   "id": "floor_down",
+   "rect": [
+    2,
+    5,
+    2,
+    2
+   ],
+   "to": "@down"
+  },
+  {
+   "id": "floor_up",
+   "rect": [
+    30,
+    5,
+    2,
+    2
+   ],
+   "to": "@up"
+  }
+ ],
+ "npcs": [],
+ "spawn_zones": [
+  {
+   "id": "guard",
+   "rect": [
+    25,
+    9,
+    3,
+    1
+   ],
+   "species": [
+    ""
+   ],
+   "level": 0,
+   "spread": 0,
+   "max_alive": 1,
+   "respawn_s": 30,
+   "role": "guard"
+  },
+  {
+   "id": "z1",
+   "rect": [
+    4,
+    3,
+    9,
+    8
+   ],
+   "species": [
+    ""
+   ],
+   "level": 0,
+   "spread": 0,
+   "max_alive": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "z2",
+   "rect": [
+    13,
+    3,
+    8,
+    8
+   ],
+   "species": [
+    ""
+   ],
+   "level": 0,
+   "spread": 0,
+   "max_alive": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "z3",
+   "rect": [
+    21,
+    3,
+    9,
+    8
+   ],
+   "species": [
+    ""
+   ],
+   "level": 0,
+   "spread": 0,
+   "max_alive": 5,
+   "respawn_s": 10
+  }
+ ],
+ "wild_spawns": [
+  {
+   "id": "world_tree_deep_woods_g:guard:0",
+   "zone": "guard",
+   "species_id": "",
+   "x": 27,
+   "y": 9,
+   "respawn_s": 30
+  },
+  {
+   "id": "world_tree_deep_woods_g:z1:0",
+   "zone": "z1",
+   "species_id": "",
+   "x": 8,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "world_tree_deep_woods_g:z1:1",
+   "zone": "z1",
+   "species_id": "",
+   "x": 4,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "world_tree_deep_woods_g:z1:2",
+   "zone": "z1",
+   "species_id": "",
+   "x": 12,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "world_tree_deep_woods_g:z1:3",
+   "zone": "z1",
+   "species_id": "",
+   "x": 7,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "world_tree_deep_woods_g:z1:4",
+   "zone": "z1",
+   "species_id": "",
+   "x": 11,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "world_tree_deep_woods_g:z2:0",
+   "zone": "z2",
+   "species_id": "",
+   "x": 20,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "world_tree_deep_woods_g:z2:1",
+   "zone": "z2",
+   "species_id": "",
+   "x": 18,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "world_tree_deep_woods_g:z2:2",
+   "zone": "z2",
+   "species_id": "",
+   "x": 17,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "world_tree_deep_woods_g:z2:3",
+   "zone": "z2",
+   "species_id": "",
+   "x": 14,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "world_tree_deep_woods_g:z2:4",
+   "zone": "z2",
+   "species_id": "",
+   "x": 15,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "world_tree_deep_woods_g:z3:0",
+   "zone": "z3",
+   "species_id": "",
+   "x": 26,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "world_tree_deep_woods_g:z3:1",
+   "zone": "z3",
+   "species_id": "",
+   "x": 23,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "world_tree_deep_woods_g:z3:2",
+   "zone": "z3",
+   "species_id": "",
+   "x": 21,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "world_tree_deep_woods_g:z3:3",
+   "zone": "z3",
+   "species_id": "",
+   "x": 22,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "world_tree_deep_woods_g:z3:4",
+   "zone": "z3",
+   "species_id": "",
+   "x": 25,
+   "y": 10,
+   "respawn_s": 10
+  }
+ ],
+ "walk": "34#/34#/1#32.1#/1#6.1#2.3#3.1#2.1#2.3#8.1#/5#24.5#/1#32.1#/1#32.1#/1#32.1#/1#7.1#24.1#/1#32.1#/1#4.3#3.1#5.1#3.3#9.1#/34#/34#",
+ "layout": [
+  "##################################",
+  "##################################",
+  "#................................#",
+  "#......P..xDx:::b::P::xAx........#",
+  "#xxxx.....::::::::::::::.....xxxx#",
+  "#.,,......::::::::::::::...f..,,.#",
+  "#.,,......::::::::::::::..f..f,,.#",
+  "#.........::::::::::::::.........#",
+  "#.......rf::::::::::::::::::::...#",
+  "#.f.......::::::::::::::::::::...#",
+  "#....xzx...c.....b...xzx::::::...#",
+  "##################################",
+  "##################################"
+ ],
+ "backdrop": null,
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

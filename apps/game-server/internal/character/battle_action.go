@@ -278,6 +278,11 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 			for _, x := range e.applySeedDrops(c, seeds) {
 				emit(x)
 			}
+			if b.ZoneRole == "guard" {
+				for _, x := range e.clearGuard(c) {
+					emit(x)
+				}
+			}
 			if b.Result == "win" {
 				e.progress(c, "battle_win", enemy.SpeciesID)
 				if b.Arena {

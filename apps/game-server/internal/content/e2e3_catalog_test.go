@@ -66,7 +66,7 @@ func TestDropTablesFollowMapTier(t *testing.T) {
 				if it.Kind == "blueprint" || (it.Kind == "forge_material" && c.Gear == nil && en.ChancePPM != 0) {
 					t.Fatalf("%s/%s: %s không được nằm trong bảng rơi", mapID, tid, en.Item)
 				}
-				if it.Kind == "forge_material" && it.Ref != nil && it.Ref.Star >= 4 && en.ChancePPM != 0 && !strings.HasPrefix(mapID, "secret_") {
+				if it.Kind == "forge_material" && it.Ref != nil && it.Ref.Star >= 4 && en.ChancePPM != 0 && !strings.Contains(mapID, "secret_") {
 					t.Fatalf("%s/%s: nguyên liệu %d★ chỉ rơi ở mật thất/bí cảnh", mapID, tid, it.Ref.Star)
 				}
 				if it.IsHighBlueprint() {
@@ -75,17 +75,21 @@ func TestDropTablesFollowMapTier(t *testing.T) {
 			}
 		}
 	}
-	// Mọi map quái đang chạy là map cơ bản: rơi bản vẽ 1★, 1,5% mỗi quái (P20-D03/D05).
+	// Map cơ bản (Lv1–40) rơi bản vẽ 1★ 1,5% mỗi quái; map trung cấp (Lv41–60) rơi 2★ 0,6% (P20-D03/D05).
 	for _, f := range c.World.Fields {
 		if !f.Runtime {
 			continue
+		}
+		star, ppm := 1, 15000
+		if f.Band[0] > 40 {
+			star, ppm = 2, 6000
 		}
 		n := 0
 		for _, tid := range c.Drops.Maps[f.Map] {
 			for _, en := range c.Drops.Tables[tid].Entries {
 				if en.BlueprintStar != 0 {
 					n++
-					if en.BlueprintStar != 1 || en.ChancePPM != 15000 {
+					if en.BlueprintStar != star || en.ChancePPM != ppm {
 						t.Fatalf("%s: bản vẽ %d★ %d ppm", f.Map, en.BlueprintStar, en.ChancePPM)
 					}
 				}
@@ -95,9 +99,11 @@ func TestDropTablesFollowMapTier(t *testing.T) {
 			t.Fatalf("%s phải có đúng một entry bản vẽ, được %d", f.Map, n)
 		}
 	}
-	// Danh mục công thức của client: đủ 16 map 1★, cấp thấp trước; sao khác chưa có map.
-	if ms := c.BlueprintMaps[1]; len(ms) != 16 || ms[0] != "emerald_forest_main_woods" || len(c.BlueprintMaps) != 1 {
-		t.Fatalf("blueprint_maps: %v", c.BlueprintMaps)
+	// Danh mục công thức của client: map cấp thấp trước; cả tháp là một mục, không liệt kê từng tầng.
+	bm := c.BlueprintMaps
+	if len(bm) != 4 || len(bm[1]) != 35 || len(bm[2]) != 10 || bm[1][0] != "emerald_forest_main_woods" ||
+		strings.Join(bm[3], " ") != "ghost_castle_deep_woods world_tree_deep_woods tower_region_deep_woods" || len(bm[4]) != 5 || bm[4][0] != "tower_region_secret_floor" {
+		t.Fatalf("blueprint_maps: %v", bm)
 	}
 	for star, want := range map[int]int{1: 50, 2: 30, 3: 24, 4: 17} {
 		if got := len(c.Blueprints(star)); got != want {

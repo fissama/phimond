@@ -1,0 +1,276 @@
+{
+ "id": "nightmare_island_survivor_camp",
+ "name": "Trại Tàn Sinh",
+ "kind": "field",
+ "theme": "nightmare",
+ "level": [
+  26,
+  27
+ ],
+ "min_level": 26,
+ "width": 36,
+ "height": 13,
+ "spawn_default": {
+  "x": 15,
+  "y": 7,
+  "face": "down"
+ },
+ "respawn_to": "nightmare_island_survivor_camp",
+ "portals": [
+  {
+   "id": "camp_to_resentment",
+   "rect": [
+    2,
+    5,
+    2,
+    2
+   ],
+   "to": "nightmare_island_resentment_path",
+   "arrive": {
+    "x": 29,
+    "y": 7,
+    "face": "left"
+   }
+  },
+  {
+   "id": "camp_to_magic",
+   "rect": [
+    32,
+    5,
+    2,
+    2
+   ],
+   "to": "nightmare_island_east_magic_island",
+   "arrive": {
+    "x": 6,
+    "y": 7,
+    "face": "right"
+   }
+  },
+  {
+   "id": "camp_to_ruins",
+   "rect": [
+    11,
+    3,
+    2,
+    2
+   ],
+   "to": "nightmare_island_ruins",
+   "arrive": {
+    "x": 5,
+    "y": 7,
+    "face": "up"
+   }
+  },
+  {
+   "id": "camp_to_disaster",
+   "rect": [
+    11,
+    10,
+    2,
+    1
+   ],
+   "to": "nightmare_island_disaster_gate",
+   "arrive": {
+    "x": 6,
+    "y": 7,
+    "face": "down"
+   }
+  }
+ ],
+ "npcs": [
+  {
+   "id": "night_pavel",
+   "x": 14,
+   "y": 5,
+   "face": "down"
+  },
+  {
+   "id": "night_quinn",
+   "x": 18,
+   "y": 5,
+   "face": "down"
+  },
+  {
+   "id": "night_rhea",
+   "x": 8,
+   "y": 8,
+   "face": "right"
+  }
+ ],
+ "spawn_zones": [
+  {
+   "id": "z1",
+   "rect": [
+    20,
+    3,
+    6,
+    8
+   ],
+   "species": [
+    "species_0006"
+   ],
+   "level": 26,
+   "spread": 1,
+   "max_alive": 8,
+   "respawn_s": 10
+  },
+  {
+   "id": "z2",
+   "rect": [
+    26,
+    3,
+    6,
+    8
+   ],
+   "species": [
+    "species_0008"
+   ],
+   "level": 26,
+   "spread": 1,
+   "max_alive": 7,
+   "respawn_s": 10
+  }
+ ],
+ "wild_spawns": [
+  {
+   "id": "nightmare_island_survivor_camp:z1:0",
+   "zone": "z1",
+   "species_id": "species_0006",
+   "x": 21,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_survivor_camp:z1:1",
+   "zone": "z1",
+   "species_id": "species_0006",
+   "x": 23,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_survivor_camp:z1:2",
+   "zone": "z1",
+   "species_id": "species_0006",
+   "x": 25,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_survivor_camp:z1:3",
+   "zone": "z1",
+   "species_id": "species_0006",
+   "x": 22,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_survivor_camp:z1:4",
+   "zone": "z1",
+   "species_id": "species_0006",
+   "x": 24,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_survivor_camp:z1:5",
+   "zone": "z1",
+   "species_id": "species_0006",
+   "x": 20,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_survivor_camp:z1:6",
+   "zone": "z1",
+   "species_id": "species_0006",
+   "x": 23,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_survivor_camp:z1:7",
+   "zone": "z1",
+   "species_id": "species_0006",
+   "x": 21,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_survivor_camp:z2:0",
+   "zone": "z2",
+   "species_id": "species_0008",
+   "x": 29,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_survivor_camp:z2:1",
+   "zone": "z2",
+   "species_id": "species_0008",
+   "x": 26,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_survivor_camp:z2:2",
+   "zone": "z2",
+   "species_id": "species_0008",
+   "x": 29,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_survivor_camp:z2:3",
+   "zone": "z2",
+   "species_id": "species_0008",
+   "x": 27,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_survivor_camp:z2:4",
+   "zone": "z2",
+   "species_id": "species_0008",
+   "x": 29,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_survivor_camp:z2:5",
+   "zone": "z2",
+   "species_id": "species_0008",
+   "x": 31,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_survivor_camp:z2:6",
+   "zone": "z2",
+   "species_id": "species_0008",
+   "x": 27,
+   "y": 5,
+   "respawn_s": 10
+  }
+ ],
+ "walk": "36#/36#/1#9.4#21.1#/1#5.5#4.3#2.1#4.1#4.1#4.1#/5#18.1#7.5#/1#13.1#3.1#1.1#14.1#/1#34.1#/1#34.1#/1#7.1#7.1#6.1#2.1#8.1#/1#9.1#2.1#1.1#1.1#17.1#/1#6.1#12.1#7.1#3.1#2.1#/36#/36#",
+ "layout": [
+  "####################################",
+  "####################################",
+  "#.........xxxx.....................#",
+  "#.....xExxL,,..xHx..B....t..f.T....#",
+  "#xxxx...:::,,:::::::...r...f...xxxx#",
+  "#.,,....::::::::::::L......f....,,.#",
+  "#.,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.#",
+  "#...,,,,,,,,,,,,,,,,,,,,,,,,,,,,...#",
+  "#..f....::::::::q:::...r.fr........#",
+  "#....f....x..x.X.X.......f.........#",
+  "#......b...,,.......b.......T...b..#",
+  "####################################",
+  "####################################"
+ ],
+ "backdrop": "nightmare-backdrop-mid",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

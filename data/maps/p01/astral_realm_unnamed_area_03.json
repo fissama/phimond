@@ -1,0 +1,284 @@
+{
+ "id": "astral_realm_unnamed_area_03",
+ "name": "Bờ Hồ Vân Ảnh",
+ "kind": "field",
+ "theme": "astral",
+ "level": [
+  45,
+  48
+ ],
+ "min_level": 45,
+ "width": 36,
+ "height": 13,
+ "spawn_default": {
+  "x": 29,
+  "y": 6,
+  "face": "left"
+ },
+ "respawn_to": "astral_realm_unnamed_area_01",
+ "portals": [
+  {
+   "id": "s3_to_s2",
+   "rect": [
+    32,
+    5,
+    2,
+    2
+   ],
+   "to": "astral_realm_unnamed_area_02",
+   "arrive": {
+    "x": 6,
+    "y": 7,
+    "face": "right"
+   }
+  }
+ ],
+ "npcs": [],
+ "spawn_zones": [
+  {
+   "id": "z1",
+   "rect": [
+    18,
+    3,
+    14,
+    8
+   ],
+   "species": [
+    "species_0135"
+   ],
+   "level": 45,
+   "spread": 1,
+   "max_alive": 12,
+   "respawn_s": 10
+  },
+  {
+   "id": "z2",
+   "rect": [
+    4,
+    3,
+    14,
+    8
+   ],
+   "species": [
+    "species_0033"
+   ],
+   "level": 47,
+   "spread": 1,
+   "max_alive": 12,
+   "respawn_s": 10
+  }
+ ],
+ "wild_spawns": [
+  {
+   "id": "astral_realm_unnamed_area_03:z1:0",
+   "zone": "z1",
+   "species_id": "species_0135",
+   "x": 22,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "astral_realm_unnamed_area_03:z1:1",
+   "zone": "z1",
+   "species_id": "species_0135",
+   "x": 18,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "astral_realm_unnamed_area_03:z1:2",
+   "zone": "z1",
+   "species_id": "species_0135",
+   "x": 27,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "astral_realm_unnamed_area_03:z1:3",
+   "zone": "z1",
+   "species_id": "species_0135",
+   "x": 24,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "astral_realm_unnamed_area_03:z1:4",
+   "zone": "z1",
+   "species_id": "species_0135",
+   "x": 19,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "astral_realm_unnamed_area_03:z1:5",
+   "zone": "z1",
+   "species_id": "species_0135",
+   "x": 29,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "astral_realm_unnamed_area_03:z1:6",
+   "zone": "z1",
+   "species_id": "species_0135",
+   "x": 29,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "astral_realm_unnamed_area_03:z1:7",
+   "zone": "z1",
+   "species_id": "species_0135",
+   "x": 26,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "astral_realm_unnamed_area_03:z1:8",
+   "zone": "z1",
+   "species_id": "species_0135",
+   "x": 23,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "astral_realm_unnamed_area_03:z1:9",
+   "zone": "z1",
+   "species_id": "species_0135",
+   "x": 20,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "astral_realm_unnamed_area_03:z1:10",
+   "zone": "z1",
+   "species_id": "species_0135",
+   "x": 31,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "astral_realm_unnamed_area_03:z1:11",
+   "zone": "z1",
+   "species_id": "species_0135",
+   "x": 21,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "astral_realm_unnamed_area_03:z2:0",
+   "zone": "z2",
+   "species_id": "species_0033",
+   "x": 9,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "astral_realm_unnamed_area_03:z2:1",
+   "zone": "z2",
+   "species_id": "species_0033",
+   "x": 9,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "astral_realm_unnamed_area_03:z2:2",
+   "zone": "z2",
+   "species_id": "species_0033",
+   "x": 11,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "astral_realm_unnamed_area_03:z2:3",
+   "zone": "z2",
+   "species_id": "species_0033",
+   "x": 11,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "astral_realm_unnamed_area_03:z2:4",
+   "zone": "z2",
+   "species_id": "species_0033",
+   "x": 4,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "astral_realm_unnamed_area_03:z2:5",
+   "zone": "z2",
+   "species_id": "species_0033",
+   "x": 5,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "astral_realm_unnamed_area_03:z2:6",
+   "zone": "z2",
+   "species_id": "species_0033",
+   "x": 13,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "astral_realm_unnamed_area_03:z2:7",
+   "zone": "z2",
+   "species_id": "species_0033",
+   "x": 14,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "astral_realm_unnamed_area_03:z2:8",
+   "zone": "z2",
+   "species_id": "species_0033",
+   "x": 7,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "astral_realm_unnamed_area_03:z2:9",
+   "zone": "z2",
+   "species_id": "species_0033",
+   "x": 16,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "astral_realm_unnamed_area_03:z2:10",
+   "zone": "z2",
+   "species_id": "species_0033",
+   "x": 7,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "astral_realm_unnamed_area_03:z2:11",
+   "zone": "z2",
+   "species_id": "species_0033",
+   "x": 16,
+   "y": 9,
+   "respawn_s": 10
+  }
+ ],
+ "walk": "36#/36#/1#7.9#4.5#9.1#/1#5.1#1.9#2.1#1.5#2.1#2.1#3.1#/1#30.5#/1#34.1#/1#34.1#/1#34.1#/1#34.1#/1#34.1#/1#6.4#1.1#4.1#5.1#4.1#6.1#/36#/36#",
+ "layout": [
+  "####################################",
+  "####################################",
+  "#.......~~~~~~~~~....~~~~~.........#",
+  "#.....T.~~~~~~~~~..T.~~~~~..b..T...#",
+  "#..............................xxxx#",
+  "#.....f.........................,,.#",
+  "#........................f......,,.#",
+  "#.....,,,,,,,,,,,,,,,,,,,,,,,,,,,..#",
+  "#..ff.,,,,,,,,,,,,,,,,,,,,,,,,,,...#",
+  "#...............f.f.f..............#",
+  "#......T~~~.b....t.....b....T......#",
+  "####################################",
+  "####################################"
+ ],
+ "backdrop": "astral-backdrop-mid",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

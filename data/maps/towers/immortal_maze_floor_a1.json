@@ -1,0 +1,260 @@
+{
+ "id": "immortal_maze_floor_a1",
+ "name": "",
+ "kind": "field",
+ "theme": "maze",
+ "level": null,
+ "width": 34,
+ "height": 13,
+ "spawn_default": {
+  "x": 27,
+  "y": 6,
+  "face": "left"
+ },
+ "respawn_to": "immortal_maze_main_maze",
+ "portals": [
+  {
+   "id": "floor_down",
+   "rect": [
+    30,
+    5,
+    2,
+    2
+   ],
+   "to": "@down"
+  },
+  {
+   "id": "floor_up",
+   "rect": [
+    2,
+    5,
+    2,
+    2
+   ],
+   "to": "@up"
+  }
+ ],
+ "npcs": [
+  {
+   "id": "maze_dune",
+   "x": 24,
+   "y": 5,
+   "face": "down"
+  }
+ ],
+ "spawn_zones": [
+  {
+   "id": "z1",
+   "rect": [
+    21,
+    3,
+    9,
+    8
+   ],
+   "species": [
+    ""
+   ],
+   "level": 0,
+   "spread": 0,
+   "max_alive": 6,
+   "respawn_s": 10
+  },
+  {
+   "id": "z2",
+   "rect": [
+    13,
+    3,
+    8,
+    8
+   ],
+   "species": [
+    ""
+   ],
+   "level": 0,
+   "spread": 0,
+   "max_alive": 6,
+   "respawn_s": 10
+  },
+  {
+   "id": "z3",
+   "rect": [
+    4,
+    3,
+    9,
+    8
+   ],
+   "species": [
+    ""
+   ],
+   "level": 0,
+   "spread": 0,
+   "max_alive": 6,
+   "respawn_s": 10
+  }
+ ],
+ "wild_spawns": [
+  {
+   "id": "immortal_maze_floor_a1:z1:0",
+   "zone": "z1",
+   "species_id": "",
+   "x": 29,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "immortal_maze_floor_a1:z1:1",
+   "zone": "z1",
+   "species_id": "",
+   "x": 27,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "immortal_maze_floor_a1:z1:2",
+   "zone": "z1",
+   "species_id": "",
+   "x": 25,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "immortal_maze_floor_a1:z1:3",
+   "zone": "z1",
+   "species_id": "",
+   "x": 23,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "immortal_maze_floor_a1:z1:4",
+   "zone": "z1",
+   "species_id": "",
+   "x": 27,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "immortal_maze_floor_a1:z1:5",
+   "zone": "z1",
+   "species_id": "",
+   "x": 21,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "immortal_maze_floor_a1:z2:0",
+   "zone": "z2",
+   "species_id": "",
+   "x": 17,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "immortal_maze_floor_a1:z2:1",
+   "zone": "z2",
+   "species_id": "",
+   "x": 19,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "immortal_maze_floor_a1:z2:2",
+   "zone": "z2",
+   "species_id": "",
+   "x": 18,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "immortal_maze_floor_a1:z2:3",
+   "zone": "z2",
+   "species_id": "",
+   "x": 14,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "immortal_maze_floor_a1:z2:4",
+   "zone": "z2",
+   "species_id": "",
+   "x": 16,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "immortal_maze_floor_a1:z2:5",
+   "zone": "z2",
+   "species_id": "",
+   "x": 14,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "immortal_maze_floor_a1:z3:0",
+   "zone": "z3",
+   "species_id": "",
+   "x": 11,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "immortal_maze_floor_a1:z3:1",
+   "zone": "z3",
+   "species_id": "",
+   "x": 8,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "immortal_maze_floor_a1:z3:2",
+   "zone": "z3",
+   "species_id": "",
+   "x": 8,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "immortal_maze_floor_a1:z3:3",
+   "zone": "z3",
+   "species_id": "",
+   "x": 10,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "immortal_maze_floor_a1:z3:4",
+   "zone": "z3",
+   "species_id": "",
+   "x": 10,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "immortal_maze_floor_a1:z3:5",
+   "zone": "z3",
+   "species_id": "",
+   "x": 4,
+   "y": 9,
+   "respawn_s": 10
+  }
+ ],
+ "walk": "34#/34#/1#14.3#15.1#/1#6.3#3.1#1.3#3.1#3.1#7.1#/5#24.5#/1#23.1#8.1#/1#32.1#/1#32.1#/1#8.1#6.1#6.1#2.1#6.1#/1#32.1#/1#6.1#5.1#5.3#3.1#7.1#/34#/34#",
+ "layout": [
+  "##################################",
+  "##################################",
+  "#..............~~~...............#",
+  "#......xzx...L.~~~.f.T...L.......#",
+  "#xxxx..............f...f.....xxxx#",
+  "#.,,...........f...f..........,,.#",
+  "#.,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.#",
+  "#...,,,,,,,,,,,,,,,,,,,,,,,,,,...#",
+  "#........r......r....f.r..r......#",
+  "#................................#",
+  "#......t.....b.....xDx...t.......#",
+  "##################################",
+  "##################################"
+ ],
+ "backdrop": null,
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

@@ -2,6 +2,7 @@ package transport
 
 import (
 	"bytes"
+	"compress/gzip"
 	"context"
 	"crypto/rand"
 	"encoding/binary"
@@ -79,6 +80,37 @@ func jsonResponse(w http.ResponseWriter, status int, data any) {
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(data)
 }
+// contentHandler: catalog không đổi khi server đang chạy nên mã hoá và nén một lần. Có hơn 200 tầng tháp nên bản nén nhỏ hơn
+// bản thô khoảng mười lần.
+func contentHandler(data func() any) http.HandlerFunc {
+	pack := sync.OnceValues(func() ([]byte, []byte) {
+		raw, err := json.Marshal(data())
+		if err != nil {
+			return nil, nil
+		}
+		var z bytes.Buffer
+		gz := gzip.NewWriter(&z)
+		_, _ = gz.Write(raw)
+		_ = gz.Close()
+		return raw, z.Bytes()
+	})
+	return func(w http.ResponseWriter, r *http.Request) {
+		raw, zipped := pack()
+		if raw == nil {
+			fail(w, 500, "content unavailable")
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("Vary", "Accept-Encoding")
+		if strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {
+			w.Header().Set("Content-Encoding", "gzip")
+			raw = zipped
+		}
+		w.WriteHeader(200)
+		_, _ = w.Write(raw)
+	}
+}
 func fail(w http.ResponseWriter, status int, msg string) {
 	jsonResponse(w, status, map[string]string{"message": msg})
 }
@@ -138,7 +170,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		jsonResponse(w, 200, map[string]string{"service": "Phimond", "status": "ok"})
 	})
-	mux.HandleFunc("GET /api/content", func(w http.ResponseWriter, r *http.Request) { jsonResponse(w, 200, s.Game.Data) })
+	mux.HandleFunc("GET /api/content", contentHandler(func() any { return s.Game.Data }))
 	for _, path := range []string{"/api/register", "/api/login"} {
 		mux.HandleFunc("POST "+path, s.credentials)
 	}

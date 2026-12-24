@@ -1,0 +1,70 @@
+{
+ "id": "wolf_sheep_wolf_pen",
+ "name": "Lang Huyệt",
+ "kind": "safe_hub",
+ "theme": "pasture",
+ "level": null,
+ "min_level": 1,
+ "width": 32,
+ "height": 13,
+ "spawn_default": {
+  "x": 16,
+  "y": 7,
+  "face": "down"
+ },
+ "respawn_to": "wolf_sheep_wolf_pen",
+ "portals": [
+  {
+   "id": "wp_to_mid",
+   "rect": [
+    28,
+    5,
+    2,
+    2
+   ],
+   "to": "wolf_sheep_middle_field",
+   "arrive": {
+    "x": 6,
+    "y": 7,
+    "face": "right"
+   }
+  },
+  {
+   "id": "wp_to_house",
+   "rect": [
+    2,
+    5,
+    2,
+    2
+   ],
+   "to": "wolf_sheep_wolf_house",
+   "arrive": {
+    "x": 23,
+    "y": 7,
+    "face": "left"
+   }
+  }
+ ],
+ "npcs": [],
+ "spawn_zones": [],
+ "wild_spawns": [],
+ "walk": "32#/32#/1#30.1#/1#6.3#2.1#2.3#2.1#2.3#5.1#/5#22.5#/1#30.1#/1#30.1#/1#30.1#/1#30.1#/1#30.1#/1#6.1#3.1#3.1#4.1#4.1#5.1#/32#/32#",
+ "layout": [
+  "################################",
+  "################################",
+  "#..............................#",
+  "#......xzx..r..xzx..r..xzx.....#",
+  "#xxxx......................xxxx#",
+  "#.,,.......f.........f......,,.#",
+  "#.,,,,,,,,,,,,,,,,,,,,,,,,,,,,.#",
+  "#..f,,,,,,,,,,,,,,,,,,,,,,,,...#",
+  "#......f....................f..#",
+  "#..............................#",
+  "#......r...r...h....r....r.....#",
+  "################################",
+  "################################"
+ ],
+ "backdrop": "minigame-backdrop-mid",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

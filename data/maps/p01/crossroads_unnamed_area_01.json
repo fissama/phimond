@@ -1,0 +1,98 @@
+{
+ "id": "crossroads_unnamed_area_01",
+ "name": "Cổng Địa Đạo Lam Dạ",
+ "kind": "safe_hub",
+ "theme": "crossroads",
+ "level": null,
+ "min_level": 35,
+ "width": 30,
+ "height": 13,
+ "spawn_default": {
+  "x": 14,
+  "y": 7,
+  "face": "down"
+ },
+ "respawn_to": "crossroads_unnamed_area_01",
+ "portals": [
+  {
+   "id": "c1_to_square",
+   "rect": [
+    2,
+    5,
+    2,
+    2
+   ],
+   "to": "city_square",
+   "arrive": {
+    "x": 22,
+    "y": 9,
+    "face": "down"
+   }
+  },
+  {
+   "id": "c1_to_c2",
+   "rect": [
+    26,
+    5,
+    2,
+    2
+   ],
+   "to": "crossroads_unnamed_area_02",
+   "arrive": {
+    "x": 6,
+    "y": 7,
+    "face": "right"
+   }
+  },
+  {
+   "id": "c1_to_c5",
+   "rect": [
+    14,
+    10,
+    2,
+    1
+   ],
+   "to": "crossroads_unnamed_area_05",
+   "arrive": {
+    "x": 6,
+    "y": 7,
+    "face": "down"
+   }
+  }
+ ],
+ "npcs": [
+  {
+   "id": "cross_elric",
+   "x": 13,
+   "y": 5,
+   "face": "down"
+  },
+  {
+   "id": "cross_fara",
+   "x": 19,
+   "y": 5,
+   "face": "down"
+  }
+ ],
+ "spawn_zones": [],
+ "wild_spawns": [],
+ "walk": "30#/30#/1#28.1#/1#6.1#2.1#3.4#4.1#1.1#4.1#/5#20.5#/1#12.1#5.1#9.1#/1#28.1#/1#28.1#/1#19.1#8.1#/1#12.1#2.1#12.1#/1#6.1#1.1#8.1#4.1#5.1#/30#/30#",
+ "layout": [
+  "##############################",
+  "##############################",
+  "#............................#",
+  "#......P..t...xExx....P.t....#",
+  "#xxxx...::::::::::::::...xxxx#",
+  "#.,,....::::::::::::::.f..,,.#",
+  "#.,,,,,,,,,,,,,,,,,,,,,,,,,,.#",
+  "#..f,,,,,,,,,,,,,,,,,,,,,,...#",
+  "#.....f.::::::::::::X:.f..f..#",
+  "#............x..x............#",
+  "#......j.c....,,..b....j.....#",
+  "##############################",
+  "##############################"
+ ],
+ "backdrop": "crossroads-backdrop-far-02",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

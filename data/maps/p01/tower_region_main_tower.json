@@ -1,0 +1,122 @@
+{
+ "id": "tower_region_main_tower",
+ "name": "Điểu Tháp",
+ "kind": "safe_hub",
+ "theme": "tower",
+ "level": null,
+ "min_level": 121,
+ "width": 30,
+ "height": 13,
+ "spawn_default": {
+  "x": 14,
+  "y": 7,
+  "face": "down"
+ },
+ "respawn_to": "tower_region_main_tower",
+ "portals": [
+  {
+   "id": "tower_region_main_tower_to_ship",
+   "rect": [
+    2,
+    5,
+    2,
+    2
+   ],
+   "to": "middle_corridor_main_hall",
+   "arrive": {
+    "x": 21,
+    "y": 7,
+    "face": "left"
+   }
+  },
+  {
+   "id": "tower_region_main_tower_to_f01",
+   "rect": [
+    26,
+    5,
+    2,
+    2
+   ],
+   "to": "tower_region_deep_woods_f01",
+   "arrive": {
+    "x": 6,
+    "y": 7,
+    "face": "right"
+   }
+  }
+ ],
+ "pillar": {
+  "x": 24,
+  "y": 4,
+  "npc": "",
+  "dest": [
+   {
+    "map": "tower_region_deep_woods_f10",
+    "arrive": {
+     "x": 6,
+     "y": 7,
+     "face": "right"
+    }
+   },
+   {
+    "map": "tower_region_deep_woods_f20",
+    "arrive": {
+     "x": 6,
+     "y": 7,
+     "face": "right"
+    }
+   },
+   {
+    "map": "tower_region_deep_woods_f30",
+    "arrive": {
+     "x": 6,
+     "y": 7,
+     "face": "right"
+    }
+   },
+   {
+    "map": "tower_region_deep_woods_f40",
+    "arrive": {
+     "x": 6,
+     "y": 7,
+     "face": "right"
+    }
+   }
+  ]
+ },
+ "npcs": [
+  {
+   "id": "tower_yves",
+   "x": 12,
+   "y": 5,
+   "face": "down"
+  },
+  {
+   "id": "tower_zane",
+   "x": 18,
+   "y": 5,
+   "face": "down"
+  }
+ ],
+ "spawn_zones": [],
+ "wild_spawns": [],
+ "walk": "30#/30#/1#28.1#/1#5.1#3.1#3.4#2.1#8.1#/5#19.6#/1#11.1#5.1#10.1#/1#28.1#/1#28.1#/1#28.1#/1#28.1#/1#5.1#3.1#7.3#3.1#4.1#/30#/30#",
+ "layout": [
+  "##############################",
+  "##############################",
+  "#............................#",
+  "#.....T...n...xExx..n........#",
+  "#xxxx...................Sxxxx#",
+  "#.,,.......f..........f...,,.#",
+  "#.,,,,,,,,,,,,,,,,,,,,,,,,,,.#",
+  "#...,,,,,,,,,,,,,,,,,,,,,,...#",
+  "#.f..........f...............#",
+  "#....f.......................#",
+  "#.....b...L.......xDx...b....#",
+  "##############################",
+  "##############################"
+ ],
+ "backdrop": "tower-backdrop-mid",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

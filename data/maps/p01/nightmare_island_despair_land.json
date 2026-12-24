@@ -1,0 +1,307 @@
+{
+ "id": "nightmare_island_despair_land",
+ "name": "Tuyệt Vọng Hải Địa",
+ "kind": "field",
+ "theme": "nightmare",
+ "level": [
+  29,
+  30
+ ],
+ "min_level": 29,
+ "width": 34,
+ "height": 13,
+ "spawn_default": {
+  "x": 27,
+  "y": 6,
+  "face": "left"
+ },
+ "respawn_to": "nightmare_island_survivor_camp",
+ "portals": [
+  {
+   "id": "despair_to_resent",
+   "rect": [
+    30,
+    5,
+    2,
+    2
+   ],
+   "to": "nightmare_island_resentment_path",
+   "arrive": {
+    "x": 6,
+    "y": 7,
+    "face": "right"
+   }
+  }
+ ],
+ "npcs": [
+  {
+   "id": "night_vesna",
+   "x": 27,
+   "y": 4,
+   "face": "down"
+  }
+ ],
+ "spawn_zones": [
+  {
+   "id": "z1",
+   "rect": [
+    21,
+    3,
+    9,
+    8
+   ],
+   "species": [
+    "species_0059"
+   ],
+   "level": 29,
+   "spread": 1,
+   "max_alive": 8,
+   "respawn_s": 10
+  },
+  {
+   "id": "z2",
+   "rect": [
+    13,
+    3,
+    8,
+    8
+   ],
+   "species": [
+    "species_0061"
+   ],
+   "level": 29,
+   "spread": 1,
+   "max_alive": 8,
+   "respawn_s": 10
+  },
+  {
+   "id": "z3",
+   "rect": [
+    4,
+    3,
+    9,
+    8
+   ],
+   "species": [
+    "species_0062"
+   ],
+   "level": 29,
+   "spread": 1,
+   "max_alive": 8,
+   "respawn_s": 10
+  }
+ ],
+ "wild_spawns": [
+  {
+   "id": "nightmare_island_despair_land:z1:0",
+   "zone": "z1",
+   "species_id": "species_0059",
+   "x": 27,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_despair_land:z1:1",
+   "zone": "z1",
+   "species_id": "species_0059",
+   "x": 23,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_despair_land:z1:2",
+   "zone": "z1",
+   "species_id": "species_0059",
+   "x": 25,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_despair_land:z1:3",
+   "zone": "z1",
+   "species_id": "species_0059",
+   "x": 24,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_despair_land:z1:4",
+   "zone": "z1",
+   "species_id": "species_0059",
+   "x": 23,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_despair_land:z1:5",
+   "zone": "z1",
+   "species_id": "species_0059",
+   "x": 29,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_despair_land:z1:6",
+   "zone": "z1",
+   "species_id": "species_0059",
+   "x": 21,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_despair_land:z1:7",
+   "zone": "z1",
+   "species_id": "species_0059",
+   "x": 21,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_despair_land:z2:0",
+   "zone": "z2",
+   "species_id": "species_0061",
+   "x": 13,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_despair_land:z2:1",
+   "zone": "z2",
+   "species_id": "species_0061",
+   "x": 15,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_despair_land:z2:2",
+   "zone": "z2",
+   "species_id": "species_0061",
+   "x": 15,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_despair_land:z2:3",
+   "zone": "z2",
+   "species_id": "species_0061",
+   "x": 20,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_despair_land:z2:4",
+   "zone": "z2",
+   "species_id": "species_0061",
+   "x": 17,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_despair_land:z2:5",
+   "zone": "z2",
+   "species_id": "species_0061",
+   "x": 18,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_despair_land:z2:6",
+   "zone": "z2",
+   "species_id": "species_0061",
+   "x": 13,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_despair_land:z2:7",
+   "zone": "z2",
+   "species_id": "species_0061",
+   "x": 15,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_despair_land:z3:0",
+   "zone": "z3",
+   "species_id": "species_0062",
+   "x": 9,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_despair_land:z3:1",
+   "zone": "z3",
+   "species_id": "species_0062",
+   "x": 7,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_despair_land:z3:2",
+   "zone": "z3",
+   "species_id": "species_0062",
+   "x": 8,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_despair_land:z3:3",
+   "zone": "z3",
+   "species_id": "species_0062",
+   "x": 10,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_despair_land:z3:4",
+   "zone": "z3",
+   "species_id": "species_0062",
+   "x": 4,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_despair_land:z3:5",
+   "zone": "z3",
+   "species_id": "species_0062",
+   "x": 6,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_despair_land:z3:6",
+   "zone": "z3",
+   "species_id": "species_0062",
+   "x": 7,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_despair_land:z3:7",
+   "zone": "z3",
+   "species_id": "species_0062",
+   "x": 11,
+   "y": 10,
+   "respawn_s": 10
+  }
+ ],
+ "walk": "34#/34#/1#32.1#/1#4.1#5.4#3.1#4.1#1.1#7.1#/1#7.1#7.1#10.1#1.5#/1#32.1#/1#32.1#/1#32.1#/1#10.1#3.1#7.1#9.1#/1#1.5#13.1#12.1#/1#1.5#1.1#4.1#3.1#2.1#1.1#5.1#4.1#/34#/34#",
+ "layout": [
+  "##################################",
+  "##################################",
+  "#................................#",
+  "#....t.....xExx...T..f.B.t.......#",
+  "#.......r.......r............xxxx#",
+  "#.........f...................,,.#",
+  "#.......f...,,,,,,,,,,,,,,,,,,,,.#",
+  "#.....f...f.,,,,,,,,,,,,,,,,,,.f.#",
+  "#..........r...r.......r.........#",
+  "#.~~~~~.............~.....f......#",
+  "#.~~~~~.t....b...T..~.b.....t....#",
+  "##################################",
+  "##################################"
+ ],
+ "backdrop": "nightmare-backdrop-mid",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

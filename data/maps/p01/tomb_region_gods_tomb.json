@@ -1,0 +1,307 @@
+{
+ "id": "tomb_region_gods_tomb",
+ "name": "Thần Lăng Vĩnh Miên",
+ "kind": "field",
+ "theme": "tomb",
+ "level": [
+  33,
+  34
+ ],
+ "min_level": 33,
+ "width": 34,
+ "height": 13,
+ "spawn_default": {
+  "x": 27,
+  "y": 6,
+  "face": "left"
+ },
+ "respawn_to": "tomb_region_camp",
+ "portals": [
+  {
+   "id": "tgods_to_soul",
+   "rect": [
+    30,
+    5,
+    2,
+    2
+   ],
+   "to": "tomb_region_soul_cemetery",
+   "arrive": {
+    "x": 6,
+    "y": 7,
+    "face": "right"
+   }
+  }
+ ],
+ "npcs": [
+  {
+   "id": "tomb_bram",
+   "x": 27,
+   "y": 4,
+   "face": "down"
+  }
+ ],
+ "spawn_zones": [
+  {
+   "id": "z1",
+   "rect": [
+    21,
+    3,
+    9,
+    8
+   ],
+   "species": [
+    "species_0131"
+   ],
+   "level": 33,
+   "spread": 1,
+   "max_alive": 8,
+   "respawn_s": 10
+  },
+  {
+   "id": "z2",
+   "rect": [
+    13,
+    3,
+    8,
+    8
+   ],
+   "species": [
+    "species_0133"
+   ],
+   "level": 33,
+   "spread": 1,
+   "max_alive": 8,
+   "respawn_s": 10
+  },
+  {
+   "id": "z3",
+   "rect": [
+    4,
+    3,
+    9,
+    8
+   ],
+   "species": [
+    "species_0001"
+   ],
+   "level": 33,
+   "spread": 1,
+   "max_alive": 8,
+   "respawn_s": 10
+  }
+ ],
+ "wild_spawns": [
+  {
+   "id": "tomb_region_gods_tomb:z1:0",
+   "zone": "z1",
+   "species_id": "species_0131",
+   "x": 27,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_gods_tomb:z1:1",
+   "zone": "z1",
+   "species_id": "species_0131",
+   "x": 23,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_gods_tomb:z1:2",
+   "zone": "z1",
+   "species_id": "species_0131",
+   "x": 23,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_gods_tomb:z1:3",
+   "zone": "z1",
+   "species_id": "species_0131",
+   "x": 23,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_gods_tomb:z1:4",
+   "zone": "z1",
+   "species_id": "species_0131",
+   "x": 25,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_gods_tomb:z1:5",
+   "zone": "z1",
+   "species_id": "species_0131",
+   "x": 29,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_gods_tomb:z1:6",
+   "zone": "z1",
+   "species_id": "species_0131",
+   "x": 21,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_gods_tomb:z1:7",
+   "zone": "z1",
+   "species_id": "species_0131",
+   "x": 21,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_gods_tomb:z2:0",
+   "zone": "z2",
+   "species_id": "species_0133",
+   "x": 19,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_gods_tomb:z2:1",
+   "zone": "z2",
+   "species_id": "species_0133",
+   "x": 14,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_gods_tomb:z2:2",
+   "zone": "z2",
+   "species_id": "species_0133",
+   "x": 16,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_gods_tomb:z2:3",
+   "zone": "z2",
+   "species_id": "species_0133",
+   "x": 19,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_gods_tomb:z2:4",
+   "zone": "z2",
+   "species_id": "species_0133",
+   "x": 15,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_gods_tomb:z2:5",
+   "zone": "z2",
+   "species_id": "species_0133",
+   "x": 17,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_gods_tomb:z2:6",
+   "zone": "z2",
+   "species_id": "species_0133",
+   "x": 19,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_gods_tomb:z2:7",
+   "zone": "z2",
+   "species_id": "species_0133",
+   "x": 16,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_gods_tomb:z3:0",
+   "zone": "z3",
+   "species_id": "species_0001",
+   "x": 4,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_gods_tomb:z3:1",
+   "zone": "z3",
+   "species_id": "species_0001",
+   "x": 6,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_gods_tomb:z3:2",
+   "zone": "z3",
+   "species_id": "species_0001",
+   "x": 11,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_gods_tomb:z3:3",
+   "zone": "z3",
+   "species_id": "species_0001",
+   "x": 9,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_gods_tomb:z3:4",
+   "zone": "z3",
+   "species_id": "species_0001",
+   "x": 9,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_gods_tomb:z3:5",
+   "zone": "z3",
+   "species_id": "species_0001",
+   "x": 12,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_gods_tomb:z3:6",
+   "zone": "z3",
+   "species_id": "species_0001",
+   "x": 9,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "tomb_region_gods_tomb:z3:7",
+   "zone": "z3",
+   "species_id": "species_0001",
+   "x": 4,
+   "y": 10,
+   "respawn_s": 10
+  }
+ ],
+ "walk": "34#/34#/1#32.1#/1#4.1#5.4#3.1#2.1#2.1#8.1#/1#25.2#1.5#/1#32.1#/1#32.1#/1#32.1#/1#23.1#8.1#/1#32.1#/1#6.1#5.2#3.1#4.1#5.2#2.1#/34#/34#",
+ "layout": [
+  "##################################",
+  "##################################",
+  "#................................#",
+  "#..f:t:::::xExx:::t::q::j........#",
+  "#.f.::::::::::::::::::::..r..xxxx#",
+  "#...::::::::::::::::::::ff....,,.#",
+  "#...::::::::::::::::::::,,,,,,,,.#",
+  "#.f.::::::::::::::::::::,,,,,,.f.#",
+  "#...::::::::::::::::::::r.f......#",
+  "#...::::::::::::::::::::.........#",
+  "#......e.....kx...q....e.....kx..#",
+  "##################################",
+  "##################################"
+ ],
+ "backdrop": "tomb-necropolis-wall-mid",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

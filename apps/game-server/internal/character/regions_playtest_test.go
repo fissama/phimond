@@ -21,29 +21,50 @@ func TestRegionPlaytest(t *testing.T) {
 	}
 	for _, starter := range []string{"species_0021", "species_0071", "species_0109"} {
 		for _, turnSec := range []float64{3.5} {
-			playRegion(t, starter, turnSec)
+			playRegion(t, starter, turnSec, 10, 26, []string{"treasure_beach_east_beach", "treasure_beach_west_beach", "treasure_beach_deep_sea", "treasure_beach_prosperity_island",
+				"desert_entrance", "desert_sealed_land", "desert_hulu_tribe", "desert_barren_sands", "desert_disaster_sands",
+				"windrock_mountain_stone_bridge", "windrock_mountain_howling_canyon", "windrock_mountain_mountain_range", "windrock_mountain_mountain_path", "windrock_mountain_summit"})
 		}
 	}
 }
 
-func playRegion(t *testing.T, starter string, turnSec float64) {
+// Như trên cho Lv25–60 (pet 1★ khởi đầu và một pet 2★) và mười tầng đầu Lâu Đài Ma (pet 3★): chỉ kiểm đường lên cấp không kẹt và
+// không thua hàng loạt.
+func TestHighRegionPlaytest(t *testing.T) {
+	if os.Getenv("REGION_PLAYTEST") == "" {
+		t.Skip("đặt REGION_PLAYTEST=1 để chơi thử")
+	}
+	e := engine(t)
+	var order []string
+	for _, f := range e.Data.World.Fields { // đã xếp theo dải cấp; hai map cùng cấp thì chơi map đầu
+		if f.Band[0] >= 25 && (len(order) == 0 || e.Data.Maps[order[len(order)-1]].MinLevel < f.Band[0]) {
+			order = append(order, f.Map)
+		}
+	}
+	playRegion(t, "species_0071", 3.5, 25, 60, order)
+	playRegion(t, "species_0117", 3.5, 25, 60, order)
+	var floors []string
+	for f := 1; f <= 9; f++ {
+		floors = append(floors, fmt.Sprintf("ghost_castle_deep_woods_f%02d", f))
+	}
+	playRegion(t, e.Data.World.Towers[0].FloorList[0].Zones[0].Species, 3.5, 61, 70, floors)
+}
+
+func playRegion(t *testing.T, starter string, turnSec float64, from, last int, order []string) {
 	e := engine(t)
 	k := withClock(e)
 	c := e.NewCharacter("p", "P", 7)
 	c.Quests["first_battle"] = &QuestState{Progress: 1, Claimed: true}
-	pt := e.GiveStarter(c, starter, 10)
+	pt := e.GiveStarter(c, starter, from)
 	e.giftStarterAttack(c)
-	c.Party, c.ActivePetID, c.Level = []string{pt.ID}, pt.ID, 10
-	order := []string{"treasure_beach_east_beach", "treasure_beach_west_beach", "treasure_beach_deep_sea", "treasure_beach_prosperity_island",
-		"desert_entrance", "desert_sealed_land", "desert_hulu_tribe", "desert_barren_sands", "desert_disaster_sands",
-		"windrock_mountain_stone_bridge", "windrock_mountain_howling_canyon", "windrock_mountain_mountain_range", "windrock_mountain_mountain_path", "windrock_mountain_summit"}
+	c.Party, c.ActivePetID, c.Level = []string{pt.ID}, pt.ID, from
 	t.Logf("== pet khởi đầu %s, %.1f giây/lượt", e.Data.Species[starter].Name, turnSec)
 	for i, id := range order {
 		m := e.Data.Maps[id]
 		if c.Level < m.MinLevel {
 			t.Fatalf("KẸT: tới %s cần người chơi Lv%d nhưng mới Lv%d (pet Lv%d)", m.Name, m.MinLevel, c.Level, findPetT(t, c, pt.ID).Level)
 		}
-		goal := 26
+		goal := last
 		if i+1 < len(order) {
 			goal = e.Data.Maps[order[i+1]].MinLevel
 		}
@@ -62,6 +83,9 @@ func playRegion(t *testing.T, starter string, turnSec float64) {
 			for i := range m.WildSpawns {
 				w := &m.WildSpawns[i]
 				if c.SpawnHidden[w.ID] > e.nowMS() {
+					continue
+				}
+				if w.Zone == "guard" {
 					continue
 				}
 				gap := m.Zone(w.Zone).Level - p.Level

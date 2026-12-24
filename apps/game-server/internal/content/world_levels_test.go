@@ -27,8 +27,8 @@ func TestWorldLevelsLoadedAndValid(t *testing.T) {
 			runtime++
 		}
 	}
-	if runtime != 16 { // 2 Emerald + 4 Bãi biển + 5 Sa Mạc + 5 Mỏm Đá Gió
-		t.Fatalf("16 map quái đang chạy phải runtime=true, có %d", runtime)
+	if runtime != len(w.Fields) { // mọi map quái Lv1–60 đã dựng (2026-12-24)
+		t.Fatalf("%d map quái phải runtime=true, có %d", len(w.Fields), runtime)
 	}
 }
 

@@ -1,0 +1,284 @@
+{
+ "id": "crossroads_unnamed_area_06",
+ "name": "Đáy Địa Đạo",
+ "kind": "field",
+ "theme": "crossroads",
+ "level": [
+  39,
+  40
+ ],
+ "min_level": 39,
+ "width": 34,
+ "height": 13,
+ "spawn_default": {
+  "x": 6,
+  "y": 6,
+  "face": "right"
+ },
+ "respawn_to": "crossroads_unnamed_area_01",
+ "portals": [
+  {
+   "id": "c6_to_c4",
+   "rect": [
+    5,
+    3,
+    2,
+    2
+   ],
+   "to": "crossroads_unnamed_area_04",
+   "arrive": {
+    "x": 17,
+    "y": 7,
+    "face": "up"
+   }
+  }
+ ],
+ "npcs": [],
+ "spawn_zones": [
+  {
+   "id": "z1",
+   "rect": [
+    4,
+    3,
+    14,
+    8
+   ],
+   "species": [
+    "species_0030"
+   ],
+   "level": 39,
+   "spread": 1,
+   "max_alive": 12,
+   "respawn_s": 10
+  },
+  {
+   "id": "z2",
+   "rect": [
+    18,
+    3,
+    14,
+    8
+   ],
+   "species": [
+    "species_0031"
+   ],
+   "level": 39,
+   "spread": 1,
+   "max_alive": 12,
+   "respawn_s": 10
+  }
+ ],
+ "wild_spawns": [
+  {
+   "id": "crossroads_unnamed_area_06:z1:0",
+   "zone": "z1",
+   "species_id": "species_0030",
+   "x": 14,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "crossroads_unnamed_area_06:z1:1",
+   "zone": "z1",
+   "species_id": "species_0030",
+   "x": 6,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "crossroads_unnamed_area_06:z1:2",
+   "zone": "z1",
+   "species_id": "species_0030",
+   "x": 14,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "crossroads_unnamed_area_06:z1:3",
+   "zone": "z1",
+   "species_id": "species_0030",
+   "x": 17,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "crossroads_unnamed_area_06:z1:4",
+   "zone": "z1",
+   "species_id": "species_0030",
+   "x": 12,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "crossroads_unnamed_area_06:z1:5",
+   "zone": "z1",
+   "species_id": "species_0030",
+   "x": 10,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "crossroads_unnamed_area_06:z1:6",
+   "zone": "z1",
+   "species_id": "species_0030",
+   "x": 16,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "crossroads_unnamed_area_06:z1:7",
+   "zone": "z1",
+   "species_id": "species_0030",
+   "x": 9,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "crossroads_unnamed_area_06:z1:8",
+   "zone": "z1",
+   "species_id": "species_0030",
+   "x": 16,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "crossroads_unnamed_area_06:z1:9",
+   "zone": "z1",
+   "species_id": "species_0030",
+   "x": 9,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "crossroads_unnamed_area_06:z1:10",
+   "zone": "z1",
+   "species_id": "species_0030",
+   "x": 12,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "crossroads_unnamed_area_06:z1:11",
+   "zone": "z1",
+   "species_id": "species_0030",
+   "x": 8,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "crossroads_unnamed_area_06:z2:0",
+   "zone": "z2",
+   "species_id": "species_0031",
+   "x": 29,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "crossroads_unnamed_area_06:z2:1",
+   "zone": "z2",
+   "species_id": "species_0031",
+   "x": 30,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "crossroads_unnamed_area_06:z2:2",
+   "zone": "z2",
+   "species_id": "species_0031",
+   "x": 21,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "crossroads_unnamed_area_06:z2:3",
+   "zone": "z2",
+   "species_id": "species_0031",
+   "x": 19,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "crossroads_unnamed_area_06:z2:4",
+   "zone": "z2",
+   "species_id": "species_0031",
+   "x": 25,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "crossroads_unnamed_area_06:z2:5",
+   "zone": "z2",
+   "species_id": "species_0031",
+   "x": 21,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "crossroads_unnamed_area_06:z2:6",
+   "zone": "z2",
+   "species_id": "species_0031",
+   "x": 29,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "crossroads_unnamed_area_06:z2:7",
+   "zone": "z2",
+   "species_id": "species_0031",
+   "x": 20,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "crossroads_unnamed_area_06:z2:8",
+   "zone": "z2",
+   "species_id": "species_0031",
+   "x": 28,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "crossroads_unnamed_area_06:z2:9",
+   "zone": "z2",
+   "species_id": "species_0031",
+   "x": 26,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "crossroads_unnamed_area_06:z2:10",
+   "zone": "z2",
+   "species_id": "species_0031",
+   "x": 23,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "crossroads_unnamed_area_06:z2:11",
+   "zone": "z2",
+   "species_id": "species_0031",
+   "x": 27,
+   "y": 4,
+   "respawn_s": 10
+  }
+ ],
+ "walk": "34#/34#/1#3.4#25.1#/1#9.1#2.3#3.1#3.1#2.3#2.1#1.1#/1#16.1#3.1#11.1#/1#32.1#/1#32.1#/1#32.1#/1#9.1#3.1#3.1#14.1#/1#1.3#19.2#7.1#/1#1.3#2.3#3.1#3.1#3.5#2.1#4.1#/34#/34#",
+ "layout": [
+  "##################################",
+  "##################################",
+  "#...xxxx.........................#",
+  "#....,,...T..xDx...T...P..xDx..T.#",
+  "#....,,....f.....r...r...........#",
+  "#................................#",
+  "#.........................f....f.#",
+  "#.........f..f...................#",
+  "#.........r...rf.fr..............#",
+  "#.~~~...................~~.......#",
+  "#.~~~..xDx...j...b...xDx~~..j....#",
+  "##################################",
+  "##################################"
+ ],
+ "backdrop": "crossroads-backdrop-far-02",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

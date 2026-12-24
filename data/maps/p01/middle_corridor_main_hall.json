@@ -1,0 +1,153 @@
+{
+ "id": "middle_corridor_main_hall",
+ "name": "Hải Tặc Hào",
+ "kind": "safe_hub",
+ "theme": "ship",
+ "level": null,
+ "min_level": 40,
+ "width": 32,
+ "height": 13,
+ "spawn_default": {
+  "x": 15,
+  "y": 7,
+  "face": "down"
+ },
+ "respawn_to": "middle_corridor_main_hall",
+ "portals": [],
+ "pillar": {
+  "x": 24,
+  "y": 8,
+  "npc": "ship_pillar",
+  "dest": [
+   {
+    "map": "astral_realm_spacetime_rift",
+    "arrive": {
+     "x": 12,
+     "y": 7,
+     "face": "right"
+    }
+   },
+   {
+    "map": "ancient_ruins_unnamed_area_01",
+    "arrive": {
+     "x": 6,
+     "y": 7,
+     "face": "right"
+    }
+   },
+   {
+    "map": "ghost_castle_gate",
+    "arrive": {
+     "x": 21,
+     "y": 7,
+     "face": "left"
+    }
+   },
+   {
+    "map": "world_tree_gate",
+    "arrive": {
+     "x": 6,
+     "y": 7,
+     "face": "right"
+    }
+   },
+   {
+    "map": "tower_region_main_tower",
+    "arrive": {
+     "x": 6,
+     "y": 7,
+     "face": "right"
+    }
+   },
+   {
+    "map": "immortal_maze_main_maze",
+    "arrive": {
+     "x": 21,
+     "y": 7,
+     "face": "left"
+    }
+   },
+   {
+    "map": "city_square",
+    "arrive": {
+     "x": 22,
+     "y": 9,
+     "face": "down"
+    }
+   },
+   {
+    "map": "city_farm",
+    "arrive": {
+     "x": 3,
+     "y": 6,
+     "face": "right"
+    }
+   }
+  ]
+ },
+ "npcs": [
+  {
+   "id": "ship_captain",
+   "x": 12,
+   "y": 5,
+   "face": "down"
+  },
+  {
+   "id": "ship_pillar",
+   "x": 22,
+   "y": 8,
+   "face": "right"
+  },
+  {
+   "id": "ship_healer",
+   "x": 7,
+   "y": 5,
+   "face": "down"
+  },
+  {
+   "id": "ship_skill",
+   "x": 17,
+   "y": 5,
+   "face": "down"
+  },
+  {
+   "id": "ship_shop",
+   "x": 21,
+   "y": 5,
+   "face": "down"
+  },
+  {
+   "id": "ship_smith",
+   "x": 26,
+   "y": 5,
+   "face": "down"
+  },
+  {
+   "id": "ship_free",
+   "x": 8,
+   "y": 8,
+   "face": "right"
+  }
+ ],
+ "spawn_zones": [],
+ "wild_spawns": [],
+ "walk": "32#/32#/1#30.1#/1#3.1#1.1#2.1#1.3#1.1#4.1#3.1#2.1#1.1#1.1#/1#30.1#/1#6.1#4.1#4.1#3.1#4.1#4.1#/1#30.1#/1#30.1#/1#2.1#4.1#13.1#1.1#4.1#1.1#/1#30.1#/1#4.3#2.1#2.3#2.1#3.2#2.3#2.1#/32#/32#",
+ "layout": [
+  "################################",
+  "################################",
+  "#..............................#",
+  "#...X.T..n.xHx.n....T...n..T.X.#",
+  "#..............................#",
+  "#..............................#",
+  "#..............................#",
+  "#..............................#",
+  "#..L....................O....L.#",
+  "#..............................#",
+  "#....xDx..X..xDx..o...XX..xDx..#",
+  "################################",
+  "################################"
+ ],
+ "backdrop": "sea-islands-far",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

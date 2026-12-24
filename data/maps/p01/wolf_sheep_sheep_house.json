@@ -1,0 +1,70 @@
+{
+ "id": "wolf_sheep_sheep_house",
+ "name": "Dương Xá",
+ "kind": "safe_hub",
+ "theme": "pasture",
+ "level": null,
+ "min_level": 1,
+ "width": 30,
+ "height": 13,
+ "spawn_default": {
+  "x": 15,
+  "y": 7,
+  "face": "down"
+ },
+ "respawn_to": "wolf_sheep_sheep_house",
+ "portals": [
+  {
+   "id": "sh_to_hall",
+   "rect": [
+    26,
+    5,
+    2,
+    2
+   ],
+   "to": "wolf_sheep_waiting_hall",
+   "arrive": {
+    "x": 6,
+    "y": 7,
+    "face": "right"
+   }
+  },
+  {
+   "id": "sh_to_pen",
+   "rect": [
+    2,
+    5,
+    2,
+    2
+   ],
+   "to": "wolf_sheep_sheep_pen",
+   "arrive": {
+    "x": 25,
+    "y": 7,
+    "face": "left"
+   }
+  }
+ ],
+ "npcs": [],
+ "spawn_zones": [],
+ "wild_spawns": [],
+ "walk": "30#/30#/1#28.1#/1#5.1#6.4#2.1#2.1#6.1#/5#20.5#/1#28.1#/1#28.1#/1#28.1#/1#28.1#/1#28.1#/1#6.1#3.4#1.4#2.1#6.1#/30#/30#",
+ "layout": [
+  "##############################",
+  "##############################",
+  "#............................#",
+  "#.....h......xExx..T..c......#",
+  "#xxxx....f.f.............xxxx#",
+  "#.,,.....f..........f.....,,.#",
+  "#.,,,,,,,,,,,,,,,,,,,,,,,,,,.#",
+  "#...,,,,,,,,,,,,,,,,,,,,,,...#",
+  "#......f.....................#",
+  "#............................#",
+  "#......G...xFxx.xFxx..h......#",
+  "##############################",
+  "##############################"
+ ],
+ "backdrop": "minigame-backdrop-mid",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

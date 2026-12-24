@@ -1,0 +1,122 @@
+{
+ "id": "immortal_maze_main_maze",
+ "name": "Trường Sinh Mê Thành",
+ "kind": "safe_hub",
+ "theme": "maze",
+ "level": null,
+ "min_level": 161,
+ "width": 30,
+ "height": 13,
+ "spawn_default": {
+  "x": 14,
+  "y": 7,
+  "face": "down"
+ },
+ "respawn_to": "immortal_maze_main_maze",
+ "portals": [
+  {
+   "id": "immortal_maze_main_maze_to_ship",
+   "rect": [
+    26,
+    5,
+    2,
+    2
+   ],
+   "to": "middle_corridor_main_hall",
+   "arrive": {
+    "x": 21,
+    "y": 7,
+    "face": "left"
+   }
+  },
+  {
+   "id": "immortal_maze_main_maze_to_f01",
+   "rect": [
+    2,
+    5,
+    2,
+    2
+   ],
+   "to": "immortal_maze_floor_f01",
+   "arrive": {
+    "x": 27,
+    "y": 7,
+    "face": "left"
+   }
+  }
+ ],
+ "pillar": {
+  "x": 24,
+  "y": 4,
+  "npc": "",
+  "dest": [
+   {
+    "map": "immortal_maze_floor_f10",
+    "arrive": {
+     "x": 27,
+     "y": 7,
+     "face": "left"
+    }
+   },
+   {
+    "map": "immortal_maze_floor_f20",
+    "arrive": {
+     "x": 27,
+     "y": 7,
+     "face": "left"
+    }
+   },
+   {
+    "map": "immortal_maze_floor_f30",
+    "arrive": {
+     "x": 27,
+     "y": 7,
+     "face": "left"
+    }
+   },
+   {
+    "map": "immortal_maze_floor_f40",
+    "arrive": {
+     "x": 27,
+     "y": 7,
+     "face": "left"
+    }
+   }
+  ]
+ },
+ "npcs": [
+  {
+   "id": "maze_bex",
+   "x": 11,
+   "y": 5,
+   "face": "down"
+  },
+  {
+   "id": "maze_cleo",
+   "x": 19,
+   "y": 5,
+   "face": "down"
+  }
+ ],
+ "spawn_zones": [],
+ "wild_spawns": [],
+ "walk": "30#/30#/1#28.1#/1#5.1#2.1#4.4#3.1#7.1#/5#19.6#/1#10.1#7.1#9.1#/1#28.1#/1#28.1#/1#28.1#/1#28.1#/1#5.1#3.1#7.3#3.1#4.1#/30#/30#",
+ "layout": [
+  "##############################",
+  "##############################",
+  "#............................#",
+  "#.....T..P....xExx...P.......#",
+  "#xxxx.....f.........f...Sxxxx#",
+  "#.,,::::::::::::::::::::::,,.#",
+  "#.,,::::::::::::::::::::::,,.#",
+  "#...::::::::::::::::::::::...#",
+  "#..f::::::::::::::::::::::...#",
+  "#..f.......f.................#",
+  "#.....t...L.......xDx...t....#",
+  "##############################",
+  "##############################"
+ ],
+ "backdrop": "maze-backdrop-mid",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

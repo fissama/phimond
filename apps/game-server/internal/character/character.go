@@ -111,6 +111,8 @@ type Character struct {
 	Events    []Event        `json:"last_events,omitempty"`
 	// Visited là các map đã từng vào (P01: cổng Rừng Sâu đổi đích sau lần đầu tới Hoàng Môn).
 	Visited []string `json:"visited,omitempty"`
+	// TowerCleared: tháp → tầng gác cao nhất đã hạ (P01-B4); mở vĩnh viễn các tầng kế tiếp.
+	TowerCleared map[string]int `json:"tower_cleared,omitempty"`
 	// ShopDaily: số lượng đã mua hôm nay của món có giới hạn ngày (P19e, Rương Linh Thú 4★).
 	ShopDaily *DailyBuys `json:"shop_daily,omitempty"`
 	// SpawnHidden: điểm quái đang ẩn sau trận → thời điểm hiện lại (Unix ms). Quái riêng từng người (P01-R05).

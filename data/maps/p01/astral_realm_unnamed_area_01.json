@@ -1,0 +1,113 @@
+{
+ "id": "astral_realm_unnamed_area_01",
+ "name": "Tử Vân Lâm",
+ "kind": "safe_hub",
+ "theme": "astral",
+ "level": null,
+ "min_level": 41,
+ "width": 30,
+ "height": 13,
+ "spawn_default": {
+  "x": 15,
+  "y": 7,
+  "face": "down"
+ },
+ "respawn_to": "astral_realm_unnamed_area_01",
+ "portals": [
+  {
+   "id": "s1_to_rift",
+   "rect": [
+    2,
+    5,
+    2,
+    2
+   ],
+   "to": "astral_realm_spacetime_rift",
+   "arrive": {
+    "x": 19,
+    "y": 7,
+    "face": "left"
+   }
+  },
+  {
+   "id": "s1_to_s2",
+   "rect": [
+    21,
+    3,
+    2,
+    2
+   ],
+   "to": "astral_realm_unnamed_area_02",
+   "arrive": {
+    "x": 29,
+    "y": 7,
+    "face": "up"
+   }
+  },
+  {
+   "id": "s1_to_s4",
+   "rect": [
+    26,
+    5,
+    2,
+    2
+   ],
+   "to": "astral_realm_unnamed_area_04",
+   "arrive": {
+    "x": 6,
+    "y": 7,
+    "face": "right"
+   }
+  },
+  {
+   "id": "s1_to_s5",
+   "rect": [
+    20,
+    10,
+    2,
+    1
+   ],
+   "to": "astral_realm_unnamed_area_05",
+   "arrive": {
+    "x": 6,
+    "y": 7,
+    "face": "down"
+   }
+  }
+ ],
+ "npcs": [
+  {
+   "id": "astral_joss",
+   "x": 13,
+   "y": 5,
+   "face": "down"
+  },
+  {
+   "id": "astral_kira",
+   "x": 17,
+   "y": 5,
+   "face": "down"
+  }
+ ],
+ "spawn_zones": [],
+ "wild_spawns": [],
+ "walk": "30#/30#/1#19.4#5.1#/1#5.1#2.4#2.1#2.1#10.1#/5#20.5#/1#12.1#3.1#11.1#/1#28.1#/1#28.1#/1#28.1#/1#18.1#2.1#6.1#/1#5.1#1.4#2.1#1.1#8.1#3.1#/30#/30#",
+ "layout": [
+  "##############################",
+  "##############################",
+  "#...................xxxx.....#",
+  "#.....T..xExx..t..T..,,......#",
+  "#xxxx...f.......f....,,..xxxx#",
+  "#.,,...................f..,,.#",
+  "#.,,,,,,,,,,,,,,,,,,,,,,,,,,.#",
+  "#...,,,,,,,,,,,,,,,,,,,,,,...#",
+  "#......f.....................#",
+  "#..................x..x....f.#",
+  "#.....b.xwxx..b.t...,,...T...#",
+  "##############################",
+  "##############################"
+ ],
+ "backdrop": "astral-backdrop-mid",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

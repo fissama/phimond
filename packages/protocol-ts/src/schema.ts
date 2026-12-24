@@ -220,6 +220,8 @@ export const Character = z
     battle: Battle.nullable().optional().default(null),
     // P01: map đã ghé, quái đang ẩn (id → Unix ms hiện lại) và giờ server lúc tạo snapshot.
     visited: list(z.string()),
+    /** Tháp → tầng gác cao nhất đã hạ. */
+    tower_cleared: rec(z.number()).optional(),
     spawn_hidden: rec(z.number()),
     /** Phiên bản bãi quái chung tại lúc tạo snapshot (0 = quái riêng). */
     spawn_rev: z.number().optional().default(0),
@@ -485,6 +487,8 @@ export const Catalog = z
     /** P16: cặp ghép ra thần thú (thứ tự không quan trọng). */
     special_recipes: list(z.object({ target: z.string(), parents: z.tuple([z.string(), z.string()]) })),
     blueprint_maps: rec(list(z.string())).optional(),
+    /** Tháp nhiều tầng: id map tháp → tên, cổng vùng, số tầng, các tầng có quái gác (P01-B4). */
+    towers: rec(z.object({ name: z.string(), gate: z.string(), floors: z.number(), level_first: z.number(), guard_floors: list(z.number()), secret_of: z.string().optional() })).optional(),
     /** Luật chung (data/balance/rules.json). Client chỉ đọc phần EXP (P15) để hiển thị thanh EXP đúng server. */
     rules: z
       .object({

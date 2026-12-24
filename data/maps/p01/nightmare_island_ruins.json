@@ -1,0 +1,291 @@
+{
+ "id": "nightmare_island_ruins",
+ "name": "Phế Tích Cổ Thành",
+ "kind": "field",
+ "theme": "nightmare",
+ "level": [
+  27,
+  28
+ ],
+ "min_level": 27,
+ "width": 34,
+ "height": 13,
+ "spawn_default": {
+  "x": 6,
+  "y": 6,
+  "face": "right"
+ },
+ "respawn_to": "nightmare_island_survivor_camp",
+ "portals": [
+  {
+   "id": "ruins_to_camp",
+   "rect": [
+    5,
+    10,
+    2,
+    1
+   ],
+   "to": "nightmare_island_survivor_camp",
+   "arrive": {
+    "x": 12,
+    "y": 7,
+    "face": "down"
+   }
+  }
+ ],
+ "npcs": [
+  {
+   "id": "night_talia",
+   "x": 8,
+   "y": 4,
+   "face": "down"
+  }
+ ],
+ "spawn_zones": [
+  {
+   "id": "z1",
+   "rect": [
+    4,
+    3,
+    14,
+    8
+   ],
+   "species": [
+    "species_0009"
+   ],
+   "level": 27,
+   "spread": 1,
+   "max_alive": 12,
+   "respawn_s": 10
+  },
+  {
+   "id": "z2",
+   "rect": [
+    18,
+    3,
+    14,
+    8
+   ],
+   "species": [
+    "species_0011"
+   ],
+   "level": 27,
+   "spread": 1,
+   "max_alive": 12,
+   "respawn_s": 10
+  }
+ ],
+ "wild_spawns": [
+  {
+   "id": "nightmare_island_ruins:z1:0",
+   "zone": "z1",
+   "species_id": "species_0009",
+   "x": 13,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_ruins:z1:1",
+   "zone": "z1",
+   "species_id": "species_0009",
+   "x": 17,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_ruins:z1:2",
+   "zone": "z1",
+   "species_id": "species_0009",
+   "x": 15,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_ruins:z1:3",
+   "zone": "z1",
+   "species_id": "species_0009",
+   "x": 9,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_ruins:z1:4",
+   "zone": "z1",
+   "species_id": "species_0009",
+   "x": 11,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_ruins:z1:5",
+   "zone": "z1",
+   "species_id": "species_0009",
+   "x": 16,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_ruins:z1:6",
+   "zone": "z1",
+   "species_id": "species_0009",
+   "x": 14,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_ruins:z1:7",
+   "zone": "z1",
+   "species_id": "species_0009",
+   "x": 4,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_ruins:z1:8",
+   "zone": "z1",
+   "species_id": "species_0009",
+   "x": 11,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_ruins:z1:9",
+   "zone": "z1",
+   "species_id": "species_0009",
+   "x": 16,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_ruins:z1:10",
+   "zone": "z1",
+   "species_id": "species_0009",
+   "x": 13,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_ruins:z1:11",
+   "zone": "z1",
+   "species_id": "species_0009",
+   "x": 4,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_ruins:z2:0",
+   "zone": "z2",
+   "species_id": "species_0011",
+   "x": 19,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_ruins:z2:1",
+   "zone": "z2",
+   "species_id": "species_0011",
+   "x": 29,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_ruins:z2:2",
+   "zone": "z2",
+   "species_id": "species_0011",
+   "x": 29,
+   "y": 3,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_ruins:z2:3",
+   "zone": "z2",
+   "species_id": "species_0011",
+   "x": 24,
+   "y": 9,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_ruins:z2:4",
+   "zone": "z2",
+   "species_id": "species_0011",
+   "x": 20,
+   "y": 5,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_ruins:z2:5",
+   "zone": "z2",
+   "species_id": "species_0011",
+   "x": 24,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_ruins:z2:6",
+   "zone": "z2",
+   "species_id": "species_0011",
+   "x": 28,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_ruins:z2:7",
+   "zone": "z2",
+   "species_id": "species_0011",
+   "x": 31,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_ruins:z2:8",
+   "zone": "z2",
+   "species_id": "species_0011",
+   "x": 22,
+   "y": 10,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_ruins:z2:9",
+   "zone": "z2",
+   "species_id": "species_0011",
+   "x": 31,
+   "y": 4,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_ruins:z2:10",
+   "zone": "z2",
+   "species_id": "species_0011",
+   "x": 31,
+   "y": 7,
+   "respawn_s": 10
+  },
+  {
+   "id": "nightmare_island_ruins:z2:11",
+   "zone": "z2",
+   "species_id": "species_0011",
+   "x": 27,
+   "y": 4,
+   "respawn_s": 10
+  }
+ ],
+ "walk": "34#/34#/1#32.1#/1#4.1#5.3#4.4#3.3#2.1#2.1#/1#7.1#24.1#/1#32.1#/1#32.1#/1#32.1#/1#8.1#23.1#/1#3.1#2.1#25.1#/1#9.1#2.3#4.1#3.3#3.1#2.1#/5#1.28#/34#",
+ "layout": [
+  "##################################",
+  "##################################",
+  "#................................#",
+  "#....b.....xzx....xExx...xzx..t..#",
+  "#...f...r.::::::::::::::::::.....#",
+  "#...f.....::::::::::::::::::..f..#",
+  "#.........::::::::::::::::::.f...#",
+  "#....,,..f::::::::::::::::::.....#",
+  "#....,,..r::::::::::::::::::.....#",
+  "#...x,,x...............f....f....#",
+  "#....,,...b..xzx....t...xzx...b..#",
+  "#####,############################",
+  "##################################"
+ ],
+ "backdrop": "nightmare-backdrop-mid",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}

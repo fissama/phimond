@@ -149,7 +149,7 @@ func (c *Catalog) Blueprints(star int) []string {
 }
 
 // mapBlueprintStar: sao bản vẽ mà map được rơi (P20-D05) theo dải cấp thế giới; 0 = map không rơi bản vẽ.
-// Tháp, Mê Thành và mật thất thêm vào đây khi dựng map.
+// Tầng tháp theo TowerInfo.star (3★; Mê Thành và mật tầng 4★), hai mật thất cố định 4★.
 func (c *Catalog) mapBlueprintStar(mapID string) int {
 	if c.World == nil {
 		return 0
@@ -162,6 +162,14 @@ func (c *Catalog) mapBlueprintStar(mapID string) int {
 			return 2
 		}
 	}
+	if base, _, ok := c.SplitFloor(mapID); ok {
+		return c.Towers[base].star
+	}
+	for _, s := range c.World.Secrets {
+		if s.Map == mapID {
+			return 4
+		}
+	}
 	return 0
 }
 
@@ -169,6 +177,9 @@ func (c *Catalog) mapBlueprintStar(mapID string) int {
 func (c *Catalog) blueprintMaps() map[int][]string {
 	out := map[int][]string{}
 	for m, ids := range c.Drops.Maps {
+		if base, _, ok := c.SplitFloor(m); ok {
+			m = base // cả tháp là một nơi trong danh mục
+		}
 		for _, id := range ids {
 			for _, en := range c.Drops.Tables[id].Entries {
 				if en.BlueprintStar != 0 && en.ChancePPM > 0 && !contains(out[en.BlueprintStar], m) {
@@ -182,6 +193,16 @@ func (c *Catalog) blueprintMaps() map[int][]string {
 		for _, f := range c.World.Fields {
 			if len(f.Band) > 0 {
 				low[f.Map] = f.Band[0]
+			}
+		}
+	}
+	for id, t := range c.Towers {
+		low[id] = t.LevelFirst
+	}
+	if c.World != nil {
+		for _, s := range c.World.Secrets {
+			if len(s.Band) > 0 {
+				low[s.Map] = s.Band[0]
 			}
 		}
 	}

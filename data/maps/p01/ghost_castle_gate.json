@@ -1,0 +1,138 @@
+{
+ "id": "ghost_castle_gate",
+ "name": "Cổng U Lâu",
+ "kind": "safe_hub",
+ "theme": "castle",
+ "level": null,
+ "min_level": 61,
+ "width": 30,
+ "height": 13,
+ "spawn_default": {
+  "x": 14,
+  "y": 7,
+  "face": "down"
+ },
+ "respawn_to": "ghost_castle_gate",
+ "portals": [
+  {
+   "id": "ghost_castle_gate_to_ship",
+   "rect": [
+    26,
+    5,
+    2,
+    2
+   ],
+   "to": "middle_corridor_main_hall",
+   "arrive": {
+    "x": 21,
+    "y": 7,
+    "face": "left"
+   }
+  },
+  {
+   "id": "ghost_castle_gate_to_f01",
+   "rect": [
+    2,
+    5,
+    2,
+    2
+   ],
+   "to": "ghost_castle_deep_woods_f01",
+   "arrive": {
+    "x": 27,
+    "y": 7,
+    "face": "left"
+   }
+  }
+ ],
+ "pillar": {
+  "x": 24,
+  "y": 4,
+  "npc": "",
+  "dest": [
+   {
+    "map": "ghost_castle_deep_woods_f10",
+    "arrive": {
+     "x": 27,
+     "y": 7,
+     "face": "left"
+    }
+   },
+   {
+    "map": "ghost_castle_deep_woods_f20",
+    "arrive": {
+     "x": 27,
+     "y": 7,
+     "face": "left"
+    }
+   },
+   {
+    "map": "ghost_castle_deep_woods_f30",
+    "arrive": {
+     "x": 27,
+     "y": 7,
+     "face": "left"
+    }
+   },
+   {
+    "map": "ghost_castle_deep_woods_f40",
+    "arrive": {
+     "x": 27,
+     "y": 7,
+     "face": "left"
+    }
+   },
+   {
+    "map": "ghost_castle_deep_woods_f50",
+    "arrive": {
+     "x": 27,
+     "y": 7,
+     "face": "left"
+    }
+   },
+   {
+    "map": "ghost_castle_deep_woods_f60",
+    "arrive": {
+     "x": 27,
+     "y": 7,
+     "face": "left"
+    }
+   }
+  ]
+ },
+ "npcs": [
+  {
+   "id": "ghost_tove",
+   "x": 12,
+   "y": 5,
+   "face": "down"
+  },
+  {
+   "id": "ghost_una",
+   "x": 17,
+   "y": 5,
+   "face": "down"
+  }
+ ],
+ "spawn_zones": [],
+ "wild_spawns": [],
+ "walk": "30#/30#/1#28.1#/1#5.1#1.4#7.4#6.1#/5#9.4#6.6#/1#11.1#4.1#11.1#/1#28.1#/1#28.1#/1#28.1#/1#28.1#/1#5.1#3.1#7.1#4.1#5.1#/30#/30#",
+ "layout": [
+  "##############################",
+  "##############################",
+  "#............................#",
+  "#.....T.xFxx.......xFxx......#",
+  "#xxxx.........xExx......Sxxxx#",
+  "#.,,::::::::::::::::::::::,,.#",
+  "#.,,::::::::::::::::::::::,,.#",
+  "#...::::::::::::::::::::::f..#",
+  "#...::::::::::::::::::::::...#",
+  "#......f....f....f........f..#",
+  "#.....b...q.......b....L.....#",
+  "##############################",
+  "##############################"
+ ],
+ "backdrop": "ghost_castle-backdrop-mid-01",
+ "confidence": "designed",
+ "source": "P01 v1.0.0 Đợt A — tools/p01/build_maps.py (bố cục HD-2D mới, không khôi phục bản gốc)"
+}
