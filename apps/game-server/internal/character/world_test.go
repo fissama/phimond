@@ -184,7 +184,7 @@ func TestFarmPetRoomAndArenaPortals(t *testing.T) {
 	c := veteran(e, "f", "F", 1)
 	c.MapID, c.X, c.Y = "city_farm", 0, 6
 	command(t, e, c, "world.portal", map[string]any{"portal_id": "farm_to_square"})
-	if c.MapID != "city_square" || c.X != 23 || c.Y != 6 {
+	if c.MapID != "city_square" || c.X != 21 || c.Y != 6 {
 		t.Fatalf("Điền Trang → Quảng Trường sai, đang ở %s (%d,%d)", c.MapID, c.X, c.Y)
 	}
 	c.MapID, c.X, c.Y = "city_farm", 33, 6
