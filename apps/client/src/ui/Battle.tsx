@@ -1,4 +1,4 @@
-import { specOf } from '../render/regionThemes.ts';
+import { battleBgPath } from '../game/battleBg.ts';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Battle as BattleT, BattleEvent, Character } from '@phimond/protocol';
 import { skillPower, skillText } from '../game/skillText.ts';
@@ -431,8 +431,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
     setAim(id);
     void act(pending.choice, { ...pending.extra, target_id: id });
   };
-  const themed = world.content.map(ch.map_id)?.theme ?? '';
-  const bgKey = specOf(themed) ? themed : ch.map_id.startsWith('treasure_beach') ? 'beach' : ch.map_id.startsWith('desert_') ? 'desert' : ch.map_id.startsWith('windrock_') ? 'windrock' : ch.map_id.includes('deep') ? 'deep_forest' : ch.map_id.includes('gate') ? 'gate' : ch.map_id.startsWith('city') ? 'city' : ch.map_id.includes('hall') ? 'hall' : 'forest';
+  const bg = battleBgPath(ch.map_id, world.content.map(ch.map_id)?.theme);
   const lvOf = (u: typeof foe) => (u as unknown as { level?: number } | undefined)?.level;
   const cat = world.content.cat;
   // P19e: mọi loại phù bắt đang có (Phù Phong Ấn, Nhất/Nhị Tinh, Linh Ấn, Phù Tộc).
@@ -662,7 +661,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
   return (
     <div ref={rootRef} class={`battle ${shake ? `shake shake-${shake}` : ''} ${flash ? `flash flash-${flash}` : ''} ${settings.value.dpad ? '' : 'kb'}`} data-testid="battle">
       <div class="scene">
-        <img class="bg" src={assetUrl(`battle/battle-bg-${bgKey}.png`)} alt="" onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} />
+        <img class="bg" src={assetUrl(bg)} alt="" onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} />
         <div class="vignette" />
         <div class="ground" />
         <div class="motes" aria-hidden="true" />
@@ -820,7 +819,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
               {round('defend', 'Phòng thủ', 'icon_defend', busy, '', () => void act('defend'))}
               {round('capture', `Bắt (${seals})`, 'capture_seal', busy || seals === 0 || !catchable || !bagRoom, seals === 0 ? 'Hết Phù' : !catchable ? 'Không bắt được' : !bagRoom ? 'Túi đầy' : '', () => (sealList.length === 1 ? begin('capture', { item_id: sealList[0]![0] }) : (setMore(false), setMenu('seal'))))}
               {round('flee', 'Chạy', 'icon_run', busy, '', () => void act('flee'))}
-              {round('item', 'Vật phẩm', 'icon_inventory', busy || consumables.length === 0, 'Trống', () => (setMore(false), setMenu(menu === 'item' ? null : 'item')))}
+              {round('item', 'Vật phẩm', 'icon_inventory', busy || consumables.length === 0, consumables.length === 0 ? 'Trống' : '', () => (setMore(false), setMenu(menu === 'item' ? null : 'item')))}
             </div>
           </div>
         )}
