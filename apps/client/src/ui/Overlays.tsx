@@ -16,6 +16,7 @@ import { iconFor } from './skin.ts';
 import { sfx, typeTick } from './sound.ts';
 import { MAX_PARTY, partyOf } from '../game/party.ts';
 import { npcLabel, questHint, questViews, type QuestDef, type QuestView } from '../game/quests.ts';
+import { goalLabel, questGoal } from '../game/guide.ts';
 import { skillText } from '../game/skillText.ts';
 import { useSignal } from '@preact/signals';
 import { PetGear } from './GearParts.tsx';
@@ -468,15 +469,14 @@ function Quests({ world, ch }: { world: GameWorld; ch: Character }) {
   const [sel, setSel] = useState<string | null>(null);
   const cur = list.find((v) => v.q.id === sel) ?? list[0];
   const map = currentMap.value;
-  // NPC cần gặp: chưa nhận → người giao; đã xong → người giao (báo cáo); talk_npc → mục tiêu.
+  // Dẫn đường: NPC, bãi quái, hoặc cổng/trụ của chặng kế khi đích ở map khác.
   const claimed = !!cur?.s?.claimed;
-  const npcId = cur && !claimed ? (!cur.s || cur.ready ? cur.q.giver : cur.q.kind === 'talk_npc' ? cur.q.target : cur.q.kind === 'pet_hatch' ? 'pet_hatch' : undefined) : undefined;
-  const npc = npcId ? (world.content.cat.npcs[npcId] as { map_id?: string } | undefined) : undefined;
-  const here = !!npc && !!map && npc.map_id === map.id;
+  const goal = cur && map ? questGoal(cur, world.content, ch, map.id) : null;
+  const guide = goal && map ? goalLabel(goal, world.content, ch, map.id) : null;
   const go = () => {
-    if (!npcId) return;
+    if (!goal) return;
     closeOverlay();
-    setTimeout(() => world.act({ kind: 'npc', id: npcId }), 30);
+    setTimeout(() => world.guideTo(goal), 30);
   };
   const n = cur?.q.count ?? 1;
   const prog = claimed ? n : Math.min(cur?.s?.progress ?? 0, n);
@@ -525,7 +525,7 @@ function Quests({ world, ch }: { world: GameWorld; ch: Character }) {
             <div class="qsec">Mục tiêu</div>
             <div class="qobj">
               <i class={`qcheck${claimed || cur.ready ? ' on' : ''}`} />
-              <span class="qhint">{claimed ? 'Đã hoàn thành' : !cur.s ? `${cur.needLevel ? `Lên cấp nhân vật ${cur.needLevel}, rồi gặp` : 'Gặp'} ${npcLabel(world.content, cur.q.giver) || 'NPC nhiệm vụ'} để nhận` : cur.ready ? 'Xong — báo cáo ở NPC nhiệm vụ để nhận thưởng' : questHint(cur, world.content)}</span>
+              <span class="qhint">{claimed ? 'Đã hoàn thành' : !cur.s ? `${cur.needLevel ? `Lên cấp nhân vật ${cur.needLevel}, rồi gặp` : 'Gặp'} ${npcLabel(world.content, cur.q.giver) || 'NPC nhiệm vụ'} để nhận` : cur.ready ? goal?.npc ? `Xong. Gặp ${npcLabel(world.content, goal.npc)} để nhận thưởng` : 'Xong. Gặp NPC nhiệm vụ để nhận thưởng' : questHint(cur, world.content)}</span>
               <em class="qprog">
                 {prog}/{n}
               </em>
@@ -537,10 +537,10 @@ function Quests({ world, ch }: { world: GameWorld; ch: Character }) {
             )}
             <div class="qsec">Phần thưởng</div>
             <QuestReward world={world} q={cur.q} />
-            {npcId && (
+            {guide && (
               <div class="row">
-                <button class="btn primary" data-testid="quest-goto" disabled={!here} onClick={go}>
-                  {here ? `Đi tới ${npcLabel(world.content, npcId).replace(/ \(.*\)$/, '')}` : `Ở ${world.content.mapName(npc?.map_id ?? '')}`}
+                <button class="btn primary" data-testid="quest-goto" disabled={!guide.ok} onClick={go}>
+                  {guide.text}
                 </button>
               </div>
             )}
@@ -979,6 +979,31 @@ function Typed({ text }: { text: string }) {
       22,
     );
     return () => window.clearInterval(t);
+  }, [text]);
+  // Bàn phím: lần bấm đầu (E, Space, Enter) hiện hết câu, lần sau chọn mục đang trỏ; mũi tên đổi mục.
+  // Chạy ở pha capture nên đi trước phím di chuyển và phím Chọn của Game.tsx.
+  const typing = useRef(false);
+  typing.current = n < text.length;
+  useEffect(() => {
+    // Hết câu: trỏ sẵn mục đầu (viền chỉ hiện khi đang dùng bàn phím).
+    if (n >= text.length && !document.activeElement?.matches('.nb-choice')) document.querySelector<HTMLElement>('.npc-bottom .nb-choice')?.focus({ preventScroll: true });
+  }, [n >= text.length]);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      const picks = [...document.querySelectorAll<HTMLElement>('.npc-bottom .nb-choice')];
+      const at = picks.indexOf(document.activeElement as HTMLElement);
+      const step = { ArrowUp: -1, KeyW: -1, ArrowDown: 1, KeyS: 1 }[e.code];
+      const ok = ['KeyE', 'Space', 'Enter'].includes(e.code);
+      if (!step && !ok) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (step) picks[at < 0 ? 0 : (at + step + picks.length) % picks.length]?.focus();
+      else if (e.repeat) return;
+      else if (typing.current) setN(text.length);
+      else picks[Math.max(0, at)]?.click();
+    };
+    window.addEventListener('keydown', key, true);
+    return () => window.removeEventListener('keydown', key, true);
   }, [text]);
   return (
     <p class="nb-line" data-testid="npc-line" onClick={() => setN(text.length)}>

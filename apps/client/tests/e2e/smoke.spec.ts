@@ -234,13 +234,49 @@ test.describe('vòng chơi đầu (luật thật)', () => {
     await page.getByTestId('act-auto').click();
     await expect(page.getByTestId('battle-result')).toContainText('Chiến thắng', { timeout: 100_000 });
     await expect(page.getByTestId('battle')).toHaveCount(0, { timeout: 15_000 });
-    await expect(page.getByTestId('hud-goal')).toContainText('báo cáo');
-    await actUntil(page, { kind: 'npc', id: 'forest_guide' }, page.getByTestId('npc-close'));
-    await expect(page.getByTestId('npc-close')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId('hud-goal')).toContainText('Gặp Kiểm Lâm Lio');
+    // P04 Đợt 1: nút dẫn đường trong bảng nhiệm vụ đưa thẳng tới NPC trả nhiệm vụ.
+    await page.evaluate(() => ((window as unknown as { __phimond: { overlay: { value: unknown } } }).__phimond.overlay.value = { kind: 'menu', page: 'quests' }));
+    await expect(page.getByTestId('quest-goto')).toHaveText('Đi tới Kiểm Lâm Lio');
+    await page.getByTestId('quest-goto').click();
+    await expect(page.getByTestId('npc-close')).toBeVisible({ timeout: 30_000 });
     await page.getByTestId('npc-role-quest').click();
     await page.getByTestId('quest-claim-first_battle').click();
     await expect(page.getByTestId('quest-accept-first_capture')).toBeVisible();
   });
+});
+
+test('dẫn đường nhiệm vụ: đích ở map khác thì đi bộ tới cổng và qua cổng', async ({ page }) => {
+  test.setTimeout(120_000);
+  await register(page);
+  await chooseStarter(page);
+  const go = () => page.evaluate(() => (window as unknown as { __phimond: { world: { guideTo(g: object): void } } }).__phimond.world.guideTo({ map: 'city_palace_gate' }));
+  const at = () => page.evaluate(() => (window as unknown as { __phimond: { session: { character: { value: { map_id: string; battle?: unknown } } } } }).__phimond.session.character.value.map_id);
+  await expect
+    .poll(async () => {
+      if (await page.getByTestId('act-flee').isVisible()) await page.getByTestId('act-flee').click().catch(() => undefined);
+      else if ((await at()) === 'emerald_forest_main_woods') await go();
+      return at();
+    }, { timeout: 90_000, intervals: [8_000] })
+    .toBe('emerald_forest_deep_woods');
+});
+
+test('hội thoại NPC bằng bàn phím: lần đầu hiện hết câu, lần sau chọn mục', async ({ page }) => {
+  await register(page);
+  await chooseStarter(page);
+  const line = 'Câu dài để chữ còn đang chạy khi bấm phím. '.repeat(20);
+  await page.evaluate((l) => ((window as unknown as { __phimond: { overlay: { value: unknown } } }).__phimond.overlay.value = { kind: 'npc', npcId: 'forest_guide', line: l }), line);
+  const more = page.getByTestId('npc-line').locator('.more');
+  await expect(page.getByTestId('npc-line')).toBeVisible();
+  await expect(more).toHaveCount(0);
+  await page.keyboard.press('Enter');
+  await expect(more).toHaveCount(1);
+  await expect(page.locator('.nb-choice').first()).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('.nb-choice').nth(1)).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('KeyE');
+  await expect(page.getByTestId('npc-bottom')).toHaveCount(0);
 });
 
 test('menu: chi tiết linh thú và dùng thuốc ngoài trận', async ({ page }) => {
