@@ -23,7 +23,7 @@ describe('EXP P15 (cùng công thức server)', () => {
     expect(petXPNeed({ rules: { xp_per_level: 25, xp_curve: [] }, species: {} } as never, 'x', 10)).toBe(250);
   });
   it('nhãn bãi quái', () => {
-    expect(spawnLabel(cat, 'm', 'z1', 'Hoa Loa')).toBe('Hoa Loa · Lv 7');
+    expect(spawnLabel(cat, 'm', 'z1', 'Hoa Loa')).toBe('Hoa Loa · Lv 7–8');
     expect(spawnLabel(cat, 'm', 'old', 'Hoa Loa')).toBe('Hoa Loa');
   });
 });
