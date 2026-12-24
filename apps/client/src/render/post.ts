@@ -9,6 +9,9 @@ import { FG_LAYER } from './layers.ts';
 import type { Light } from './daylight.ts';
 import type { Quality } from '../state/settings.ts';
 
+/** Mức nâng sáng theo chủ đề map; chủ đề không có ở đây giữ nguyên. */
+const LIFT: Record<string, number> = { forest: 2.5, deep_forest: 2.2 };
+
 /**
  * Hậu kỳ kiểu HD-2D (Octopath): làm mờ dải trên/dưới (tilt-shift) để cảnh như mô hình thu nhỏ, bloom ở vùng sáng
  * (đèn, nắng), chỉnh màu theo giờ trong ngày và tối góc. Trung bình dùng bloom thu nhỏ, Cao tăng độ nét quầng sáng.
@@ -36,6 +39,8 @@ const GRADE = {
     tint: { value: new THREE.Vector3(1, 1, 1) },
     sat: { value: 1 },
     bright: { value: 1 },
+    /** Nâng vùng tối và trung trước khi phối màu, theo chủ đề map (1 = giữ nguyên). */
+    lift: { value: 1 },
     vig: { value: 0.32 },
     contrast: { value: 1 },
     shade: { value: new THREE.Vector3(0, 0, 0) },
@@ -46,7 +51,7 @@ const GRADE = {
     #include <packing>
     uniform sampler2D tFg; uniform float useFg;
     uniform sampler2D tDepth; uniform float useDepth; uniform float camNear; uniform float camFar; uniform float focusDist;
-    uniform sampler2D tDiffuse; uniform vec2 res; uniform float blur; uniform float rad; uniform float focus; uniform int taps; uniform vec3 tint; uniform float sat; uniform float bright; uniform float vig; uniform float contrast; uniform vec3 shade; uniform vec3 hi;
+    uniform sampler2D tDiffuse; uniform vec2 res; uniform float blur; uniform float rad; uniform float focus; uniform int taps; uniform vec3 tint; uniform float sat; uniform float bright; uniform float lift; uniform float vig; uniform float contrast; uniform vec3 shade; uniform vec3 hi;
     varying vec2 vUv;
     void main(){
       // Tilt-shift kiểu Octopath (HDP R3): dải nét hẹp quanh tầm mắt người chơi, ra xa mờ nhanh và mạnh.
@@ -81,6 +86,8 @@ const GRADE = {
         vec4 f = texture2D(tFg, vUv);
         c = f.rgb + c * (1.0 - f.a);
       }
+      // Cỏ và tán rừng vốn tối: qua lớp nhân rồi qua trục tương phản thì rơi về đen. Nâng tối/trung, vùng sáng giữ nguyên.
+      c = c * lift / (1.0 + clamp(c, 0.0, 1.0) * (lift - 1.0));
       float l = dot(c, vec3(0.299, 0.587, 0.114));
       c = mix(vec3(l), c, sat) * tint * bright;
       // Tách tông + tương phản: vùng tối ngả màu (xanh tím), vùng sáng ngả ấm — nét phối màu HD-2D.
@@ -257,6 +264,11 @@ export class Post {
     // Ban đêm bloom mạnh hơn để đèn lồng tỏa sáng.
     this.bloom.strength = (this.quality === 'high' ? 0.34 : 0.2) + l.night * 0.35;
     this.bloom.threshold = 0.8 - l.night * 0.2;
+  }
+
+  /** Chủ đề map: rừng cần nâng sáng (nhiều nhất ban ngày, đêm giữ vẻ tối), các map nền đá/cát đã đủ sáng. */
+  setTheme(theme: string, day: number): void {
+    this.grade.uniforms.lift!.value = 1 + ((LIFT[theme] ?? 1) - 1) * (0.5 + 0.5 * day);
   }
 
   /** Khoảng cách camera → người chơi (mặt phẳng nét). */

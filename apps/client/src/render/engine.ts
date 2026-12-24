@@ -616,7 +616,11 @@ export class Engine {
     const w = this.host.clientWidth;
     const h = this.host.clientHeight;
     const v = new THREE.Vector3();
-    for (const sp of this.spawns.values()) {
+    // Quái đứng sát nhau: con gần người chơi giữ nhãn, nhãn nào chờm lên nhãn đã đặt thì ẩn.
+    const px = this.playerRoot.position;
+    const away = (o: THREE.Object3D) => Math.hypot(o.position.x - px.x, o.position.z - px.z);
+    const placed: [number, number, number][] = [];
+    for (const sp of [...this.spawns.values()].sort((a, b) => away(a.root) - away(b.root))) {
       if (!sp.label) continue;
       v.set(sp.root.position.x, 1.35, sp.root.position.z).project(this.camera);
       const on = sp.root.visible && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
@@ -634,6 +638,12 @@ export class Engine {
         sp.label.style.display = 'none';
         continue;
       }
+      const half = ((sp.label.textContent?.length ?? 12) * 7 + 14) / 2;
+      if (placed.some(([x, y, r]) => Math.abs(x - leftPx) < r + half && Math.abs(y - topPx) < 21)) {
+        sp.label.style.display = 'none';
+        continue;
+      }
+      placed.push([leftPx, topPx, half]);
       sp.label.style.left = `${leftPx}px`;
       sp.label.style.top = `${topPx}px`;
     }
@@ -708,6 +718,7 @@ export class Engine {
     this.lightClock = 1;
     const l: Light = this.indoor ? INDOOR : lightAt(settings.value.time);
     this.post?.setLight(l);
+    this.post?.setTheme(this.map?.theme ?? 'forest', l.day);
     this.world?.setLight(l);
     this.light = l;
     applySun(this.scene, l.hour, l.night);
