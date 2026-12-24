@@ -238,6 +238,9 @@ test.describe('vòng chơi đầu (luật thật)', () => {
     // P04 Đợt 1: nút dẫn đường trong bảng nhiệm vụ đưa thẳng tới NPC trả nhiệm vụ.
     await page.evaluate(() => ((window as unknown as { __phimond: { overlay: { value: unknown } } }).__phimond.overlay.value = { kind: 'menu', page: 'quests' }));
     await expect(page.getByTestId('quest-goto')).toHaveText('Đi tới Kiểm Lâm Lio');
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect(page.getByTestId('quest-goto')).toBeInViewport({ ratio: 1 }); // điện thoại ngang: thấy nút mà không phải cuộn
+    await page.setViewportSize({ width: 1280, height: 720 });
     await page.getByTestId('quest-goto').click();
     await expect(page.getByTestId('npc-close')).toBeVisible({ timeout: 30_000 });
     await page.getByTestId('npc-role-quest').click();
