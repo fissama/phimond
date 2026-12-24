@@ -95,7 +95,7 @@ async function apply(): Promise<void> {
   const el = files ? open(files, true) : null;
   if (!el) {
     dead.add(key);
-    return;
+    return apply(); // thử bài kế tiếp trong danh sách ưu tiên
   }
   el.addEventListener('error', () => {
     dead.add(key);

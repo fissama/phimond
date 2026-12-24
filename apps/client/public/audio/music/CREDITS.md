@@ -5,8 +5,8 @@ Tất cả đều CC0 (miền công cộng) từ OpenGameArt, không bắt buộ
 | File | Bài | Tác giả | Giấy phép | Nguồn |
 |---|---|---|---|---|
 | town.mp3 | Town Theme RPG | cynicmusic | CC0 | https://opengameart.org/content/town-theme-rpg |
-| forest.ogg | Forest Whisper Theme (bản OGG) | CleytonKauffman | CC0 | https://opengameart.org/content/forest-whisper-theme |
-| deep.ogg | Cathedral in the forest (ambient loop) | congusbongus | CC0 | https://opengameart.org/content/cathedral-in-the-forest-ambient-loop |
+| forest.ogg, forest.mp3 (chuyển từ ogg 2026-12-24) | Forest Whisper Theme (bản OGG) | CleytonKauffman | CC0 | https://opengameart.org/content/forest-whisper-theme |
+| deep.ogg, deep.mp3 (chuyển từ ogg 2026-12-24) | Cathedral in the forest (ambient loop) | congusbongus | CC0 | https://opengameart.org/content/cathedral-in-the-forest-ambient-loop |
 | battle.mp3 | RPG Battle Loop | iamoneabe | CC0 | https://opengameart.org/content/rpg-battle-loop |
 | victory.ogg, victory.mp3 (chuyển từ victory.wav 2026-11-18) | Victory Fanfare Short | cynicmusic | CC0 | https://opengameart.org/content/victory-fanfare-short |
 | palace.mp3 | A New Town (RPG Theme) | cynicmusic | CC0 | https://opengameart.org/content/a-new-town-rpg-theme |
