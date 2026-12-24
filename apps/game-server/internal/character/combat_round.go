@@ -55,6 +55,18 @@ func (f *fight) expected(u *battle.Unit, l loadout, t *battle.Unit) *big.Rat {
 	return v.Mul(v, big.NewRat(int64(max(1, l.skill.Effect.Hits)), 1))
 }
 
+// aoeWorth: tổng sát thương chiêu toàn thể phải gấp chừng này đòn đơn tốt nhất thì chế độ tự động mới dùng. 1,5 đo
+// bằng mô phỏng Lv3–30, 2–3 quái: thắng nhiều nhất, trận ngắn nhất và đỡ tốn MP so với 1,0–1,3.
+var aoeWorth = big.NewRat(3, 2)
+
+// output ước lượng sát thương chưa trừ Thủ của một chiêu lên t, tính cả chỉ số gốc (Công/Phép/Thủ) để so chiêu khác loại.
+func (f *fight) output(u *battle.Unit, l loadout, t *battle.Unit) *big.Rat {
+	pn, pd := rankPower(l.skill, l.rank)
+	en, ed := elementFactor(l.skill.Element, f.e.Data.Species[t.SpeciesID].Element)
+	v := big.NewRat(int64(l.skill.PowerPM)*pn*en*int64(max(1, l.skill.Effect.Hits)), 1000*pd*ed)
+	return v.Mul(v, f.offense(u, l.skill))
+}
+
 // policy là chính sách tự động theo P13 §2. Trả kỹ năng (nil = đòn thường), bậc và mục tiêu đã chọn.
 // player=true dùng thứ tự của pet nuôi (hồi → gỡ → khống chế → buff → AoE → đơn → thường);
 // player=false dùng thứ tự của quái (khống chế → hồi → AoE → buff → đơn → thường).
@@ -140,30 +152,11 @@ func (f *fight) policy(u *battle.Unit, player bool) (*content.Skill, int, *battl
 	}
 	saving := player && f.b.SaveMP
 	heavy := func(l loadout) bool { return saving && l.skill.MPCost > lightSkillMP }
-	aoe := func() (*content.Skill, int, *battle.Unit) {
-		if len(foes) < 2 {
-			return nil, 0, nil
-		}
-		var best *loadout
-		for i, l := range ls {
-			if (l.skill.Kind != "physical" && l.skill.Kind != "magic") || l.skill.Target != "enemy_all" || !ready(l) || heavy(l) {
-				continue
-			}
-			if best == nil || l.skill.PowerPM*l.rank > best.skill.PowerPM*best.rank {
-				best = &ls[i]
-			}
-		}
-		if best == nil {
-			return nil, 0, nil
-		}
-		s := best.skill
-		return &s, best.rank, nil
-	}
-	single := func() (*content.Skill, int, *battle.Unit) {
+	// Đòn đơn tốt nhất lên địch ít máu nhất (theo tỉ lệ), hòa theo id.
+	bestSingle := func() (*loadout, *battle.Unit) {
 		if len(foes) == 0 {
-			return nil, 0, nil
+			return nil, nil
 		}
-		// Mục tiêu: địch ít máu nhất (theo tỉ lệ), hòa theo id.
 		t := foes[0]
 		for _, x := range foes[1:] {
 			if x.HP*t.MaxHP < t.HP*x.MaxHP {
@@ -180,6 +173,40 @@ func (f *fight) policy(u *battle.Unit, player bool) (*content.Skill, int, *battl
 				best, bestV = &ls[i], v
 			}
 		}
+		return best, t
+	}
+	aoe := func() (*content.Skill, int, *battle.Unit) {
+		if len(foes) < 2 {
+			return nil, 0, nil
+		}
+		var best *loadout
+		for i, l := range ls {
+			if (l.skill.Kind != "physical" && l.skill.Kind != "magic") || l.skill.Target != "enemy_all" || !ready(l) || heavy(l) {
+				continue
+			}
+			if best == nil || l.skill.PowerPM*l.rank > best.skill.PowerPM*best.rank {
+				best = &ls[i]
+			}
+		}
+		if best == nil {
+			return nil, 0, nil
+		}
+		// Chiêu toàn thể chỉ đáng dùng khi tổng sát thương hơn hẳn dồn một mục tiêu: hạ sớm một con là bớt một con
+		// đánh và hồi máu. Trước đây có từ 2 địch là luôn dùng, nên học thêm chiêu nhẹ 45% lại khiến Tự động thua.
+		if one, t := bestSingle(); one != nil {
+			all := new(big.Rat)
+			for _, x := range foes {
+				all.Add(all, f.output(u, *best, x))
+			}
+			if all.Cmp(new(big.Rat).Mul(f.output(u, *one, t), aoeWorth)) < 0 {
+				return nil, 0, nil
+			}
+		}
+		s := best.skill
+		return &s, best.rank, nil
+	}
+	single := func() (*content.Skill, int, *battle.Unit) {
+		best, t := bestSingle()
 		if best == nil {
 			return nil, 0, nil
 		}
