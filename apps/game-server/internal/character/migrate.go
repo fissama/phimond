@@ -72,16 +72,16 @@ func (e *Engine) migratePet(p *pet.Pet) bool {
 	if !ok {
 		return changed
 	}
-	if p.Grades == nil || p.Credit == nil || p.Bonus == nil {
-		if p.Grades == nil {
-			p.Grades = uniformGrades("B")
-		}
-		if p.Credit == nil {
-			p.Credit = map[string]pet.Credit{}
-		}
-		if p.Bonus == nil {
-			p.Bonus = map[string]int{}
-		}
+	// Credit/Bonus rỗng bị lược khi lưu (omitempty): nil là bình thường, không phải hồ sơ cũ. Coi là "có đổi" thì mỗi lần
+	// nạp lại hồ sơ đều hủy trận đang đánh.
+	if p.Credit == nil {
+		p.Credit = map[string]pet.Credit{}
+	}
+	if p.Bonus == nil {
+		p.Bonus = map[string]int{}
+	}
+	if p.Grades == nil {
+		p.Grades = uniformGrades("B")
 		changed = true
 	}
 	keep := p.Skills[:0:0]

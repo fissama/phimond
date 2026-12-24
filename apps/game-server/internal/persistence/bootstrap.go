@@ -145,6 +145,23 @@ func verifyMarker(ctx context.Context, q queryer, schema string) error {
 	return nil
 }
 
+// latestMigration là migration mới nhất mà bản server này cần; thêm file mới trong migrations/ thì đổi dòng này
+// (TestLatestMigrationMatchesFiles nhắc).
+const latestMigration = "004_mail.sql"
+
+// verifyMigrated chặn server khởi động trên database chưa migrate. Không chặn thì game vẫn mở và /healthz vẫn xanh,
+// nhưng mọi thứ dùng bảng mới (hòm thư, xoá tài khoản) lỗi ngầm. Kubernetes giữ pod cũ tới khi pod mới Ready.
+func verifyMigrated(ctx context.Context, q queryer) error {
+	var n int
+	if e := q.QueryRowContext(ctx, "SELECT COUNT(*) FROM schema_migrations WHERE version=?", latestMigration).Scan(&n); e != nil {
+		return fmt.Errorf("không đọc được schema_migrations: %w", e)
+	}
+	if n == 0 {
+		return fmt.Errorf("database chưa có migration %s: chạy lại với -migrate trước khi mở server", latestMigration)
+	}
+	return nil
+}
+
 // Bootstrap creates a new dedicated schema or migrates an already marked one.
 // Existing unmarked schemas are never adopted, including a failed partial bootstrap.
 func Bootstrap(ctx context.Context, c Config, dir string) error {

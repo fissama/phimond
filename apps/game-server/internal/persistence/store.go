@@ -63,6 +63,10 @@ func Open(ctx context.Context, c Config) (*Store, error) {
 		db.Close()
 		return nil, e
 	}
+	if e = verifyMigrated(ctx, db); e != nil {
+		db.Close()
+		return nil, e
+	}
 	return &Store{DB: db}, nil
 }
 func (s *Store) Close() error { return s.DB.Close() }
