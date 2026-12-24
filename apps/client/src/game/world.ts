@@ -13,13 +13,14 @@ import { atlasPageUrls, prefetch, hd2dUrl } from '../render/assets.ts';
 import { isRegion } from '../render/regions.ts';
 import { settings } from '../state/settings.ts';
 import { noticeOf } from './notice.ts';
-import { battleResultOpen, closeOverlay, enhanceResult, fatal, loading, mailUnclaimed, openOverlay, overlay, pushLog, toast } from '../state/ui.ts';
+import { battleResultOpen, closeOverlay, enhanceResult, fatal, loading, starterRite, mailUnclaimed, openOverlay, overlay, pushLog, toast } from '../state/ui.ts';
 import { footstep, sfx } from '../ui/sound.ts';
 import { showAreaCard } from '../ui/areaCard.ts';
 import { chebyshev, type Cell, type Direction } from '../world/coords.ts';
 import { Mover } from '../world/mover.ts';
 import { around, findPath, rectCells } from '../world/path.ts';
 import { Content, eventText, viName } from './content.ts';
+import { guardianOf } from './guardians.ts';
 
 const currentTheme = (c: Content, id?: string | null): string => (id ? (c.map(id)?.theme ?? '') : '');
 
@@ -48,6 +49,7 @@ export class GameWorld {
   private readonly grace = new FleeGrace();
   private busy = false;
   private loadingMap: string | null = null;
+  private npcLines: Record<string, string> = {};
   private readonly unsub: (() => void)[] = [];
   private hiddenTab = false;
 
@@ -169,7 +171,11 @@ export class GameWorld {
     for (const e of b.events) {
       this.grace.onEvent(e.type);
       if (ch.battle || e.type === 'battle_start' || e.type === 'battle_capture' || ['damage', 'heal', 'miss', 'skill_cast', 'status_applied', 'defend'].includes(e.type)) continue;
-      if (e.type === 'npc_dialogue') continue;
+      if (e.type === 'npc_dialogue') {
+        // Server chọn câu theo việc người chơi đang làm: "Tên NPC: câu".
+        if (e.actor_id) this.npcLines[e.actor_id] = e.message.slice(e.message.indexOf(': ') + 2);
+        continue;
+      }
       if (e.type === 'mail_new') this.refreshMail();
       if (e.type === 'quest_complete' || e.type === 'quest_accept') sfx('level');
       else if (e.type === 'item_spend' || e.type === 'auto_care' || e.type === 'pet_heal') sfx('magic');
@@ -589,13 +595,18 @@ export class GameWorld {
     const ok = await this.intent('npc.interact', { npc_id: npcId });
     if (!ok) return;
     const n = this.content.cat.npcs[npcId]!;
-    const line = n.dialogue || '…';
+    const line = this.npcLines[npcId] || n.dialogue || '…';
     openOverlay({ kind: 'npc', npcId, line });
   }
 
   async chooseStarter(index: number): Promise<void> {
+    const ped = currentMap.value?.pedestals.find((p) => p.index === index);
+    const guardian = ped && guardianOf(ped.display as string | undefined);
+    // Lễ trao hậu duệ che lúc đổi map; server từ chối thì tắt ngay để thấy lý do.
+    if (ped && guardian) starterRite.value = { guardian, species: ped.starter };
     const ok = await this.intent('starter.choose', { pedestal: index });
     if (ok) closeOverlay();
+    else starterRite.value = null;
   }
 
   async travel(mapId: string): Promise<void> {

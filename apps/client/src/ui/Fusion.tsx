@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Character, Egg, Pet } from '@phimond/protocol';
 import type { GameWorld } from '../game/world.ts';
 import { viName } from '../game/content.ts';
-import { candidates, compareChild, costNeeds, fusionBlock, fusionCost, gradeSummary, inheritPreview, inheritSkills, levelCap, pairFits, plusPreview, raceName, targets, usablePets, type FusionMode, type SpeciesMap } from '../game/fusion.ts';
+import { candidates, compareChild, costNeeds, firstFusion, fusionBlock, fusionCost, gradeSummary, inheritPreview, inheritSkills, levelCap, pairFits, plusPreview, raceName, targets, usablePets, type FusionMode, type SpeciesMap } from '../game/fusion.ts';
 import { partyOf } from '../game/party.ts';
 import { closeOverlay, goOverlay } from '../state/ui.ts';
 import { EggFacts, eggIcon } from './Eggs.tsx';
@@ -30,10 +30,13 @@ export function Fusion({ world, ch, mode }: { world: GameWorld; ch: Character; m
   const f = cat.rules?.fusion;
   const pets = usablePets(ch);
   const goals = mode === 'plus' ? [] : targets(mode, ch.blueprints, species);
-  const [goal, setGoal] = useState('');
-  const [aId, setA] = useState('');
-  const [bId, setB] = useState('');
-  const [step, setStep] = useState<Step>(mode === 'plus' ? 'a' : 'target');
+  // Lần dung hợp đầu ("Rễ và cành"): Haru chọn sẵn loài ra, linh thú khởi đầu và con vừa tặng; người chơi vẫn đổi được.
+  const [guide] = useState(() => (mode === 'star' ? firstFusion(ch, cat.rules) : null));
+  const guided = guide && goals.includes(guide.goal) ? guide : null;
+  const [goal, setGoal] = useState(guided?.goal ?? '');
+  const [aId, setA] = useState(guided?.a ?? '');
+  const [bId, setB] = useState(guided?.b ?? '');
+  const [step, setStep] = useState<Step>(mode === 'plus' || (guided && !guided.a) ? 'a' : guided && !guided.b ? 'b' : 'target');
   const [leaf, setLeaf] = useState(false);
   const [sure, setSure] = useState(false);
   const [done, setDone] = useState<Done | null>(null);
@@ -136,6 +139,7 @@ export function Fusion({ world, ch, mode }: { world: GameWorld; ch: Character; m
           {slot('a', mode === 'plus' ? 'Con chính, giữ loài' : 'Linh thú 1', a)}
           {slot('b', mode === 'plus' ? 'Con phụ' : 'Linh thú 2', b)}
         </div>
+        {guided && !egg && <p class="fu-guide" data-testid="fuse-guide">Haru đã chọn sẵn cho lần đầu: {name(guided.goal)}{guided.a && guided.b ? ', cùng linh thú khởi đầu và con được tặng' : ''}. Xem kết quả rồi bấm Ghép.</p>}
         {!egg && <div class="s-rows two" key={at} data-testid={`fuse-list-${at}`}>
           {at === 'target'
             ? [...goals].sort((x, y) => Number(ready(y)) - Number(ready(x))).map((id) => {

@@ -5,7 +5,7 @@ export type Notice = { text: string; tone: Tone; key: string };
 
 /** Chi tiết phụ (đã hiện ở ví, ô nguyên liệu) hoặc có chỗ báo riêng: không đưa lên thông báo. Ấp trứng có màn nở riêng, báo trước là lộ kết quả khi vỏ mới nứt. */
 const QUIET = new Set(['gear_cost', 'gear_enhance', 'gear_consume', 'currency_spend', 'npc_dialogue', 'map_enter', 'teleport', 'pet_hatch']);
-const GOOD = new Set(['gear_forge', 'gear_equip', 'gear_salvage', 'item_gain', 'mail_claim', 'pet_gain', 'pet_heal', 'pet_learn', 'pet_upgrade', 'pet_breed', 'egg_gain', 'egg_split', 'recipe_learn', 'quest_complete', 'effect_start', 'currency_gain', 'gear_return']);
+const GOOD = new Set(['gear_forge', 'gear_equip', 'gear_salvage', 'item_gain', 'mail_claim', 'pet_gain', 'pet_gift', 'pet_heal', 'pet_learn', 'pet_upgrade', 'pet_breed', 'egg_gain', 'egg_split', 'recipe_learn', 'quest_complete', 'effect_start', 'currency_gain', 'gear_return']);
 const BAD = new Set(['item_lost', 'mail_stop']);
 const MAX = 3;
 

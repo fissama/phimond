@@ -1,4 +1,5 @@
 import { signal } from '@preact/signals';
+import type { Guardian } from '../game/guardians.ts';
 
 export type LogTab = 'all' | 'system' | 'world' | 'area' | 'party' | 'private';
 export const LOG_TABS: { id: LogTab; label: string }[] = [
@@ -81,6 +82,8 @@ export const enhanceResult = signal<{ seq: number; detail: string; plus: number 
 
 /** Màn tải khi đổi map (null = ẩn). */
 export const loading = signal<string | null>(null);
+/** Lễ trao hậu duệ sau khi chọn bệ đá (P04): thần thú trao lại linh thú khởi đầu. */
+export const starterRite = signal<{ guardian: Guardian; species: string } | null>(null);
 
 /** Bảng kết quả trận còn mở (world vẫn dừng di chuyển tới khi người chơi bấm Tiếp tục). */
 export const battleResultOpen = signal(false);

@@ -188,3 +188,13 @@ export function lineage(ch: Character, p: Pet): { parents: (Kin | null)[]; grand
 
 /** Trứng tách được: sinh từ ghép và còn bản ghi cả hai bố mẹ. */
 export const canSplit = (ch: Character, p: Pet) => p.parents.length === 2 && p.parents.every((id) => !!ch.ancestors[id]);
+
+/** Gợi ý cho nhiệm vụ dung hợp đầu tiên (P04): loài ra theo nhánh khởi đầu, linh thú khởi đầu và bạn ghép được tặng. */
+export function firstFusion(ch: Character, rules?: { starter_branches?: Record<string, Record<string, string>>; starter_partners?: Record<string, { species: string }> }): { goal: string; a: string; b: string } | null {
+  const q = ch.quests.next_generation;
+  const goal = rules?.starter_branches?.[ch.starter ?? '']?.['2'];
+  if (!q || q.claimed || q.progress > 0 || !goal) return null;
+  const partner = rules?.starter_partners?.[ch.starter ?? '']?.species;
+  const best = (species?: string) => usablePets(ch).filter((p) => p.species_id === species && p.level >= 20).sort((x, y) => y.level - x.level)[0]?.id ?? '';
+  return { goal, a: best(ch.starter), b: best(partner) };
+}

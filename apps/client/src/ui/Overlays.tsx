@@ -29,6 +29,7 @@ import { Hatchery, NEST_MODES, Return, type NestMode } from './Eggs.tsx';
 import { FUSION_MODES, Fusion } from './Fusion.tsx';
 import { MainMenu } from './MainMenu.tsx';
 import { Screen, type ScreenTab } from './Screen.tsx';
+import { guardianOf } from '../game/guardians.ts';
 import { itemDef, itemIcon } from './items.tsx';
 import { levelCap, lineage, type FusionMode, type Kin } from '../game/fusion.ts';
 
@@ -555,6 +556,7 @@ function QuestReward({ world, q }: { world: GameWorld; q: QuestDef }) {
   const items = Object.entries(q.items ?? {});
   const bp = q.gift_blueprint;
   const bpText = bp ? `Bản vẽ ${bp.star}★ ${bp.by === 'starter' ? 'theo linh thú khởi đầu' : 'ngẫu nhiên'}` : '';
+  const petText = q.gift_pet ? `Tặng ngay khi nhận việc: linh thú 1★ Lv ${q.gift_pet.level}` : '';
   const slot = (key: string, icon: string | null, qty: number, label: string, r = 1) => (
     <span key={key} class={`bslot sm r${r}`} title={label}>
       {icon ? <img class="icon" src={icon} alt="" /> : <span class="noicon">?</span>}
@@ -568,7 +570,7 @@ function QuestReward({ world, q }: { world: GameWorld; q: QuestDef }) {
       {items.map(([id, n]) => slot(id, itemIcon(world, id), n, `${world.content.itemName(id)} ×${n}`, itemDef(world, id)?.rarity ?? 1))}
       {bp ? slot('bp', iconFor('bp_race_plant'), 1, bpText, bp.star) : null}
       <span class="qrw-text">
-        {[q.gold ? `${q.gold} vàng` : '', q.xp ? `${q.xp} EXP` : '', ...items.map(([id, n]) => `${world.content.itemName(id)} ×${n}`), bpText].filter(Boolean).join(' · ')}
+        {[q.gold ? `${q.gold} vàng` : '', q.xp ? `${q.xp} EXP` : '', ...items.map(([id, n]) => `${world.content.itemName(id)} ×${n}`), bpText, petText].filter(Boolean).join(' · ')}
       </span>
     </div>
   );
@@ -1176,9 +1178,20 @@ function PedestalConfirm({ index, world }: { index: number; world: GameWorld }) 
       <i style={{ width: `${Math.min(100, v * 2)}%` }} />
     </div>
   );
+  const god = guardianOf(ped.display as string | undefined);
   return (
     <>
-      <h2>Bệ triệu hồi: {st.name}</h2>
+      <h2>{god ? god.name : `Bệ triệu hồi: ${st.name}`}</h2>
+      {god && (
+        <div class="guard" data-testid="pedestal-guardian">
+          <img src={hd2dUrl(god.art)} alt="" />
+          <div>
+            <small>Thần thú 5★ canh giữ Triệu Linh Điện · Mira kể</small>
+            <Typed text={god.speech} />
+          </div>
+        </div>
+      )}
+      {god && <p class="guard-gift">Hậu duệ của {god.name}: {st.name}</p>}
       <div class="item starter-card">
         <PetPortrait species={ped.species} size={88} />
         <div class="grow">
@@ -1199,7 +1212,7 @@ function PedestalConfirm({ index, world }: { index: number; world: GameWorld }) 
       </div>
       <div class="row starter-go">
         <button class="btn primary" data-testid="starter-confirm" onClick={() => void world.chooseStarter(index)}>
-          Chọn {st.name}
+          {god ? `Nhận ${st.name}` : `Chọn ${st.name}`}
         </button>
         <button class="btn" onClick={closeOverlay}>
           Xem bệ khác

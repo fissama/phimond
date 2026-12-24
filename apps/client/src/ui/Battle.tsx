@@ -1,7 +1,8 @@
 import { battleBgPath } from '../game/battleBg.ts';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { Battle as BattleT, BattleEvent, Character } from '@phimond/protocol';
+import type { Battle as BattleT, BattleEvent, Character, Pet } from '@phimond/protocol';
 import { skillPower, skillText } from '../game/skillText.ts';
+import { levelUps, type LevelUp } from '../game/levelUp.ts';
 import { eggRoom } from '../game/eggs.ts';
 import type { GameWorld } from '../game/world.ts';
 import { eventText, viName } from '../game/content.ts';
@@ -48,6 +49,14 @@ function writeAuto(on: boolean): void {
 }
 
 type Unit = BattleT['units'][number];
+function OddsTag({ pct, bottom }: { pct: number; bottom: number }) {
+  return (
+    <span class={`odds ${pct < 35 ? 'lo' : pct < 65 ? 'mid' : 'hi'}`} style={{ bottom }} data-testid="capture-odds">
+      {pct}%
+    </span>
+  );
+}
+
 type Choice = 'attack' | 'skill' | 'capture' | 'item' | 'auto' | 'flee' | 'defend';
 /** Trạng thái → icon trong ui.json (tên icon khác id trạng thái). Trạng thái chưa có icon hiện chữ. */
 const STATUS_ICON: Record<string, string> = { confuse: 'status_confusion' };
@@ -79,7 +88,7 @@ function hitStop(root: HTMLElement | null, ms: number): void {
 }
 
 export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
-  const [finished, setFinished] = useState<{ battle: BattleT; lines: string[] } | null>(null);
+  const [finished, setFinished] = useState<{ battle: BattleT; ups: LevelUp[] } | null>(null);
   const [lines, setLines] = useState<string[]>([]);
   // Con vừa trúng đòn; `n` đổi mỗi đòn để đòn thứ hai liền sau vẫn chớp và giật lại.
   const [hit, setHit] = useState<{ id: string; n: number } | null>(null);
@@ -121,7 +130,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
   const last = useRef<BattleT | null>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const closeTimer = useRef(0);
-  const startLv = useRef<{ pet: number; me: number; id: string } | null>(null);
+  const startLv = useRef<{ pet: number; me: number; id: string; pets: Pet[] } | null>(null);
   const chRef = useRef(ch);
   chRef.current = ch;
   const [more, setMore] = useState(false);
@@ -218,7 +227,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
           if (pick) setTimeout(() => playFx(pick.unit, pick.sheet, ctxs[i]!.power), Math.max(0, plan.at[i]! - (fxLeads(e) ? lead : 0)));
         });
         // Gói cuối: server đã xoá `battle` nhưng cảnh phải ở yên tới hết lượt phát; đặt `finished` ngay để không tắt rồi bật lại.
-        if (!b.character.battle && b.presentation?.completed_battle) setFinished({ battle: b.presentation.completed_battle as BattleT, lines: [] });
+        if (!b.character.battle && b.presentation?.completed_battle) setFinished({ battle: b.presentation.completed_battle as BattleT, ups: [] });
         evs.forEach((e, i) =>
           setTimeout(() => {
             recordStrikeEvent(battle.id, e.type);
@@ -323,13 +332,14 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
               rewards.push(t);
               pushLog(t, 'system');
             }
+            const ups = s0 ? levelUps(s0.pets, after, world.content.cat) : [];
             startLv.current = null;
             // Thua: giữ bảng tới khi chạm, kèm gợi ý; thắng/bắt/lên cấp: tự đóng sau một nhịp.
             if (done.result === 'loss') pushLog('Gợi ý: hồi phục ở Kiểm Lâm Lio (Bìa Rừng) hoặc Y Sư Selka (Quảng Trường), dùng Thuốc Rễ Dại trong trận, hoặc luyện cấp ở Bìa Rừng trước khi vào Rừng Sâu.', 'system');
-            setFinished({ battle: done, lines: [] });
+            setFinished({ battle: done, ups });
             sfx(done.result === 'loss' ? 'lose' : done.result === 'flee' ? 'flee' : 'win');
             if (done.result === 'win' || done.result === 'capture') playJingle('victory');
-            if (done.result !== 'loss') closeTimer.current = window.setTimeout(close, done.result === 'win' || done.result === 'capture' ? 1800 : 1200);
+            if (done.result !== 'loss') closeTimer.current = window.setTimeout(close, ups.length ? 3600 : done.result === 'win' || done.result === 'capture' ? 1800 : 1200);
           }
         }, plan.end);
       }),
@@ -342,7 +352,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
     if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
   }, [lines]);
   useEffect(() => {
-    if (live && !startLv.current) startLv.current = { pet: chRef.current.pets.find((p) => p.id === chRef.current.active_pet_id)?.level ?? 0, me: chRef.current.level, id: live.id };
+    if (live && !startLv.current) startLv.current = { pet: chRef.current.pets.find((p) => p.id === chRef.current.active_pet_id)?.level ?? 0, me: chRef.current.level, id: live.id, pets: chRef.current.pets };
     if (live && lines.length === 0) {
       const n = live.units.filter((u) => u.side === 'enemy').length;
       setLines([n > 1 ? `${n} linh thú hoang xuất hiện!` : `Một linh thú hoang xuất hiện!`]);
@@ -423,6 +433,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
   actRef.current = act;
   // Hành động nhắm 1 mục tiêu: một quái sống → gửi thẳng; nhiều quái → vào chế độ chọn (mặc định mục tiêu lần trước).
   const aimed = aim && aliveFoes.some((u) => u.id === aim) ? aim : aliveFoes[0]?.id;
+  const oddsOf = (unit: string, seal = 'capture_seal'): number | null => (live as unknown as { capture_odds?: Record<string, Record<string, number>> } | null)?.capture_odds?.[unit]?.[seal] ?? null;
   const begin = (choice: Choice, extra: { skill_id?: string; item_id?: string } = {}) => {
     if (aliveFoes.length <= 1) return void act(choice, { ...extra, target_id: aliveFoes[0]?.id });
     setMenu(null);
@@ -600,6 +611,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
               const at = fxPlace(f.sheet, bodyH, bodyW, f.power);
               return <FxSprite key={f.id} sheet={f.sheet} size={at.size} bottom={foot + at.bottom} side={side} fast={f.fast} />;
             })}
+          {targetable && pending?.choice === 'capture' && oddsOf(u.id, pending.extra.item_id) !== null && <OddsTag pct={oddsOf(u.id, pending.extra.item_id)!} bottom={foot + bodyH + 4} />}
           {labels
             .filter((f) => f.unit === u.id)
             .map((f) => (
@@ -632,6 +644,8 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
     </button>
   );
   const sub = menu !== null || more;
+  // % bắt do server tính (cùng hàm với lệnh bắt). Một quái thì ghi ngay trên nút, nhiều quái thì hiện lúc chọn mục tiêu.
+  const soloOdds = aliveFoes.length === 1 && sealList.length === 1 && !playing ? oddsOf(aliveFoes[0]!.id, sealList[0]![0]) : null;
 
   // P03 UXR-2: phím tắt trận trên máy tính — 1–6 lệnh chính (hoặc mục trong bảng con), Esc hủy chọn/đóng bảng con.
   useEffect(() => {
@@ -730,6 +744,26 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
                   <b>{RESULT[finished.battle.result] ?? 'Trận đấu kết thúc'}</b>
                 </div>
               )}
+              {finished.ups.map((u) => (
+                <div class="lvup" key={u.id} data-testid="level-up">
+                  <b>
+                    {u.name} <em>Lv {u.from} → {u.to}</em>
+                  </b>
+                  {u.stats.length > 0 && (
+                    <ul>
+                      {u.stats.map((s) => (
+                        <li key={s.label}>
+                          <span>{s.label}</span>
+                          <span>
+                            {s.before} → {s.after} <i>+{s.after - s.before}</i>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {u.learn.length > 0 && <p>Đã đủ cấp học: {u.learn.join(', ')}</p>}
+                </div>
+              ))}
               <small>Chạm để tiếp tục</small>
             </div>
           </div>
@@ -737,7 +771,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
         {live && pending && (
           <div class="cmdwrap">
             <div class="aimbar" data-testid="aim-bar">
-              <span>Chọn mục tiêu</span>
+              <span>{pending.choice === 'capture' ? 'Bắt con nào? Càng yếu càng dễ' : 'Chọn mục tiêu'}</span>
               <button class="btn" data-testid="aim-cancel" onClick={() => setPending(null)}>
                 Hủy
               </button>
@@ -820,7 +854,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
               {round('attack', 'Tấn công', 'icon_attack', busy || myStatus.has('bind'), myStatus.has('bind') ? 'Bị trói' : '', () => begin('attack'))}
               {skills.length > 0 && round('skill', 'Kỹ năng', 'icon_magic', busy, '', () => (setMore(false), setMenu('skill')))}
               {round('defend', 'Phòng thủ', 'icon_defend', busy, '', () => void act('defend'))}
-              {round('capture', `Bắt (${seals})`, 'capture_seal', busy || seals === 0 || !catchable || !bagRoom, seals === 0 ? 'Hết Phù' : !catchable ? 'Không bắt được' : !bagRoom ? 'Túi đầy' : '', () => (sealList.length === 1 ? begin('capture', { item_id: sealList[0]![0] }) : (setMore(false), setMenu('seal'))))}
+              {round('capture', `Bắt (${seals})${soloOdds === null ? '' : ` · ${soloOdds}%`}`, 'capture_seal', busy || seals === 0 || !catchable || !bagRoom, seals === 0 ? 'Hết Phù' : !catchable ? 'Không bắt được' : !bagRoom ? 'Túi đầy' : '', () => (sealList.length === 1 ? begin('capture', { item_id: sealList[0]![0] }) : (setMore(false), setMenu('seal'))))}
               {round('flee', 'Chạy', 'icon_run', busy, '', () => void act('flee'))}
               {round('item', 'Vật phẩm', 'icon_inventory', busy || consumables.length === 0, consumables.length === 0 ? 'Trống' : '', () => (setMore(false), setMenu(menu === 'item' ? null : 'item')))}
             </div>

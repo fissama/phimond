@@ -16,6 +16,8 @@ export interface QuestDef {
   min_level?: number;
   target_star?: number;
   gift_blueprint?: { star: number; by: 'starter' | 'random' };
+  /** Nhận nhiệm vụ là được tặng ngay một linh thú 1★ hợp với linh thú khởi đầu, ở cấp này. */
+  gift_pet?: { level: number };
 }
 export interface QuestView {
   q: QuestDef;

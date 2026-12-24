@@ -1,0 +1,52 @@
+/* P04 — đoạn mở đầu: bệ thần thú, lễ trao hậu duệ, bảng lên cấp, % bắt, dòng mục tiêu trên điện thoại ngang. */
+.guard { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: center; margin: 2px 0 10px; }
+.guard img { width: 150px; height: 150px; image-rendering: pixelated; filter: drop-shadow(0 0 14px rgba(255, 214, 120, 0.45)); }
+.guard b { display: block; color: #ffe7a8; font-size: 17px; }
+.guard small { color: #e8c77a; font-size: 13px; }
+.guard .nb-line { margin-top: 6px; font-size: 15.5px; padding-right: 0; }
+.guard-gift { margin: 0 0 6px; color: #e8c77a; font-size: 14px; }
+
+.rite { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; overflow: hidden; background: radial-gradient(ellipse at 50% 42%, #3a2c14 0%, #14100c 46%, #07080c 100%); cursor: pointer; user-select: none; }
+.rite-god { position: absolute; left: 50%; top: 40%; width: min(46vh, 384px); height: auto; image-rendering: pixelated; transform: translate(-50%, -50%); animation: rite-god 1.3s ease-out both; }
+.game:has(.rite) .toasts { visibility: hidden; }
+.rite.given .rite-god { animation: rite-fade 0.6s ease-out both; }
+.rite-orb { position: absolute; left: 50%; top: 40%; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle, #fff 0%, #ffe9a8 42%, transparent 72%); box-shadow: 0 0 44px 18px rgba(255, 220, 130, 0.55); transform: translate(-50%, -50%); animation: rite-orb 1.3s ease-in both; }
+.rite.given .rite-orb { animation: rite-flash 0.55s ease-out both; }
+.rite-child { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
+.rite-child .portrait { background-color: transparent; border: 0; image-rendering: pixelated; }
+.rite.given .rite-child { animation: rite-child 0.6s 0.12s cubic-bezier(0.2, 1.5, 0.5, 1) both; }
+.rite-say { position: absolute; left: 50%; bottom: 13%; transform: translateX(-50%); width: min(640px, 90vw); display: grid; gap: 6px; text-align: center; color: #f1ecda; text-shadow: 0 2px 4px #000; }
+.rite-say b { font-family: var(--font-title); font-size: 26px; color: #ffe29a; }
+.rite-say span { font-size: 16px; line-height: 1.5; }
+@keyframes rite-god { from { opacity: 0; transform: translate(-50%, -44%) scale(0.94); } to { opacity: 1; transform: translate(-50%, -50%); } }
+@keyframes rite-fade { from { opacity: 1; transform: translate(-50%, -50%); filter: brightness(1.6); } to { opacity: 0.16; transform: translate(-50%, -62%) scale(1.25); filter: brightness(1.8) blur(2px); } }
+@keyframes rite-orb { 0%, 45% { opacity: 0; transform: translate(-50%, -50%) scale(0.2); } 70% { opacity: 1; } 100% { opacity: 1; transform: translate(-50%, 20px) scale(1); } }
+@keyframes rite-flash { from { opacity: 1; transform: translate(-50%, 20px) scale(1); } to { opacity: 0; transform: translate(-50%, 0) scale(16); } }
+@keyframes rite-child { from { opacity: 0; transform: translate(-50%, -50%) scale(0.4); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+@media (max-height: 500px) { .rite-say { bottom: 6%; gap: 2px; } .rite-say b { font-size: 21px; } .rite-say span { font-size: 14px; } .rite-god { top: 36%; } .rite-child { top: 38%; } }
+@media (prefers-reduced-motion: reduce) { .rite *, .rite.given .rite-child, .rite.given .rite-orb { animation-duration: 1ms; animation-delay: 0s; transition: none; } }
+
+.lvup { min-width: min(360px, 84vw); padding: 12px 20px 14px; background: rgba(10, 13, 20, 0.92); border: 1px solid rgba(232, 199, 122, 0.75); color: #f1ecda; text-align: left; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55); animation: pop 0.3s ease-out; }
+.lvup + .lvup { margin-top: -4px; }
+.lvup > b { display: block; color: #ffe29a; font-size: 17px; }
+.lvup > b em { font-style: normal; color: #9be58c; }
+.lvup ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 3px 22px; font-size: 14px; }
+.lvup li { display: flex; justify-content: space-between; gap: 8px; }
+.lvup li i { font-style: normal; color: #9be58c; }
+.lvup p { margin: 8px 0 0; font-size: 13.5px; color: #e8c77a; }
+
+.battle .odds { position: absolute; left: 50%; transform: translateX(-50%); padding: 1px 9px; background: rgba(8, 12, 20, 0.88); border: 1px solid currentColor; font-size: 15px; font-weight: 700; white-space: nowrap; z-index: 6; pointer-events: none; }
+.battle .odds.lo { color: #ff9b86; } .battle .odds.mid { color: #ffd97a; } .battle .odds.hi { color: #9be58c; }
+
+/* Điện thoại ngang: một dòng mục tiêu dưới thẻ linh thú, bấm để mở sổ nhiệm vụ. */
+@media (max-height: 500px) {
+  .hud .hud-status.uk .hud-goal.hud-goal { display: block !important; position: relative !important; inset: auto; height: 28px; min-height: 0; box-sizing: border-box; margin-top: 4px; max-width: 270px; padding: 3px 12px !important; font-size: 12px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hud .hud-status.uk .hud-goal.hud-goal b { display: inline !important; font-size: 12px; font-weight: 700; } .hud .hud-status.uk .hud-goal.hud-goal .qbadge { transform: scale(0.8); margin: -4px 0; vertical-align: middle; }
+  .hud .hud-status.uk .hud-goal.hud-goal span { display: inline !important; margin-left: 6px; }
+  .starter-card > .portrait { zoom: 0.7; } .starter-card p { font-size: 13px; line-height: 1.35; margin: 2px 0 !important; } .starter-card .pd-tags { display: none; } .starter-card .st-bars { grid-template-columns: 1fr 1fr; gap: 1px 16px; margin: 2px 0; } .starter-card { padding-top: 4px !important; padding-bottom: 4px !important; }
+  .guard { grid-template-columns: 84px minmax(0, 1fr); gap: 10px; margin-bottom: 4px; } .guard img { width: 84px; height: 84px; } .guard .nb-line { font-size: 13px; line-height: 1.4; margin-top: 2px; } .guard b { font-size: 15px; } .guard-gift { display: none; }
+  .lvup { padding: 6px 14px 8px; } .lvup > b { font-size: 15px; } .lvup ul { margin-top: 4px; gap: 1px 16px; font-size: 12.5px; } .lvup p { margin-top: 4px; font-size: 12px; }
+}
+@media (max-width: 520px) { .guard { grid-template-columns: 96px minmax(0, 1fr); gap: 10px; } .guard img { width: 96px; height: 96px; } }
+.fu-guide { margin: 0 0 8px; color: #e8c77a; font-size: 14px; }
+@media (max-width: 520px) { .battle .aimbar { padding: 8px 14px; gap: 8px; font-size: 14px; } }
