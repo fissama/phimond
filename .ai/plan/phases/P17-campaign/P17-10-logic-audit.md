@@ -1,7 +1,7 @@
 # P17-10 — Soát logic
 
 - **Ngày:** 2026-12-24. **Đối chiếu:** `data/` trên `main` tại `18506c9e3`, Story Bible, Cốt truyện chính, Kịch bản kết.
-- **Kết luận:** không còn lỗi Critical trong nội dung truyện. Còn **3 việc Critical về game** phải làm trước khi truyện chạy được, và 6 điểm Major cần owner hoặc phase khác quyết.
+- **Kết luận:** không còn lỗi Critical trong nội dung truyện. Còn **3 việc Critical về game** phải làm trước khi truyện chạy được, và 5 điểm Major cần xử lý khi làm.
 
 ---
 
@@ -19,7 +19,7 @@
 
 | # | Vấn đề | Đề xuất |
 |---|---|---|
-| M1 | **P04 mục 2.1 vừa chốt cho ba thần thú trên bệ nói lời trao hậu duệ.** Truyện thì nói linh thú mất tiếng từ sáu mươi năm trước, và khoảnh khắc linh thú nói ở Lv10 là một cú bất ngờ | Để **Mira nói thay** lời trên bệ, như bản 02. Cần báo session đang làm P04 trước khi họ viết xong |
+| M1 ✔ | **Đã xử lý 24/12:** owner chọn Mira nói thay, P04 đã được sửa. Vấn đề ban đầu: P04 mục 2.1 vừa chốt cho ba thần thú trên bệ nói lời trao hậu duệ. Truyện thì nói linh thú mất tiếng từ sáu mươi năm trước, và khoảnh khắc linh thú nói ở Lv10 là một cú bất ngờ | Mira nói thay lời trên bệ, như bản 02 |
 | M2 | Triệu Linh Điện hiện chỉ vào được một lần. Cảnh cuối cùng của truyện diễn ra ở đó | Mở lại cho người đã xong chính tuyến |
 | M3 | Ezra chưa có trong `npcs.json` và chưa đứng ở map nào, dù đã có hình | Thêm khi làm chương 2 |
 | M4 | Ảnh tượng đang có là người trùm mũ cầm giáo, khiên. Hanae gọi tượng ở góc quảng trường là "thiên thần" | Vẽ thêm tượng vua huýt sáo cạnh rồng. Tượng thiên thần giữ nguyên, đó là Noemi |
@@ -130,10 +130,10 @@ Kể cả người đoán đúng hết vẫn còn câu "Nhưng ở nhà không c
 
 ---
 
-## 6. Owner cần quyết
+## 6. Owner đã quyết (24/12)
 
-1. **Tám chi tiết Claude thêm** (Story Bible mục 13, N1–N8), nhất là **N3**: Theron không bao giờ nhớ lại Ezra. Đây là mất mát lớn nhất của đoạn kết. Phương án khác là ông nhớ lại lờ mờ, ấm hơn nhưng kết sẽ êm.
-2. **M1:** đổi mục P04 2.1 để Mira nói thay ba thần thú.
-3. **C2:** đồng ý nguyên tắc trận bản truyện theo cấp đội. Con số để P15 tính.
+1. **N3:** Theron không bao giờ nhớ lại Ezra. Giữ.
+2. **M1:** Mira nói thay ba thần thú.
+3. **C2:** trận bản truyện theo cấp đội. Con số để P15 tính.
 
-Đợt 2 sau khi duyệt: ma trận manh mối, map, NPC, 160 loài, luồng nhiệm vụ chi tiết.
+Việc còn chờ chốt nằm ở [12](P17-12-owner-decisions.md).

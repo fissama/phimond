@@ -23,7 +23,7 @@
 
 **Vấn đề:** cấp tối đa hiện nay của linh thú là 1★ Lv159, 2★ Lv169, 3★ Lv179, 4★ Lv189, 5★ Lv199, đều cần độ cộng +99. Nếu trận truyện là Lv200 cố định thì chính tuyến ngầm đòi pet 5★ nuôi tới tận cùng. Owner đã nói không được.
 
-**Đề xuất, chờ P15 chốt số:**
+**Owner đã đồng ý nguyên tắc (24/12), P15 chốt số:**
 
 - Quái gác tầng 9, 19, 29 và Lam Sương có **bản truyện**. Cấp bằng con mạnh nhất trong đội người chơi, thấp nhất Lv161, cao nhất Lv200.
 - Nhận truyện theo **cấp người chơi** (161, 171, 181, 191), không đòi đã leo tới tầng đó. Trong truyện: Dune biết lối tắt.

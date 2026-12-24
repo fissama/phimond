@@ -79,7 +79,7 @@ Cụ gói quả trứng vào khăn, bảo bạn mang tới kinh thành, tìm ng�
 
 *Linh thú của mình muốn về đâu?*
 
-> **Trong game:** tám nhiệm vụ tân thủ [có], từ *Đòn đầu tiên* tới *Tới Hoàng Môn*. Gặp Dune ở Lv4–5 [mới]. Trận Lam Lang đầu đàn Lv10 [mới]. **Huýt sáo** một lần trong Rừng Sâu: linh thú không chạy về phía bạn mà quay về hướng biển [mới].
+> **Trong game:** tám nhiệm vụ tân thủ [có], từ *Đòn đầu tiên* tới *Tới Hoàng Môn*. Gặp Dune ở Lv4–5 [mới]. Trận Lam Lang đầu đàn Lv9, nhận từ Lv7 [mới]. **Huýt sáo** một lần trong Rừng Sâu: linh thú không chạy về phía bạn mà quay về hướng biển [mới].
 
 ## Chương 2 — Kinh Thành Của Những Nhà Thuần Linh
 *Kinh thành · khoảng Lv10*

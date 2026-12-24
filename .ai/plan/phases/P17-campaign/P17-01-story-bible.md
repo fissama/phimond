@@ -3,7 +3,7 @@
 - **Ngày:** 2026-12-24.
 - **Trạng thái:** owner đã duyệt hướng truyện và 5 điểm sửa (24/12). Các chi tiết đánh dấu **[mới]** do Claude thêm khi viết, chờ owner duyệt; danh sách ở mục 13.
 - **Thay cho:** `P17-story-draft.md` ("Dòng Nhớ"), giữ lại để đối chiếu.
-- **Đọc tiếp:** [02 Cốt truyện chính](P17-02-main-story.md) · [09 Kịch bản kết](P17-09-finale-scene.md) · [10 Soát logic](P17-10-logic-audit.md).
+- **Đọc tiếp:** [02 Cốt truyện chính](P17-02-main-story.md) · [09 Kịch bản kết](P17-09-finale-scene.md) · [10 Soát logic](P17-10-logic-audit.md). Mục lục cả bộ: [README](README.md).
 - **Tài liệu này chứa toàn bộ bí mật của truyện.**
 
 ---
@@ -198,6 +198,8 @@ Khi mạch gãy, bốn thần thú mỗi con đỡ một nhánh. Để dòng má
 | Thanh Long | Đông | Ngọn Cây Thế Giới, Lv120 | **Cả ba cặp đều là một quái gác Lâu Đài Ma và một quái gác Cây Thế Giới** |
 | Chu Tước | Nam | Đỉnh Tháp Chim, Lv160 | Cả bốn cặp đều có Đại Phúc Điểu, quái gác Tháp Chim |
 
+Rộng hơn nữa: **cả 17 loài 4★ thường** đều là cha mẹ của bốn thần thú tứ tượng, và **cả 20 loài 5★ thường** đều là cha mẹ của 15 thần thú 5★. Di sản thật sự nằm rải trong những linh thú bình thường.
+
 Vì vậy quái gác tháp không ác. Chúng giữ một nửa di sản và chờ nửa kia.
 
 **Dung hợp là thứ thời Theron không có. [mới]** Hồi đó người ta kiêng ghép hai dòng máu. Sau biến cố, các dòng máu suy kiệt, thầy của thầy của Haru mới tìm ra cách nối chúng lại. Mỗi quả trứng dung hợp nở ra, ở đâu đó trên Cây Thế Giới mọc một chiếc lá. Suốt ba trăm năm, hàng vạn nhà thuần linh bình thường đã chữa cái cây mà không biết. Người chơi là một trong số đó.
@@ -266,9 +268,9 @@ Vì vậy quái gác tháp không ác. Chúng giữ một nửa di sản và ch�
 
 ## 13. Quyết định canon
 
-**Owner đã duyệt (24/12):** khung 5 quyển; Dune là Theron; Lam Sương đi tìm ông; tiếng huýt sáo; các câu thoại then chốt đoạn kết; kết "hai người bạn bình thường"; và 5 điểm sửa: huýt sáo là thao tác chính của truyện, đổi thứ tự lộ bí mật, luật "chỉ về nơi còn nhớ", Lam Sương về tới nhà rồi mới quay lại, trận cuối có bản truyện riêng.
+**Owner đã duyệt (24/12):** khung 5 quyển; Dune là Theron; Lam Sương đi tìm ông; tiếng huýt sáo; các câu thoại then chốt đoạn kết; kết "hai người bạn bình thường"; và 5 điểm sửa: huýt sáo là thao tác chính của truyện, đổi thứ tự lộ bí mật, luật "chỉ về nơi còn nhớ", Lam Sương về tới nhà rồi mới quay lại, trận cuối có bản truyện riêng theo cấp đội. Chốt thêm cùng ngày: **N3** (Theron không nhớ lại Ezra) và Mira nói thay ba thần thú.
 
-**Claude thêm, chờ duyệt:**
+**Claude thêm.** N3 đã duyệt; các mục khác dùng tạm vì owner chưa phản đối:
 
 | # | Chi tiết |
 |---|---|
