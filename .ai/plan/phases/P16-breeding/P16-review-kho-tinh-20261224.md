@@ -38,11 +38,21 @@ Có test: `fusion.spec.ts` "Kho đầy: nhiều công thức, nhiều trứng, c
 - Ghép tiếp với `main` `55a1e7db9` (map Lv25+): 223 vitest, Go toàn bộ đạt; e2e chạy lại các luồng P16 và cổng giao diện, 13/13 đạt. Chưa chạy lại toàn bộ e2e trên mốc này.
 - Chưa thử trên iPhone/Safari thật.
 
+### Vòng ba: hai điểm thiết kế owner chốt 2026-12-24
+
+| Người chơi sẽ chê | Đã sửa |
+|---|---|
+| "Mấy ngày đầu nuôi lâu quá" | Nhiệm vụ ấp trứng đầu tiên tặng 2 bùa Chia EXP 120 phút và 1 thuốc nhân 2 EXP 60 phút (owner chọn tặng cả hai loại, số lượng ít; chỉnh ở `data/quests/quests.json`, `first_hatch`) |
+| "Tẩy ra tệ hơn, mất luôn bộ cũ" | Đá Tẩy Đơn không hơn thì giữ bậc cũ; Đá Tẩy Tư Chất cho chọn bộ cũ hay bộ mới |
+| Điện thoại ngang không thấy hết sáu tư chất lúc tẩy | Đủ sáu trong khung, có test |
+
+Đã chạy cho vòng ba, trên `main` `935a5c558`: e2e Chromium toàn bộ 52 đạt, 3 bỏ qua, 0 hỏng; Go `-race` có MariaDB đạt, gồm mất mạng giữa lúc tẩy và chọn; 238 vitest. Ghép tiếp với `c0908a9ca` (P04 Đợt 1): Go, vitest và e2e phần P16 chạy lại. Test: `TestRerollNeverLosesGrades`, `TestFirstHatchGift`, `fusion.spec.ts`, `eggs.spec.ts`. Lúc nộp nhiệm vụ, thông báo nay ghi rõ tên từng món thưởng thay cho "Nhận vật phẩm thưởng".
+
 Icon Đá Tẩy Đơn, Phù Hoàn Noãn, Phù Phân Linh: duyệt, cắt sát hình rồi cài.
 
 ## Vẫn có thể bị chê (là quyết định thiết kế, không phải lỗi)
 
-1. Tới lần ghép đầu mất khoảng 3,7 giờ có Chia EXP, 7,8 giờ nếu không: P04/P05.
+1. Tới lần ghép đầu khoảng 3,7 giờ chơi khi có Chia EXP, 7,8 giờ nếu không. Quà ấp trứng phủ 4 giờ Chia EXP và 1 giờ nhân 2, ước tính còn dưới 3 giờ kể từ lúc nhận (tính tay, chưa mô phỏng): P04/P05.
 2. Dư vàng ở giai đoạn đầu, phí 2★–3★ không đáng kể: P04.
-3. Tẩy có thể ra tệ hơn và không giữ lại được kết quả cũ: đúng luật đã duyệt.
+3. Bùa đã bật thì chạy cả lúc đứng yên hay làm vườn, người mới dễ phí.
 4. Muốn ấp phải có chỗ trống trong đội: đúng P16-D06, đã giảm phiền bằng nút Cất về kho.

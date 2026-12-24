@@ -147,11 +147,12 @@ Bậc nguyên liệu theo **sao của kết quả**. `synthesis_soul`/`blessing_
 
 | Vật phẩm | Tác dụng | Giá |
 |---|---|---|
-| Đá Tẩy Tư Chất (`grade_reroll`) | Rút lại cả 6 chỉ số, có thể tệ hơn | 5 |
-| Đá Tẩy Đơn (mới) | Rút lại 1 chỉ số tự chọn | 8 |
+| Đá Tẩy Tư Chất (`grade_reroll`) | Rút lại cả 6 chỉ số, rồi chọn lấy bộ mới hoặc giữ bộ cũ (owner 2026-12-24) | 5 |
+| Đá Tẩy Đơn (mới) | Rút lại 1 chỉ số tự chọn, không hơn thì giữ bậc cũ (owner 2026-12-24) | 8 |
 | Phù Hoàn Noãn (mới) | Linh thú → trứng. Giữ loài, sao, độ cộng, tư chất, kế thừa, kỹ năng; nở lại Lv1 | 10 |
 | Phù Phân Linh (mới) | Tách trứng dung hợp, lấy lại đúng hai bố mẹ như trước khi ghép | 15 |
 
+- Tẩy luôn mất đá nhưng không kéo tư chất xuống ngoài ý muốn: bộ mới hơn hẳn thì tự lấy, không hơn chỗ nào thì tự giữ bộ cũ, có lên có xuống thì phải chọn (`egg.reroll_pick`). Chưa chọn thì chưa tẩy tiếp, chưa ấp được; lựa chọn nằm trong save nên thoát game không mất.
 - Tẩy chỉ dùng trên trứng. Muốn tẩy linh thú đã nở: trả về trứng trước.
 - Tách: mất con, không hoàn vàng, nguyên liệu, Tinh Thạch. Bố mẹ về kho, thiếu chỗ thì chờ trong thư (P19 §10.7). Bố mẹ không nhận tiến bộ của con.
 - Trứng bắt được hoặc từ rương không có bố mẹ nên không tách được.
