@@ -57,8 +57,8 @@ describe('chọn bảng hiệu ứng (fxFor)', () => {
     for (const [el, f] of Object.entries({ fire: 'fx-fire', water: 'fx-water', earth: 'fx-earth', wind: 'fx-wind', light: 'fx-light', dark: 'fx-dark' })) expect(hit('magic', el)).toBe(f);
     expect(hit('magic', 'neutral')).toBe('fx-neutral');
     expect(hit('magic', '')).toBe('fx-magic');
-    expect(hit('physical', '', 'beast')).toBe('fx-beast');
-    expect(hit('physical', '', 'dragon')).toBe('fx-physical');
+    for (const r of ['beast', 'insect', 'plant', 'bird', 'demon', 'dragon', 'spirit', 'undead']) expect(hit('physical', '', r)).toBe(`fx-${r}`);
+    expect(hit('physical', '')).toBe('fx-physical');
   });
   it('hồi, khiên, buff, Phòng thủ, bắt, gục, chạy', async () => {
     const { fxFor } = await import('../../src/ui/battlePlayback.ts');

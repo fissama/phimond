@@ -102,12 +102,21 @@ export function floatLabel(
 /**
  * Bảng hiệu ứng (public/battle/fx-*.png, 6 khung 192 px) cho một sự kiện, hoặc null (P02, 2026-11-26).
  * - trúng đòn: theo hệ kỹ năng (lửa/nước/đất/phong/quang/ám); hệ vô hoặc đòn thường: phép → fx-neutral/fx-magic,
- *   vật lý → bảng tộc của bên ra đòn (thú/côn trùng/thực vật) nếu có, không thì fx-physical;
+ *   vật lý → bảng tộc của bên ra đòn (đủ 8 tộc), không rõ tộc thì fx-physical;
  * - hồi máu → fx-heal; khiên → fx-defend; buff khác → fx-buff; Phòng thủ → fx-defend lên chính pet;
  * - bắt thành công → fx-capture lên con bị bắt; gục → fx-ko; chạy → fx-escape lên pet mình.
  */
 export const FX_ELEMENT: Record<string, string> = { fire: 'fx-fire', water: 'fx-water', earth: 'fx-earth', wind: 'fx-wind', light: 'fx-light', dark: 'fx-dark' };
-export const FX_RACE: Record<string, string> = { beast: 'fx-beast', insect: 'fx-insect', plant: 'fx-plant' };
+export const FX_RACE: Record<string, string> = {
+  beast: 'fx-beast',
+  insect: 'fx-insect',
+  plant: 'fx-plant',
+  bird: 'fx-bird',
+  demon: 'fx-demon',
+  dragon: 'fx-dragon',
+  spirit: 'fx-spirit',
+  undead: 'fx-undead',
+};
 export const FX_MS = 640;
 
 export function fxFor(
