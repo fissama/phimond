@@ -310,6 +310,10 @@ type Quest struct {
 	TargetStar int `json:"target_star,omitempty"`
 	// GiftBlueprint: thưởng một bản vẽ chọn lúc nhận thưởng (P20-S05).
 	GiftBlueprint *BlueprintGift `json:"gift_blueprint,omitempty"`
+	// GiftPet: người giao tặng một linh thú 1★ khi nhận nhiệm vụ (P04 2.9); kho đầy thì tặng ở lần nói chuyện sau.
+	GiftPet *PetGift `json:"gift_pet,omitempty"`
+	// Lines: câu thoại theo tiến độ nhiệm vụ này (P04 2.8), thay câu chào thường của NPC.
+	Lines QuestLines `json:"lines,omitempty"`
 	Evidence
 }
 
@@ -318,6 +322,19 @@ type Quest struct {
 type BlueprintGift struct {
 	Star int    `json:"star"`
 	By   string `json:"by"`
+}
+
+// PetGift: linh thú 1★ cấp Level, cùng tộc với pet khởi đầu (rules.starter_partners) nên ghép được bằng bản vẽ của Haru.
+type PetGift struct {
+	Level int `json:"level"`
+}
+
+// QuestLines: Doing/Done do người giao nói; Target do người cần gặp nói; Ready do bất kỳ NPC nhận báo cáo nào nói.
+type QuestLines struct {
+	Doing  string `json:"doing,omitempty"`
+	Target string `json:"target,omitempty"`
+	Ready  string `json:"ready,omitempty"`
+	Done   string `json:"done,omitempty"`
 }
 
 type Rules struct {
@@ -385,6 +402,8 @@ type Rules struct {
 	Fusion Fusion `json:"fusion"`
 	// StarterBranches (P20-D06): pet khởi đầu → sao → loài của bản vẽ nhiệm vụ tặng.
 	StarterBranches map[string]map[int]string `json:"starter_branches"`
+	// StarterPartners (P04 2.9): pet khởi đầu → loài 1★ cùng tộc được tặng cho lần dung hợp đầu.
+	StarterPartners map[string]string `json:"starter_partners"`
 	Evidence
 }
 
@@ -697,6 +716,11 @@ func (c *Catalog) Validate() error {
 			}
 		}
 	}
+	for starter, id := range c.Rules.StarterPartners {
+		if s, ok := c.Species[id]; !ok || id == starter || s.Star != 1 || s.Class != "normal" || s.Race != c.Species[starter].Race {
+			return fmt.Errorf("rules.starter_partners[%s]: %q phải là loài thường 1★ khác, cùng tộc", starter, id)
+		}
+	}
 	for starter, branch := range c.Rules.StarterBranches {
 		for star, id := range branch {
 			if s, ok := c.Species[id]; !ok || s.Star != star || s.Class != "normal" || s.Race != c.Species[starter].Race {
@@ -781,6 +805,9 @@ func (c *Catalog) validateEffects() error {
 		}
 		if g := q.GiftBlueprint; g != nil && (g.Star < 1 || g.Star > 4 || (g.By != "starter" && g.By != "random")) {
 			return fmt.Errorf("quest %s: gift_blueprint chỉ 1★–4★, by starter|random (5★ không có trong nhiệm vụ)", id)
+		}
+		if g := q.GiftPet; g != nil && (g.Level < 1 || g.Level > c.Rules.LevelCap(1)) {
+			return fmt.Errorf("quest %s: gift_pet.level không hợp lệ", id)
 		}
 		if q.MinLevel < 0 || q.TargetStar < 0 || q.TargetStar > 5 {
 			return fmt.Errorf("quest %s: min_level/target_star không hợp lệ", id)

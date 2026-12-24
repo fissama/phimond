@@ -78,6 +78,15 @@ func (f *fight) heal(src, t *battle.Unit, raw int) int {
 	return n
 }
 
+// packScale: quái đi đàn bị giảm máu và sát thương (Power < 1) thì hồi máu và khiên cũng giảm đúng tỉ lệ đó, nếu không mỗi
+// lần hồi gần đầy thanh máu và trận kéo dài. Quái mạnh hơn thường (gác) và phe người chơi giữ nguyên.
+func packScale(u *battle.Unit, v *big.Rat) *big.Rat {
+	if u.Side != "enemy" || u.Power <= 0 || u.Power >= 1 {
+		return v
+	}
+	return new(big.Rat).Mul(v, new(big.Rat).SetFloat64(u.Power))
+}
+
 func (f *fight) setShield(t *battle.Unit, amount, rounds int) {
 	exp := f.round + rounds
 	if t.Shield == nil || amount >= t.Shield.Amount {
@@ -516,6 +525,7 @@ func (f *fight) cast(u *battle.Unit, s content.Skill, rank int, ts []*battle.Uni
 	case "buff":
 		f.castBuff(u, s, ts)
 	case "heal":
+		scale := packScale(u, big.NewRat(1, 1))
 		for _, t := range ts {
 			var raw int
 			switch s.ID {
@@ -531,10 +541,11 @@ func (f *fight) cast(u *battle.Unit, s content.Skill, rank int, ts []*battle.Uni
 			default: // heal: floor(1.50×MAG+10), rank ×1.15/1.30 trên lượng hồi hoàn chỉnh
 				raw = ratFloor(new(big.Rat).Mul(new(big.Rat).Add(new(big.Rat).Mul(mag, big.NewRat(150, 100)), big.NewRat(10, 1)), big.NewRat(pn, pd)))
 			}
-			f.heal(u, t, raw)
+			f.heal(u, t, max(1, ratFloor(new(big.Rat).Mul(big.NewRat(int64(raw), 1), scale))))
 		}
 	case "shield":
 		t := ts[0]
+		mag := packScale(u, mag) // phần theo máu tối đa đã nhỏ sẵn
 		switch s.ID {
 		case "love_kiss":
 			f.setShield(t, ratFloor(new(big.Rat).Add(new(big.Rat).Mul(mag, big.NewRat(180, 100)), new(big.Rat).Mul(big.NewRat(int64(u.MaxHP), 1), big.NewRat(10, 100)))), 1)
@@ -555,7 +566,7 @@ func (f *fight) cast(u *battle.Unit, s content.Skill, rank int, ts []*battle.Uni
 			}
 		case s.ID == "extinguish":
 			f.terminate(t, "burn", "status_cleansed")
-			f.setShield(t, ratFloor(new(big.Rat).Mul(mag, big.NewRat(1, 2))), 1)
+			f.setShield(t, ratFloor(new(big.Rat).Mul(packScale(u, mag), big.NewRat(1, 2))), 1)
 		default:
 			f.terminate(t, s.Effect.Cleanse, "status_cleansed")
 		}
@@ -639,7 +650,7 @@ func (f *fight) castBuff(u *battle.Unit, s content.Skill, ts []*battle.Unit) {
 			f.say("buff_applied", u, t, 0, t.Name+" readies a counter", "counter")
 			continue
 		case "regen":
-			heal := ratFloor(new(big.Rat).Add(new(big.Rat).Mul(mag, big.NewRat(60, 100)), big.NewRat(4, 1)))
+			heal := max(1, ratFloor(packScale(u, new(big.Rat).Add(new(big.Rat).Mul(mag, big.NewRat(60, 100)), big.NewRat(4, 1)))))
 			t.Regen = &battle.Regen{Heal: heal, FirstRound: f.round + 1, ExpireRound: f.round + 2}
 			f.say("buff_applied", u, t, 0, t.Name+" begins to regenerate", "regen")
 			continue

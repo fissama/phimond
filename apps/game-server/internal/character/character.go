@@ -41,6 +41,8 @@ func (r *RNG) Float() float64 { return float64(r.Next()>>11) / (1 << 53) }
 type QuestState struct {
 	Progress int  `json:"progress"`
 	Claimed  bool `json:"claimed"`
+	// Gifted: đã nhận linh thú tặng kèm (quest.gift_pet).
+	Gifted bool `json:"gifted,omitempty"`
 }
 
 // Event is the wire-format description of a domain outcome emitted by Apply.

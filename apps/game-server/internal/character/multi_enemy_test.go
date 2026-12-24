@@ -119,7 +119,9 @@ func TestChosenTargetDownBeforeTurnRetargets(t *testing.T) {
 	p.CounterUntil = 99
 	for i, f := range foes {
 		forceStat(e, f, "spd", 50+i)
+		f.MP = 0 // chỉ đánh thường: B còn 1 máu phải lao vào phản đòn thay vì được hồi máu
 	}
+	forceStat(e, foes[1], "spd", 90) // phản đòn chỉ một lần mỗi vòng: B phải đánh trước
 	foes[1].HP = 1
 	ev := command(t, e, c, "battle.action", map[string]any{"battle_id": b.ID, "turn": 1, "choice": "attack", "target_id": foes[1].ID})
 	downByCounter, changed := false, false

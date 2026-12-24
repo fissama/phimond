@@ -161,10 +161,7 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 		switch d.Choice {
 		case "capture":
 			c.Inventory[seal.ID]--
-			chance := e.CaptureChanceWith(enemy.Pet, enemy.HP, enemy.MaxHP, c.Level, sealMultiplier(seal))
-			if len(enemy.Statuses) > 0 {
-				chance = math.Min(e.Data.Rules.CaptureCap, chance+e.Data.Rules.CaptureStatusBonus)
-			}
+			chance := e.sealChance(c, enemy, seal)
 			if seal.ID == "capture_seal" {
 				emit(event("item_spend", "Used one binding seal"))
 			} else {
@@ -315,6 +312,32 @@ func (e *BattleError) Error() string     { return e.Message }
 func (e *BattleError) ErrorCode() string { return e.Code }
 
 func battleErr(code, msg string) error { return &BattleError{Code: code, Message: msg} }
+
+// sealChance: tỉ lệ bắt quái bằng một loại phù ở trạng thái hiện tại — dùng chung cho lệnh bắt và số hiện cho người chơi.
+func (e *Engine) sealChance(c *Character, enemy *battle.Unit, seal content.Item) float64 {
+	chance := e.CaptureChanceWith(enemy.Pet, enemy.HP, enemy.MaxHP, c.Level, sealMultiplier(seal))
+	if len(enemy.Statuses) > 0 {
+		chance = math.Min(e.Data.Rules.CaptureCap, chance+e.Data.Rules.CaptureStatusBonus)
+	}
+	return chance
+}
+
+// captureView: phù đang có → tỉ lệ bắt (phần nghìn) cho quái này; nil nếu không bắt được.
+func (e *Engine) captureView(c *Character, u *battle.Unit) map[string]int {
+	if u.Side != "enemy" || u.HP <= 0 || u.Pet == nil || !e.Data.Species[u.SpeciesID].Catchable {
+		return nil
+	}
+	out := map[string]int{}
+	for id := range c.Inventory {
+		if e.Data.Items[id].Kind != "capture" {
+			continue
+		}
+		if seal, err := e.captureSeal(c, id, u.Pet); err == nil {
+			out[id] = int(math.Round(e.sealChance(c, u, seal) * 1000))
+		}
+	}
+	return out
+}
 
 // retarget trả t nếu còn sống; nếu đã gục thì trả quái sống đầu tiên đứng sau t theo thứ tự A→B→C (vòng lại từ A),
 // kèm event target_changed (target_id = mục tiêu mới, detail = id mục tiêu cũ); không còn quái sống thì nil (hành động bỏ, trận sắp kết thúc).

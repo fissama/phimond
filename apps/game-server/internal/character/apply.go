@@ -125,28 +125,7 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 		if err != nil {
 			return nil, err
 		}
-		e.progress(c, "talk_npc", n.ID)
-		line := n.Dialogue
-		if len(n.Lines) > 0 {
-			// Câu thoại đổi theo tiến độ: câu gốc khi mới gặp, sau đó xoay theo số nhiệm vụ đã xong và số lần ghé.
-			done := 0
-			for _, q := range c.Quests {
-				if q.Claimed {
-					done++
-				}
-			}
-			if i := (done + c.Talks[n.ID]) % (len(n.Lines) + 1); i > 0 {
-				line = n.Lines[i-1]
-			}
-			if c.Talks == nil {
-				c.Talks = map[string]int{}
-			}
-			c.Talks[n.ID]++
-		}
-		if line == "" {
-			line = "Mỗi linh thú mang câu chuyện của mọi thế hệ trước nó."
-		}
-		return []Event{{Type: "npc_dialogue", ActorID: n.ID, Message: n.Name + ": " + line}}, nil
+		return e.talk(c, n), nil
 	case "pet.appraise":
 		if err := e.near(c, "appraise"); err != nil {
 			return nil, err
@@ -274,7 +253,7 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 		if q.GiftSkill == "starter_attack" {
 			ev = append(ev, e.giftStarterAttack(c)...)
 		}
-		return ev, nil
+		return append(ev, e.questGiftPet(c, q)...), nil
 	case "quest.claim":
 		if err := e.near(c, "quest"); err != nil {
 			return nil, err

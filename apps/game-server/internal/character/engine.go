@@ -129,9 +129,14 @@ func (e *Engine) Snapshot(c *Character) map[string]any {
 		for _, k := range []string{"rng", "seed", "commands", "events", "wild"} {
 			delete(b, k)
 		}
-		for _, u := range b["units"].([]any) {
+		for i, u := range b["units"].([]any) {
 			m := u.(map[string]any)
 			delete(m, "pet")
+			if c.Battle != nil && !c.Battle.Arena && i < len(c.Battle.Units) {
+				if v := e.captureView(c, c.Battle.Units[i]); len(v) > 0 {
+					m["capture_pm"] = v
+				}
+			}
 		}
 	}
 	return out

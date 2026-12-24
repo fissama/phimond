@@ -16,7 +16,12 @@
   "confidence": "reconstructed",
   "source": "Phimond v1.0.0 chuỗi nhiệm vụ Đợt A (thiết kế mới, không phải dữ liệu lịch sử)",
   "gift_skill": "starter_attack",
-  "wild_pack": 1
+  "wild_pack": 1,
+  "lines": {
+   "doing": "Cứ chạm vào một con thú ngoài kia là vào trận. Chưa quen tay thì bấm Tự động mà xem trước.",
+   "ready": "Ta đứng đây thấy hết rồi. Trận đầu mà bình tĩnh thế là được đấy.",
+   "done": "Trận đầu xong rồi. Giờ ta có việc khó hơn một chút cho bạn."
+  }
  },
  "first_capture": {
   "id": "first_capture",
@@ -33,7 +38,12 @@
   "confidence": "reconstructed",
   "source": "Phimond reconstruction v1; exact historical value unverified",
   "requires": "first_battle",
-  "giver": "forest_guide"
+  "giver": "forest_guide",
+  "lines": {
+   "doing": "Đánh cho nó yếu đi đã, rồi hãy ném phù. Con đầy máu khó bắt lắm.",
+   "ready": "Trứng còn ấm trong túi kìa! Giữ cẩn thận, tới kinh thành mới có người ấp.",
+   "done": "Quả trứng vẫn ổn chứ? Đừng để đồ nặng đè lên nó."
+  }
  },
  "meet_rowan": {
   "id": "meet_rowan",
@@ -48,7 +58,13 @@
   "requires": "first_capture",
   "giver": "forest_guide",
   "confidence": "reconstructed",
-  "source": "Phimond v1.0.0 chuỗi nhiệm vụ Đợt A (thiết kế mới, không phải dữ liệu lịch sử)"
+  "source": "Phimond v1.0.0 chuỗi nhiệm vụ Đợt A (thiết kế mới, không phải dữ liệu lịch sử)",
+  "lines": {
+   "doing": "Rowan đứng ngay trong bìa rừng thôi. Trông khó gần vậy chứ hỏi gì cũng dạy.",
+   "target": "Lio bảo bạn tới à? Đưa linh thú lại đây, để xem nó học được chiêu nào.",
+   "ready": "Gặp Rowan rồi hả? Ông ấy khen ai cũng chỉ gật đầu một cái, đừng buồn.",
+   "done": "Có vàng thì ghé Rowan học thêm chiêu. Đáng tiền đấy."
+  }
  },
  "field_training": {
   "id": "field_training",
@@ -66,7 +82,12 @@
   "confidence": "reconstructed",
   "source": "Phimond reconstruction v1; exact historical value unverified",
   "requires": "meet_rowan",
-  "giver": "forest_guide"
+  "giver": "forest_guide",
+  "lines": {
+   "doing": "Ba trận thôi. Thấy mệt thì về đây ta chữa cho.",
+   "ready": "Đủ ba trận rồi. Linh thú của bạn đứng vững hơn hẳn hôm đầu.",
+   "done": "Bạn quen tay rồi đấy. Ngoài kia còn rộng lắm."
+  }
  },
  "first_steps": {
   "id": "first_steps",
@@ -83,7 +104,12 @@
   "confidence": "reconstructed",
   "source": "Phimond reconstruction v1; exact historical value unverified",
   "requires": "field_training",
-  "giver": "forest_guide"
+  "giver": "forest_guide",
+  "lines": {
+   "doing": "Đi theo đường mòn về phía đông là tới cổng Rừng Sâu. Mang theo thuốc nhé.",
+   "ready": "Từ Bìa Rừng vào tới tận đây rồi à? Không phải ai cũng dám đi tiếp đâu.",
+   "done": "Vào Rừng Sâu rồi mà vẫn nhớ đường về thăm ta. Quý lắm."
+  }
  },
  "elder_tamo": {
   "id": "elder_tamo",
@@ -100,7 +126,13 @@
   "requires": "first_steps",
   "giver": "sau_guard",
   "confidence": "reconstructed",
-  "source": "Phimond v1.0.0 chuỗi nhiệm vụ Đợt A (thiết kế mới, không phải dữ liệu lịch sử)"
+  "source": "Phimond v1.0.0 chuỗi nhiệm vụ Đợt A (thiết kế mới, không phải dữ liệu lịch sử)",
+  "lines": {
+   "doing": "Cụ Tamo ở phía tây khu rừng này. Cụ nói chậm, bạn chịu khó nghe.",
+   "target": "Đường tới kinh thành à? Cứ đi về phía đông bắc. Nhưng lũ sói đang bồn chồn, hỏi Mero trước đã.",
+   "ready": "Cụ Tamo cũng nói tới lũ sói sao? Vậy là không phải mình ta thấy lạ.",
+   "done": "Cụ Tamo ít khi chỉ đường cho ai lắm. Chắc cụ mến bạn."
+  }
  },
  "wolf_hunt": {
   "id": "wolf_hunt",
@@ -118,7 +150,12 @@
   "requires": "elder_tamo",
   "giver": "sau_guard",
   "confidence": "reconstructed",
-  "source": "Phimond v1.0.0 chuỗi nhiệm vụ Đợt A (thiết kế mới, không phải dữ liệu lịch sử)"
+  "source": "Phimond v1.0.0 chuỗi nhiệm vụ Đợt A (thiết kế mới, không phải dữ liệu lịch sử)",
+  "lines": {
+   "doing": "Đàn sói thức trắng mấy đêm rồi. Cẩn thận, chúng ít khi đi một mình.",
+   "ready": "Đêm qua rừng im hẳn. Chắc chúng đã chịu ngủ.",
+   "done": "Từ hôm đó đàn sói dịu lại, ta cũng ngủ được trọn đêm."
+  }
  },
  "to_gate": {
   "id": "to_gate",
@@ -133,7 +170,12 @@
   "requires": "wolf_hunt",
   "giver": "sau_guard",
   "confidence": "reconstructed",
-  "source": "Phimond v1.0.0 chuỗi nhiệm vụ Đợt A (thiết kế mới, không phải dữ liệu lịch sử)"
+  "source": "Phimond v1.0.0 chuỗi nhiệm vụ Đợt A (thiết kế mới, không phải dữ liệu lịch sử)",
+  "lines": {
+   "doing": "Cứ theo hướng đông bắc. Thấy tường thành là tới Hoàng Môn.",
+   "ready": "Bạn từ Rừng Sâu đi ra đây một mình à? Vào nghỉ chân đi.",
+   "done": "Lại đi đường rừng à? Giờ bạn thuộc đường hơn cả ta rồi."
+  }
  },
  "report_tessa": {
   "id": "report_tessa",
@@ -150,7 +192,13 @@
   "requires": "to_gate",
   "giver": "gate_captain",
   "confidence": "reconstructed",
-  "source": "Phimond v1.0.0 chuỗi nhiệm vụ Đợt A (thiết kế mới, không phải dữ liệu lịch sử)"
+  "source": "Phimond v1.0.0 chuỗi nhiệm vụ Đợt A (thiết kế mới, không phải dữ liệu lịch sử)",
+  "lines": {
+   "doing": "Quảng Trường ở phía nam cổng này. Tessa đứng cạnh bảng nhiệm vụ.",
+   "target": "Karn gửi bạn tới à? Tốt quá, ta đang thiếu người làm được việc.",
+   "ready": "Ta đã ghi tên bạn vào sổ. Từ nay cứ thấy việc hợp là nhận.",
+   "done": "Tessa khen bạn với ta đấy. Cô ấy không khen bừa đâu."
+  }
  },
  "first_hatch": {
   "id": "first_hatch",
@@ -167,7 +215,12 @@
   "requires": "report_tessa",
   "giver": "sq_board",
   "confidence": "designed",
-  "source": "P16-S01 (owner duyệt 2026-12-23): dẫn người chơi tới chỗ ấp trứng đầu tiên"
+  "source": "P16-S01 (owner duyệt 2026-12-23): dẫn người chơi tới chỗ ấp trứng đầu tiên",
+  "lines": {
+   "doing": "Phòng thú cưng ở cuối Điền Trang Lục Dã. Nimu sẽ ấp trứng giúp bạn.",
+   "ready": "Nở rồi à? Nhìn mặt bạn là ta biết ngay.",
+   "done": "Con mới nở lớn tới đâu rồi? Bữa nào dắt nó ra đây cho ta xem."
+  }
  },
  "haru_blueprint": {
   "id": "haru_blueprint",
@@ -194,7 +247,7 @@
  "next_generation": {
   "id": "next_generation",
   "name": "Rễ và cành",
-  "description": "Học bản vẽ Haru tặng trong Túi đồ. Rồi mang hai linh thú 1★ đủ Lv 20, có một con cùng tộc với bản vẽ, tới dung hợp thành trứng 2★.",
+  "description": "Haru gửi bạn một linh thú 1★ Lv 20, cùng tộc với linh thú khởi đầu của bạn, đang ở trong kho. Học bản vẽ Haru tặng trong Túi đồ, luyện linh thú khởi đầu tới Lv 20, rồi ghép hai con thành trứng 2★.",
   "kind": "pet_breed",
   "target": "",
   "count": 1,
@@ -207,7 +260,10 @@
   "source": "P20-S05 (owner 2026-12-23): bản vẽ tặng theo pet khởi đầu",
   "requires": "haru_blueprint",
   "giver": "pet_master",
-  "target_star": 2
+  "target_star": 2,
+  "gift_pet": {
+   "level": 20
+  }
  },
  "second_generation": {
   "id": "second_generation",
