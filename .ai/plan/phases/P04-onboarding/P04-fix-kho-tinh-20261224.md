@@ -37,7 +37,7 @@
 
 | # | Bị chê | Sửa | Đạt khi |
 |---|---|---|---|
-| 2.1 | Bệ trưng thú xịn, nhận thú khác (Q1) | Thần thú 5★ trên bệ nói lời trao hậu duệ, bảng ghi rõ "hậu duệ của …" | Đọc bảng là hiểu vì sao con nhận được khác con trên bệ |
+| 2.1 | Bệ trưng thú xịn, nhận thú khác (Q1) | **Mira** nói lời trao hậu duệ thay thần thú 5★ trên bệ, bảng ghi rõ "hậu duệ của …" | Đọc bảng là hiểu vì sao con nhận được khác con trên bệ |
 | 2.2 | Nhận linh thú đầu tiên chỉ có màn đen | Linh thú bước khỏi bệ, loé sáng, hiện tên và đòn đầu tiên, khoảng 2 giây, bỏ qua được | Có ở cả ba con; mức đồ hoạ Thấp vẫn chạy |
 | 2.3 | Trận thường dài (Q2) | Hồi máu của quái giảm cùng tỉ lệ đàn | Trận đầu game khoảng 5–9 lượt; quái gác không đổi |
 | 2.4 | Lên cấp như không (Q3) | Thắng trận hiện "Lv 4 → 5" kèm từng chỉ số tăng, báo khi có kỹ năng mới học được | Lên cấp nào cũng thấy; đang tự động thì không chặn trận kế |
@@ -65,6 +65,7 @@
 | # | Quyết định |
 |---|---|
 | Q1 | **Giữ ba thú lớn trên bệ.** Thêm lời thoại để người chơi hiểu: đây là thần thú 5★, trao lại hậu duệ của mình |
+| Q1 bổ sung | **Mira nói thay ba thần thú**, thần thú đứng im (owner chốt 16:25 ngày 24/12 cho P17). Lý do: truyện cần linh thú im lặng cho tới lần đầu cất tiếng ở Rừng Sâu, xem [P17-02](../P17-campaign/P17-02-main-story.md) |
 | Q2 | Hồi máu của quái giảm cùng tỉ lệ đàn |
 | Q3 | Hiện rõ chỉ số tăng khi lên cấp, không đổi số |
 | Q4 | Hiện % bắt lúc chọn mục tiêu |
