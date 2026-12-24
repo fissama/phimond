@@ -16,3 +16,12 @@ Gate 137/137, không trùng ảnh, đúng cỡ. Claude xem từng ảnh ngày 20
 
 **Không dùng:** 72, 73, 74 (vụn quá thưa, gần như không thấy ở cỡ game), 84 (điểm ảnh to hơn hẳn các vật cùng kit), 13 (che kín trời, bản cũ hợp hơn), 21, 22 (sư tử cũ đẹp hơn).
 **Để kho:** cổng tắt, dấu đích, FX và viền rời: engine tự làm. 01 (tiền cảnh biển) và 15 (bia Ngã Tư) đạt, chưa có chỗ dùng.
+
+## Vẽ lại lượt 2 (Codex, `assets-2026-12-24-r01`) — duyệt 2026-12-24
+
+| Order | Kết quả |
+|---|---|
+| 23, 24, 25 | Đạt, đã thay vào game |
+| 108 | Đạt sau khi cắt còn 794 px đúng 4 nhịp cột (chỗ nối cũ có một vòm chồng mờ), đã thay vào game |
+| 49 | Hết lỗi nhà lơ lửng; còn vệt xanh nhỏ trên mái ở chỗ nối. Để kho, chưa map nào dùng |
+| 20 | Không dùng: ảnh là nguyên mặt tiền, bản mái nhà xa đang có trong game hợp hơn. Đóng, không vẽ nữa |
