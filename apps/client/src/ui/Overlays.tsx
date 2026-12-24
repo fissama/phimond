@@ -90,7 +90,7 @@ function Menu({ o, world, ch }: { o: Extract<Overlay, { kind: 'menu' }>; world: 
   if (o.page === 'quests') return <Quests world={world} ch={ch} />;
   if (o.page === 'mail') return <Mailbox world={world} ch={ch} />;
   if (o.page === 'crystal') return <CrystalShop world={world} ch={ch} />;
-  if (o.page === 'settings') return <Settings />;
+  if (o.page === 'settings') return <Settings world={world} ch={ch} />;
   return <MainMenu world={world} ch={ch} />;
 }
 
@@ -641,7 +641,18 @@ function AccountSection() {
   );
 }
 
-function Settings() {
+const AUTO_HP = [0, 30, 50, 70] as const;
+const AUTO_MP = [0, 20, 40, 60] as const;
+
+function Settings({ world, ch }: { world: GameWorld; ch: Character }) {
+  const care = ch.auto_care ?? {};
+  // Gửi cả bộ thiết lập; server giữ theo nhân vật nên đổi máy vẫn còn.
+  const setCare = (p: Partial<NonNullable<Character['auto_care']>>) => {
+    const n = { ...care, ...p };
+    void world.intent('settings.auto_care', { hp_pct: n.hp ?? 0, mp_pct: n.mp ?? 0, hp_item: n.hp_item ?? '', mp_item: n.mp_item ?? '', save_mp: n.save_mp ?? false });
+  };
+  const potions = (type: string, cur: string | undefined) =>
+    Object.values(world.content.cat.items).filter((i) => i.use?.effect?.type === type && i.use.contexts?.includes('field') && ((ch.inventory[i.id] ?? 0) > 0 || i.id === cur));
   const s = settings.value;
   const row = (label: string, testid: string | undefined, opts: [string, string, boolean, () => void, string?][]) => (
     <div class="set-row">
@@ -659,6 +670,16 @@ function Settings() {
     <>
       <h2>Cài đặt</h2>
       <div class="set-grid">
+        <h3 class="set-h">Khi đi farm</h3>
+        {row('Tự hồi HP', 'auto-hp', AUTO_HP.map((v) => [String(v), v ? `Dưới ${v}%` : 'Tắt', (care.hp ?? 0) === v, () => setCare({ hp: v }), `auto-hp-${v}`]))}
+        {!!care.hp &&
+          row('Thuốc HP', 'auto-hp-item', [['', 'Tự chọn', !care.hp_item, () => setCare({ hp_item: '' })], ...potions('heal_hp', care.hp_item).map((i) => [i.id, `${viName(i.name)} ×${ch.inventory[i.id] ?? 0}`, care.hp_item === i.id, () => setCare({ hp_item: i.id }), `auto-hp-item-${i.id}`] as [string, string, boolean, () => void, string])])}
+        {row('Tự hồi MP', 'auto-mp', AUTO_MP.map((v) => [String(v), v ? `Dưới ${v}%` : 'Tắt', (care.mp ?? 0) === v, () => setCare({ mp: v }), `auto-mp-${v}`]))}
+        {!!care.mp &&
+          row('Thuốc MP', 'auto-mp-item', [['', 'Tự chọn', !care.mp_item, () => setCare({ mp_item: '' })], ...potions('restore_mp', care.mp_item).map((i) => [i.id, `${viName(i.name)} ×${ch.inventory[i.id] ?? 0}`, care.mp_item === i.id, () => setCare({ mp_item: i.id }), `auto-mp-item-${i.id}`] as [string, string, boolean, () => void, string])])}
+        <p class="muted set-note">Dùng thuốc trong túi cho linh thú chính, ngay sau mỗi trận quái hoang.</p>
+        {row('Đánh tự động', 'auto-save-mp', [['full', 'Hết sức', !care.save_mp, () => setCare({ save_mp: false }), 'auto-full'], ['save', 'Tiết kiệm MP', !!care.save_mp, () => setCare({ save_mp: true }), 'auto-save']])}
+        <p class="muted set-note">{care.save_mp ? 'Chỉ dùng chiêu nhẹ (từ 12 MP trở xuống) và hồi máu khi nguy cấp.' : 'Dùng cả bùa lợi, khống chế và chiêu mạnh.'}</p>
         <h3 class="set-h">Đồ họa</h3>
         {row('Đồ họa', 'quality', (['low', 'medium', 'high'] as Quality[]).map((q) => [q, PRESETS[q].label, s.quality === q, () => updateSettings({ quality: q }), `quality-${q}`]))}
         <p class="muted set-note">{s.quality === 'low' ? 'Nhẹ nhất: tắt bóng, hậu kỳ và hiệu ứng phụ.' : s.quality === 'medium' ? 'Chỉnh màu theo giờ, làm mờ HD-2D, đèn và tia nắng.' : 'Thêm bloom và bóng đổ thật; tốn pin hơn.'}</p>
