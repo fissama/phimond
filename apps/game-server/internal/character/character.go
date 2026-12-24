@@ -134,6 +134,8 @@ type Character struct {
 	Eggs []*Egg `json:"eggs,omitempty"`
 	// Archive: linh thú đã rời tay (bố mẹ đã ghép, đã thả), id → bản ghi JSON nguyên trạng (P16). Không gửi client.
 	Archive map[string]json.RawMessage `json:"archive,omitempty"`
+	// AutoCare: tự dùng thuốc sau trận và tiết kiệm MP khi đánh tự động (nil = tắt).
+	AutoCare *AutoCare `json:"auto_care,omitempty"`
 	// box: hòm thư trong giao dịch đang áp (không lưu).
 	box mail.Tx
 }
@@ -167,6 +169,8 @@ type Battle struct {
 	Order []string `json:"order,omitempty"`
 	// ZoneRole: vai bãi lúc vào trận (P15-D08: "guard", "secret"; rỗng = thường) — quyết định hệ số thưởng.
 	ZoneRole string `json:"zone_role,omitempty"`
+	// SaveMP: chép từ AutoCare lúc vào trận.
+	SaveMP bool `json:"save_mp,omitempty"`
 }
 
 // Intent is the request payload parsed from a single WebSocket envelope.
@@ -212,6 +216,12 @@ type Intent struct {
 	EggID string `json:"egg_id,omitempty"`
 	// Stat: chỉ số chọn tẩy bằng Đá Tẩy Đơn (rỗng = tẩy cả sáu).
 	Stat string `json:"stat,omitempty"`
+	// settings.auto_care: ngưỡng %, thuốc chọn sẵn, tiết kiệm MP.
+	HPPct  int    `json:"hp_pct,omitempty"`
+	MPPct  int    `json:"mp_pct,omitempty"`
+	HPItem string `json:"hp_item,omitempty"`
+	MPItem string `json:"mp_item,omitempty"`
+	SaveMP bool   `json:"save_mp,omitempty"`
 }
 
 // Engine is the orchestrator over the content catalog. Methods on *Engine

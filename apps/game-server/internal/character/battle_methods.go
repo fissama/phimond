@@ -101,6 +101,7 @@ func (e *Engine) startBattleIn(c *Character, arena bool, contactZone string, con
 	seed := c.RNG.Next()
 	b := &Battle{ID: c.id("battle"), Turn: 1, Phase: "WAIT_COMMAND", Units: units, Seed: seed, RNG: RNG{seed}, Arena: arena, ZoneRole: role, Commands: []Intent{}, Events: []Event{}, StartedMS: e.nowMS()}
 	b.Order = (&fight{e: e, b: b, round: b.Turn}).orderIDs()
+	b.SaveMP = c.AutoCare != nil && c.AutoCare.SaveMP
 	c.Battle = b
 	return []Event{event("battle_start", "Encountered "+first.Name)}, nil
 }

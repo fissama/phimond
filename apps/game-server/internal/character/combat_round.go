@@ -138,13 +138,15 @@ func (f *fight) policy(u *battle.Unit, player bool) (*content.Skill, int, *battl
 		}
 		return nil, 0, nil
 	}
+	saving := player && f.b.SaveMP
+	heavy := func(l loadout) bool { return saving && l.skill.MPCost > lightSkillMP }
 	aoe := func() (*content.Skill, int, *battle.Unit) {
 		if len(foes) < 2 {
 			return nil, 0, nil
 		}
 		var best *loadout
 		for i, l := range ls {
-			if (l.skill.Kind != "physical" && l.skill.Kind != "magic") || l.skill.Target != "enemy_all" || !ready(l) {
+			if (l.skill.Kind != "physical" && l.skill.Kind != "magic") || l.skill.Target != "enemy_all" || !ready(l) || heavy(l) {
 				continue
 			}
 			if best == nil || l.skill.PowerPM*l.rank > best.skill.PowerPM*best.rank {
@@ -171,7 +173,7 @@ func (f *fight) policy(u *battle.Unit, player bool) (*content.Skill, int, *battl
 		var best *loadout
 		var bestV *big.Rat
 		for i, l := range ls {
-			if (l.skill.Kind != "physical" && l.skill.Kind != "magic") || l.skill.Target != "enemy_one" || l.skill.PowerPM == 0 || !ready(l) {
+			if (l.skill.Kind != "physical" && l.skill.Kind != "magic") || l.skill.Target != "enemy_one" || l.skill.PowerPM == 0 || !ready(l) || heavy(l) {
 				continue
 			}
 			if v := f.expected(u, l, t); best == nil || v.Cmp(bestV) > 0 {
@@ -187,6 +189,9 @@ func (f *fight) policy(u *battle.Unit, player bool) (*content.Skill, int, *battl
 	order := []func() (*content.Skill, int, *battle.Unit){control, heal, aoe, buff, single}
 	if player {
 		order = []func() (*content.Skill, int, *battle.Unit){heal, cleanse, control, buff, aoe, single}
+	}
+	if saving { // tiết kiệm MP: chỉ cứu máu và chiêu nhẹ, hết MP thì đòn thường
+		order = []func() (*content.Skill, int, *battle.Unit){heal, aoe, single}
 	}
 	for _, step := range order {
 		if s, r, t := step(); s != nil {

@@ -230,6 +230,8 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 		return e.itemSell(c, d)
 	case "item.discard":
 		return e.itemDiscard(c, d)
+	case "settings.auto_care":
+		return e.autoCareSet(c, d)
 	case "item.use":
 		return e.itemUse(c, d)
 	case "quest.accept":

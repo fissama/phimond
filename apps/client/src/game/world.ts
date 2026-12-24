@@ -163,7 +163,7 @@ export class GameWorld {
       if (e.type === 'npc_dialogue') continue;
       if (e.type === 'mail_new') this.refreshMail();
       if (e.type === 'quest_complete' || e.type === 'quest_accept') sfx('level');
-      else if (e.type === 'item_spend' || e.type === 'pet_heal') sfx('magic');
+      else if (e.type === 'item_spend' || e.type === 'auto_care' || e.type === 'pet_heal') sfx('magic');
       else if (e.type === 'gear_enhance') {
         enhanceResult.value = { seq: (enhanceResult.value?.seq ?? 0) + 1, detail: e.detail ?? '', plus: e.amount ?? 0 };
         sfx(e.detail === 'success' ? 'sparkle' : e.detail === 'drop' ? 'lose' : 'miss');

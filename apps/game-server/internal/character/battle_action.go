@@ -293,6 +293,7 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 		emit(event("battle_"+b.Result, "Battle ended: "+b.Result))
 		if !b.Arena {
 			e.afterWildBattle(c, b, emit)
+			e.autoCare(c, emit)
 		}
 		c.History = append(c.History, b)
 		if len(c.History) > 20 {

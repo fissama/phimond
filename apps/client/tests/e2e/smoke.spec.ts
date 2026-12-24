@@ -508,3 +508,21 @@ test('bãi quái chung: một người chạm thì quái biến mất với ngư
   expect(await a.getByTestId('battle').count()).toBe(1);
   await actUntil(b, { kind: 'spawn', id: got[0] }, b.getByTestId('battle'), 60_000);
 });
+
+test('Cài đặt farm: tự hồi HP/MP và tiết kiệm MP lưu trên server, còn nguyên sau khi tải lại', async ({ page }) => {
+  await register(page, 'care');
+  await chooseStarter(page);
+  const care = () => page.evaluate(() => (window as unknown as { __phimond: { session: { character: { value: { auto_care?: unknown } } } } }).__phimond.session.character.value.auto_care);
+  await page.getByTestId('menu-open').click();
+  await page.getByTestId('menu-settings').click();
+  await page.getByTestId('auto-hp-50').click();
+  await expect.poll(care).toMatchObject({ hp: 50 });
+  await page.getByTestId('auto-hp-item-potion').click();
+  await page.getByTestId('auto-mp-40').click();
+  await page.getByTestId('auto-save').click();
+  await expect.poll(care).toMatchObject({ hp: 50, hp_item: 'potion', mp: 40, save_mp: true });
+  await expect(page.getByTestId('auto-save')).toHaveClass(/on/);
+  await page.reload();
+  await expect(page.getByTestId('hud-name')).toBeVisible({ timeout: 20_000 });
+  await expect.poll(care).toMatchObject({ hp: 50, mp: 40, save_mp: true });
+});

@@ -38,6 +38,8 @@ export interface IntentMap {
   'pet.heal': Record<string, never>;
   /** v1.0.0: dùng thuốc ngoài trận (mặc định linh thú đang theo). */
   'item.use': { item_id: string; pet_id?: string; map_id?: string };
+  /** Tự chăm sóc khi farm: ngưỡng % (0 = tắt), thuốc chỉ định (rỗng = tự chọn), đánh tự động tiết kiệm MP. Thay cả bộ. */
+  'settings.auto_care': { hp_pct: number; mp_pct: number; hp_item: string; mp_item: string; save_mp: boolean };
   /** P16: nâng sao hoặc ghép thần thú ra trứng target_species theo công thức đã học. */
   'breeding.synthesize': { parent_a: string; parent_b: string; target_species: string; blessing: 0 | 1 };
   /** P16: cường hoá — parent_a là con chính (giữ loài), parent_b cùng sao. */

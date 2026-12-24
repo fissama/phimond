@@ -184,6 +184,8 @@ export function eventText(e: BattleEvent, unitName: (id?: string) => string = ()
     case 'item_spend':
       if (!/^Used |binding seal/.test(e.message)) return e.message; // câu tiếng Việt trọn vẹn từ server
       return e.message.includes('binding seal') ? 'Dùng một Phù Phong Ấn' : `Dùng ${viName(e.message.replace(/^Used /, ''))}`;
+    case 'auto_care':
+      return `Tự dùng ${(e.detail ?? '').split(',').map((x) => x.split(':')).map(([id, n]) => `${n} ${viName(id ?? '')}`).join(', ')}`;
     case 'pet_capture':
       return `Bắt được ${viName(e.message.split(' joined')[0] ?? '')}! Trứng đã vào túi`;
     case 'capture_failed':

@@ -222,6 +222,8 @@ export const Character = z
     visited: list(z.string()),
     /** Tháp → tầng gác cao nhất đã hạ. */
     tower_cleared: rec(z.number()).optional(),
+    /** Tự dùng thuốc sau trận và tiết kiệm MP khi đánh tự động; thiếu = tắt. */
+    auto_care: z.object({ hp: z.number().optional(), mp: z.number().optional(), hp_item: z.string().optional(), mp_item: z.string().optional(), save_mp: z.boolean().optional() }).optional(),
     spawn_hidden: rec(z.number()),
     /** Phiên bản bãi quái chung tại lúc tạo snapshot (0 = quái riêng). */
     spawn_rev: z.number().optional().default(0),
