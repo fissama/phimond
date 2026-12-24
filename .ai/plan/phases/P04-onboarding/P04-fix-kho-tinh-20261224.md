@@ -1,8 +1,9 @@
 # P04 — Sửa theo góp ý người chơi khó tính (đoạn mở đầu, Lv 1–8)
 
-- **Ngày:** 2026-12-24. **Trạng thái:** KẾ HOẠCH, chờ owner chốt 6 câu ở mục 2. Chưa sửa code.
+- **Ngày:** 2026-12-24. **Trạng thái:** owner đã chốt mục 2 (24/12), đang sửa.
 - **Nguồn:** Claude chơi tài khoản mới tới Lv 8 (18 trận, thua 4), bản `e1edf1f3b`, Chromium 1280×720 và 844×390.
 - **Đang làm (15:10 24/12):** Đợt 1 do session `019DBYpe…` (đã nhận lệnh owner) làm; session khác đừng sửa trùng 1.1–1.8.
+- **Đang làm (15:15 24/12):** Đợt 2 (2.1–2.5, 2.7–2.9) do session lập kế hoạch này làm, sau khi owner chốt mục 2; session khác đừng sửa trùng.
 - **Đích:** chơi lại đúng đoạn này, không còn điểm nào ở mục 1 bị chê.
 
 ## 0. Đính chính sau khi đọc code và mô phỏng
@@ -36,13 +37,14 @@
 
 | # | Bị chê | Sửa | Đạt khi |
 |---|---|---|---|
-| 2.1 | Bệ trưng thú xịn, nhận thú khác (Q1) | Bệ trưng đúng linh thú sẽ nhận | Hình trên bệ, trong bảng và trong đội là một con |
+| 2.1 | Bệ trưng thú xịn, nhận thú khác (Q1) | Thần thú 5★ trên bệ nói lời trao hậu duệ, bảng ghi rõ "hậu duệ của …" | Đọc bảng là hiểu vì sao con nhận được khác con trên bệ |
 | 2.2 | Nhận linh thú đầu tiên chỉ có màn đen | Linh thú bước khỏi bệ, loé sáng, hiện tên và đòn đầu tiên, khoảng 2 giây, bỏ qua được | Có ở cả ba con; mức đồ hoạ Thấp vẫn chạy |
 | 2.3 | Trận thường dài (Q2) | Hồi máu của quái giảm cùng tỉ lệ đàn | Trận đầu game khoảng 5–9 lượt; quái gác không đổi |
 | 2.4 | Lên cấp như không (Q3) | Thắng trận hiện "Lv 4 → 5" kèm từng chỉ số tăng, báo khi có kỹ năng mới học được | Lên cấp nào cũng thấy; đang tự động thì không chặn trận kế |
 | 2.5 | Bắt thú mò mẫm (Q4) | Lúc chọn mục tiêu hiện tỉ lệ bắt do server tính; quá thấp thì nhắc làm yếu trước | Tỉ lệ hiện bằng tỉ lệ server dùng |
-| 2.6 | Có trứng không ấp được, đánh một mình (Q5) | Cho ấp quả đầu tiên ngay Bìa Rừng | Có linh thú thứ hai trước khi vào Rừng Sâu; `first_hatch` không kẹt |
+| ~~2.6~~ | Có trứng không ấp được, đánh một mình (Q5) | Owner bỏ: ấp ở Điền Trang như hiện nay | — |
 | 2.7 | Điện thoại ngang mất mục tiêu và bản đồ (Q6) | Một dòng mục tiêu gọn, bấm mở sổ | 844×390 không đè lên HUD, D-pad, chat |
+| 2.9 | Owner yêu cầu thêm: lần dung hợp 1★ → 2★ đầu tiên có người dắt tay | Nhiệm vụ dung hợp đầu tặng một linh thú 1★ Lv 20 ghép được với linh thú khởi đầu | Cầm linh thú khởi đầu Lv 20 là ghép được ngay, không phải tự bắt và luyện con thứ hai |
 | 2.8 | NPC không nhớ mình | Mỗi NPC giao việc có câu riêng: đang làm, vừa xong, sau khi xong. Làm trước 10 nhiệm vụ đầu | Quay lại nộp thì câu chào khác lần đầu |
 
 ### Đợt 3 — Nội dung
@@ -58,16 +60,17 @@
 
 **Mốc đạt:** không thua khi vào trận trên 80% máu và có dùng thuốc; không lúc nào phải tự đoán đi đâu; không còn mục nào ở Đợt 1 và 2.
 
-## 2. Cần owner chốt
+## 2. Owner đã chốt (2026-12-24)
 
-| # | Câu hỏi | Đề xuất | Phương án khác |
-|---|---|---|---|
-| Q1 | Bệ đá trưng con nào? | Đúng con sẽ nhận; ba thú lớn chuyển sang trang trí ở nơi khác | Giữ thú lớn, thêm dòng "Thần thú bảo hộ" |
-| Q2 | Rút ngắn trận Hoa Tinh? | Hồi máu giảm theo đàn: sửa đúng gốc, ăn cho mọi vùng, giữ nét riêng của Hoa Tinh | Bỏ chiêu hồi ở Bìa Rừng |
-| Q3 | Lên cấp yếu? | Chỉ làm rõ cái đang tăng, **không đổi số**: mỗi cấp cộng 2% chỉ số gốc là luật P11 đã đóng, đổi thì phải cân lại cả game | Mở lại P11/P15 |
-| Q4 | Hiện tỉ lệ bắt? | Hiện %, chỉ lúc chọn mục tiêu. Loài 24%: đầy máu 24%, nửa máu 54% | Chỉ ghi Khó / Vừa / Dễ |
-| Q5 | Ấp trứng sớm? | Rowan ấp giúp **một** quả đầu tiên | Tặng thẳng linh thú thứ hai, hoặc giữ như cũ |
-| Q6 | HUD điện thoại? HUD là phần owner đã chốt | Thêm một dòng mục tiêu, chưa thêm bản đồ nhỏ | Giữ nguyên |
+| # | Quyết định |
+|---|---|
+| Q1 | **Giữ ba thú lớn trên bệ.** Thêm lời thoại để người chơi hiểu: đây là thần thú 5★, trao lại hậu duệ của mình |
+| Q2 | Hồi máu của quái giảm cùng tỉ lệ đàn |
+| Q3 | Hiện rõ chỉ số tăng khi lên cấp, không đổi số |
+| Q4 | Hiện % bắt lúc chọn mục tiêu |
+| Q5 | **Không ấp sớm.** Trứng để tới Điền Trang như hiện nay (bỏ việc 2.6) |
+| Q6 | Điện thoại ngang có một dòng mục tiêu gọn |
+| Thêm | Nhiệm vụ dung hợp 1★ → 2★ đầu tiên tặng một linh thú 1★ Lv 20 hợp với linh thú khởi đầu |
 
 ## 3. Thứ tự và rủi ro
 
