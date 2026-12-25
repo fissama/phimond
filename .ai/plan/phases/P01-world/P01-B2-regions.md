@@ -58,7 +58,7 @@ Cách thử: engine thật, 3 pet khởi đầu đi săn từ Lv10 tới Lv20 qu
 | Tranh quái | Một con trên map, ai chạm trước thì được, biến mất với mọi người, hiện lại 10 giây sau lúc chạm. Số quái trong trận giữ nguyên (2–3; Bìa Rừng 1–2). Bỏ chạy: trả về bãi ngay | `respawn_s` trong `build_maps.py`/`regions.py`; `internal/transport/field.go` |
 | Số quái | 24 con/map, mỗi điểm vẽ đúng 1 con (bỏ con đi kèm); Bìa Rừng 18 và Bộ Lạc Hồ Lô 22 vì hết chỗ | `max_alive` |
 | Người mới | Cấp ≤ 5 và chưa thắng trận dạy đánh: quái riêng | `character/field.go` |
-| Chiêu nhẹ | Cường kích và 6 Linh kích: 3 MP, 1.10× (trước 8–10 MP, 1.20×). Để 1.10 chứ không 1.00 vì đòn thường đã là 1.00×ATK, 0 MP | `tools/p01/skill_overrides.py` |
+| Chiêu nhẹ | Cường kích và 6 Linh kích: 3 MP, 1.10× (trước 8–10 MP, 1.20×). Để 1.10 chứ không 1.00 vì đòn thường đã là 1.00×, 0 MP. Đòn thường của pet người chơi theo số cao nhất trong Công, Phép, Thủ (owner 25/12); quái theo Công | `tools/p01/skill_overrides.py` |
 | Hồi MP | Thắng trận hồi 10% MP tối đa cho pet ra trận | `win_mp_bp` |
 | Pet thủ | 22 loài có Thủ > Công và Phép (owner 25/12): Thuẫn kích 3 MP, 1.30×Thủ; dòng Địa chấn đánh cả đàn 0.90 / 1.25 / 1.60×Thủ ở Lv 5 / 20 / 40, MP và hồi chiêu như Càn quét; Phản kích của pet người chơi theo số cao hơn giữa Công và Thủ. Quái hoang không dùng các chiêu theo Thủ, phản kích vẫn theo Công | `skill_overrides.py`, `effect.scale` |
 | EXP quái | Đủ 100% tới Lv5, giảm dần, từ Lv10 còn 40%. Đường cong theo sao (P15-D01) giữ nguyên | `battle_xp_ramp` |

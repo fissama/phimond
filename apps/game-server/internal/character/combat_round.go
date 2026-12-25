@@ -175,6 +175,11 @@ func (f *fight) policy(u *battle.Unit, player bool) (*content.Skill, int, *battl
 		}
 		return best, t
 	}
+	// Đòn thường miễn phí mà mạnh hơn (chiêu theo chỉ số yếu, hoặc bị khắc hệ) thì Tự động không phí MP. Chỉ xét khi
+	// không bị trói, vì đòn thường là đòn vật lý.
+	basicBeats := func(l *loadout, t *battle.Unit) bool {
+		return player && blockedChannel(u, "physical") == "" && l.skill.Effect.Status == "" && f.basicOffense(u).Cmp(f.output(u, *l, t)) > 0
+	}
 	aoe := func() (*content.Skill, int, *battle.Unit) {
 		if len(foes) < 2 {
 			return nil, 0, nil
@@ -200,7 +205,11 @@ func (f *fight) policy(u *battle.Unit, player bool) (*content.Skill, int, *battl
 			for _, x := range foes {
 				all.Add(all, f.output(u, *best, x))
 			}
-			if all.Cmp(new(big.Rat).Mul(f.output(u, *one, t), aoeWorth)) < 0 {
+			ref := f.output(u, *one, t)
+			if basicBeats(one, t) {
+				ref = f.basicOffense(u)
+			}
+			if all.Cmp(new(big.Rat).Mul(ref, aoeWorth)) < 0 {
 				return nil, 0, nil
 			}
 		}
@@ -209,7 +218,7 @@ func (f *fight) policy(u *battle.Unit, player bool) (*content.Skill, int, *battl
 	}
 	single := func() (*content.Skill, int, *battle.Unit) {
 		best, t := bestSingle()
-		if best == nil {
+		if best == nil || basicBeats(best, t) {
 			return nil, 0, nil
 		}
 		s := best.skill
@@ -230,7 +239,21 @@ func (f *fight) policy(u *battle.Unit, player bool) (*content.Skill, int, *battl
 	return nil, 0, nil
 }
 
-// basic thực hiện đòn thường: vật lý trung tính 1.00×ATK, 0 MP, không hồi chiêu; bị trói thì bỏ lượt.
+// basicOffense: đòn thường 1.00× chỉ số tấn công. Pet người chơi lấy số cao nhất trong Công, Phép, Thủ (owner
+// 2026-12-25): hết MP thì pet thủ và pet phép vẫn đánh được, trước đó trận dài gấp đôi. Quái giữ theo Công.
+func (f *fight) basicOffense(u *battle.Unit) *big.Rat {
+	v := f.e.eff(u, "atk")
+	if u.Side == "player" {
+		for _, k := range []string{"mag", "def"} {
+			if x := f.e.eff(u, k); x.Cmp(v) > 0 {
+				v = x
+			}
+		}
+	}
+	return v
+}
+
+// basic thực hiện đòn thường: vật lý trung tính (xem basicOffense), 0 MP, không hồi chiêu; bị trói thì bỏ lượt.
 func (f *fight) basic(u, t *battle.Unit) {
 	if t == nil || t.HP <= 0 {
 		return
@@ -240,7 +263,7 @@ func (f *fight) basic(u, t *battle.Unit) {
 		return
 	}
 	f.say("skill_cast", u, t, 0, u.Name+" used Đánh thường", "basic")
-	f.strike(u, t, f.e.eff(u, "atk"), 1, 1, "neutral", 0, true)
+	f.strike(u, t, f.basicOffense(u), 1, 1, "neutral", 0, true)
 }
 
 // order chốt thứ tự hành động đầu vòng: SPD hiệu lực giảm dần, hòa theo hạng ngẫu nhiên cố định, rồi id.
