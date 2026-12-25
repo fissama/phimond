@@ -9,7 +9,7 @@ import { applySun, paintedShadow, sunFor } from './shadows.ts';
 import { asset, disposeTree, textures } from './assets.ts';
 import { Footsteps } from './footsteps.ts';
 import { buildScene, THEMES, type BuiltScene } from './scene.ts';
-import { blobShadow, CharacterSprite, foeRing, PetSprite, propSprite } from './sprites.ts';
+import { blobShadow, CharacterSprite, foeRing, PetSprite, animate, propSprite } from './sprites.ts';
 import type { Cell, Direction } from '../world/coords.ts';
 import { follow } from '../world/smooth.ts';
 import { setSpriteLightEnabled, setSpriteLightTone, setSpritePixelScale } from './spriteLight.ts';
@@ -547,7 +547,7 @@ export class Engine {
   }
 
   // ------------------------------------------------------------ cốt truyện (P17)
-  private readonly story = new Map<string, { root: THREE.Group; sprite: CharacterSprite | PetSprite | null; flip: boolean; label: HTMLDivElement | null; top: number; quest: string; gone: number }>();
+  private readonly story = new Map<string, { root: THREE.Group; sprite: CharacterSprite | PetSprite | null; mesh: THREE.Object3D | null; flip: boolean; label: HTMLDivElement | null; top: number; quest: string; gone: number }>();
   private storyWant = new Set<string>();
   /** null = bình thường; 'still' = mọi con thú đứng im; 'turn' = cùng quay về phía biển (đông). */
   private hush: 'still' | 'turn' | null = null;
@@ -576,7 +576,7 @@ export class Engine {
     const map = this.map;
     const real = PRESETS[this.quality].shadows === 'real';
     const root = new THREE.Group();
-    const a = { root, sprite: null as CharacterSprite | PetSprite | null, flip: p.face === 'right', label: null as HTMLDivElement | null, top: 1.75, quest: p.quest, gone: 0 };
+    const a = { root, sprite: null as CharacterSprite | PetSprite | null, mesh: null as THREE.Object3D | null, flip: p.face === 'right', label: null as HTMLDivElement | null, top: 1.75, quest: p.quest, gone: 0 };
     this.story.set(p.key, a);
     if (p.npc) {
       const cs = await CharacterSprite.create(`npc-${p.npc}`, { castShadow: real, projectShadow: !real });
@@ -584,8 +584,8 @@ export class Engine {
       a.sprite = cs;
       root.add(cs.root);
     } else if (p.pet) {
-      const ps = await PetSprite.create(p.pet, { castShadow: real, projectShadow: !real, scale: 0.62 * (p.scale ?? 1) });
-      if (p.down) ps.lieDown();
+      const ps = await PetSprite.create(p.pet, { castShadow: real, projectShadow: !real, scale: 0.62 * (p.scale ?? 1), tint: p.tint });
+      if (p.down || p.lying) ps.lieDown(p.lying);
       else ps.setRow('idle');
       a.sprite = ps;
       root.add(ps.root);
@@ -600,7 +600,10 @@ export class Engine {
         m.alphaTest = 0.02;
         m.depthWrite = false;
       }
-      if (mesh) root.add(mesh);
+      if (mesh) {
+        root.add(mesh);
+        a.mesh = mesh;
+      }
     }
     // Đổi map hoặc xong bước trong lúc tải ảnh: bỏ.
     if (this.map !== map || this.story.get(p.key) !== a) return disposeTree(root);
@@ -668,13 +671,14 @@ export class Engine {
 
   private stepStory(dt: number): void {
     for (const a of this.story.values()) {
+      if (a.mesh) animate(a.mesh, dt); // lửa cháy
       if (a.gone) {
         a.gone += dt;
         a.root.position.x += dt * 1.6;
         if (a.sprite instanceof CharacterSprite) a.sprite.travel(dt * 1.6), a.sprite.setOpacity(Math.max(0, 1 - a.gone / 1.1));
         if (a.gone > 1.1) a.root.visible = false;
       }
-      if (a.sprite instanceof PetSprite) a.sprite.update(this.hush ? 0 : dt, a.flip);
+      if (a.sprite instanceof PetSprite) a.sprite.update(this.hush ? 0 : dt, this.hush === 'turn' || a.flip);
       else a.sprite?.update(dt);
     }
     for (let i = this.rings.length - 1; i >= 0; i--) {

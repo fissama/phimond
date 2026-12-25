@@ -148,6 +148,14 @@ test('Tài khoản cũ đi liền hai chương', async ({ page, request }) => {
   await expect.poll(async () => (await ch(page)).battle?.story, { timeout: 15_000 }).toBe('p17_1_alpha');
   await page.waitForTimeout(1500);
   if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/tran.png` });
+  // Bỏ chạy rồi quay lại: vào trận luôn, không phải nghe lại lời dặn.
+  const first = (await ch(page)).battle!;
+  await send(page, 'battle.action', { battle_id: first.id, turn: first.turn, choice: 'flee' });
+  await expect.poll(async () => (await ch(page)).battle ?? null).toBe(null);
+  await expect(page.getByTestId('battle')).toHaveCount(0, { timeout: 20_000 });
+  await page.keyboard.press('KeyE');
+  await expect.poll(async () => (await ch(page)).battle?.story, { timeout: 15_000 }).toBe('p17_1_alpha');
+  await expect(page.getByTestId('story-scene')).toHaveCount(0);
   await fight(page);
   expect((await quest(page, 'p17_1_alpha'))!.progress).toBe(1); // thắng xong cảnh quả trứng tự mở
   await expect(page.getByTestId('story-scene')).toBeVisible({ timeout: 40_000 });
@@ -162,7 +170,7 @@ test('Tài khoản cũ đi liền hai chương', async ({ page, request }) => {
   await page.keyboard.press('KeyE');
   const listen = await read(page, async (l) => {
     if (l === 'Phải về rồi.') await page.waitForTimeout(850), await shot(page, 'phai-ve-roi');
-    if (l.startsWith('Cháu có nghe')) await page.keyboard.press('Enter'), await shot(page, 'chon');
+    if (l.startsWith('Cháu vừa nghe')) await page.keyboard.press('Enter'), await shot(page, 'chon');
   });
   expect(listen).toContain('Phải về rồi.');
   await expect.poll(async () => (await quest(page, 'p17_1_listen'))!.claimed).toBe(true);

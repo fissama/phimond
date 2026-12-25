@@ -32,6 +32,10 @@ export interface StoryPropDef {
   from?: number;
   to?: number;
   down_from?: number;
+  /** Nằm sẵn từ đầu. */
+  lying?: boolean;
+  /** Xong nhiệm vụ vẫn còn đó. */
+  keep?: boolean;
   /** Linh thú đang nằm (suy từ down_from). */
   down?: boolean;
 }
@@ -99,8 +103,9 @@ export function storyProps(ch: Character, content: Content, map: string): (Story
   const out: (StoryPropDef & { key: string; quest: string })[] = [];
   for (const q of storyQuests(content)) {
     const s = ch.quests[q.id];
-    if (!s || s.claimed) continue;
+    if (!s) continue;
     q.story!.props?.forEach((p, i) => {
+      if (s.claimed && !p.keep) return;
       if (p.map === map && s.progress >= (p.from ?? 0) && (!p.to || s.progress <= p.to)) {
         const down = !!p.down_from && s.progress >= p.down_from;
         out.push({ ...p, down, key: `${q.id}/${i}${down ? '/down' : ''}`, quest: q.id });

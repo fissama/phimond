@@ -669,6 +669,7 @@ export class GameWorld {
 
   // ------------------------------------------------------------ cốt truyện (P17)
   private autoLatch = '';
+  private foughtStep = '';
   private known: Set<string> | null = null;
 
   private steps(): ActiveStep[] {
@@ -693,14 +694,19 @@ export class GameWorld {
     if (storyScene.value) return;
     this.mover?.stop();
     const scene = this.content.cat.story_scenes?.[a.step.scene] as StoryScene | undefined;
-    if (scene && !autoSkip()) {
+    // Thua trận truyện rồi quay lại: vào trận luôn, không bắt nghe lại lời dặn.
+    const again = a.step.kind === 'battle' && this.foughtStep === `${a.quest}:${a.slot}`;
+    if (a.step.kind === 'battle') this.foughtStep = `${a.quest}:${a.slot}`;
+    if (scene && !again && !autoSkip()) {
       const ch = this.session.character.value!;
       const lead = partyOf(ch)[0];
       const at = stepPlace(a.step, this.content);
       // Linh thú đứng phía bên kia người chơi so với người/vật đang xem, để không che.
       if (!scene.stage && lead) this.engine.callPet(lead.species_id, at && at.x > (this.mover?.cell.x ?? 0) ? -1 : at && at.x === this.mover?.cell.x ? -1 : 1);
       await new Promise<void>((done) => (storyScene.value = { quest: a.quest, slot: a.slot, scene, done }));
-      this.engine.setHush(null);
+      // Rừng im từ cảnh này sang cảnh sau (rồi mới huýt sáo): chỉ hết im khi cảnh có câu kết thúc.
+      const last = scene.lines.findLast((l) => l.fx === 'hush' || l.fx === 'turn' || l.fx === 'hush_end')?.fx;
+      this.engine.setHush(last === 'hush' || last === 'turn' ? 'turn' : null);
       this.engine.dismissPet();
     }
     const q = this.content.cat.quests[a.quest] as unknown as { name: string; gold?: number };
@@ -715,10 +721,11 @@ export class GameWorld {
     const fresh = this.known ? [...now].filter((id) => !this.known!.has(id)) : [];
     this.known = now;
     for (const id of fresh) {
-      const q = this.content.cat.quests[id] as unknown as { name: string; story: { steps: { kind: string; hint: string }[] } };
+      const q = this.content.cat.quests[id] as unknown as { name: string; story: { optional?: boolean; steps: { kind: string; hint: string }[] } };
       if (q.story.steps[0]!.kind === 'scene') continue; // diễn ngay, khỏi báo
       pushLog(`Chuyện mới: ${q.name}. ${q.story.steps[0]!.hint}.`);
-      toast(`Chuyện mới: ${q.name}`, 3600, 'good');
+      // Mỗi lúc một thông báo: chuyện bên lề và chuyện mở ngay sau cảnh chỉ ghi vào khung chat, mục tiêu HUD đã đổi rồi.
+      if (!q.story.optional && !storyScene.value) toast(`Chuyện mới: ${q.name}`, 3600, 'good');
     }
   }
 

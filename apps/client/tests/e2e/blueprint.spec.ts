@@ -152,9 +152,11 @@ test('Nhiệm vụ Lv20: Aven → Haru tặng bản vẽ theo pet khởi đầu 
   test.setTimeout(300_000);
   await newPlayer(page, 'lv20'); // devserver: cấp 20, đã xong chuỗi tới Quản Sự Tessa
   // HUD ưu tiên chuyện chính làm được ngay ở map này (P17); việc Lv20 vẫn nằm trong sổ.
+  await expect(page.getByTestId('starter-rite')).toHaveCount(0, { timeout: 20_000 });
   await page.keyboard.press('KeyJ');
   await expect(page.getByTestId('quest-row-haru_blueprint')).toBeVisible();
-  await page.keyboard.press('Escape');
+  await page.getByTestId('overlay-close').click();
+  await expect(page.getByTestId('overlay')).toHaveCount(0);
   await gift(page, request, { pets: [{ species_id: 'species_0109', level: 20 }, { species_id: 'species_0074', level: 20 }] });
   await expect.poll(async () => (await ch(page)).pets.length).toBe(3);
   await page.getByTestId('overlay-close').click();

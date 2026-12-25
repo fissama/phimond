@@ -55,7 +55,10 @@ describe('cốt truyện P17', () => {
     expect(storyProps(hero({ p17_1_pack_circle: [1, false] }), content, 'emerald_forest_deep_woods')).toHaveLength(3);
   });
   it('mục tiêu HUD: chuyện chính ở ngay map này trước, chuyện bên lề sau cùng', () => {
-    const c = hero({ p17_1_lost_man: [0, false], first_steps: [0, false] });
+    const old = Object.fromEntries(['first_battle', 'first_capture', 'meet_rowan', 'field_training'].map((k) => [k, [9, true] as [number, boolean]]));
+    // Lio còn việc ở ngay map này thì nhận trước, khỏi phải quay lại.
+    expect(currentGoal(hero({ ...old, p17_1_lost_man: [0, false] }), content)!.detail).toContain('Kiểm Lâm Lio');
+    const c = hero({ ...old, p17_1_lost_man: [0, false], first_steps: [0, false] });
     expect(currentGoal(c, content)!.title).toBe('Người Hỏi Đường');
     c.map_id = 'city_square';
     expect(currentGoal(c, content)!.title).toBe('Lối vào rừng sâu');
@@ -67,6 +70,21 @@ describe('cốt truyện P17', () => {
     const d = hero({ p17_1_lost_man: [0, false] });
     const v = questViews(d, content).find((x) => x.q.id === 'p17_1_lost_man')!;
     expect(questGoal(v, content, d, d.map_id)).toEqual({ map: 'emerald_forest_main_woods', npc: undefined, story: 'p17_1_lost_man' });
+  });
+  it('manh mối bắt buộc của chương 1–2 còn đủ, nhịp huýt sáo chỉ Mira và Tamo nói ra (P17-04)', () => {
+    const say = (id: string) => scenes[id]!.lines.map((l) => l.text ?? '').join(' ');
+    expect(say('pack_ask')).toContain('Hai tiếng cụt ngủn rồi một tiếng dài'); // F03
+    expect(say('king_statue')).toContain('hai ngón tay đặt trên miệng'); // F04
+    expect(say('listen')).toContain('Phải về rồi.'); // C01
+    expect(say('listen')).toContain('Đừng giữ…');
+    expect(say('lost_man')).toContain('dụi đầu vào chân chú'); // D01
+    expect(JSON.stringify(quests.field_training)).toContain('Linh thú tìm người giỏi hơn người tìm linh thú nhiều'); // F02
+    for (const [id, s] of Object.entries(scenes))
+      for (const l of s.lines) if (/(hai|một) (tiếng )?(ngắn|dài|cụt)/i.test(l.text ?? '')) expect(['summoner_mira', 'sau_free'], id).toContain(l.who);
+  });
+  it('con sói già và đống lửa của Tamo còn mãi sau bài huýt sáo', () => {
+    const at = storyProps(hero({ p17_0_whistle: [1, true] }), content, 'emerald_forest_deep_woods');
+    expect(at.map((p) => p.pet ?? p.sprite)).toEqual(['species_0074', 'nightmare-campfire']);
   });
   it('chèn tên linh thú và tên nhân vật', () => {
     expect(fillText('{pet} nhìn {player}. {pet} gật.', hero({}), 'Sa Hạt')).toBe('Sa Hạt nhìn An. Sa Hạt gật.');

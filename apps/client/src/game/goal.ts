@@ -44,7 +44,7 @@ export function currentGoal(ch: Character, content: Content): { title: string; d
 
 /**
  * Việc trong sổ, xếp đúng thứ tự khung mục tiêu dùng: dòng đầu luôn là việc đang hiện ở HUD.
- * Xong chờ thưởng → đang làm → nhận được ngay (sát cấp mình trước) → việc gần nhất còn thiếu cấp.
+ * Xong chờ thưởng → đang làm (theo chuyện chính thì nhận việc cùng map trước) → nhận được ngay (sát cấp mình trước) → việc gần nhất còn thiếu cấp.
  */
 export function openQuests(ch: Character, content: Content): QuestView[] {
   const views = questViews(ch, content);
@@ -54,5 +54,7 @@ export function openQuests(ch: Character, content: Content): QuestView[] {
   const active = views.filter((v) => v.s && !v.s.claimed && !v.ready).sort((a, b) => rank(a) - rank(b));
   const free = views.filter((v) => v.available).sort((a, b) => (b.q.min_level ?? 0) - (a.q.min_level ?? 0));
   const soon = views.filter((v) => v.needLevel && !v.q.story?.optional).sort((a, b) => a.needLevel! - b.needLevel!);
-  return [...ready, ...active, ...free, ...soon.slice(0, 1)];
+  // Đang theo chuyện chính mà người giao việc đứng ngay map này: nhận trước đã, kẻo đi tới đầu kia rồi lại phải quay về.
+  const here = active[0]?.q.story ? free.filter((v) => content.cat.npcs[v.q.giver ?? '']?.map_id === ch.map_id) : [];
+  return [...ready, ...here, ...active, ...free.filter((v) => !here.includes(v)), ...soon.slice(0, 1)];
 }

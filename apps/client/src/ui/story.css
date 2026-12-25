@@ -19,10 +19,10 @@
 .story-voice .rest { visibility: hidden; }
 .story-whistle small { display: block; font-size: 14px; font-weight: 500; font-family: var(--font-text); font-variant: normal; white-space: nowrap; opacity: 0.85; }
 .story-whistle { position: absolute; left: 50%; bottom: 16%; transform: translateX(-50%); min-height: 60px; padding: 4px 38px 6px; font-family: var(--font-title); font-size: 21px; color: #2a1d08; background: linear-gradient(180deg, #ffe7a8, #d9ac52); border: 1px solid #fff2c8; box-shadow: 0 0 34px rgba(255, 214, 120, 0.45); cursor: pointer; animation: story-breathe 1.8s ease-in-out infinite; }
-.story-pet { position: absolute; left: 50%; top: 52%; opacity: 0; transform: translate(calc(-50% + 52vw), -50%); }
+.story-pet { position: absolute; left: 50%; top: 60%; opacity: 0; transform: translate(calc(-50% + 52vw), -50%); }
 .story-pet .portrait { background: none; border: 0; image-rendering: pixelated; }
 .story-pet.in { opacity: 1; transform: translate(-50%, -50%); transition: transform 0.95s cubic-bezier(0.2, 0.8, 0.3, 1.05), opacity 0.25s; }
-.story-rings i { position: absolute; left: 50%; top: 58%; width: 90px; height: 90px; margin: -45px; border: 2px solid #ffe9b0; border-radius: 50%; opacity: 0; animation: story-ring 0.7s ease-out; }
+.story-rings i { position: absolute; left: 50%; top: 67%; width: 90px; height: 90px; margin: -45px; border: 2px solid #ffe9b0; border-radius: 50%; opacity: 0; animation: story-ring 0.7s ease-out; }
 .story-rings i:nth-child(2) { animation-delay: 0.32s; }
 .story-rings i:nth-child(3) { animation: story-ring-long 1.4s 0.7s ease-out; }
 @keyframes story-ring { from { opacity: 0.9; transform: scale(0.3); } to { opacity: 0; transform: scale(1.8); } }
@@ -41,5 +41,8 @@
   .dialog.bottom.story-box .nb-name { left: 112px; font-size: 15px; }
   .story-box .nb-choice { min-height: 36px; }
 }
-@media (max-height: 500px) { .story { padding-bottom: 6px; } .story-box .npc-bottom.told { min-height: 60px; } .story-pet { top: 38%; } .story-whistle { bottom: 10%; } }
+@media (max-height: 500px) { .story { padding-bottom: 6px; } .story-box .npc-bottom.told { min-height: 60px; } .story-pet { top: 54%; } .story-whistle { bottom: 10%; } }
 @media (prefers-reduced-motion: reduce) { .story *, .story { animation: none; transition: none; } }
+
+/* Thẻ tên khu vực không đè lên bảng kết quả trận (thua thì bị đưa về map khác ngay). */
+.game:has(.battle) .area-card, .game:has(.story) .area-card { visibility: hidden; }

@@ -222,10 +222,10 @@ export class PetSprite {
   private once = false;
 
   /** Diễn dải 'down' đúng một lần rồi giữ khung nằm (con thú chịu nằm xuống). */
-  lieDown(): void {
+  lieDown(already = false): void {
     this.setRow('down');
     this.once = true;
-    this.t = 0;
+    this.t = already ? 99 : 0;
   }
 
   static async create(speciesId: string, opts: SpriteOpts & { scale?: number } = {}): Promise<PetSprite> {
