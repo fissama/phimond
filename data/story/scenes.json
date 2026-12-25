@@ -31,29 +31,31 @@
    {
     "who": "maze_dune",
     "name": "Người lạ",
-    "text": "Cậu có biết đường tới kinh thành không?"
-   },
-   {
-    "who": "maze_dune",
-    "name": "Người lạ",
-    "text": "Tôi xem bản đồ kỹ lắm rồi. Mà núi cứ chảy xuống dưới.",
+    "text": "À, may quá. Cậu có biết đường tới kinh thành không?",
     "choices": [
-     "Chú cầm ngược bản đồ rồi.",
-     "Đi hướng đông bắc ạ."
+     "Hướng đông bắc ạ.",
+     "Chú cứ theo đường mòn, về phía đông bắc."
     ]
    },
    {
     "who": "maze_dune",
     "name": "Người lạ",
-    "text": "Thế à? Bảo sao."
-   },
-   {
-    "text": "Chú lúng túng lật bản đồ, đánh rơi cái la bàn. {pet} tha lại, rồi dụi đầu vào tay chú."
+    "text": "Đông bắc… tức là rẽ trái.",
+    "choices": [
+     "Chú cầm ngược bản đồ rồi.",
+     "Chú ơi… cái bản đồ."
+    ]
    },
    {
     "who": "maze_dune",
     "name": "Người lạ",
-    "text": "Ơ. Nó không sợ tôi à?"
+    "text": "Thế à? Bảo sao núi cứ chảy xuống."
+   },
+   {
+    "text": "Bạn đưa chú chiếc la bàn nhặt được. Chú vụng tay làm rơi mất."
+   },
+   {
+    "text": "{pet} vốn lạ người, vậy mà đi thẳng tới dụi đầu vào chân chú. Chú gãi đúng chỗ ngứa sau tai nó."
    },
    {
     "who": "maze_dune",
@@ -63,11 +65,11 @@
    {
     "who": "maze_dune",
     "name": "Dune",
-    "text": "Đông bắc… tức là rẽ trái. Cảm ơn cậu!"
+    "text": "Cảm ơn cậu! Rẽ trái, rẽ trái…"
    },
    {
-    "fx": "vanish",
-    "text": "Chú đi thẳng vào bụi gai."
+    "text": "Chú đi thẳng vào bụi gai. Vạch bụi ra thì không còn ai.",
+    "fx": "vanish"
    }
   ]
  },
@@ -75,7 +77,11 @@
   "lines": [
    {
     "who": "sau_free",
-    "text": "Chúng nó đi vòng vòng ba đêm rồi. Cháu ngó giúp cụ xem quanh cái gì."
+    "text": "Nghe chúng tru kìa. Hai tiếng cụt ngủn rồi một tiếng dài lê thê. Sói thời nay tru cũng chẳng ra làm sao."
+   },
+   {
+    "who": "sau_free",
+    "text": "Mà chúng nó đi vòng vòng ba đêm rồi. Cháu ngó giúp cụ xem quanh cái gì."
    }
   ]
  },
@@ -89,7 +95,7 @@
  "pack_track_2": {
   "lines": [
    {
-    "text": "Dấu chân chồng lên nhau, đi mòn cả cỏ."
+    "text": "Dấu mới giẫm lên dấu cũ. Con nào cũng bước đúng vào chỗ con trước."
    },
    {
     "text": "{pet} ngửi một vòng, rồi ngồi xuống. Nó không gầm."
@@ -112,6 +118,10 @@
    {
     "who": "sau_free",
     "text": "Canh chứ không săn. Cụ nghi thế."
+   },
+   {
+    "who": "sau_free",
+    "text": "Khoan hãy lên đó. Đưa {pet} lại đây, cụ đắp cho nó ít lá."
    }
   ]
  },
@@ -144,22 +154,6 @@
  "listen_ask": {
   "lines": [
    {
-    "who": "sau_free",
-    "text": "Hồi trẻ cụ từng huýt sáo cạnh một quả trứng như thế này. Đúng một lần."
-   },
-   {
-    "who": "sau_free",
-    "text": "Cháu gọi nó thử xem."
-   }
-  ]
- },
- "listen": {
-  "lines": [
-   {
-    "fx": "whistle",
-    "pause": 1900
-   },
-   {
     "fx": "hush",
     "pause": 1500
    },
@@ -171,7 +165,26 @@
     "pause": 1300
    },
    {
-    "text": "Mọi con thú cùng quay đầu về một phía. {pet} cũng vậy."
+    "text": "Mọi con thú cùng quay đầu về một phía. Cả {pet} cũng quay lưng lại với bạn."
+   },
+   {
+    "who": "sau_free",
+    "text": "Cháu gọi nó thử xem."
+   }
+  ]
+ },
+ "listen": {
+  "lines": [
+   {
+    "fx": "turn",
+    "pause": 300
+   },
+   {
+    "fx": "whistle",
+    "pause": 1900
+   },
+   {
+    "text": "{pet} vểnh tai. Nhưng nó không chạy lại."
    },
    {
     "who": "voice",
@@ -181,7 +194,7 @@
    },
    {
     "fx": "hush_end",
-    "pause": 700
+    "pause": 900
    },
    {
     "who": "sau_free",
@@ -189,7 +202,7 @@
    },
    {
     "who": "sau_free",
-    "text": "Cháu có nghe gì không?",
+    "text": "Cháu vừa nghe thấy gì phải không?",
     "choices": [
      "Có ạ.",
      "Cháu không chắc.",
@@ -198,11 +211,19 @@
    },
    {
     "who": "sau_free",
-    "text": "Sáu mươi năm trước, nó bảo cụ: \"Đừng giữ…\". Rồi chỉ còn tiếng tru. Cụ nghĩ mãi không ra là đừng giữ cái gì."
+    "text": "Sáu mươi năm rồi. Cụ cứ tưởng mình chẳng bao giờ được nghe lại nữa."
    },
    {
     "who": "sau_free",
-    "text": "Sáu mươi năm rồi. Mang quả trứng tới kinh thành đi cháu, tìm người hiểu chuyện này."
+    "text": "Con sói già này là con cuối cùng trong rừng biết nói. Đêm ấy nó đang nói với cụ thì mất tiếng."
+   },
+   {
+    "who": "sau_free",
+    "text": "Nó bảo: \"Đừng giữ…\". Rồi chỉ còn tiếng tru. Cụ nghĩ mãi không ra là đừng giữ cái gì."
+   },
+   {
+    "who": "sau_free",
+    "text": "Mang quả trứng tới kinh thành đi cháu, tìm người hiểu chuyện này."
    }
   ]
  },
@@ -210,19 +231,18 @@
   "lines": [
    {
     "who": "pet_hatch",
-    "text": "Lạnh thế này mà vẫn sống… Đặt cạnh mấy quả kia giúp tôi. Đây là quả thứ chín rồi."
+    "text": "Đưa đây tôi xem nào. Lạnh ngắt… Tuần này là quả thứ chín rồi."
    },
    {
     "who": "pet_hatch",
     "text": "Nó không chết. Nó đang nghe."
    },
    {
-    "text": "Bạn huýt khẽ. Hai ngắn, một dài.",
-    "fx": "whistle"
+    "text": "Nimu xếp nó cạnh tám quả kia, giữa ổ rơm."
    },
    {
     "who": "pet_hatch",
-    "text": "Khẽ thôi… đấy, rung rồi. Cả chín quả cùng lúc."
+    "text": "Khẽ thôi… đấy, rung rồi. Cả chín quả cùng lúc. Cứ tầm chiều là vậy."
    },
    {
     "who": "pet_hatch",
@@ -238,22 +258,22 @@
    },
    {
     "who": "sq_free",
-    "text": "Lạ thật. Ta kể chuyện này cả đời rồi. Con nhìn tượng đi, xem có nhớ ra không."
+    "text": "Lạ thật. Ta kể chuyện này bốn mươi năm rồi. Con nhìn tượng đi, xem có nhớ ra giúp ta không."
    }
   ]
  },
  "king_statue": {
   "lines": [
    {
-    "text": "Tượng một vị vua, một tay đưa lên gần cổ họng. Bệ đá có chỗ khắc tên, nhưng để trống."
+    "text": "Tượng một vị vua còn trẻ, hai ngón tay đặt trên miệng. Bệ đá có chỗ khắc tên, nhưng để trống."
    },
    {
     "who": "sq_free",
     "text": "Con đoán ngài đang làm gì?",
     "choices": [
-     "Ngài đang gọi ai đó.",
-     "Ngài đang ho.",
-     "Ngài đang hát."
+     "Ngài ra lệnh xuất quân.",
+     "Ngài đang suy nghĩ.",
+     "Ngài sắp ho."
     ]
    },
    {
@@ -265,12 +285,18 @@
  "blank_sign": {
   "lines": [
    {
-    "who": "pet_master",
-    "text": "Danh ấy người không phong được. Linh thú gọi thì mới tính."
+    "text": "Ai nuôi linh thú cũng từng mơ được gọi là Đại Thuần Linh Sư. Bạn hỏi Haru làm sao để thành."
    },
    {
     "who": "pet_master",
-    "text": "Con cứ nhìn tấm biển cho kỹ. Có chữ nào không?",
+    "text": "Danh ấy người không phong được. Linh thú gọi thì mới tính.",
+    "choices": [
+     "Đã có ai được chưa ạ?"
+    ]
+   },
+   {
+    "who": "pet_master",
+    "text": "Tấm biển trên tường kia để khắc tên họ đấy. Con cứ nhìn cho kỹ. Có chữ nào không?",
     "choices": [
      "Không có chữ nào ạ.",
      "Con thấy… bụi."
@@ -286,19 +312,19 @@
   "lines": [
    {
     "who": "pal_advisor",
-    "text": "Trứng lạnh, thú quay đầu ra biển… Ngươi là người thứ tư báo ta tháng này. Là người đầu tiên chịu nghe hết."
+    "text": "Chín quả trứng, mười bốn đàn thú, ba bến cảng. Ngươi là người đầu tiên chịu kể hết đầu đuôi."
    },
    {
     "who": "pal_advisor",
     "text": "Ta cần người đi hỏi chuyện. Không cần giỏi, cần chịu nghe.",
     "choices": [
-     "Để tôi đi.",
-     "Hỏi ai cơ?"
+     "Sao không cử người giỏi hơn?",
+     "Để tôi đi."
     ]
    },
    {
     "who": "pal_advisor",
-    "text": "Viết tên ngươi vào đây. Ta hay quên."
+    "text": "Người giỏi đang trấn những chỗ nguy hiểm cả rồi. Viết tên ngươi vào đây. Ta hay quên."
    },
    {
     "text": "Bạn viết: {player}. Trang giấy đã kín tên, nhiều dòng nhoè tới không đọc được."

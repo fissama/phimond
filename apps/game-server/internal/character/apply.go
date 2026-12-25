@@ -133,8 +133,8 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 		if len(n.Lines) > 0 {
 			// Câu thoại đổi theo tiến độ: câu gốc khi mới gặp, sau đó xoay theo số nhiệm vụ đã xong và số lần ghé.
 			done := 0
-			for _, q := range c.Quests {
-				if q.Claimed {
+			for id, q := range c.Quests {
+				if q.Claimed && e.Data.Quests[id].Story == nil { // chuyện chính không đẩy lệch vòng lời chào
 					done++
 				}
 			}
@@ -226,12 +226,7 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 			return nil, fmt.Errorf("Không đủ vàng")
 		}
 		c.Gold -= e.Data.Rules.HealCost
-		for _, p := range c.Pets {
-			if !p.Retired {
-				p.HP = p.MaxHP
-				p.MP = p.MaxMP
-			}
-		}
+		healAll(c)
 		return []Event{event("pet_heal", "Your beasts are rested")}, nil
 	case "shop.buy":
 		return e.shopBuy(c, d)

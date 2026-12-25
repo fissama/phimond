@@ -77,6 +77,9 @@ func (e *Engine) storyAct(c *Character, d Intent) ([]Event, error) {
 // storyAdvance qua một bước; hết bước thì tự trả thưởng.
 func (e *Engine) storyAdvance(c *Character, q content.Quest) ([]Event, error) {
 	st := c.Quests[q.ID]
+	if q.Story.Steps[st.Progress].Heal {
+		healAll(c)
+	}
 	st.Progress++
 	if st.Progress < q.Count {
 		return []Event{event("story_step", q.Name)}, nil
@@ -146,4 +149,13 @@ func (e *Engine) startStoryBattle(c *Character, quest string, s *content.StoryBa
 	b.SaveMP = c.AutoCare != nil && c.AutoCare.SaveMP
 	c.Battle = b
 	return []Event{event("battle_start", "Encountered "+enemy.Name)}, nil
+}
+
+// healAll hồi đầy HP, MP cho mọi linh thú còn dùng được.
+func healAll(c *Character) {
+	for _, p := range c.Pets {
+		if !p.Retired {
+			p.HP, p.MP = p.MaxHP, p.MaxMP
+		}
+	}
 }

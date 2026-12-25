@@ -94,8 +94,12 @@ func TestStoryTwoChaptersOldAccount(t *testing.T) {
 	}
 	mustFail(t, e, c, "story.act", map[string]any{"quest_id": "p17_1_lost_man", "slot": 0}, "tới gần")
 	storyGo(t, e, c, "p17_1_lost_man")
+	c.Pets[0].HP = 1
 	for range e.Data.Quests["p17_1_pack_circle"].Story.Steps {
 		storyGo(t, e, c, "p17_1_pack_circle")
+	}
+	if p := c.Pets[0]; p.HP != p.MaxHP {
+		t.Fatal("cụ Tamo phải hồi đầy đội trước trận đầu đàn")
 	}
 	// Trận truyện: một đối thủ, không bắt được, không rơi đồ; bỏ chạy thì bước còn nguyên.
 	storyGo(t, e, c, "p17_1_alpha")
@@ -169,5 +173,20 @@ func TestStoryNeverGiftsPets(t *testing.T) {
 	}
 	if n != 9 {
 		t.Fatalf("có %d nhiệm vụ truyện, muốn 9", n)
+	}
+}
+
+// Bài huýt sáo không được đẩy lệch lời chào: người mới gặp Lio phải nghe câu chào gốc.
+func TestStoryKeepsFirstGreeting(t *testing.T) {
+	e := engine(t)
+	c := e.NewCharacter("g", "Chào", 3)
+	c.X, c.Y = 9, 3
+	command(t, e, c, "starter.choose", map[string]any{"pedestal": 1})
+	storyGo(t, e, c, "p17_0_whistle")
+	n := e.Data.NPCs["forest_guide"]
+	c.X, c.Y = n.X, n.Y+1
+	ev := command(t, e, c, "npc.interact", map[string]any{"npc_id": n.ID})
+	if len(ev) == 0 || !strings.Contains(ev[0].Message, n.Dialogue) {
+		t.Fatalf("lời chào đầu tiên của Lio sai: %+v", ev)
 	}
 }

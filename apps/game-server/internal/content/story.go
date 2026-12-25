@@ -27,6 +27,8 @@ type StoryStep struct {
 	// Label: chữ trên nút tương tác (rỗng = client tự chọn theo Kind).
 	Label  string       `json:"label,omitempty"`
 	Battle *StoryBattle `json:"battle,omitempty"`
+	// Heal: xong bước thì cả đội được hồi đầy (vd cụ Tamo đắp lá trước trận đầu đàn).
+	Heal bool `json:"heal,omitempty"`
 }
 
 // StoryBattle: trận truyện — một đối thủ, loài và cấp cố định, không bắt được.
@@ -56,6 +58,9 @@ type StoryProp struct {
 	To   int `json:"to,omitempty"`
 	// DownFrom: từ bước này trở đi linh thú nằm xuống (0 = luôn đứng).
 	DownFrom int `json:"down_from,omitempty"`
+	// Lying: linh thú nằm sẵn. Keep: xong nhiệm vụ vẫn còn đó (vd con sói già và đống lửa của cụ Tamo).
+	Lying bool `json:"lying,omitempty"`
+	Keep  bool `json:"keep,omitempty"`
 }
 
 // Story: phần truyện của một nhiệm vụ.

@@ -20,6 +20,27 @@
      "scene": "whistle_lesson",
      "hint": "Học tiếng huýt gọi"
     }
+   ],
+   "props": [
+    {
+     "map": "emerald_forest_deep_woods",
+     "x": 2,
+     "y": 8.35,
+     "pet": "species_0074",
+     "scale": 1.2,
+     "lying": true,
+     "keep": true,
+     "tint": "#e8c890",
+     "face": "right"
+    },
+    {
+     "map": "emerald_forest_deep_woods",
+     "x": 3.15,
+     "y": 8.75,
+     "sprite": "nightmare-campfire",
+     "scale": 0.75,
+     "keep": true
+    }
    ]
   }
  },
@@ -60,14 +81,14 @@
     }
    ],
    "after": {
-    "forest_guide": "Cái ông cầm ngược bản đồ ấy hả? Năm nào tôi chẳng chỉ đường cho ổng."
+    "forest_guide": "Cái ông cầm ngược bản đồ ấy hả? Năm nào ta chẳng chỉ đường cho ổng."
    }
   }
  },
  "p17_1_pack_circle": {
   "id": "p17_1_pack_circle",
   "name": "Đàn Sói Không Săn",
-  "description": "Đàn sói đi thành vòng quanh một chỗ. Cụ Rêu Tamo muốn biết chúng quanh cái gì.",
+  "description": "Cụ Rêu Tamo thấy lạ: đàn sói đi vòng quanh một chỗ cả đêm mà không săn con nào.",
   "kind": "story",
   "gold": 40,
   "xp": 50,
@@ -113,7 +134,8 @@
      "kind": "talk",
      "npc": "sau_free",
      "scene": "pack_told",
-     "hint": "Kể lại cho Cụ Rêu Tamo"
+     "hint": "Kể lại cho Cụ Rêu Tamo",
+     "heal": true
     }
    ],
    "props": [
@@ -124,7 +146,7 @@
      "sprite": "story-wolf-tracks",
      "flat": true,
      "scale": 1.5,
-     "tint": "#8f8a72",
+     "tint": "#d8cfae",
      "from": 1
     },
     {
@@ -134,7 +156,7 @@
      "sprite": "story-wolf-tracks",
      "flat": true,
      "scale": 1.5,
-     "tint": "#8f8a72",
+     "tint": "#d8cfae",
      "from": 1
     },
     {
@@ -144,7 +166,7 @@
      "sprite": "story-wolf-tracks",
      "flat": true,
      "scale": 1.5,
-     "tint": "#8f8a72",
+     "tint": "#d8cfae",
      "from": 1
     }
    ]
@@ -214,7 +236,7 @@
  "p17_1_listen": {
   "id": "p17_1_listen",
   "name": "Rừng Im Bặt",
-  "description": "Cụ Tamo bảo thử gọi linh thú bên cạnh quả trứng lạnh.",
+  "description": "Cả rừng bỗng im, linh thú của bạn cũng quay lưng đi.",
   "kind": "story",
   "gold": 60,
   "xp": 80,
@@ -237,14 +259,14 @@
      "y": 8,
      "r": 3,
      "scene": "listen",
-     "hint": "Huýt sáo cạnh Cụ Rêu Tamo"
+     "hint": "Huýt sáo gọi linh thú, cạnh Cụ Rêu Tamo"
     }
    ],
    "props": [
     {
      "map": "emerald_forest_deep_woods",
-     "x": 3,
-     "y": 7,
+     "x": 2,
+     "y": 6,
      "sprite": "story-cold-egg"
     }
    ],
@@ -274,7 +296,7 @@
     }
    ],
    "after": {
-    "pet_hatch": "Tôi xếp chín quả thành vòng. Sáng ra thì chúng đã tự quay hết về phía biển."
+    "pet_hatch": "Tôi vừa xếp chín quả thành vòng. Quay đi một cái, chúng đã tự xoay hết về phía biển."
    }
   }
  },
@@ -312,7 +334,7 @@
  "p17_2_blank_sign": {
   "id": "p17_2_blank_sign",
   "name": "Tấm Biển Trống",
-  "description": "Trong phòng Lão Sư Haru có một tấm biển không đề chữ nào.",
+  "description": "Hỏi Lão Sư Haru làm sao để thành Đại Thuần Linh Sư.",
   "kind": "story",
   "gold": 30,
   "xp": 30,
@@ -326,7 +348,7 @@
      "kind": "talk",
      "npc": "pet_master",
      "scene": "blank_sign",
-     "hint": "Hỏi Lão Sư Haru về tấm biển trống"
+     "hint": "Hỏi Haru về danh hiệu Đại Thuần Linh Sư"
     }
    ]
   }
@@ -338,7 +360,7 @@
   "kind": "story",
   "gold": 150,
   "xp": 120,
-  "min_level": 10,
+  "min_level": 8,
   "requires": "p17_2_ninth_egg",
   "items": {
    "capture_seal": 5,
