@@ -230,6 +230,8 @@ test.describe('vòng chơi đầu (luật thật)', () => {
     await actUntil(page, { kind: 'spawn', id: spawn }, page.getByTestId('battle'));
     await expect(page.getByTestId('battle')).toBeVisible();
     await expect(page.getByTestId('battle-enemy')).toHaveCount(1); // bài dạy đánh: luôn 1 quái
+    await expect(page.getByTestId('battle-nums')).toHaveCount(1); // chỉ linh thú mình hiện số HP/MP
+    await expect(page.getByTestId('battle-nums')).toHaveText(/^\d+\/\d+\d+\/\d+$/);
     await page.getByTestId('battle-speed').click(); // ×2
     await page.getByTestId('act-auto').click();
     await expect(page.getByTestId('battle-result')).toContainText('Chiến thắng', { timeout: 100_000 });

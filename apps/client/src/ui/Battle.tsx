@@ -505,6 +505,17 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
         )}
         <MiniBar kind="hp" v={u.hp} max={u.max_hp} label="HP" />
         <MiniBar kind="mp" v={u.mp} max={u.max_mp} label="MP" />
+        {/* Owner 2026-12-24: chỉ linh thú mình hiện số, để biết lúc nào cần hồi; quái vẫn chỉ hai thanh mảnh. */}
+        {side === 'player' && (
+          <div class="nums" data-testid="battle-nums">
+            <span class={`hp ${u.hp * 4 <= u.max_hp ? 'low' : ''}`}>
+              {Math.max(0, u.hp)}/{u.max_hp}
+            </span>
+            <span class="mp">
+              {u.mp}/{u.max_mp}
+            </span>
+          </div>
+        )}
         {(u.statuses.length > 0 || u.buffs.length > 0 || (u.shield?.amount ?? 0) > 0 || Boolean((u as unknown as { regen?: unknown }).regen)) && (
           <div class="st">
             {/* Trạng thái có icon đã vẽ thì hiện icon (tên ở tooltip), chưa có icon thì hiện chữ (P02, 2026-11-26). */}
