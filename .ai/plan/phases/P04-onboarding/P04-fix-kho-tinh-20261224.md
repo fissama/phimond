@@ -7,7 +7,14 @@
 - **Hai bản Đợt 2:** session `019DBYpe…` cũng làm Đợt 2, nằm ở nhánh `origin/p04-dot2` (chưa vào main). Hai bản trùng việc, không gộp chồng lên nhau; muốn đổi bản thì owner chọn.
 - **Pet thủ xong (25/12):** Thuẫn kích 1,3×, dòng Địa chấn theo Thủ, Phản kích theo Công hoặc Thủ. Kiểm: Go toàn bộ, 253 unit, e2e 57 đạt 3 bỏ qua. Bot Tiên Chưởng 2 lượt tới Quảng Trường, không thua, nhưng nhiều trận vẫn 14–22 lượt: hết MP (khoảng trận thứ 4) thì đòn thường 1,0×Công quá yếu với pet thủ và pet phép. Đã sửa cùng ngày theo quyết định owner: đòn thường của pet người chơi theo số cao nhất trong Công, Phép, Thủ. Sau khi sửa, cạn MP vẫn 6,2 / 4,5 / 5,3 lượt (Tiên Chưởng / Sa Hạt / Xích Ưng); bot Tiên Chưởng 8 trận, dài nhất 9 lượt. Icon `skill_quake*` đang là bản chép của Càn quét, chờ vẽ.
 - **Đang làm (14:15 25/12):** 12 lỗi của lượt chơi khó tính lần 2 (trụ dịch chuyển chỉ đúng nơi, chữ Phản kích/Tiên Chưởng, Cường kích yếu hơn đòn thường, hình Địa chấn, nhắc hồi máu, câu chào Lio, thứ tự sổ, nhãn NPC đè khung mục tiêu, nhãn DEF, tên gọi dung hợp, thanh cuộn ngang) do session `019DBYpe…` làm; session khác đừng sửa trùng.
-- **Đang làm (14:25 25/12, owner giao):** chỉ bắt được 1★; mở đúng nhiệm vụ khi bấm khung mục tiêu, sổ khớp khung, chỉ nơi luyện cấp; nhiệm vụ Lv10–20 ở Bãi biển và Sa Mạc; vòng Tessa–Karn; cảnh báo chênh cấp trên nhãn quái; phông cảnh Mira. Session `019DBYpdnA…` làm; phần "thứ tự sổ" và "trụ chỉ đúng nơi" vẫn của `019DBYpeUM…`.
+- **Lượt chơi khó tính lần 3 xong (25/12):**
+  - Chỉ bắt được 1★ (P16-D11). "Đàn Miên Dương Đi Lạc" đổi từ bắt một con 2★ sang thắng ba trận.
+  - Bấm khung mục tiêu mở đúng việc đang hiện; sổ và khung dùng chung một thứ tự (`openQuests`). Thiếu cấp thì ghi nơi luyện hợp cấp linh thú và có nút dẫn tới.
+  - Mười một việc phụ Lv10–19 ở Bãi biển và Sa Mạc (`beach_0*`, `desert_0*`), không đụng Chương 3–4 của P17.
+  - Nhận thưởng "Tới Hoàng Môn" ở Tessa thì "Báo cáo Quản Sự" tính là đã gặp (`meetNext`).
+  - Quái hơn linh thú quá 10 cấp: nhãn trên map đỏ lên và ghi "Đánh đau hơn N%".
+  - Cảnh Mira dùng nền chụp từ chính Triệu Linh Điện (`battle-bg-summoning`).
+  - Kiểm: Go toàn bộ, 263 unit, tsc; e2e 58 đạt, 3 bỏ qua, 2 hỏng: một ca tìm Phù Nhị Tinh trong tiệm (đã sửa test), một ca quá giờ lúc chạy trọn bộ; chạy riêng lại cả hai đạt 2/2.
 - **Đích:** chơi lại đúng đoạn này, không còn điểm nào ở mục 1 bị chê.
 
 ## 0. Đính chính sau khi đọc code và mô phỏng

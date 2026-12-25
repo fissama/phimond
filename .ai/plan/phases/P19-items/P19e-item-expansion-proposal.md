@@ -1,5 +1,7 @@
 # P19e — Đề xuất mở rộng hệ thống vật phẩm + brainstorm trang bị (P14)
 
+> **Thay từ 2026-12-25 (P16-D11):** chỉ bắt được 1★. Mọi chỗ dưới đây nói về bắt 2★–5★ và về bán Phù Nhị Tinh, Phù Linh Ấn, Phù Tộc đã hết hiệu lực.
+
 Ngày: 2026-11-27. Trạng thái: **đề xuất, chờ owner chốt**. Chưa sửa code/dữ liệu.
 Yêu cầu owner (27/11): thuốc hồi nhiều bậc; nhiều loại phù bắt, ưu tiên tăng tỉ lệ bắt quái 1★; bản vẽ cho đủ 160 loài, icon theo 8 hệ × màu sao; vật phẩm rèn (3 loại nguyên liệu, farm quái cấp cao hoặc mua) và cường hoá trang bị (1–3★ mua cửa hàng, 4–5★ mua bằng Tinh Thạch); bổ sung item cần thiết; brainstorm trang bị.
 

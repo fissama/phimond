@@ -19,6 +19,7 @@
 | P16-D08 | Lá Chúc Phúc: con có **tư chất tối thiểu bậc B** ở cả 6 chỉ số | Lá hiện bị trừ nhưng không có tác dụng |
 | P16-D09 | Vật phẩm trả linh thú về trứng và tách trứng mua bằng **Tinh Thạch** | — |
 | P16-D10 | Thần thú được cường hoá tiếp | P10-O02 |
+| P16-D11 | **Ngoài hoang chỉ bắt được 1★** (owner 2026-12-25), kể cả quái gác. 2★ trở lên phải dung hợp. Số ở `rules.capture_max_star` | P19e (tỉ lệ bắt 2★–5★). Phù Nhị Tinh, Phù Linh Ấn, 8 Phù Tộc thôi bán, ai còn giữ thì dùng cho 1★ |
 
 ## 2. Độ cộng
 
