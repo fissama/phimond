@@ -198,3 +198,7 @@ export function firstFusion(ch: Character, rules?: { starter_branches?: Record<s
   const best = (species?: string) => usablePets(ch).filter((p) => p.species_id === species && p.level >= 20).sort((x, y) => y.level - x.level)[0]?.id ?? '';
   return { goal, a: best(ch.starter), b: best(partner) };
 }
+
+/** Trong túi có bản vẽ 2★ trở lên chưa học không (bản vẽ 1★ không mở được gì ở thẻ Dung hợp). */
+export const unreadBlueprint = (ch: Character, items: Record<string, { ref?: { species_id?: string; star?: number } | null; use?: { effect?: { type?: string } | null } | null }>) =>
+  Object.entries(ch.inventory ?? {}).some(([id, n]) => n > 0 && items[id]?.use?.effect?.type === 'learn_blueprint' && (items[id]!.ref?.star ?? 0) >= 2 && !ch.blueprints.includes(items[id]!.ref?.species_id ?? ''));

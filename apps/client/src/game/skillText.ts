@@ -13,12 +13,19 @@ export function skillPower(s: SkillLike | undefined): string {
   return `${hits > 1 ? `${hits} lần ` : ''}${pct(s.power_pm)} ${statOf(s)}, ${s.target === 'enemy_all' ? 'mọi địch' : '1 địch'}`;
 }
 
+/** Chiêu đánh một địch mà yếu hơn đòn thường miễn phí của con này (đòn thường = 100% số cao nhất trong Công, Phép, Thủ). */
+export function belowBasic(s: SkillLike | undefined, p: { atk: number; mag: number; def: number }): boolean {
+  if (!s?.power_pm || s.target === 'enemy_all') return false;
+  const stat = s.effect?.scale === 'def' ? p.def : s.channel === 'physical' ? p.atk : p.mag;
+  return stat * s.power_pm * Number(s.effect?.hits ?? 1) < Math.max(p.atk, p.mag, p.def) * 1000;
+}
+
 const cure = (st: string) => `Giải ${st} cho một linh thú phe mình. Chỉ dùng được khi có trạng thái này.`;
 const OWN: Record<string, (hit: string) => string> = {
   pierce: (h) => `${h}, bỏ qua 30% Phòng thủ của địch. Khiên vẫn chặn được.`,
   double: (h) => `${h}. Hai lần đánh tính chí mạng riêng.`,
   drain: (h) => `${h} và hồi cho mình 25% lượng HP địch mất.`,
-  counter: () => 'Trong 2 lượt, sau khi trúng đòn thì đánh trả 50% Tấn công, mỗi lượt một lần.',
+  counter: () => 'Trong 2 lượt, sau khi trúng đòn thì đánh trả bằng 50% Tấn công hoặc Phòng thủ (lấy số cao hơn), mỗi lượt một lần.',
   heal: () => 'Hồi HP cho một linh thú phe mình bằng 150% Phép, cộng 10.',
   group_heal: () => 'Hồi HP cho cả đội, mỗi con bằng 85% Phép, cộng 6.',
   group_heal_super: () => 'Hồi HP cho cả đội, mỗi con bằng 110% Phép, cộng 10.',

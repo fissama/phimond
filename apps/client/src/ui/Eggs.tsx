@@ -319,7 +319,7 @@ function UseTool({ world, ch, g, tool, close }: { world: GameWorld; ch: Characte
         {tool === 'split' ? (
           g.pet.parents.map((id) => {
             const p = ch.ancestors[id];
-            return p && <Row key={id} icon={<PetPortrait species={p.species_id} bust size={34} />} name={`${viName(p.name)}${p.plus ? ` +${p.plus}` : ''}`} rarity={p.star} sub="Về kho như lúc trước khi ghép" end={<small>Lv {p.level}</small>} onClick={() => undefined} />;
+            return p && <Row key={id} icon={<PetPortrait species={p.species_id} bust size={34} />} name={`${viName(p.name)}${p.plus ? ` +${p.plus}` : ''}`} rarity={p.star} sub="Về kho như lúc trước khi dung hợp" end={<small>Lv {p.level}</small>} onClick={() => undefined} />;
           })
         ) : (
           <div class="egg-stats" data-testid="egg-stats">

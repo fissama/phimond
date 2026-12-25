@@ -18,7 +18,7 @@ import { MAX_PARTY, partyOf } from '../game/party.ts';
 import { npcLabel, questHint, questViews, type QuestDef, type QuestView } from '../game/quests.ts';
 import { goalLabel, questGoal } from '../game/guide.ts';
 import { openQuests } from '../game/goal.ts';
-import { skillText } from '../game/skillText.ts';
+import { belowBasic, skillText } from '../game/skillText.ts';
 import { useSignal } from '@preact/signals';
 import { PetGear } from './GearParts.tsx';
 import { Equip } from './Equip.tsx';
@@ -59,7 +59,7 @@ export function Overlays({ world, ch }: { world: GameWorld; ch: Character }) {
       {o.kind === 'menu' && <Menu o={o} world={world} ch={ch} />}
       {o.kind === 'npc' && <NpcDialog key={o.npcId} npcId={o.npcId} line={o.line} start={o.tab} world={world} ch={ch} onTab={(t) => (npcTab.value = t)} />}
       {o.kind === 'pedestal' && <PedestalConfirm index={o.index} world={world} />}
-      {o.kind === 'pillar' && <PillarMenu world={world} ch={ch} />}
+      {o.kind === 'pillar' && <PillarMenu world={world} ch={ch} to={o.to} goal={o.goal} />}
     </>
   );
   return (
@@ -527,7 +527,7 @@ function Quests({ world, ch }: { world: GameWorld; ch: Character }) {
             <div class="qsec">Mục tiêu</div>
             <div class="qobj">
               <i class={`qcheck${claimed || cur.ready ? ' on' : ''}`} />
-              <span class="qhint">{claimed ? 'Đã hoàn thành' : !cur.s && story ? `Lên cấp nhân vật ${cur.needLevel}` : !cur.s ? `${cur.needLevel ? `Lên cấp nhân vật ${cur.needLevel}, rồi gặp` : 'Gặp'} ${npcLabel(world.content, cur.q.giver) || 'NPC nhiệm vụ'} để nhận` : cur.ready ? goal?.npc ? `Xong. Gặp ${npcLabel(world.content, goal.npc)} để nhận thưởng` : 'Xong. Gặp NPC nhiệm vụ để nhận thưởng' : questHint(cur, world.content)}</span>
+              <span class="qhint">{claimed ? 'Đã hoàn thành' : !cur.s && story ? `Lên cấp nhân vật ${cur.needLevel}` : !cur.s ? `${cur.needLevel ? `Lên cấp nhân vật ${cur.needLevel}, rồi gặp` : 'Gặp'} ${npcLabel(world.content, cur.q.giver) || 'NPC nhiệm vụ'} để nhận` : cur.ready ? goal?.npc ? `Xong. Gặp ${npcLabel(world.content, goal.npc)} để nhận thưởng` : 'Xong. Gặp NPC nhiệm vụ để nhận thưởng' : questHint(cur, world.content, ch)}</span>
               <em class="qprog">
                 {prog}/{n}
               </em>
@@ -1061,6 +1061,11 @@ function Learn({ world, ch }: { world: GameWorld; ch: Character }) {
   const slots = 6;
   const full = pet.skills.length >= slots;
   const pool = [...new Set([...(sp?.skills ?? []), ...(pet.inherited_pool ?? []), ...COMMON_SKILLS])].filter((id) => defs[id] && !pet.skills.includes(id));
+  // Chiêu yếu hơn đòn thường miễn phí vẫn học được, nhưng đứng cuối và ghi rõ để không mất vàng oan.
+  const gs = pet.gear?.stats ?? {};
+  const now = { atk: gs.atk ?? pet.attack, mag: gs.mag ?? pet.magic, def: gs.def ?? pet.defense };
+  const weak = (id: string) => belowBasic(defs[id], now);
+  pool.sort((x, y) => Number(weak(x)) - Number(weak(y)));
   const learn = (id: string, replace?: string) => {
     setReplacing(null);
     void world.intent('pet.learn', replace ? { pet_id: pet.id, skill_id: id, replace_id: replace } : { pet_id: pet.id, skill_id: id });
@@ -1109,6 +1114,7 @@ function Learn({ world, ch }: { world: GameWorld; ch: Character }) {
                 <span class={pet.level < lv ? 'lack' : ''}>Cần Lv {lv}</span> · {skillTag(s)}
               </div>
               <div class="sk-desc">{skillText(id, s)}</div>
+              {weak(id) && <div class="lack" data-testid={`learn-weak-${id}`}>Yếu hơn đòn thường của {viName(pet.name)} (đòn thường không tốn MP).</div>}
             </div>
             <button class="btn small" data-testid={`learn-${id}`} disabled={pet.level < lv || ch.gold < price} onClick={() => (full ? setReplacing(id) : learn(id))}>
               {full ? 'Thay thế…' : 'Học'} · {price} vàng{relearn ? ' (học lại)' : ''}
@@ -1232,27 +1238,30 @@ function PedestalConfirm({ index, world }: { index: number; world: GameWorld }) 
   );
 }
 
-function PillarMenu({ world, ch }: { world: GameWorld; ch: Character }) {
+function PillarMenu({ world, ch, to, goal }: { world: GameWorld; ch: Character; to?: string; goal?: string }) {
   const pillar = currentMap.value?.pillar;
   if (!pillar) return <p>Không có trụ dịch chuyển ở đây.</p>;
+  // Tới đây bằng nút dẫn đường: nơi cần chọn đứng đầu, ghi rõ nó dẫn tới đâu.
+  const dest = [...pillar.dest].sort((a, b) => Number(b.map === to) - Number(a.map === to));
   return (
     <>
       <h2>{pillar.npc ? 'Trụ Thạch dịch chuyển' : 'Bia Hồi Quy'}</h2>
       <p class="muted">Chọn nơi muốn tới.</p>
       <div class="list">
-        {pillar.dest.map((d) => {
+        {dest.map((d) => {
           const need = Math.max(d.min_level ?? 0, world.content.map(d.map)?.min_level ?? 0);
           const low = need > ch.level;
           const guard = world.content.guardNeeded(d.map, ch.tower_cleared);
           return (
-            <div class="item" key={d.map}>
+            <div class={`item${d.map === to ? ' pil-on' : ''}`} key={d.map} data-testid={d.map === to ? 'pillar-guide' : undefined}>
               <div class="grow">
                 {world.content.mapName(d.map)}
+                {d.map === to && <div class="pil-why">Chọn nơi này để làm nhiệm vụ{goal && goal !== to ? `: đường tới ${world.content.mapName(goal)}` : ''}</div>}
                 {d.locked && <div class="muted">Chưa mở</div>}
                 {guard > 0 && <div class="muted">Hạ quái gác tầng {guard} để mở</div>}
                 {low && <div class="muted">Cần nhân vật cấp {need} (bạn cấp {ch.level})</div>}
               </div>
-              <button class="btn small" disabled={d.locked || low || guard > 0} data-testid={`travel-${d.map}`} onClick={() => void world.travel(d.map)}>
+              <button class={`btn small${d.map === to ? ' primary' : ''}`} disabled={d.locked || low || guard > 0} data-testid={`travel-${d.map}`} onClick={() => void world.travel(d.map)}>
                 Đi
               </button>
             </div>

@@ -118,6 +118,9 @@ export interface StrikeCtx {
 }
 type SkillLike = { id?: string; kind?: string; element?: string } | undefined;
 
+/** Hệ dùng để chọn hiệu ứng: Địa chấn là chiêu hệ Vô nhưng phải thấy đất đá trồi lên, không phải hình của tộc. */
+export const fxElement = (s: SkillLike): string => (s?.id?.startsWith('quake') ? 'earth' : (s?.element ?? ''));
+
 export function skillPower(id = ''): number {
   return id.endsWith('_super') ? 1.3 : id.endsWith('_advanced') ? 1.15 : id.endsWith('_light') ? 0.88 : 1;
 }
@@ -129,7 +132,7 @@ export function skillPower(id = ''): number {
 export function strikeContexts(events: BattleEvent[], skills: SkillLike[], raceOf: (unit: string) => string | undefined, playerId?: string): StrikeCtx[] {
   let cur: StrikeCtx = { kind: 'physical', element: '' };
   return events.map((e, i) => {
-    if (e.type === 'skill_cast') cur = { kind: skills[i]?.kind ?? 'physical', element: skills[i]?.element ?? '', actorRace: raceOf(e.actor_id), power: skillPower(skills[i]?.id ?? e.detail) };
+    if (e.type === 'skill_cast') cur = { kind: skills[i]?.kind ?? 'physical', element: fxElement(skills[i]), actorRace: raceOf(e.actor_id), power: skillPower(skills[i]?.id ?? e.detail) };
     else if (e.type === 'counter') cur = { kind: 'physical', element: '', actorRace: raceOf(e.actor_id) };
     if (e.type === 'damage' && !e.actor_id) return { kind: 'dot', element: e.detail === 'burn' ? 'fire' : '', playerId, power: 0.7 };
     return { ...cur, playerId };
@@ -261,6 +264,23 @@ export function fxSheetsFor(races: (string | undefined)[], elements: (string | u
   for (const x of elements) if (x && FX_ELEMENT[x]) out.add(FX_ELEMENT[x]!);
   if (elements.some((x) => !x)) out.add('fx-magic');
   return [...out];
+}
+
+type Effects<S, B, H> = { statuses: S; buffs: B; shield?: H };
+/**
+ * Trạng thái, buff và khiên hiện trong lúc phát lại: mỗi thứ giữ bản cũ tới khi có ĐÚNG sự kiện của nó trên con đó. Trúng đòn
+ * không được làm lộ buff mà con đó sẽ tung ở sau trong cùng vòng.
+ */
+export function shownEffects<S, B, H>(id: string, before: Effects<S, B, H> | undefined, after: Effects<S, B, H>, events: BattleEvent[], upto: number): Effects<S, B, H> {
+  if (!before) return { statuses: after.statuses, buffs: after.buffs, shield: after.shield };
+  const seen = new Set(events.slice(0, upto + 1).filter((e) => e.target_id === id).map((e) => e.type));
+  const any = (...t: string[]) => t.some((x) => seen.has(x));
+  const cleansed = any('status_applied', 'status_cleansed', 'status_expired');
+  return {
+    statuses: cleansed ? after.statuses : before.statuses,
+    buffs: cleansed || any('buff_applied', 'buff_expired') ? after.buffs : before.buffs,
+    shield: any('buff_applied', 'shield_absorb', 'status_cleansed') ? after.shield : before.shield,
+  };
 }
 
 type Shown = { hp: number; mp: number; max_hp: number; max_mp: number };

@@ -1,7 +1,20 @@
 import type { Character } from '@phimond/protocol';
 import type { Content } from './content.ts';
-import { questGoal, trainingSpot } from './guide.ts';
+import { questGoal, routes, trainingSpot, type Goal } from './guide.ts';
 import { npcLabel, questHint, questViews, type QuestView } from './quests.ts';
+
+/** Máu dưới mức này thì nhắc đi hồi phục trước khi đánh tiếp. */
+export const LOW_HP = 0.4;
+/** Người chữa thương gần nhất khi linh thú chính yếu máu; null khi còn khoẻ hoặc chưa tới được ai. */
+export function healGoal(ch: Character, content: Content): (Goal & { name: string }) | null {
+  const pet = ch.pets.find((p) => p.id === ch.active_pet_id);
+  if (!pet || ch.battle || pet.hp >= pet.max_hp * LOW_HP) return null;
+  for (const map of routes(content, ch, ch.map_id).keys()) {
+    const n = content.npcsOn(map).find((x) => x.roles.includes('heal'));
+    if (n) return { map, npc: n.id, name: n.name };
+  }
+  return null;
+}
 
 /**
  * Mục tiêu hiện tại hiện ở HUD (đánh giá G2: người mới không biết làm gì). Suy ra từ trạng thái nhân vật,
@@ -23,7 +36,7 @@ export function currentGoal(ch: Character, content: Content): { title: string; d
     return { title: 'Tự do khám phá', detail: at ? `Luyện linh thú ở ${content.mapName(at.map)}, săn bản vẽ để dung hợp` : 'Luyện linh thú và săn bản vẽ để dung hợp' };
   }
   if (v.ready) return { title: v.q.name, detail: `Xong. Gặp ${npcLabel(content, questGoal(v, content, ch, ch.map_id)?.npc) || 'NPC nhiệm vụ'} để nhận thưởng` };
-  if (v.s) return { title: v.q.name, detail: questHint(v, content) };
+  if (v.s) return { title: v.q.name, detail: questHint(v, content, ch) };
   if (v.available) return { title: v.q.name, detail: `Nhận nhiệm vụ: gặp ${npcLabel(content, v.q.giver) || 'NPC nhiệm vụ'}` };
   const at = trainingSpot(content, ch, ch.map_id);
   return { title: v.q.name, detail: `Lên cấp nhân vật ${v.needLevel} (đang cấp ${ch.level})${at ? `. Luyện ở ${content.mapName(at.map)}` : ''}` };

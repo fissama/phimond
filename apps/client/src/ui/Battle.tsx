@@ -19,7 +19,7 @@ import { assetUrl } from '../assetUrl.ts';
 import { settings } from '../state/settings.ts';
 import { measureBattleArt, recordStrikeEvent } from '../render/bench.ts';
 import { hitTier, type HitTier } from './battlePlayback.ts';
-import { FX_LEAD_MS, FX_MS, clipMs, floatLabel, fxFor, fxLeads, fxPlace, fxSheetsFor, groundShift, planPlayback, shownVitals, strikeContexts, strikeRow } from './battlePlayback.ts';
+import { FX_LEAD_MS, FX_MS, clipMs, floatLabel, fxFor, fxLeads, fxPlace, fxSheetsFor, groundShift, planPlayback, shownEffects, fxElement, shownVitals, strikeContexts, strikeRow } from './battlePlayback.ts';
 
 /** Tên hiển thị của đơn vị; quái cùng tên (encounter 2–3 quái giống nhau) có hậu tố A/B/C theo thứ tự đội hình. */
 function labelOf(units: BattleT['units'], id?: string): string {
@@ -60,7 +60,7 @@ function OddsTag({ pct, bottom }: { pct: number; bottom: number }) {
 type Choice = 'attack' | 'skill' | 'capture' | 'item' | 'auto' | 'flee' | 'defend';
 /** Trạng thái → icon trong ui.json (tên icon khác id trạng thái). Trạng thái chưa có icon hiện chữ. */
 const STATUS_ICON: Record<string, string> = { confuse: 'status_confusion' };
-const STAT_VI: Record<string, string> = { atk: 'ATK', mag: 'MAG', def: 'DEF', spd: 'SPD', status_resistance: 'KTT' };
+const STAT_VI: Record<string, string> = { atk: 'Công', mag: 'Phép', def: 'Thủ', spd: 'Tốc', status_resistance: 'Kháng' };
 const BANNER: Record<string, string> = { win: 'battle_win_banner', loss: 'battle_loss_banner', capture: 'battle_capture_banner' };
 const RESULT: Record<string, string> = { win: 'Chiến thắng!', loss: 'Thất bại', capture: 'Bắt thành công!', flee: 'Đã chạy thoát', draw: 'Hòa — quái đã bỏ đi' };
 
@@ -389,8 +389,8 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
     if (!live) return;
     const sp = live.units.map((u) => world.content.cat.species[u.species_id] as unknown as { race?: string; skills?: string[] } | undefined);
     const learned = chRef.current.pets.find((p) => p.id === live.units.find((u) => u.side === 'player')?.id)?.skills ?? [];
-    const els = [...learned, ...sp.flatMap((x) => x?.skills ?? [])].map((id) => world.content.cat.skills[id] as unknown as { kind?: string; element?: string } | undefined).filter((k) => k && k.kind !== 'buff');
-    const sheets = fxSheetsFor(sp.map((x) => x?.race), els.map((k) => k?.element));
+    const els = [...learned, ...sp.flatMap((x) => x?.skills ?? [])].map((id) => world.content.cat.skills[id] as unknown as { id?: string; kind?: string; element?: string } | undefined).filter((k) => k && k.kind !== 'buff');
+    const sheets = fxSheetsFor(sp.map((x) => x?.race), els.map((k) => fxElement(k)));
     const t = window.setTimeout(() => {
       for (const b of Object.values(sizes.current)) for (const f of sheets) warmFx(f, fxPlace(f, b.bodyH, b.bodyW).size);
     }, 60);
@@ -404,8 +404,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
     const by = (l: Unit[]) => Object.fromEntries(l.map((u) => [u.id, u]));
     const before = by(replay.before);
     const vit = shownVitals(before, by(view.units), replay.events, replay.upto);
-    const touched = new Set(replay.events.slice(0, replay.upto + 1).filter((e) => /^(status_|buff_|shield_|skill_cast|damage|heal)/.test(e.type)).flatMap((e) => (e.type === 'skill_cast' ? [] : [e.target_id])));
-    return view.units.map((u) => ({ ...(touched.has(u.id) ? u : { ...u, statuses: before[u.id]?.statuses ?? u.statuses, buffs: before[u.id]?.buffs ?? u.buffs, shield: before[u.id]?.shield ?? null }), ...vit[u.id] }));
+    return view.units.map((u) => ({ ...u, ...shownEffects(u.id, before[u.id], u, replay.events, replay.upto), ...vit[u.id] }) as Unit);
   })();
   const me = units.find((u) => u.side === 'player');
   const foes = units.filter((u) => u.side === 'enemy');

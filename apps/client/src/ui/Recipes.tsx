@@ -144,7 +144,7 @@ export function Recipes({ world, ch }: { world: GameWorld; ch: Character }) {
                   Học
                 </button>
               ) : (
-                <p class="d-note">{cur.state === 'known' ? (able.has(cur.species) ? 'Đã học và đã đủ bố mẹ. Tới Lão Sư Haru để ghép.' : 'Bạn đã biết công thức này.') : 'Bạn chưa có bản vẽ này.'}</p>
+                <p class="d-note">{cur.state === 'known' ? (able.has(cur.species) ? 'Đã học và đã đủ bố mẹ. Tới Lão Sư Haru để dung hợp.' : 'Bạn đã biết công thức này.') : 'Bạn chưa có bản vẽ này.'}</p>
               )}
             </div>
           </>

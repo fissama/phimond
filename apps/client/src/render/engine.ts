@@ -50,7 +50,7 @@ export type Pick =
   | { kind: 'spawn'; id: string }
   | { kind: 'story'; id: string }
   | { kind: 'pedestal'; index: number }
-  | { kind: 'pillar' };
+  | { kind: 'pillar'; to?: string; goal?: string };
 
 interface Actor {
   root: THREE.Group;
@@ -806,6 +806,19 @@ export class Engine {
     return d;
   }
 
+  /** Khung HUD đang hiện (px trong vùng vẽ), đo lại mỗi nửa giây: khung mục tiêu cao thấp theo nội dung nên không ghi số cứng được. */
+  private hudBoxes: { l: number; t: number; r: number; b: number }[] = [];
+  private hudAt = -1e9;
+  private underHud(x: number, top: number, half: number, height = 20): { b: number } | undefined {
+    const now = performance.now();
+    if (now - this.hudAt > 500) {
+      this.hudAt = now;
+      const o = this.host.getBoundingClientRect();
+      this.hudBoxes = [...document.querySelectorAll('.hud .uf, .hud .hud-goal, .hud .hud-heal, .hud .hud-minimap')].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0).map((r) => ({ l: r.left - o.left, t: r.top - o.top, r: r.right - o.left, b: r.bottom - o.top }));
+    }
+    return this.hudBoxes.find((r) => x + half > r.l && x - half < r.r && top > r.t && top - height < r.b);
+  }
+
   private updateLabels(): void {
     const w = this.host.clientWidth;
     const h = this.host.clientHeight;
@@ -833,7 +846,7 @@ export class Engine {
         continue;
       }
       const half = ((sp.label.textContent?.length ?? 12) * 7 + 14) / 2;
-      if (placed.some(([x, y, r]) => Math.abs(x - leftPx) < r + half && Math.abs(y - topPx) < 21)) {
+      if (this.underHud(leftPx, topPx, half) || placed.some(([x, y, r]) => Math.abs(x - leftPx) < r + half && Math.abs(y - topPx) < 21)) {
         sp.label.style.display = 'none';
         continue;
       }
@@ -850,7 +863,9 @@ export class Engine {
       const left = ((v.x + 1) / 2) * w;
       p.el.style.left = `${Math.max(half, Math.min(w - half, left))}px`;
       // Không chui xuống dưới HUD góc trên.
-      p.el.style.top = `${Math.max(left < 270 || left > w - 230 ? (h < 500 ? 84 : 250) : 40, ((1 - v.y) / 2) * h)}px`;
+      const top = Math.max(left < 270 || left > w - 230 ? (h < 500 ? 84 : 250) : 40, ((1 - v.y) / 2) * h);
+      const over = this.underHud(Math.max(half, Math.min(w - half, left)), top, half, 30);
+      p.el.style.top = `${over ? over.b + 34 : top}px`;
     }
     // HDP G3: NPC gần nhất trong tầm nói chuyện (kề bên) hiện gợi ý "Chọn · Nói chuyện" dưới tên.
     let talk: HTMLDivElement | null = null;
@@ -883,7 +898,7 @@ export class Engine {
       const half = n.label.offsetWidth / 2 + 6;
       // Tránh vùng HUD hai góc trên (thẻ trạng thái, bản đồ nhỏ, nút Menu).
       const topPx = ((1 - v.y) / 2) * h;
-      if (topPx < 200 && (((v.x + 1) / 2) * w < 270 || ((v.x + 1) / 2) * w > w - 230)) {
+      if ((topPx < 200 && (((v.x + 1) / 2) * w < 270 || ((v.x + 1) / 2) * w > w - 230)) || this.underHud(Math.max(half, Math.min(w - half, ((v.x + 1) / 2) * w)), topPx, half, 34)) {
         n.label.style.display = 'none';
         continue;
       }

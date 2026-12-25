@@ -39,7 +39,7 @@ describe('P16-S01 trứng', () => {
       mapName: () => 'Phòng thú cưng',
     } as unknown as Content;
     const c = ch({ quests: { h: { progress: 0, claimed: false } } });
-    expect(questHint(questViews(c, content)[0]!, content)).toBe('Ấp trứng ở Ấp Sư Nimu (Phòng thú cưng) · 0/1');
+    expect(questHint(questViews(c, content)[0]!, content, c)).toBe('Ấp trứng ở Ấp Sư Nimu (Phòng thú cưng) · 0/1');
     expect(npcDecor(c, content).pet_hatch).toEqual({ role: 'hatch', mark: 'active' });
     expect(eventText({ type: 'pet_capture', message: 'Hoa Tinh joined as an egg in your bag' } as never)).toBe('Bắt được Hoa Tinh! Trứng đã vào túi');
   });

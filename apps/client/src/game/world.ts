@@ -616,7 +616,7 @@ export class GameWorld {
       case 'pillar': {
         const pl = map.pillar;
         if (!pl) return;
-        return goTo(around(pl), () => openOverlay({ kind: 'pillar' }));
+        return goTo(around(pl), () => openOverlay({ kind: 'pillar', to: p.to, goal: p.goal }));
       }
       case 'spawn': {
         const s = map.wild_spawns.find((w) => w.id === p.id);
@@ -643,7 +643,7 @@ export class GameWorld {
     }
     const hop = routes(this.content, ch, map.id).get(goal.map);
     if (!hop) return void toast('Chưa có đường tới đó');
-    if ('pillar' in hop) return this.act({ kind: 'pillar' });
+    if ('pillar' in hop) return this.act({ kind: 'pillar', to: hop.pillar, goal: goal.map });
     const [x, y, w, h] = hop.portal.rect!;
     this.act({ kind: 'ground', cell: { x: x + Math.floor((w - 1) / 2), y: y + Math.floor((h - 1) / 2) } });
   }

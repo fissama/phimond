@@ -1,5 +1,6 @@
 import type { Character } from '@phimond/protocol';
 import type { Content } from './content.ts';
+import { unreadBlueprint } from './fusion.ts';
 import type { StoryDef } from './story.ts';
 
 export interface QuestDef {
@@ -52,7 +53,7 @@ export function npcLabel(content: Content, id?: string): string {
 }
 
 /** Câu hướng dẫn cụ thể cho nhiệm vụ đang làm. */
-export function questHint(v: QuestView, content: Content): string {
+export function questHint(v: QuestView, content: Content, ch: Character): string {
   const { q, s } = v;
   const n = q.count ?? 1;
   const prog = `${Math.min(s?.progress ?? 0, n)}/${n}`;
@@ -67,6 +68,7 @@ export function questHint(v: QuestView, content: Content): string {
     case 'reach_map':
       return `Đi tới ${content.mapName(q.target ?? '')}`;
     case 'pet_breed':
+      if (unreadBlueprint(ch, content.cat.items)) return 'Mở Túi đồ học bản vẽ trước, rồi mang hai linh thú tới Haru';
       return `Dung hợp ra trứng${q.target_star ? ` ${q.target_star}★` : ''} ở ${npcLabel(content, 'pet_master')} · ${prog}`;
     case 'pet_hatch':
       return `Ấp trứng${q.target_star ? ` ${q.target_star}★` : ''} ở ${npcLabel(content, 'pet_hatch')} · ${prog}`;

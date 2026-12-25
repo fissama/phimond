@@ -49,7 +49,7 @@ export type Overlay =
   | { kind: 'menu'; page: 'root' | 'pets' | 'gear' | 'bag' | 'recipes' | 'quests' | 'mail' | 'crystal' | 'settings'; pet?: string; slot?: string }
   | { kind: 'npc'; npcId: string; line: string; tab?: string }
   | { kind: 'pedestal'; index: number }
-  | { kind: 'pillar' };
+  | { kind: 'pillar'; to?: string; goal?: string };
 
 /** Đi bộ tới NPC rồi mở thẳng một việc của họ (nút "Tới chỗ ấp"). Đổi ý ghé người khác, hoặc quá 20 giây, thì thôi. */
 let errand: { npcId: string; tab: string; until: number } | null = null;

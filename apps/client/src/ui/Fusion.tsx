@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Character, Egg, Pet } from '@phimond/protocol';
 import type { GameWorld } from '../game/world.ts';
 import { viName } from '../game/content.ts';
-import { candidates, compareChild, costNeeds, firstFusion, fusionBlock, fusionCost, gradeSummary, inheritPreview, inheritSkills, levelCap, pairFits, plusPreview, raceName, targets, usablePets, type FusionMode, type SpeciesMap } from '../game/fusion.ts';
+import { candidates, compareChild, costNeeds, firstFusion, unreadBlueprint, fusionBlock, fusionCost, gradeSummary, inheritPreview, inheritSkills, levelCap, pairFits, plusPreview, raceName, targets, usablePets, type FusionMode, type SpeciesMap } from '../game/fusion.ts';
 import { partyOf } from '../game/party.ts';
 import { closeOverlay, goOverlay, setErrand } from '../state/ui.ts';
 import { EggFacts, eggIcon } from './Eggs.tsx';
@@ -13,7 +13,7 @@ import { iconFor } from './skin.ts';
 import { sfx } from './sound.ts';
 import { useBack } from './useBack.ts';
 
-export const FUSION_MODES: [FusionMode, string][] = [['star', 'Nâng sao'], ['plus', 'Cường hoá'], ['myth', 'Thần thú']];
+export const FUSION_MODES: [FusionMode, string][] = [['star', 'Dung hợp'], ['plus', 'Cường hoá'], ['myth', 'Thần thú']];
 type Step = 'target' | 'a' | 'b';
 /** Lần ghép vừa xong: trứng và loài hai bố mẹ (để diễn cảnh nhập vào nhau). */
 type Done = { egg: string; from: [string, string] };
@@ -81,10 +81,17 @@ export function Fusion({ world, ch, mode }: { world: GameWorld; ch: Character; m
     if (slot === 'b' && !aId) setStep('a');
   };
 
+  // Có bản vẽ chưa học trong túi: cho nút đi thẳng tới đó.
+  const inBag = mode === 'star' && unreadBlueprint(ch, cat.items);
   if (mode !== 'plus' && goals.length === 0)
     return (
       <section class="s-list fu-empty" data-testid="breed-panel">
         <p class="s-none">{mode === 'myth' ? 'Bạn chưa học bản vẽ thần thú nào. Bản vẽ thần thú có từ sự kiện.' : 'Bạn chưa học bản vẽ 2★ trở lên. Học bản vẽ trong Túi đồ rồi quay lại.'}</p>
+        {inBag && (
+          <button class="btn primary" data-testid="breed-bag" onClick={() => goOverlay({ kind: 'menu', page: 'bag' })}>
+            Mở Túi đồ học bản vẽ
+          </button>
+        )}
         <button class="btn" data-testid="breed-recipes" onClick={() => goOverlay({ kind: 'menu', page: 'recipes' })}>
           Xem danh mục công thức
         </button>
@@ -126,7 +133,7 @@ export function Fusion({ world, ch, mode }: { world: GameWorld; ch: Character; m
   };
   const empty = (slot: 'a' | 'b') => {
     if (mode === 'plus') return slot === 'a' ? 'Chưa có linh thú nào mà bạn đã học bản vẽ của loài đó.' : a ? `Chưa có linh thú ${a.star}★ nào khác.` : 'Chọn con chính trước.';
-    if (mode === 'myth') return `Trong kho chưa có cặp nào ghép ra ${name(target)}. Xem các cặp ở mục Công thức.`;
+    if (mode === 'myth') return `Trong kho chưa có cặp nào dung hợp ra ${name(target)}. Xem các cặp ở mục Công thức.`;
     return `Cần hai linh thú ${(t?.star ?? 2) - 1}★, ít nhất một con tộc ${raceName(t?.race)}.`;
   };
   const cur = at === 'target' ? [] : list(at);
@@ -139,7 +146,7 @@ export function Fusion({ world, ch, mode }: { world: GameWorld; ch: Character; m
           {slot('a', mode === 'plus' ? 'Con chính, giữ loài' : 'Linh thú 1', a)}
           {slot('b', mode === 'plus' ? 'Con phụ' : 'Linh thú 2', b)}
         </div>
-        {guided && !egg && <p class="fu-guide" data-testid="fuse-guide">Haru đã chọn sẵn cho lần đầu: {name(guided.goal)}{guided.a && guided.b ? ', cùng linh thú khởi đầu và con được tặng' : ''}. Xem kết quả rồi bấm Ghép.</p>}
+        {guided && !egg && <p class="fu-guide" data-testid="fuse-guide">Haru đã chọn sẵn cho lần đầu: {name(guided.goal)}{guided.a && guided.b ? ', cùng linh thú khởi đầu và con được tặng' : ''}. Xem kết quả rồi bấm Dung hợp.</p>}
         {!egg && <div class="s-rows two" key={at} data-testid={`fuse-list-${at}`}>
           {at === 'target'
             ? [...goals].sort((x, y) => Number(ready(y)) - Number(ready(x))).map((id) => {
@@ -178,7 +185,7 @@ function Result({ world, g, from, again }: { world: GameWorld; g: Egg; from: [st
       </div>
       <div class="d-act">
         <button class="btn primary" data-primary data-testid="fuse-again" onClick={again}>
-          Ghép tiếp
+          Dung hợp tiếp
         </button>
         <button class="btn" data-testid="fuse-to-nest" onClick={() => (closeOverlay(), setErrand('pet_hatch', 'hatch'), setTimeout(() => world.act({ kind: 'npc', id: 'pet_hatch' }), 30))}>
           Tới chỗ ấp
@@ -195,7 +202,7 @@ function Preview({ world, ch, mode, target, a, b, leaf, toggleLeaf, sure, setSur
   const species = cat.species as unknown as SpeciesMap;
   const f = cat.rules!.fusion!;
   const t = species[target];
-  if (!t) return <p class="s-none">{mode === 'plus' ? 'Ghép hai linh thú cùng sao để tăng độ cộng cho con chính. Độ cộng nâng trần cấp.' : 'Chọn loài muốn ghép ra.'}</p>;
+  if (!t) return <p class="s-none">{mode === 'plus' ? 'Cường hoá hai linh thú cùng sao để tăng độ cộng cho con chính. Độ cộng nâng trần cấp.' : 'Chọn loài muốn dung hợp ra.'}</p>;
   const star = t.star ?? 1;
   const myth = t.class === 'special';
   const itemName = (id: string) => world.content.itemName(id);
@@ -265,7 +272,7 @@ function Preview({ world, ch, mode, target, a, b, leaf, toggleLeaf, sure, setSur
               <dt>Chỉ số kế thừa</dt>
               <dd data-testid="fuse-inherit">{inherit === null ? 'Giám định cả hai để xem' : inherit.length ? inherit.map((x) => `${x.label} +${x.add}`).join(', ') : 'Không có'}</dd>
             </div>
-            {Math.min(a.level, b.level) <= 20 && <p class="d-note">Có con mới Lv 20 nên lần ghép này không thêm chỉ số kế thừa.</p>}
+            {Math.min(a.level, b.level) <= 20 && <p class="d-note">Có con mới Lv 20 nên lần này không thêm chỉ số kế thừa.</p>}
             {cmp && (
               <div data-testid="fuse-compare">
                 <dt>Luyện lại tới Lv {cmp.level}</dt>
@@ -312,7 +319,7 @@ function Preview({ world, ch, mode, target, a, b, leaf, toggleLeaf, sure, setSur
               {geared ? ' Trang bị của chúng về túi.' : ''}
             </p>
             <button class="btn danger" data-primary data-testid="breed-ok" disabled={busy} onClick={() => void go()}>
-              Ghép
+              Dung hợp
             </button>
             <button class="btn" onClick={() => setSure(false)}>
               Thôi
@@ -332,7 +339,7 @@ function Preview({ world, ch, mode, target, a, b, leaf, toggleLeaf, sure, setSur
               </button>
             )}
             <button class="btn primary" data-primary data-testid="breed-go" disabled={!!block} onClick={() => setSure(true)}>
-              {!a || !b ? 'Chọn đủ hai linh thú' : mode === 'plus' ? 'Cường hoá' : 'Ghép'}
+              {!a || !b ? 'Chọn đủ hai linh thú' : mode === 'plus' ? 'Cường hoá' : 'Dung hợp'}
             </button>
           </>
         )}

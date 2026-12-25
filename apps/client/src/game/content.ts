@@ -92,7 +92,7 @@ export const MAP_NAMES: Record<string, string> = {
 };
 
 export const STARTERS: Record<string, { name: string; blurb: string }> = {
-  species_0021: { name: 'Tiên Chưởng', blurb: 'Hệ Thổ, thiên về phòng thủ: máu dày, giáp chắc nhưng đánh yếu; hợp học Giáp hộ thân, Hộ thuẫn.' },
+  species_0021: { name: 'Tiên Chưởng', blurb: 'Hệ Thổ, thiên về phòng thủ: máu dày, giáp chắc, ra đòn bằng chính Phòng thủ nên giáp càng dày đánh càng đau; biết sẵn Thuẫn kích, lên cấp 5 học Địa chấn đánh cả đàn.' },
   species_0109: { name: 'Sa Hạt', blurb: 'Hệ Thổ, thiên về phép: sát thương phép cao, máu mỏng; học Linh kích Thổ để bắt đầu.' },
   species_0071: { name: 'Xích Ưng', blurb: 'Hệ Hỏa, thiên về vật lý: đánh mạnh và nhanh, dễ chơi nhất cho người mới; học Cường kích để bắt đầu.' },
 };

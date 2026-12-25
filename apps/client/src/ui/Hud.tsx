@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Character } from '@phimond/protocol';
 import { currentMap, interactHint, type GameWorld } from '../game/world.ts';
 import { viName } from '../game/content.ts';
-import { currentGoal } from '../game/goal.ts';
+import { currentGoal, healGoal, LOW_HP } from '../game/goal.ts';
 import { partyOf } from '../game/party.ts';
 import { settings } from '../state/settings.ts';
 import { backOverlay, battleResultOpen, log, LOG_TABS, mailUnclaimed, openOverlay, overlay, pushLog, type LogTab } from '../state/ui.ts';
@@ -31,9 +31,10 @@ export function Hud({ world, ch }: { world: GameWorld; ch: Character }) {
   const compact = settings.value.hud === 'compact';
   const gardenCare = useGardenCare(world, ch);
   const goal = currentGoal(ch, world.content);
+  const heal = healGoal(ch, world.content);
   const hint = interactHint.value;
-  // Cảnh báo máu thấp (đánh giá P0-2): viền thẻ pet nháy đỏ dưới 30%, nhắc một lần mỗi khi tụt qua ngưỡng.
-  const low = !!pet && pet.hp > 0 && pet.hp < pet.max_hp * 0.3;
+  // Cảnh báo máu thấp (đánh giá P0-2): viền thẻ pet nháy đỏ khi máu thấp, nhắc một lần mỗi khi tụt qua ngưỡng.
+  const low = !!pet && pet.hp > 0 && pet.hp < pet.max_hp * LOW_HP;
   const down = !!pet && pet.hp <= 0;
   const warned = useRef(false);
   useEffect(() => {
@@ -103,6 +104,11 @@ export function Hud({ world, ch }: { world: GameWorld; ch: Character }) {
             </b>
             <span>{goal.detail}</span>
           </div>
+        )}
+        {heal && !inBattle && (
+          <button class="hud-heal" data-testid="hud-heal" onClick={() => world.guideTo(heal)}>
+            Máu thấp: tới {heal.name} hồi phục
+          </button>
         )}
       </div>
 
