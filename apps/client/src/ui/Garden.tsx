@@ -271,6 +271,10 @@ export function GardenScreen({ world, ch }: { world: GameWorld; ch: Character })
   function onTap(e: PointerEvent): void {
     const scene = sceneRef.current;
     const box = host.current!.getBoundingClientRect();
+    if (scene?.pickBoard(e.clientX - box.left, e.clientY - box.top)) {
+      setSheet('orders');
+      return;
+    }
     const p = scene?.pick(e.clientX - box.left, e.clientY - box.top);
     if (!p) {
       setSelected(-1);

@@ -135,3 +135,39 @@ test('điện thoại dọc: tầng gập 2 hàng, đủ 10 chậu trong khung, 
   await expect(page.getByTestId('garden-seed-sheet').or(page.getByTestId('garden-panel'))).toBeVisible({ timeout: 5_000 });
   await page.screenshot({ path: test.info().outputPath('vuon-gap-390x844.png') });
 });
+
+// Bảng đơn treo trong cảnh (PLAN-v3 Task 5): thấy ở PC và điện thoại ngang, chạm vào mở bảng Đơn hàng; điện thoại dọc không treo (dùng nút bên cạnh).
+for (const [name, vp, hung] of [
+  ['pc 1440×900', { width: 1440, height: 900 }, true],
+  ['điện thoại ngang 844×390', { width: 844, height: 390 }, true],
+  ['điện thoại dọc 390×844', { width: 390, height: 844 }, false],
+] as const) {
+  test(`bảng đơn treo trong cảnh: ${name}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize(vp);
+    await newPlayer(page);
+    await page.getByTestId('menu-open').click();
+    await page.getByTestId('menu-garden').click();
+    await expect(page.getByTestId('garden')).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('.garden-loading')).toHaveCount(0, { timeout: 20_000 });
+    await expect(page.getByTestId('garden-orders')).toBeVisible();
+    const box = () =>
+      page.evaluate(() => {
+        const sc = (window as unknown as { __gardenScene: { boardBox(): { x: number; y: number; w: number; h: number } | null } }).__gardenScene;
+        const st = document.querySelector('.garden-stage')!.getBoundingClientRect();
+        const b = sc.boardBox();
+        return b && { x: st.x + b.x, y: st.y + b.y, width: b.w, height: b.h };
+      });
+    if (!hung) {
+      expect(await box()).toBeNull();
+      return;
+    }
+    await expect.poll(box, { timeout: 10_000 }).not.toBeNull();
+    const b = (await box())!;
+    expect(inside(b, { x: 0, y: 56 - 30 * 0.4, width: vp.width, height: vp.height }, 40)).toBe(true); // trọn trong khung (sai số: dây treo chạm thanh trên)
+    expect(b.width).toBeGreaterThanOrEqual(110);
+    await page.screenshot({ path: test.info().outputPath(`bang-don-${vp.width}x${vp.height}.png`) });
+    await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+    await expect(page.getByTestId('garden-orders-sheet')).toBeVisible({ timeout: 5_000 });
+  });
+}

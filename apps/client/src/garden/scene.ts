@@ -1,6 +1,6 @@
 import type { GardenCatalog, GardenState } from '@phimond/protocol';
 import { BUG_ORDER, ICON_CELL, SEED_ROW, gardenImg, ready } from './art.ts';
-import { view, zoneOf, type CellView, type Zone } from './model.ts';
+import { orderReady, view, zoneOf, type CellView, type Zone } from './model.ts';
 
 /**
  * Cảnh Căn Mạch Linh Viên: canvas 2D vẽ theo bố cục đã duyệt (tools/garden_scene, g2-stage2): rộng 1920, mỗi tầng
@@ -15,6 +15,14 @@ const SLOT_X0 = 142;
 const SLOT_W = 165;
 const CONTACT_Y = 175;
 const CELL = 192;
+/** Bảng đơn treo cạnh miệng giếng (art gd-board-orders 288×224): toạ độ cảnh, và ba tờ giấy dán sẵn trên bảng (px trong ảnh). */
+const BOARD = { x: 1360, y: 30, w: 288, h: 224 };
+const BOARD_PAPERS = [
+  { x: 75, y: 91, w: 47, h: 59 },
+  { x: 122, y: 120, w: 46, h: 57 },
+  { x: 170, y: 152, w: 42, h: 49 },
+] as const;
+const CROP_THUMB = 160; // ô ảnh thu nhỏ trong crop-thumbs.png (khớp THUMB của install_garden_art.py)
 const FONT = '"Phimond Text", Georgia, serif'; // cùng họ chữ với giao diện
 const MOUTH_Y = 112;
 
@@ -234,6 +242,22 @@ export class GardenScene {
     this.targetScroll = Math.max(0, Math.min(this.maxScroll(), y));
   }
 
+  /** Bảng đơn chỉ treo ở bố cục một hàng (PC, điện thoại ngang); điện thoại dọc dùng nút Đơn hàng bên cạnh. */
+  private boardVisible(): boolean {
+    return this.rows === 1 && !!this.cat.rules.orders && !!this.g && this.g.orders.length > 0 && ready(gardenImg('gd-board-orders', true));
+  }
+  /** Hộp bảng đơn (px CSS so với host), null nếu không treo (cho test/UI). */
+  boardBox(): { x: number; y: number; w: number; h: number } | null {
+    if (!this.boardVisible()) return null;
+    return { x: (BOARD.x - this.scrollX) * this.scale, y: (BOARD.y - this.scrollY) * this.scale, w: BOARD.w * this.scale, h: BOARD.h * this.scale };
+  }
+  /** Chạm trúng bảng đơn (toạ độ px CSS so với host). */
+  pickBoard(px: number, py: number): boolean {
+    if (!this.boardVisible()) return false;
+    const x = px / this.scale + this.scrollX;
+    const y = py / this.scale + this.scrollY;
+    return x >= BOARD.x && x <= BOARD.x + BOARD.w && y >= BOARD.y && y <= BOARD.y + BOARD.h + 34;
+  }
   /** Ô ở toạ độ màn hình (px CSS so với host); null nếu trúng chỗ trống. Ô của tầng khóa không trả về. */
   pick(px: number, py: number): SlotPick | null {
     if (!this.g) return null;
@@ -379,6 +403,7 @@ export class GardenScene {
       if (this.base(t * R + R - 1) + 60 < top || this.base(t * R) - 300 > bottom) continue;
       for (let i = 0; i < per; i++) this.drawSlot(t * per + i, t, i, now, serverNow);
     }
+    this.drawBoard(now);
     // Tầng khóa kế tiếp: mô đất bị rễ phủ.
     if (g.tiers < this.cat.rules.tiers.length) this.drawLockedTier(g.tiers, now);
     this.drawLight(tiers, opened, now);
@@ -404,6 +429,54 @@ export class GardenScene {
     vg.addColorStop(1, 'rgba(0,0,0,0.22)');
     c.fillStyle = vg;
     c.fillRect(0, top, this.sceneW, vh);
+  }
+
+  /** Bảng đơn treo: mỗi tờ giấy là một đơn; đủ hàng thì viền vàng nhấp nháy, đã giao thì đóng dấu. */
+  private drawBoard(now: number): void {
+    const g = this.g;
+    if (!g || !this.boardVisible()) return;
+    const c = this.ctx;
+    const board = gardenImg('gd-board-orders', true);
+    const bob = Math.round(Math.sin(now * 1.3) * 2); // treo đung đưa rất nhẹ
+    const by = BOARD.y + bob;
+    c.drawImage(board, BOARD.x, by);
+    const stamp = gardenImg('gd-stamp-done', true);
+    const sheet = gardenImg('crop-thumbs');
+    let nReady = 0;
+    g.orders.slice(0, 3).forEach((ord, i) => {
+      const r = BOARD_PAPERS[i]!;
+      const px = BOARD.x + r.x;
+      const py = by + r.y;
+      if (ord.done) {
+        c.fillStyle = 'rgba(30,18,10,.38)';
+        c.fillRect(px, py, r.w, r.h);
+        if (ready(stamp)) c.drawImage(stamp, 0, 0, 64, 48, Math.round(px + r.w / 2 - 28), Math.round(py + r.h / 2 - 21), 56, 42);
+        return;
+      }
+      const it = ord.items[0];
+      const idx = it ? this.cat.crop_order.indexOf(it.crop) : -1;
+      if (idx >= 0 && ready(sheet)) {
+        const size = 34;
+        c.imageSmoothingEnabled = true;
+        c.drawImage(sheet, (idx % 10) * CROP_THUMB, Math.floor(idx / 10) * CROP_THUMB, CROP_THUMB, CROP_THUMB, Math.round(px + r.w / 2 - size / 2), Math.round(py + r.h / 2 - size / 2), size, size);
+        c.imageSmoothingEnabled = false;
+      }
+      if (orderReady(g, ord)) {
+        nReady++;
+        c.strokeStyle = `rgba(255,214,110,${0.55 + 0.4 * Math.sin(now * 5)})`;
+        c.lineWidth = 3;
+        c.strokeRect(px - 1.5, py - 1.5, r.w + 3, r.h + 3);
+      }
+    });
+    c.font = `700 26px ${FONT}`;
+    c.textAlign = 'center';
+    c.lineJoin = 'round';
+    c.lineWidth = 6;
+    c.strokeStyle = '#14100c';
+    const label = nReady > 0 ? `Bảng đơn: ${nReady} đã đủ hàng` : 'Bảng đơn';
+    c.strokeText(label, BOARD.x + BOARD.w / 2, by + BOARD.h + 26);
+    c.fillStyle = nReady > 0 ? '#ffe39a' : '#f0e2c2';
+    c.fillText(label, BOARD.x + BOARD.w / 2, by + BOARD.h + 26);
   }
 
   private drawTierWall(t: number, opened: number): void {
