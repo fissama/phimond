@@ -46,9 +46,20 @@ export function toast(text: string, ms = 2200, tone: Tone = 'info', key?: string
 export type Overlay =
   | { kind: 'none' }
   | { kind: 'menu'; page: 'root' | 'pets' | 'gear' | 'bag' | 'recipes' | 'quests' | 'mail' | 'crystal' | 'settings'; pet?: string; slot?: string }
-  | { kind: 'npc'; npcId: string; line: string }
+  | { kind: 'npc'; npcId: string; line: string; tab?: string }
   | { kind: 'pedestal'; index: number }
   | { kind: 'pillar' };
+
+/** Đi bộ tới NPC rồi mở thẳng một việc của họ (nút "Tới chỗ ấp"). Đổi ý ghé người khác, hoặc quá 20 giây, thì thôi. */
+let errand: { npcId: string; tab: string; until: number } | null = null;
+export function setErrand(npcId: string, tab: string): void {
+  errand = { npcId, tab, until: Date.now() + 20_000 };
+}
+export function takeErrand(npcId: string): string | undefined {
+  const e = errand;
+  errand = null;
+  return e && e.npcId === npcId && Date.now() < e.until ? e.tab : undefined;
+}
 
 export const overlay = signal<Overlay>({ kind: 'none' });
 /** Các màn đã đi qua, để Esc / nút lùi quay về đúng màn trước thay vì đóng hết. */

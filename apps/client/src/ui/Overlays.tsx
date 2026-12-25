@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Character, Pet } from '@phimond/protocol';
 import type { GameWorld } from '../game/world.ts';
 import { currentMap } from '../game/world.ts';
@@ -56,7 +56,7 @@ export function Overlays({ world, ch }: { world: GameWorld; ch: Character }) {
   const body = (
     <>
       {o.kind === 'menu' && <Menu o={o} world={world} ch={ch} />}
-      {o.kind === 'npc' && <NpcDialog key={o.npcId} npcId={o.npcId} line={o.line} world={world} ch={ch} onTab={(t) => (npcTab.value = t)} />}
+      {o.kind === 'npc' && <NpcDialog key={o.npcId} npcId={o.npcId} line={o.line} start={o.tab} world={world} ch={ch} onTab={(t) => (npcTab.value = t)} />}
       {o.kind === 'pedestal' && <PedestalConfirm index={o.index} world={world} />}
       {o.kind === 'pillar' && <PillarMenu world={world} ch={ch} />}
     </>
@@ -715,9 +715,9 @@ function Settings({ world, ch }: { world: GameWorld; ch: Character }) {
 // ------------------------------------------------------------------ NPC
 const ROLE_ICON: Record<string, string> = { appraise: 'npc_breeding', hatch: 'npc_breeding', breed: 'npc_breeding', forge: 'gear_weapon_3', heal: 'npc_healer', shop: 'npc_shop', learn: 'npc_skill', quest: 'npc_quest', teleport: 'npc_teleport', guild: 'npc_guild', arena_info: 'npc_arena' };
 
-function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: string; world: GameWorld; ch: Character; onTab: (t: string | null) => void }) {
+function NpcDialog({ npcId, line, start, world, ch, onTab }: { npcId: string; line: string; start?: string; world: GameWorld; ch: Character; onTab: (t: string | null) => void }) {
   const n = world.content.cat.npcs[npcId];
-  const [tab, setTabState] = useState<string | null>(null);
+  const [tab, setTabState] = useState<string | null>(start ?? null);
   const [forge, setForge] = useState<ForgeMode>('forge');
   const [shop, setShop] = useState<ShopMode>('buy');
   const [fuse, setFuse] = useState<FusionMode>('star');
@@ -726,7 +726,7 @@ function NpcDialog({ npcId, line, world, ch, onTab }: { npcId: string; line: str
     setTabState(t);
     onTab(t);
   };
-  useEffect(() => onTab(null), []);
+  useLayoutEffect(() => onTab(start ?? null), []);
   useBack(tab !== null, () => setTab(null));
   if (!n) return null;
   const rules = (world.content.cat as unknown as { rules?: Rules }).rules ?? {};

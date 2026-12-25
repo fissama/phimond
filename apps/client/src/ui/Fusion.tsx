@@ -4,7 +4,7 @@ import type { GameWorld } from '../game/world.ts';
 import { viName } from '../game/content.ts';
 import { candidates, compareChild, costNeeds, firstFusion, fusionBlock, fusionCost, gradeSummary, inheritPreview, inheritSkills, levelCap, pairFits, plusPreview, raceName, targets, usablePets, type FusionMode, type SpeciesMap } from '../game/fusion.ts';
 import { partyOf } from '../game/party.ts';
-import { closeOverlay, goOverlay } from '../state/ui.ts';
+import { closeOverlay, goOverlay, setErrand } from '../state/ui.ts';
 import { EggFacts, eggIcon } from './Eggs.tsx';
 import { PetPortrait } from './PetArt.tsx';
 import { itemIcon } from './items.tsx';
@@ -174,13 +174,13 @@ function Result({ world, g, from, again }: { world: GameWorld; g: Egg; from: [st
           <img src={eggIcon(world, g) ?? ''} alt="" />
         </div>
         <EggFacts world={world} g={g} />
-        <p class="d-desc">Trứng đã vào túi. Ấp Sư Nimu ở ngay trong phòng này.</p>
+        <p class="d-desc">Trứng đã vào túi, ấp ngay trong phòng này.</p>
       </div>
       <div class="d-act">
         <button class="btn primary" data-primary data-testid="fuse-again" onClick={again}>
           Ghép tiếp
         </button>
-        <button class="btn" data-testid="fuse-to-nest" onClick={() => (closeOverlay(), setTimeout(() => world.act({ kind: 'npc', id: 'pet_hatch' }), 30))}>
+        <button class="btn" data-testid="fuse-to-nest" onClick={() => (closeOverlay(), setErrand('pet_hatch', 'hatch'), setTimeout(() => world.act({ kind: 'npc', id: 'pet_hatch' }), 30))}>
           Tới chỗ ấp
         </button>
       </div>

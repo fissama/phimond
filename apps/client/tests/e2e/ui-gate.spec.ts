@@ -209,6 +209,7 @@ for (const vp of VIEWPORTS) {
     };
     await register(page);
     await chooseStarter(page);
+    await expect(page.getByTestId('starter-rite')).toHaveCount(0, { timeout: 30_000 }); // lễ nhận linh thú nuốt phím Esc đầu để bỏ qua lễ
     await shot('01-hud');
     // P03-UK: NPC giao nhiệm vụ đầu có huy hiệu "!" và tên tô màu vai trò ngay trên bản đồ.
     await expect(page.getByTestId('npc-label-forest_guide')).toHaveAttribute('data-q', 'new');

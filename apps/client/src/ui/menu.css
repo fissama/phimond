@@ -499,3 +499,13 @@ body, button, input, select, textarea { font-family: var(--font-text); font-size
 @media (prefers-reduced-motion: reduce) { .fu-fx .portrait, .fu-fx i, .egg-burst { display: none; } .fu-fx img, .fu-done > *, .egg-stage > *, .egg-born > * { animation: none !important; } }
 /* Điện thoại ngang: đang tẩy thì đủ sáu tư chất phải nằm trong khung; tên trứng đã có ở danh sách bên trái. */
 @media (max-height: 559px) and (min-width: 700px) { [data-testid='egg-ask']:has(.egg-stats) > :first-child { display: none; } }
+/* Chọn bộ cũ hay bộ mới: hai nút ngang hàng, bằng nhau ở mọi cỡ màn; câu giải thích nằm riêng một dòng phía trên. */
+.d-act.pick2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.d-act.pick2 > p { grid-column: 1 / -1; margin: 0; }
+.d-act.pick2 > .btn { width: 100%; margin: 0; }
+/* Điện thoại ngang: nở trứng xong phải đọc trọn cấp và chỗ ở; hai nút chung một hàng. */
+@media (max-height: 559px) and (min-width: 700px) {
+  .egg-born + .d-act { flex-wrap: nowrap; gap: 6px; }
+  .egg-born + .d-act .btn { flex: 1 1 0; min-width: 0; padding-inline: 6px; font-size: 15px; white-space: nowrap; }
+  .egg-born .d-desc { margin: 0; font-size: 13.5px; }
+}

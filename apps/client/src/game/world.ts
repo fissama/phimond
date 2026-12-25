@@ -13,7 +13,7 @@ import { atlasPageUrls, prefetch, hd2dUrl } from '../render/assets.ts';
 import { isRegion } from '../render/regions.ts';
 import { settings } from '../state/settings.ts';
 import { noticeOf } from './notice.ts';
-import { battleResultOpen, closeOverlay, enhanceResult, fatal, loading, starterRite, mailUnclaimed, openOverlay, overlay, pushLog, toast } from '../state/ui.ts';
+import { battleResultOpen, closeOverlay, enhanceResult, fatal, loading, starterRite, mailUnclaimed, openOverlay, overlay, pushLog, takeErrand, toast } from '../state/ui.ts';
 import { footstep, sfx } from '../ui/sound.ts';
 import { showAreaCard } from '../ui/areaCard.ts';
 import { chebyshev, type Cell, type Direction } from '../world/coords.ts';
@@ -596,7 +596,7 @@ export class GameWorld {
     if (!ok) return;
     const n = this.content.cat.npcs[npcId]!;
     const line = this.npcLines[npcId] || n.dialogue || '…';
-    openOverlay({ kind: 'npc', npcId, line });
+    openOverlay({ kind: 'npc', npcId, line, tab: takeErrand(npcId) });
   }
 
   async chooseStarter(index: number): Promise<void> {

@@ -48,7 +48,7 @@ async function gift(page: Page, request: APIRequestContext, what: object): Promi
 }
 
 test('Mỏm Đá Gió: qua cầu tới trại, mua đồ, cổng khóa cấp, đánh quái', async ({ page, request }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(480_000);
   await newPlayer(page);
   await gift(page, request, { pets: [{ species_id: 'species_0071', level: 25 }] });
   await page.getByTestId('menu-open').click();

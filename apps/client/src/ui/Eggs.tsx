@@ -341,7 +341,7 @@ function UseTool({ world, ch, g, tool, close }: { world: GameWorld; ch: Characte
       </div>
       {wait ? (
         // Không đặt nút chính: bấm Tẩy hai lần liền tay không được tự chọn hộ. "Giữ bộ cũ" đứng ở chỗ nút Tẩy.
-        <div class="d-act" key="pick">
+        <div class="d-act pick2" key="pick">
           <p class="d-note" data-testid="egg-ask-why">
             Ra bộ mới như trên, có chỗ lên có chỗ xuống.
           </p>

@@ -152,7 +152,7 @@ test('Cường hoá rồi tách, tẩy, hoàn noãn', async ({ page, request }) 
   expect([c.gold, c.inventory['synthesis_soul'], c.inventory['blessing_leaf'] ?? 0, c.pets.length]).toEqual([gold - 50, 4, 0, 2]);
 
   await page.getByTestId('fuse-to-nest').click(); // đóng bảng và tự đi tới Nimu
-  await page.getByTestId('npc-role-hatch').click({ timeout: 30_000 });
+  await expect(page.getByTestId('egg-list')).toBeVisible({ timeout: 30_000 }); // mở thẳng ổ ấp
   await page.getByTestId('egg-appraise').click();
   await expect(page.getByTestId('egg-grades')).toBeVisible();
   for (const g of Object.values((await ch(page)).eggs[0]!.pet.grades!)) expect(['D', 'C']).not.toContain(g); // có Lá
@@ -307,7 +307,7 @@ test('Kho đầy: nhiều công thức, nhiều trứng, chỉ dùng bàn phím'
   await expect.poll(async () => (await ch(page)).eggs.length).toBe(15);
 
   await page.getByTestId('fuse-to-nest').click();
-  await page.getByTestId('npc-role-hatch').click({ timeout: 30_000 });
+  await expect(page.getByTestId('egg-list')).toBeVisible({ timeout: 30_000 }); // mở thẳng ổ ấp
   await expect(page.getByTestId('egg-list').locator('button').first()).toContainText('2★'); // trứng quý đứng đầu
   await page.getByTestId('egg-appraise-all').click();
   await expect(page.getByTestId('egg-appraise-all')).toHaveCount(0, { timeout: 20_000 });

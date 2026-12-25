@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { noticeOf } from '../../src/game/notice.ts';
-import { backOverlay, closeOverlay, goOverlay, innerBack, openOverlay, overlay, toast, toasts, trail } from '../../src/state/ui.ts';
+import { backOverlay, closeOverlay, goOverlay, innerBack, openOverlay, overlay, setErrand, takeErrand, toast, toasts, trail } from '../../src/state/ui.ts';
 
 const ev = (type: string, message: string) => ({ type, message });
 const say = (...e: { type: string; message: string }[]) => noticeOf(e, (x) => x.message);
@@ -64,5 +64,16 @@ describe('lùi màn', () => {
 
   it('ấp trứng: không báo trước tên con vừa nở, màn nở tự cho thấy', () => {
     expect(noticeOf([{ type: 'pet_hatch', message: 'Hoa Tinh đã nở và vào đội' }], (e) => e.message)).toBeNull();
+  });
+});
+
+describe('đi tới NPC rồi mở thẳng việc', () => {
+  it('chỉ dùng một lần, đúng NPC; ghé người khác thì bỏ', () => {
+    setErrand('pet_hatch', 'hatch');
+    expect(takeErrand('pet_hatch')).toBe('hatch');
+    expect(takeErrand('pet_hatch')).toBeUndefined();
+    setErrand('pet_hatch', 'hatch');
+    expect(takeErrand('pet_master')).toBeUndefined();
+    expect(takeErrand('pet_hatch')).toBeUndefined();
   });
 });
