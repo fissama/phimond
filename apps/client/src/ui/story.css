@@ -46,3 +46,34 @@
 
 /* Thẻ tên khu vực không đè lên bảng kết quả trận (thua thì bị đưa về map khác ngay). */
 .game:has(.battle) .area-card, .game:has(.story) .area-card { visibility: hidden; }
+
+/* Tranh của Sen (chương 3): khung gỗ vẽ, chữ số đánh thứ tự lên góc. */
+.story-art { display: block; width: 100%; aspect-ratio: 8 / 5; border: 5px solid #7a5530; outline: 1px solid #2b1a0c; box-shadow: inset 0 0 0 1px #d9b06c, 0 6px 18px rgba(0, 0, 0, 0.55); }
+.story-canvas { position: absolute; left: 50%; top: 5%; bottom: 178px; aspect-ratio: 8 / 5; max-width: 94vw; transform: translateX(-50%); display: grid; place-items: center; animation: panelin 0.35s ease-out; }
+.story-order { position: absolute; left: 0; right: 0; top: 0; bottom: 170px; display: grid; align-content: center; justify-items: center; gap: 12px; padding: 0 14px; cursor: default; }
+.story-order p { margin: 0; padding: 4px 16px; color: #f1ecda; font-size: 16px; background: rgba(10, 13, 20, 0.78); }
+.story-order > div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; width: min(1180px, 100%); }
+.story-order button { position: relative; padding: 0; border: 0; background: none; cursor: pointer; transition: transform 0.15s; }
+.story-order button.at .story-art, .story-order button:focus-visible .story-art { outline: 2px solid #ffe29a; }
+.story-order button.on { transform: translateY(-8px); }
+.story-order button.on .story-art { border-color: #d6b260; }
+.story-order b { position: absolute; left: -2px; top: -2px; min-width: 38px; height: 38px; display: grid; place-items: center; font-family: var(--font-title); font-size: 23px; color: #2a1d08; background: #ffe29a; border: 2px solid #7a5530; }
+.story-order.miss-1 > div { animation: story-shake-a 0.35s; }
+.story-order.miss-0 > div { animation: story-shake-b 0.35s; }
+@keyframes story-shake-a { 25% { transform: translateX(-9px); } 75% { transform: translateX(9px); } }
+@keyframes story-shake-b { 25% { transform: translateX(-9px); } 75% { transform: translateX(9px); } }
+@media (max-width: 640px) {
+  .story-order { bottom: 200px; }
+  .story-order > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .story-canvas { bottom: auto; top: 14%; width: 94vw; }
+}
+@media (max-height: 500px) {
+  .story-order { bottom: 108px; padding-top: 44px; gap: 8px; }
+  .story-order p { font-size: 14px; padding: 2px 12px; }
+  .story-order button.on { transform: translateY(-4px); }
+  .story-canvas { bottom: 112px; top: 6px; }
+  .story-art { border-width: 4px; }
+}
+/* Giấc mơ: tranh không khung, nhoà vào bóng tối. */
+.story.dream .story-art { border: 0; outline: 0; box-shadow: none; -webkit-mask-image: radial-gradient(ellipse at 50% 55%, #000 35%, transparent 70%); mask-image: radial-gradient(ellipse at 50% 55%, #000 35%, transparent 70%); }
+.story-order .story-art { image-rendering: auto; }

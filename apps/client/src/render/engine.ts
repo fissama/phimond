@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { NpcDecor } from '../game/quests.ts';
 import type { StoryPropDef } from '../game/story.ts';
+import { Beacon, StorySky, type StorySkyMode } from './storySky.ts';
 import type { MapDef, Npc, WildSpawn } from '@phimond/protocol';
 import { PRESETS, settings, type FpsCap, type Quality } from '../state/settings.ts';
 import { INDOOR, lightAt, type Light } from './daylight.ts';
@@ -363,6 +364,13 @@ export class Engine {
     this.setStoryProps([]);
     this.dismissPet(true);
     this.hush = null;
+    this.sceneSky = null;
+    this.propSky = null;
+    this.skyNow = true;
+    this.landed = 0;
+    this.lift = this.liftWant = 0;
+    this.sky.set(null, true);
+    this.onRain(false);
     for (const p of this.portalTags) p.el.remove();
     this.portalTags.length = 0;
     for (const c of this.showcases) {
@@ -455,10 +463,10 @@ export class Engine {
     const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
     this.ray.setFromCamera(ndc, this.camera);
     const objs: THREE.Object3D[] = [];
-    for (const a of this.npcs.values()) objs.push(a.root);
+    for (const a of this.npcs.values()) if (a.root.visible) objs.push(a.root);
     for (const a of this.spawns.values()) if (a.root.visible) objs.push(a.root);
     for (const c of this.showcases) objs.push(c.root);
-    for (const a of this.story.values()) if (!a.gone) objs.push(a.root);
+    for (const a of this.story.values()) if (!a.gone && !a.beacon) objs.push(a.root);
     if (this.world) objs.push(...this.world.pickables);
     const hits = this.ray.intersectObjects(objs, true);
     for (const h of hits) {
@@ -547,13 +555,48 @@ export class Engine {
   }
 
   // ------------------------------------------------------------ cốt truyện (P17)
-  private readonly story = new Map<string, { root: THREE.Group; sprite: CharacterSprite | PetSprite | null; mesh: THREE.Object3D | null; flip: boolean; label: HTMLDivElement | null; top: number; quest: string; gone: number }>();
+  private readonly story = new Map<string, { root: THREE.Group; sprite: CharacterSprite | PetSprite | null; mesh: THREE.Object3D | null; flip: boolean; label: HTMLDivElement | null; top: number; quest: string; gone: number; beacon: Beacon | null; at: THREE.Vector3; calm: boolean; land: number; fall: number }>();
   private storyWant = new Set<string>();
   /** null = bình thường; 'still' = mọi con thú đứng im; 'turn' = cùng quay về phía biển (đông). */
   private hush: 'still' | 'turn' | null = null;
   private lead: { sprite: PetSprite; root: THREE.Group; side: -1 | 1; t: number; leaving: boolean } | null = null;
   private leadSeq = 0;
   private readonly rings: { mesh: THREE.Mesh; t: number; size: number }[] = [];
+
+  /** Trời của bước đang làm (theo vật `sky`) và trời do câu trong cảnh đặt tạm. */
+  private readonly sky = new StorySky(this.scene);
+  private propSky: StorySkyMode | null = null;
+  private sceneSky: StorySkyMode | 'calm' | null = null;
+  private landed = 0;
+  /** Ngước máy quay lên trong lúc diễn (đèn hải đăng, đàn rồng trên trời). */
+  private lift = 0;
+  private liftWant = 0;
+  /** NPC đang rời chỗ thường ngày vì có mặt trong đoạn truyện. */
+  readonly awayNpcs = new Set<string>();
+
+  setSky(mode: StorySkyMode | 'calm' | null, now = false): void {
+    this.sceneSky = mode;
+    this.sky.set(this.indoor || mode === 'calm' ? null : (mode ?? this.propSky), now);
+    this.onRain(this.sky.raining);
+  }
+  setLift(on: boolean): void {
+    this.liftWant = on ? 1 : 0;
+  }
+  /** Mưa bắt đầu hoặc tạnh (tiếng mưa do lớp ngoài phát). */
+  onRain: (on: boolean) => void = () => undefined;
+  /** Con kế tiếp trên trời đáp xuống (hoặc món đồ rơi khỏi tay). */
+  landNext(): void {
+    this.landed++;
+    for (const a of this.story.values()) if (a.land && a.land <= this.landed && !a.fall) a.fall = 0.001;
+  }
+  /** Đèn hải đăng bị che. */
+  douse(): void {
+    for (const a of this.story.values()) if (a.beacon) a.beacon.out = true;
+  }
+  /** Quái đậu gần người trong truyện thì để yên cho cảnh diễn. */
+  storyNear(x: number, y: number): boolean {
+    return [...this.story.values()].some((a) => a.calm && !a.gone && Math.abs(a.at.x - x) <= 3 && Math.abs(a.at.z - y) <= 3);
+  }
 
   setHush(h: 'still' | 'turn' | null): void {
     this.hush = h;
@@ -569,16 +612,35 @@ export class Engine {
         disposeTree(a.root);
         this.story.delete(k);
       }
-    for (const p of props) if (!this.story.has(p.key)) void this.addStoryProp(p);
+    const real = props.filter((p) => !p.sky);
+    for (const p of real) {
+      const a = this.story.get(p.key);
+      if (!a) void this.addStoryProp(p);
+      else if (p.landed && a.land && !a.fall) a.fall = 0.001;
+    }
+    this.awayNpcs.clear();
+    for (const p of real) if (p.npc && this.npcs.has(p.npc)) this.awayNpcs.add(p.npc);
+    for (const [id, n] of this.npcs) n.root.visible = !this.awayNpcs.has(id);
+    const sky = props.find((p) => p.sky)?.sky ?? null;
+    if (sky !== this.propSky) {
+      this.propSky = sky;
+      if (!this.sceneSky) this.setSky(null, this.skyNow);
+    }
+    this.skyNow = false;
   }
+  /** Vừa vào map: trời của truyện có sẵn ngay, không tối dần trước mắt. */
+  private skyNow = true;
 
   private async addStoryProp(p: StoryPropDef & { key: string; quest: string }): Promise<void> {
     const map = this.map;
     const real = PRESETS[this.quality].shadows === 'real';
     const root = new THREE.Group();
-    const a = { root, sprite: null as CharacterSprite | PetSprite | null, mesh: null as THREE.Object3D | null, flip: p.face === 'right', label: null as HTMLDivElement | null, top: 1.75, quest: p.quest, gone: 0 };
+    const a = { root, sprite: null as CharacterSprite | PetSprite | null, mesh: null as THREE.Object3D | null, flip: p.face === 'right', label: null as HTMLDivElement | null, top: 1.75, quest: p.quest, gone: 0, beacon: null as Beacon | null, at: new THREE.Vector3(p.x, p.up ?? 0, p.y), calm: !!p.calm, land: p.land ?? 0, fall: p.landed ? 99 : 0 };
     this.story.set(p.key, a);
-    if (p.npc) {
+    if (p.glow) {
+      a.beacon = new Beacon(0);
+      root.add(a.beacon.root);
+    } else if (p.npc) {
       const cs = await CharacterSprite.create(`npc-${p.npc}`, { castShadow: real, projectShadow: !real });
       cs.setMotion(false, p.face === 'left');
       a.sprite = cs;
@@ -607,7 +669,7 @@ export class Engine {
     }
     // Đổi map hoặc xong bước trong lúc tải ảnh: bỏ.
     if (this.map !== map || this.story.get(p.key) !== a) return disposeTree(root);
-    root.position.set(p.x + 0.5, 0, p.y + 0.5);
+    root.position.set(p.x + 0.5, p.up ?? 0, p.y + 0.5);
     root.traverse((o) => (o.userData = { ...o.userData, kind: 'story', id: p.quest }));
     this.scene.add(root);
     if (p.label) {
@@ -672,6 +734,8 @@ export class Engine {
   private stepStory(dt: number): void {
     for (const a of this.story.values()) {
       if (a.mesh) animate(a.mesh, dt); // lửa cháy
+      a.beacon?.update(dt, this.light.night);
+      if (a.land && a.fall < 90) this.stepLanding(a, dt);
       if (a.gone) {
         a.gone += dt;
         a.root.position.x += dt * 1.6;
@@ -708,8 +772,42 @@ export class Engine {
     if (l.leaving && k >= 1) this.dismissPet(true);
   }
 
+  private air = 0;
+  /** Chưa tới lượt: rồng lượn vòng trên đầu, đồ thì chưa thấy. Tới lượt: sà xuống chỗ của nó. */
+  private stepLanding(a: { root: THREE.Group; sprite: CharacterSprite | PetSprite | null; at: THREE.Vector3; land: number; fall: number; flip: boolean }, dt: number): void {
+    const x = a.at.x + 0.5;
+    const z = a.at.z + 0.5;
+    if (!(a.sprite instanceof PetSprite)) {
+      a.root.visible = a.fall > 0;
+      if (a.fall) a.fall += dt;
+      const k = Math.min(1, a.fall / 0.42);
+      a.root.position.set(x, a.at.y + 1.05 * (1 - k * k), z);
+      if (k >= 1) a.fall = 99;
+      return;
+    }
+    const turn = this.air * 0.75 + a.land * 1.9;
+    const fly = { x: x + Math.cos(turn) * 2.4, y: 3.5 + Math.sin(this.air * 1.7 + a.land) * 0.25 + (a.land % 3) * 0.35, z: z - 1.5 + Math.sin(turn) * 1.1 };
+    if (!a.fall) {
+      a.flip = Math.sin(turn) < 0;
+      a.root.position.set(fly.x, fly.y, fly.z);
+      a.sprite.setRow('move');
+      return;
+    }
+    if (a.fall < 0.01) a.root.userData.from = a.root.position.clone(), (a.flip = a.root.position.x < x);
+    a.fall += dt;
+    const from = a.root.userData.from as THREE.Vector3;
+    const k = Math.min(1, a.fall / 1.5);
+    const e = 1 - (1 - k) ** 2;
+    a.root.position.set(from.x + (x - from.x) * e, from.y * (1 - e), from.z + (z - from.z) * e);
+    if (k >= 1) {
+      a.fall = 99;
+      a.sprite.setRow('idle');
+    }
+  }
+
   private frame(dt: number): void {
     this.frameDt = dt;
+    this.air += dt;
     this.stepDestMark(dt);
     this.stepStory(dt);
     this.frameCb?.(dt);
@@ -746,10 +844,11 @@ export class Engine {
     this.steps?.update(dt);
     this.updateCamera(1 - Math.exp(-dt * 9));
     this.world?.update(dt, this.playerRoot.position, this.camera);
-    this.updateLight(dt);
+    this.updateLight(dt, this.sky.step(dt, this.target, this.camera, !this.post));
     if (this.post) {
       this.post.hasFg = !!this.world?.hasFg;
-      this.post.focusDist = this.camera.position.distanceTo(this.target);
+      // Ngước lên thì lấy nét vào hàng xa (hải đăng, đàn rồng), không phải chỗ đứng.
+      this.post.focusDist = this.camera.position.distanceTo(this.target) + this.lift * Math.max(0, this.target.z - 2.5);
       this.post.render(dt);
     }
     else this.renderer.render(this.scene, this.camera);
@@ -776,7 +875,8 @@ export class Engine {
     }
     this.target.x += (tx - this.target.x) * k;
     this.target.z += (tz - this.target.z) * k;
-    this.target.y = 0.8;
+    this.lift += (this.liftWant - this.lift) * Math.min(1, this.frameDt * 2.2);
+    this.target.y = 0.8 + this.lift * 1.35;
     this.camera.position.set(this.target.x, this.target.y + DIST * Math.sin(PITCH), this.target.z + DIST * Math.cos(PITCH));
     this.camera.lookAt(this.target);
   }
@@ -875,7 +975,7 @@ export class Engine {
     let talk: HTMLDivElement | null = null;
     let talkD = 1.9;
     if (this.talkHint) for (const n of this.npcs.values()) {
-      if (!n.label || !(n.sprite instanceof CharacterSprite)) continue;
+      if (!n.label || !n.root.visible || !(n.sprite instanceof CharacterSprite)) continue;
       const d = Math.hypot(n.root.position.x - this.playerRoot.position.x, n.root.position.z - this.playerRoot.position.z);
       if (d < talkD) {
         talkD = d;
@@ -886,7 +986,7 @@ export class Engine {
       if (!n.label) continue;
       if ((n.label === talk) !== (n.label.dataset.talk === '1')) n.label.dataset.talk = n.label === talk ? '1' : '';
       v.set(n.root.position.x, 1.75, n.root.position.z).project(this.camera);
-      const on = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
+      const on = n.root.visible && v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
       n.label.style.display = on ? '' : 'none';
       if (!on) continue;
       // Tên NPC rõ khi người chơi lại gần, mờ và nhỏ khi ở xa (đỡ rối ở Quảng Trường); không tràn mép màn.
@@ -929,7 +1029,7 @@ export class Engine {
     this.lightClock -= dt;
     if (this.lightClock > 0 && !force) return;
     this.lightClock = 1;
-    const l: Light = this.indoor ? INDOOR : lightAt(settings.value.time);
+    const l: Light = this.indoor ? INDOOR : this.sky.light(lightAt(settings.value.time));
     this.post?.setLight(l);
     this.post?.setTheme(this.map?.theme ?? 'forest', l.day);
     this.world?.setLight(l);

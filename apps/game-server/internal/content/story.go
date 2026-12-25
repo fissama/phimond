@@ -61,6 +61,26 @@ type StoryProp struct {
 	// Lying: linh thú nằm sẵn. Keep: xong nhiệm vụ vẫn còn đó (vd con sói già và đống lửa của cụ Tamo).
 	Lying bool `json:"lying,omitempty"`
 	Keep  bool `json:"keep,omitempty"`
+	// Until: còn đó cho tới khi nhiệm vụ này xong (vd rồng nằm ở bến tới đêm bão). Up: treo cao khỏi mặt đất (đèn, bạt).
+	Until string  `json:"until,omitempty"`
+	Up    float64 `json:"up,omitempty"`
+	// Land: còn ở trên không cho tới câu thứ Land có fx "land" (rồng hạ cánh, đồ rơi). Xong nhiệm vụ thì coi như đã đáp.
+	Land int `json:"land,omitempty"`
+	// Calm: thú dữ trong 3 ô quanh đây đậu yên, không nhào vào người chơi (Dune ở Bờ Tây).
+	Calm bool `json:"calm,omitempty"`
+	// Không phải hình mà là không khí: Glow = "rhythm" (đèn nháy theo nhịp), Sky = "night" | "storm" trên cả map.
+	Glow string `json:"glow,omitempty"`
+	Sky  string `json:"sky,omitempty"`
+}
+
+// kinds đếm số loại vật được khai (phải đúng một).
+func (p StoryProp) kinds() (n int) {
+	for _, s := range []string{p.Sprite, p.NPC, p.Pet, p.Glow, p.Sky} {
+		if s != "" {
+			n++
+		}
+	}
+	return n
 }
 
 // Story: phần truyện của một nhiệm vụ.
@@ -78,7 +98,8 @@ type Story struct {
 	After map[string]string `json:"after,omitempty"`
 }
 
-// StoryLine: một câu trong cảnh. Do: whistle (người chơi bấm huýt sáo). FX: whistle | hush | hush_end | turn | vanish.
+// StoryLine: một câu trong cảnh. Do: whistle (người chơi bấm huýt sáo) | order (xếp tranh theo thứ tự Pictures).
+// FX: whistle | hush | hush_end | turn | vanish | night | storm | calm | land | douse | lift | lift_end.
 type StoryLine struct {
 	Who     string   `json:"who,omitempty"` // id NPC, "pet" = linh thú dẫn đội, rỗng = lời kể
 	Name    string   `json:"name,omitempty"`
@@ -87,12 +108,21 @@ type StoryLine struct {
 	FX      string   `json:"fx,omitempty"`
 	Pause   int      `json:"pause,omitempty"`
 	Choices []string `json:"choices,omitempty"`
+	// Show: bức tranh thứ mấy (từ 1) trong Pictures được giơ lên cùng câu này.
+	Show int `json:"show,omitempty"`
+}
+
+// StoryPicture: tranh do client ghép từ hình có sẵn (Items: hình, chỗ đặt theo phần trăm khung, soi bóng nước…).
+type StoryPicture struct {
+	Tint  string           `json:"tint,omitempty"`
+	Items []map[string]any `json:"items"`
 }
 
 // StoryScene: Stage = khoá nền phủ kín (vd "hall": nối tiếp lễ trao hậu duệ), rỗng = diễn trên cảnh map.
 type StoryScene struct {
-	Stage string      `json:"stage,omitempty"`
-	Lines []StoryLine `json:"lines"`
+	Stage    string         `json:"stage,omitempty"`
+	Pictures []StoryPicture `json:"pictures,omitempty"`
+	Lines    []StoryLine    `json:"lines"`
 }
 
 func (c *Catalog) loadStory(root fs.FS) error {
@@ -145,11 +175,14 @@ func (c *Catalog) validateStory() error {
 			}
 		}
 		for i, p := range q.Story.Props {
-			if _, ok := c.Maps[p.Map]; !ok || (p.Sprite == "") == (p.NPC == "" && p.Pet == "") || p.From < 0 || p.To < 0 || p.To >= q.Count+1 {
+			if _, ok := c.Maps[p.Map]; !ok || p.kinds() != 1 || p.From < 0 || p.To < 0 || p.To >= q.Count+1 {
 				return fmt.Errorf("quest truyện %s vật %d không hợp lệ", id, i)
 			}
 			if _, ok := c.Species[p.Pet]; p.Pet != "" && !ok {
 				return fmt.Errorf("quest truyện %s vật %d: loài %q không tồn tại", id, i, p.Pet)
+			}
+			if _, ok := c.Quests[p.Until]; p.Until != "" && !ok {
+				return fmt.Errorf("quest truyện %s vật %d: until %q không tồn tại", id, i, p.Until)
 			}
 		}
 	}
@@ -162,6 +195,9 @@ func (c *Catalog) validateStory() error {
 				if _, ok := c.NPCs[l.Who]; !ok {
 					return fmt.Errorf("cảnh %s câu %d: %q không phải NPC và thiếu name", id, i, l.Who)
 				}
+			}
+			if l.Show < 0 || l.Show > len(s.Pictures) || (l.Do == "order" && len(s.Pictures) < 2) {
+				return fmt.Errorf("cảnh %s câu %d: thiếu tranh", id, i)
 			}
 			if l.Text == "" && l.FX == "" && l.Do == "" && l.Pause == 0 {
 				return fmt.Errorf("cảnh %s câu %d rỗng", id, i)

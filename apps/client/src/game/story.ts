@@ -36,6 +36,20 @@ export interface StoryPropDef {
   lying?: boolean;
   /** Xong nhiệm vụ vẫn còn đó. */
   keep?: boolean;
+  /** Còn đó tới khi nhiệm vụ này xong. */
+  until?: string;
+  /** Treo cao khỏi mặt đất. */
+  up?: number;
+  /** Ở trên không cho tới câu thứ mấy có fx `land`. */
+  land?: number;
+  /** Đã đáp (nhiệm vụ xong). */
+  landed?: boolean;
+  /** Thú dữ quanh đây đậu yên, không nhào vào. */
+  calm?: boolean;
+  /** Đèn nháy theo nhịp. */
+  glow?: string;
+  /** Trời riêng của đoạn truyện trên cả map. */
+  sky?: 'night' | 'storm';
   /** Linh thú đang nằm (suy từ down_from). */
   down?: boolean;
 }
@@ -50,14 +64,35 @@ export interface StoryLine {
   who?: string;
   name?: string;
   text?: string;
-  do?: 'whistle';
-  fx?: 'whistle' | 'hush' | 'turn' | 'hush_end' | 'vanish';
+  do?: 'whistle' | 'order';
+  fx?: 'whistle' | 'hush' | 'turn' | 'hush_end' | 'vanish' | 'night' | 'storm' | 'calm' | 'land' | 'douse' | 'lift' | 'lift_end';
+  /** Bức tranh thứ mấy (từ 1) giơ lên cùng câu này. */
+  show?: number;
   pause?: number;
   choices?: string[];
 }
+/** Một hình trong tranh: x, y là chỗ chân đứng, h là chiều cao, đều tính theo phần trăm khung. */
+export interface PictureItem {
+  sprite?: string;
+  pet?: string;
+  player?: boolean;
+  x: number;
+  y: number;
+  h: number;
+  flip?: boolean;
+  /** Có bóng dưới nước. */
+  reflect?: boolean;
+  /** Quầng sáng ấm tại chỗ này thay vì một hình. */
+  glow?: string;
+}
+export interface StoryPicture {
+  tint?: 'night';
+  items: PictureItem[];
+}
 export interface StoryScene {
-  /** Diễn trên nền riêng phủ kín thay vì cảnh map: khoá nền trận (`battle-bg-<stage>`), vd nhớ lại Triệu Linh Điện. */
+  /** Diễn trên nền riêng phủ kín thay vì cảnh map: khoá nền trận (`battle-bg-<stage>`), vd nhớ lại Triệu Linh Điện; `dream` = nền tối, tranh hiện mờ giữa màn. */
   stage?: string;
+  pictures?: StoryPicture[];
   lines: StoryLine[];
 }
 
@@ -105,15 +140,18 @@ export function storyProps(ch: Character, content: Content, map: string): (Story
     const s = ch.quests[q.id];
     if (!s) continue;
     q.story!.props?.forEach((p, i) => {
-      if (s.claimed && !p.keep) return;
+      if (s.claimed && !p.keep && (!p.until || ch.quests[p.until]?.claimed)) return;
       if (p.map === map && s.progress >= (p.from ?? 0) && (!p.to || s.progress <= p.to)) {
         const down = !!p.down_from && s.progress >= p.down_from;
-        out.push({ ...p, down, key: `${q.id}/${i}${down ? '/down' : ''}`, quest: q.id });
+        out.push({ ...p, down, landed: s.claimed, key: `${q.id}/${i}${down ? '/down' : ''}`, quest: q.id });
       }
     });
   }
   return out;
 }
+
+/** Thứ tự bày tranh cho người chơi xếp: cố định, không bức nào nằm sẵn đúng chỗ. */
+export const shuffled = (n: number): number[] => [3, 0, 4, 1, 2].filter((v) => v < n);
 
 /** Tên linh thú dẫn đội và tên nhân vật chèn vào lời. */
 export function fillText(text: string, ch: Character, petName: string): string {

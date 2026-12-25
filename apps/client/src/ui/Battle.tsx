@@ -354,8 +354,9 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
   useEffect(() => {
     if (live && !startLv.current) startLv.current = { pet: chRef.current.pets.find((p) => p.id === chRef.current.active_pet_id)?.level ?? 0, me: chRef.current.level, id: live.id, pets: chRef.current.pets };
     if (live && lines.length === 0) {
-      const n = live.units.filter((u) => u.side === 'enemy').length;
-      setLines([n > 1 ? `${n} linh thú hoang xuất hiện!` : `Một linh thú hoang xuất hiện!`]);
+      const foes = live.units.filter((u) => u.side === 'enemy');
+      const n = foes.length;
+      setLines([(live as { story?: string }).story ? `${foes[0]!.name} chắn trước mặt!` : n > 1 ? `${n} linh thú hoang xuất hiện!` : `Một linh thú hoang xuất hiện!`]);
     }
     setPending(null);
     setAim(null);

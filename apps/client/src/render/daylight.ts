@@ -48,6 +48,11 @@ export function lightAt(mode: TimeMode, now: Date = new Date()): Light {
   const [h0, a] = KEYS[i]!;
   const [h1, b] = KEYS[i + 1]!;
   const t = Math.min(1, Math.max(0, (h - h0) / (h1 - h0)));
+  return { ...mixLight(a, b, t), hour: h };
+}
+
+/** Trộn hai ánh sáng (giờ lấy theo bên trội hơn). */
+export function mixLight(a: Light, b: Light, t: number): Light {
   return {
     tint: mixV(a.tint, b.tint, t),
     sat: mix(a.sat, b.sat, t),
@@ -57,7 +62,7 @@ export function lightAt(mode: TimeMode, now: Date = new Date()): Light {
     hi: mixV(a.hi, b.hi, t),
     night: mix(a.night, b.night, t),
     day: mix(a.day, b.day, t),
-    hour: h,
+    hour: t < 0.5 ? a.hour : b.hour,
   };
 }
 

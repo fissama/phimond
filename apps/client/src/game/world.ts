@@ -14,7 +14,7 @@ import { isRegion } from '../render/regions.ts';
 import { settings } from '../state/settings.ts';
 import { noticeOf } from './notice.ts';
 import { battleResultOpen, closeOverlay, enhanceResult, fatal, loading, starterRite, mailUnclaimed, openOverlay, overlay, pushLog, storyScene, takeErrand, toast } from '../state/ui.ts';
-import { footstep, sfx } from '../ui/sound.ts';
+import { footstep, sfx, rainSfx } from '../ui/sound.ts';
 import { showAreaCard } from '../ui/areaCard.ts';
 import { chebyshev, type Cell, type Direction } from '../world/coords.ts';
 import { Mover } from '../world/mover.ts';
@@ -94,6 +94,8 @@ export class GameWorld {
         this.engine.setNpcDecor(npcDecor(c, this.content));
       }),
     );
+    this.engine.onRain = rainSfx;
+    this.unsub.push(() => rainSfx(false));
     // P17: vật và người của đoạn truyện đang làm, chỉ người chơi này thấy.
     this.unsub.push(
       effect(() => {
@@ -365,7 +367,7 @@ export class GameWorld {
     const c = m.cell;
     const st = this.stepHere();
     if (st) return { label: stepLabel(st.step), run: () => void this.runStep(st) };
-    const npc = this.content.npcsOn(map.id).find((n) => chebyshev(n, c) <= 1);
+    const npc = this.content.npcsOn(map.id).find((n) => chebyshev(n, c) <= 1 && !this.engine.awayNpcs.has(n.id));
     if (npc) return { label: 'Nói', run: () => void this.talk(npc.id) };
     const ped = map.pedestals.find((p) => chebyshev(p, c) <= 1);
     if (ped) return { label: 'Chọn bệ', run: () => openOverlay({ kind: 'pedestal', index: ped.index }) };
@@ -442,7 +444,7 @@ export class GameWorld {
     if (!map) return false;
     const portal = this.portalAt(c);
     const hitPortal = portal && !portal.locked && portal.id !== this.portalLatch;
-    const hitBeast = map.wild_spawns.some((w) => chebyshev(w, c) <= 1 && this.spawnVisible(w.id) && !this.contactLatch.has(w.id) && this.grace.allows(w.id, performance.now()));
+    const hitBeast = map.wild_spawns.some((w) => chebyshev(w, c) <= 1 && this.spawnVisible(w.id) && !this.engine.storyNear(w.x, w.y) && !this.contactLatch.has(w.id) && this.grace.allows(w.id, performance.now()));
     return !!(hitPortal || hitBeast);
   }
 
@@ -486,7 +488,7 @@ export class GameWorld {
         this.lostRace.delete(id);
       }
     }
-    const s = map.wild_spawns.find((w) => chebyshev(w, c) <= 1 && this.spawnVisible(w.id) && !this.contactLatch.has(w.id) && this.grace.allows(w.id, performance.now()));
+    const s = map.wild_spawns.find((w) => chebyshev(w, c) <= 1 && this.spawnVisible(w.id) && !this.engine.storyNear(w.x, w.y) && !this.contactLatch.has(w.id) && this.grace.allows(w.id, performance.now()));
     if (s) {
       this.contactLatch.add(s.id);
       m.stop();
@@ -657,6 +659,7 @@ export class GameWorld {
   }
 
   async talk(npcId: string): Promise<void> {
+    if (this.engine.awayNpcs.has(npcId)) return toast(`${this.content.cat.npcs[npcId]!.name} đang đi vắng, xem mục tiêu ở góc trái`);
     const ok = await this.intent('npc.interact', { npc_id: npcId });
     if (!ok) return;
     const step = this.steps().find((a) => a.step.npc === npcId);
@@ -707,11 +710,16 @@ export class GameWorld {
       // Rừng im từ cảnh này sang cảnh sau (rồi mới huýt sáo): chỉ hết im khi cảnh có câu kết thúc.
       const last = scene.lines.findLast((l) => l.fx === 'hush' || l.fx === 'turn' || l.fx === 'hush_end')?.fx;
       this.engine.setHush(last === 'hush' || last === 'turn' ? 'turn' : null);
+      this.engine.setLift(false);
       this.engine.dismissPet();
     }
     const q = this.content.cat.quests[a.quest] as unknown as { name: string; gold?: number };
+    // Chim dữ vừa đậu yên quanh người trong truyện: hết cảnh cũng chưa nhào vào ngay.
+    const here = this.mover?.cell;
+    if (here) for (const w of currentMap.value?.wild_spawns ?? []) if (chebyshev(w, here) <= 1 && this.engine.storyNear(w.x, w.y)) this.contactLatch.add(w.id);
     const ok = await this.intent('story.act', { quest_id: a.quest, slot: a.slot });
     storyScene.value = null;
+    this.engine.setSky(null);
     if (ok && this.session.character.value?.quests[a.quest]?.claimed) toast(`Xong: ${q.name}${q.gold ? ` · +${q.gold} vàng` : ''}`, 3200, 'good');
   }
 

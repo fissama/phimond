@@ -387,3 +387,42 @@ export function whistleSfx(): void {
   note(t + 0.32, 0.17, 1500, 1760);
   note(t + 0.7, 1.05, 1560, 2090);
 }
+
+let rain: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
+/** P17 chương 3: tiếng mưa bão nền, theo âm lượng hiệu ứng. */
+export function rainSfx(on: boolean): void {
+  const a = on === !!rain ? null : audio();
+  if (!a) return;
+  if (!on) {
+    const r = rain!;
+    rain = null;
+    r.gain.gain.setTargetAtTime(0, a.currentTime, 0.5);
+    r.src.stop(a.currentTime + 2.5);
+    return;
+  }
+  const vol = settings.value.sound;
+  if (vol <= 0) return;
+  const buf = a.createBuffer(1, a.sampleRate * 3, a.sampleRate);
+  const d = buf.getChannelData(0);
+  let low = 0;
+  for (let i = 0; i < d.length; i++) {
+    const w = Math.random() * 2 - 1;
+    low = low * 0.96 + w * 0.04;
+    d[i] = w * 0.25 + low * 2.2;
+  }
+  // Nối đuôi vào đầu cho khỏi có tiếng "tách" mỗi vòng.
+  for (let i = 0, n = a.sampleRate >> 2; i < n; i++) d[i] = d[i]! * (i / n) + d[d.length - n + i]! * (1 - i / n);
+  const src = a.createBufferSource();
+  src.buffer = buf;
+  src.loop = true;
+  src.loopEnd = 2.75;
+  const f = a.createBiquadFilter();
+  f.type = 'lowpass';
+  f.frequency.value = 2600;
+  const gain = a.createGain();
+  gain.gain.value = 0;
+  gain.gain.setTargetAtTime(vol * 0.12, a.currentTime, 0.8);
+  src.connect(f).connect(gain).connect(a.destination);
+  src.start();
+  rain = { src, gain };
+}
