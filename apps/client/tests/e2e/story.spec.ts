@@ -54,7 +54,7 @@ async function read(page: Page, on: (text: string) => Promise<void> = async () =
   return seen;
 }
 /** Đi tới chỗ làm bước hiện tại bằng nút dẫn đường của sổ nhiệm vụ, qua nhiều map nếu cần, tới khi cảnh mở. */
-async function goStep(page: Page, id: string): Promise<void> {
+async function goStep(page: Page, id: string, pillar = 'city_farm'): Promise<void> {
   if (process.env.LOG) console.log('tới', id, (await quest(page, id))?.progress, new Date().toISOString());
   for (let i = 0; i < 40 && (await page.getByTestId('story-scene').count()) === 0; i++) {
     const c = await ch(page);
@@ -73,7 +73,8 @@ async function goStep(page: Page, id: string): Promise<void> {
       } catch {
         if (await page.getByTestId('overlay').count()) await page.keyboard.press('Escape'); // máy chậm: thử lại vòng sau
       }
-    } else if (await page.getByTestId('travel-city_farm').count()) await page.getByTestId('travel-city_farm').click(); // Phòng thú cưng đi qua Điền Trang
+    } else if (await page.getByTestId(`travel-${pillar}`).count()) await page.getByTestId(`travel-${pillar}`).click(); // Phòng thú cưng đi qua Điền Trang
+    else if ((await page.getByTestId('loading').count()) === 0) await page.keyboard.press('Escape'); // lỡ bấm thêm một nhịp thì mở lời NPC đứng cạnh
     await page.getByTestId('story-scene').waitFor({ timeout: 6000 }).catch(() => undefined);
   }
 }
@@ -197,6 +198,65 @@ test('Tài khoản cũ đi liền hai chương', async ({ page, request }) => {
   await page.getByTestId('quest-tab-done').click();
   await page.getByTestId('quest-row-p17_2_surveyor').click();
   await shot(page, 'so-nhiem-vu');
+});
+
+test('Chương 3: từ đàn rồng trên cát tới tiếng huýt trong bão', async ({ page, request }) => {
+  test.setTimeout(900_000);
+  await login(page, `lv30chuong3${Date.now().toString(36)}`);
+  await expect.poll(async () => (await ch(page)).map_id, { timeout: 30_000 }).toBe('emerald_forest_main_woods');
+  await expect(page.getByTestId('starter-rite')).toHaveCount(0, { timeout: 30_000 });
+  const me = await ch(page);
+  expect((await request.post(`${GRANT}/grant`, { data: { character_id: me.id, items: { potion: 30 }, pets: [{ species_id: 'species_0074', level: 15 }] } })).ok()).toBe(true);
+  await send(page, 'mail.claim_all', {});
+  const wolf = (await ch(page)).pets.find((x) => x.level === 15)!;
+  expect((await send(page, 'pet.party_set', { pet_ids: [wolf.id] })).ok).toBe(true);
+  const SEA = 'treasure_beach_east_beach';
+  /** Làm hết một nhiệm vụ; trả mọi câu đã hiện. */
+  const play = async (id: string, on?: (l: string) => Promise<void>): Promise<string> => {
+    const all: string[] = [];
+    await expect.poll(async () => !!(await quest(page, id)), { timeout: 15_000 }).toBe(true);
+    for (let i = 0; i < 6 && !(await quest(page, id))!.claimed; i++) {
+      const at = (await quest(page, id))!.progress;
+      await goStep(page, id, SEA);
+      all.push(...(await read(page, on)));
+      await expect.poll(async () => (await quest(page, id))!.progress > at || !!(await ch(page)).battle, { timeout: 15_000 }).toBe(true);
+      if ((await ch(page)).battle?.story === id) await fight(page);
+      expect((await quest(page, id))!.progress).toBe(at + 1);
+    }
+    expect((await quest(page, id))!.claimed).toBe(true);
+    return all.join(' ');
+  };
+  expect(await play('p17_3_fallen')).toContain('Mười hai con. Hôm qua có bảy.');
+  await play('p17_3_lighthouse');
+
+  // Xếp tranh: xếp bừa thì Sen nhắc và cho xếp lại, xếp đúng thì đi tiếp.
+  await goStep(page, 'p17_3_paintings', SEA);
+  while ((await page.getByTestId('story-order').count()) === 0) await page.keyboard.press('Enter'), await page.waitForTimeout(80);
+  await shot(page, 'xep-tranh');
+  for (let k = 0; k < 5; k++) await page.getByTestId(`story-order-${k}`).click();
+  await expect(page.getByTestId('story-line')).toContainText('Chưa phải', { timeout: 5000 });
+  const slot: number[] = [];
+  for (let k = 0; k < 5; k++) slot[Number(await page.getByTestId(`story-order-${k}`).getAttribute('data-pic'))] = k;
+  for (const k of slot) await page.keyboard.press(`Digit${k + 1}`);
+  await expect(page.getByTestId('story-picture')).toBeVisible({ timeout: 5000 });
+  await read(page);
+  await expect.poll(async () => (await quest(page, 'p17_3_paintings'))!.claimed).toBe(true);
+
+  const bridge = await play('p17_3_bridge', async (l) => {
+    if (l.startsWith('Dưới chân Dune')) await page.waitForTimeout(950), await shot(page, 'tranh-dune');
+  });
+  expect(bridge).toContain('Ở đây chưa bao giờ có cầu.');
+  await play('p17_3_seabed');
+  await play('p17_3_dream_coin');
+  await play('p17_3_storm');
+  // Tải lại giữa đêm bão: vẫn đang chờ gọi đàn.
+  await page.reload();
+  await expect(page.getByTestId('loading')).toHaveCount(0, { timeout: 40_000 });
+  expect((await quest(page, 'p17_3_call_down'))!.claimed).toBe(false);
+  await goStep(page, 'p17_3_call_down', SEA).catch(() => undefined);
+  if ((await page.getByTestId('story-scene').count()) === 0) await page.keyboard.press('KeyE');
+  expect((await read(page)).join(' ')).toContain('Cát bay.');
+  await expect.poll(async () => (await quest(page, 'p17_3_call_down'))!.claimed).toBe(true);
 });
 
 /** Nuôi linh thú tới cấp 7 ở bãi đầu Bìa Rừng (có Song Tinh Đan ×3), như người chơi thật trước khi gặp con đầu đàn. */

@@ -33,6 +33,27 @@ func (s levelStore) Register(ctx context.Context, username, password string, ini
 	return s.Store.Register(ctx, username, password, withLevel(username, initial))
 }
 
+// storyDone: tên có "chuongN" thì coi như đã xong cốt truyện tới hết chương N-1, để thử thẳng chương N (P17).
+var storyDone = func(username string, quests map[string]*character.QuestState) {}
+
+func storyBefore(catalog *content.Catalog) func(string, map[string]*character.QuestState) {
+	return func(username string, quests map[string]*character.QuestState) {
+		_, tail, ok := strings.Cut(username, "chuong")
+		at, chapter := 0, 0
+		if _, err := fmt.Sscanf(tail, "%1d", &at); !ok || err != nil {
+			return
+		}
+		for id, q := range catalog.Quests {
+			if q.Story == nil {
+				continue
+			}
+			if _, err := fmt.Sscanf(id, "p17_%d_", &chapter); err == nil && chapter < at {
+				quests[id] = &character.QuestState{Progress: q.Count, Claimed: true}
+			}
+		}
+	}
+}
+
 func withLevel(username string, initial func(string) (json.RawMessage, error)) func(string) (json.RawMessage, error) {
 	level := 0
 	_, _ = fmt.Sscanf(username, "lv%d", &level)
@@ -55,6 +76,7 @@ func withLevel(username string, initial func(string) (json.RawMessage, error)) f
 			if !strings.Contains(username, "trung") {
 				quests["first_hatch"] = &character.QuestState{Progress: 1, Claimed: true}
 			}
+			storyDone(username, quests)
 			if c["quests"], err = json.Marshal(quests); err != nil {
 				return nil, err
 			}
@@ -72,6 +94,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	storyDone = storyBefore(catalog)
 	// Chỉ dev/e2e: GAME_ENCOUNTER_WEIGHTS="1" ép encounter 1 quái (test đi bộ không bị 3 quái hạ trước khi chạy kịp).
 	if w := os.Getenv("GAME_ENCOUNTER_WEIGHTS"); w != "" {
 		catalog.Rules.EncounterWeights = nil
