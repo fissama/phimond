@@ -1,9 +1,11 @@
 import type { Character, MapDef, Npc } from '@phimond/protocol';
 import type { Content } from './content.ts';
 import type { QuestView } from './quests.ts';
+import { stepPlace } from './story.ts';
 
 /** Đích của một nhiệm vụ: NPC, loài quái ở một bãi, hoặc chỉ cần tới map. */
-export type Goal = { map: string; npc?: string; species?: string };
+/** story = id nhiệm vụ truyện: đích là chỗ làm bước hiện tại. */
+export type Goal = { map: string; npc?: string; species?: string; story?: string };
 /** Chặng đi trong map đang đứng để tới gần đích. */
 export type Hop = { portal: MapDef['portals'][number] } | { pillar: string };
 
@@ -47,6 +49,11 @@ export function questGoal(v: QuestView, content: Content, ch: Character, here: s
     return n ? { map: n.map_id, npc: n.id } : null;
   };
   if (!s) return npc(q.giver);
+  if (q.story) {
+    const step = q.story.steps[s.progress];
+    const at = step && stepPlace(step, content);
+    return at ? { map: at.map, npc: step.npc, story: q.id } : null;
+  }
   const reach = routes(content, ch, here);
   if (v.ready) {
     // Server cho báo cáo ở mọi NPC nhiệm vụ: chọn người gần nhất, ngang nhau thì ưu tiên người giao.
@@ -88,5 +95,6 @@ export function goalLabel(goal: Goal, content: Content, ch: Character, here: str
     return { text: 'pillar' in hop ? `Tới trụ dịch chuyển (${who}${name})` : `Tới cổng ${content.mapName(hop.portal.to)}${hop.portal.to === goal.map ? '' : ` (${who}${name})`}`, ok: true };
   }
   if (goal.npc) return { text: `Đi tới ${content.cat.npcs[goal.npc]?.name ?? ''}`, ok: true };
+  if (goal.story) return { text: 'Đi tới chỗ cần tới', ok: true };
   return { text: goal.species ? `Tới bãi ${content.speciesName(goal.species)}` : 'Tới bãi quái gần nhất', ok: true };
 }

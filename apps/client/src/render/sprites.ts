@@ -219,6 +219,14 @@ export class PetSprite {
   private row = 0;
   private t = Math.random();
   scale = 0.62;
+  private once = false;
+
+  /** Diễn dải 'down' đúng một lần rồi giữ khung nằm (con thú chịu nằm xuống). */
+  lieDown(): void {
+    this.setRow('down');
+    this.once = true;
+    this.t = 0;
+  }
 
   static async create(speciesId: string, opts: SpriteOpts & { scale?: number } = {}): Promise<PetSprite> {
     const s = new PetSprite();
@@ -252,7 +260,7 @@ export class PetSprite {
     const atlas = petAtlas();
     if (!this.tex || !atlas || !this.mesh) return;
     this.t += dt;
-    const col = Math.floor(this.t * 6) % atlas.cols;
+    const col = this.once ? Math.min(atlas.cols - 1, Math.floor(this.t * 3)) : Math.floor(this.t * 6) % atlas.cols;
     this.tex.offset.set(col / atlas.cols, 1 - (this.row + 1) / atlas.rows);
     this.mesh.scale.x = flip ? -1 : 1;
     this.shadow?.sync(this.mesh);

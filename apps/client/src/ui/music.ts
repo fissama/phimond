@@ -120,6 +120,12 @@ export function setMusicContext(ctx: string | null): void {
   });
 }
 
+/** P17: hạ nhạc nền (0 = im) trong cảnh truyện, 1 = trở lại bình thường. */
+export function duckMusic(k: number): void {
+  duck = k;
+  if (cur) ramp(cur.el, vol(cur.key), 700);
+}
+
 /** Phát một đoạn ngắn (victory) một lần, hạ nhạc nền trong lúc phát. */
 export function playJingle(name: string): void {
   if (!unlocked || settings.value.music <= 0) return;

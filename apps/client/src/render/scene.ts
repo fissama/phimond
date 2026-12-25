@@ -122,6 +122,8 @@ function propsFor(theme: string, ch: string, mapId = ''): string[] {
       return ['awning-red', 'awning-green', 'awning-blue'];
     case 'W':
       return ['well'];
+    case 'w': // P17: tượng vua không tên
+      return ['city-king-statue'];
     case 'n':
       return ['banner-red', 'banner-blue'];
     case 'k':
@@ -357,7 +359,8 @@ export async function buildScene(map: MapDef, quality: Quality): Promise<BuiltSc
         if (s.userData.anim) animated.push(s);
         group.add(s);
         const ah = (asset(id)?.px[1] ?? 0) / 128;
-        if (ah >= 1.8 && !opts.decor) addOccluder(s, ((asset(id)?.px[0] ?? 128) / 128) * 0.45, ah);
+        // Tượng vua là thứ người chơi tới tận nơi để ngắm: không mờ đi.
+        if (ah >= 1.8 && !opts.decor && id !== 'city-king-statue') addOccluder(s, ((asset(id)?.px[0] ?? 128) / 128) * 0.45, ah);
         if (P.shadows === 'blob' && !opts.decor) {
           const aw = (asset(id)?.px[0] ?? 128) / 128;
           const boxy = /hut|tent|pavilion|dome|chest|market|awning|cart|bench|well|fountain|crate|barrel|sack|stall|booth|bookshelf/.test(id);

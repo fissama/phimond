@@ -483,7 +483,8 @@ function Quests({ world, ch }: { world: GameWorld; ch: Character }) {
   const prog = claimed ? n : Math.min(cur?.s?.progress ?? 0, n);
   const state = (v: QuestView) => (v.s?.claimed ? 'claimed' : v.needLevel ? 'active' : !v.s ? 'new' : v.ready ? 'done' : 'active');
   const giver = cur?.q.giver;
-  const giverImg = giver ? iconFor(`bust-${giver}`) : null;
+  const story = cur?.q.story;
+  const giverImg = giver ? iconFor(`bust-${giver}`) : story?.icon && asset(`icon-${story.icon}`) ? hd2dUrl(`icon-${story.icon}`) : null;
   return (
     <>
       <h2>Nhiệm vụ</h2>
@@ -519,6 +520,7 @@ function Quests({ world, ch }: { world: GameWorld; ch: Character }) {
               {giverImg && <img class="qgiver" src={giverImg} alt="" />}
               <div>
                 <b class="qtitle">{cur.q.name}</b>
+                {story && <div class="qfrom">{story.chapter}{story.optional ? ' · chuyện bên lề' : ''}</div>}
                 {giver && <div class="qfrom">Người giao: {npcLabel(world.content, giver) || giver}</div>}
               </div>
             </div>
@@ -526,7 +528,7 @@ function Quests({ world, ch }: { world: GameWorld; ch: Character }) {
             <div class="qsec">Mục tiêu</div>
             <div class="qobj">
               <i class={`qcheck${claimed || cur.ready ? ' on' : ''}`} />
-              <span class="qhint">{claimed ? 'Đã hoàn thành' : !cur.s ? `${cur.needLevel ? `Lên cấp nhân vật ${cur.needLevel}, rồi gặp` : 'Gặp'} ${npcLabel(world.content, cur.q.giver) || 'NPC nhiệm vụ'} để nhận` : cur.ready ? goal?.npc ? `Xong. Gặp ${npcLabel(world.content, goal.npc)} để nhận thưởng` : 'Xong. Gặp NPC nhiệm vụ để nhận thưởng' : questHint(cur, world.content)}</span>
+              <span class="qhint">{claimed ? 'Đã hoàn thành' : !cur.s && story ? `Lên cấp nhân vật ${cur.needLevel}` : !cur.s ? `${cur.needLevel ? `Lên cấp nhân vật ${cur.needLevel}, rồi gặp` : 'Gặp'} ${npcLabel(world.content, cur.q.giver) || 'NPC nhiệm vụ'} để nhận` : cur.ready ? goal?.npc ? `Xong. Gặp ${npcLabel(world.content, goal.npc)} để nhận thưởng` : 'Xong. Gặp NPC nhiệm vụ để nhận thưởng' : questHint(cur, world.content)}</span>
               <em class="qprog">
                 {prog}/{n}
               </em>
@@ -715,6 +717,19 @@ function Settings({ world, ch }: { world: GameWorld; ch: Character }) {
 // ------------------------------------------------------------------ NPC
 const ROLE_ICON: Record<string, string> = { appraise: 'npc_breeding', hatch: 'npc_breeding', breed: 'npc_breeding', forge: 'gear_weapon_3', heal: 'npc_healer', shop: 'npc_shop', learn: 'npc_skill', quest: 'npc_quest', teleport: 'npc_teleport', guild: 'npc_guild', arena_info: 'npc_arena' };
 
+/** Chân dung NPC trong khung thoại đáy (dùng chung cho hội thoại và cảnh truyện). */
+export function NpcPortrait({ npcId }: { npcId: string }) {
+  const bust = iconFor(`bust-${npcId}`);
+  const img = asset(`npc-${npcId}`) ? hd2dUrl(`npc-${npcId}`) : asset('city-mailbox') && npcId === 'sq_mailbox' ? hd2dUrl('city-mailbox') : null;
+  return (
+    <div class="nb-portrait">
+      <div class="nb-sock" data-testid="npc-portrait">
+        {bust ? <img src={bust} alt="" data-bust="1" /> : img ? <SpriteBust src={img} npcId={npcId} /> : <div class="nb-ph" />}
+      </div>
+    </div>
+  );
+}
+
 function NpcDialog({ npcId, line, start, world, ch, onTab }: { npcId: string; line: string; start?: string; world: GameWorld; ch: Character; onTab: (t: string | null) => void }) {
   const n = world.content.cat.npcs[npcId];
   const [tab, setTabState] = useState<string | null>(start ?? null);
@@ -735,11 +750,7 @@ function NpcDialog({ npcId, line, start, world, ch, onTab }: { npcId: string; li
   if (tab === null) {
     return (
       <div class="npc-bottom" data-testid="npc-bottom">
-        <div class="nb-portrait">
-          <div class="nb-sock" data-testid="npc-portrait">
-            {iconFor(`bust-${npcId}`) ? <img src={iconFor(`bust-${npcId}`)!} alt="" data-bust="1" /> : img ? <SpriteBust src={img} npcId={npcId} /> : <div class="nb-ph" />}
-          </div>
-        </div>
+        <NpcPortrait npcId={npcId} />
         <div class="nb-main">
           <div class="nb-name" data-testid="npc-name">{n.name}</div>
           <Typed text={line} />

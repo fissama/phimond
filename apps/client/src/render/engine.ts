@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { NpcDecor } from '../game/quests.ts';
+import type { StoryPropDef } from '../game/story.ts';
 import type { MapDef, Npc, WildSpawn } from '@phimond/protocol';
 import { PRESETS, settings, type FpsCap, type Quality } from '../state/settings.ts';
 import { INDOOR, lightAt, type Light } from './daylight.ts';
@@ -42,6 +43,7 @@ export type Pick =
   | { kind: 'ground'; cell: Cell }
   | { kind: 'npc'; id: string }
   | { kind: 'spawn'; id: string }
+  | { kind: 'story'; id: string }
   | { kind: 'pedestal'; index: number }
   | { kind: 'pillar' };
 
@@ -337,6 +339,9 @@ export class Engine {
     }
     this.npcs.clear();
     this.spawns.clear();
+    this.setStoryProps([]);
+    this.dismissPet(true);
+    this.hush = null;
     for (const p of this.portalTags) p.el.remove();
     this.portalTags.length = 0;
     for (const c of this.showcases) {
@@ -432,11 +437,13 @@ export class Engine {
     for (const a of this.npcs.values()) objs.push(a.root);
     for (const a of this.spawns.values()) if (a.root.visible) objs.push(a.root);
     for (const c of this.showcases) objs.push(c.root);
+    for (const a of this.story.values()) if (!a.gone) objs.push(a.root);
     if (this.world) objs.push(...this.world.pickables);
     const hits = this.ray.intersectObjects(objs, true);
     for (const h of hits) {
       const u = h.object.userData as { kind?: string; id?: string; index?: number };
       if (u.kind === 'npc' && u.id) return { kind: 'npc', id: u.id };
+      if (u.kind === 'story' && u.id) return { kind: 'story', id: u.id };
       if (u.kind === 'spawn' && u.id) return { kind: 'spawn', id: u.id };
       if (u.kind === 'pedestal' && u.index !== undefined) return { kind: 'pedestal', index: u.index };
       if (u.kind === 'pillar') return { kind: 'pillar' };
@@ -518,15 +525,181 @@ export class Engine {
     (d.mesh.material as THREE.MeshBasicMaterial).opacity = (1 - d.t) * 0.9;
   }
 
+  // ------------------------------------------------------------ cốt truyện (P17)
+  private readonly story = new Map<string, { root: THREE.Group; sprite: CharacterSprite | PetSprite | null; flip: boolean; label: HTMLDivElement | null; top: number; quest: string; gone: number }>();
+  private storyWant = new Set<string>();
+  /** null = bình thường; 'still' = mọi con thú đứng im; 'turn' = cùng quay về phía biển (đông). */
+  private hush: 'still' | 'turn' | null = null;
+  private lead: { sprite: PetSprite; root: THREE.Group; side: -1 | 1; t: number; leaving: boolean } | null = null;
+  private leadSeq = 0;
+  private readonly rings: { mesh: THREE.Mesh; t: number; size: number }[] = [];
+
+  setHush(h: 'still' | 'turn' | null): void {
+    this.hush = h;
+  }
+
+  /** Đặt lại các vật của đoạn truyện đang làm; vật đã có thì giữ nguyên. */
+  setStoryProps(props: (StoryPropDef & { key: string; quest: string })[]): void {
+    this.storyWant = new Set(props.map((p) => p.key));
+    for (const [k, a] of this.story)
+      if (!this.storyWant.has(k)) {
+        this.scene.remove(a.root);
+        a.label?.remove();
+        disposeTree(a.root);
+        this.story.delete(k);
+      }
+    for (const p of props) if (!this.story.has(p.key)) void this.addStoryProp(p);
+  }
+
+  private async addStoryProp(p: StoryPropDef & { key: string; quest: string }): Promise<void> {
+    const map = this.map;
+    const real = PRESETS[this.quality].shadows === 'real';
+    const root = new THREE.Group();
+    const a = { root, sprite: null as CharacterSprite | PetSprite | null, flip: p.face === 'right', label: null as HTMLDivElement | null, top: 1.75, quest: p.quest, gone: 0 };
+    this.story.set(p.key, a);
+    if (p.npc) {
+      const cs = await CharacterSprite.create(`npc-${p.npc}`, { castShadow: real, projectShadow: !real });
+      cs.setMotion(false, p.face === 'left');
+      a.sprite = cs;
+      root.add(cs.root);
+    } else if (p.pet) {
+      const ps = await PetSprite.create(p.pet, { castShadow: real, projectShadow: !real, scale: 0.62 * (p.scale ?? 1) });
+      if (p.down) ps.lieDown();
+      else ps.setRow('idle');
+      a.sprite = ps;
+      root.add(ps.root);
+    } else if (p.sprite) {
+      const ppu = 128 / (p.scale ?? 1);
+      const mesh = await propSprite(p.sprite, p.flat ? { ppu, tilt: -Math.PI / 2, tint: p.tint, light: null } : { ppu, tint: p.tint, castShadow: real });
+      if (mesh && p.flat) {
+        mesh.position.set(0, 0.03, (mesh.geometry.boundingBox ?? (mesh.geometry.computeBoundingBox(), mesh.geometry.boundingBox))!.getSize(new THREE.Vector3()).y / 2);
+        mesh.renderOrder = 1;
+        const m = mesh.material as THREE.MeshBasicMaterial;
+        m.transparent = true;
+        m.alphaTest = 0.02;
+        m.depthWrite = false;
+      }
+      if (mesh) root.add(mesh);
+    }
+    // Đổi map hoặc xong bước trong lúc tải ảnh: bỏ.
+    if (this.map !== map || this.story.get(p.key) !== a) return disposeTree(root);
+    root.position.set(p.x + 0.5, 0, p.y + 0.5);
+    root.traverse((o) => (o.userData = { ...o.userData, kind: 'story', id: p.quest }));
+    this.scene.add(root);
+    if (p.label) {
+      a.label = this.makeLabel(p.label, 'npc', `story-${p.key}`);
+      a.label.dataset.q = 'new';
+    }
+  }
+
+  /** Người trong truyện quay lưng đi rồi khuất hẳn. */
+  storyVanish(quest: string): void {
+    for (const a of this.story.values())
+      if (a.quest === quest && a.sprite instanceof CharacterSprite) {
+        a.gone = 0.001;
+        a.label?.remove();
+        a.label = null;
+        a.sprite.setMotion(true, false);
+      }
+  }
+
+  /** Nút Chọn lúc này là nói chuyện: gắn gợi ý lên NPC gần nhất. */
+  talkHint = true;
+
+  /** Linh thú dẫn đội chạy tới đứng cạnh người chơi trong lúc diễn cảnh. */
+  callPet(species: string, side: -1 | 1 = -1): void {
+    this.dismissPet(true);
+    const seq = ++this.leadSeq;
+    const real = PRESETS[this.quality].shadows === 'real';
+    void PetSprite.create(species, { castShadow: real, projectShadow: !real }).then((sprite) => {
+      if (seq !== this.leadSeq) return disposeTree(sprite.root);
+      const root = new THREE.Group();
+      root.add(sprite.root);
+      this.scene.add(root);
+      this.lead = { sprite, root, side, t: 0, leaving: false };
+    });
+  }
+
+  dismissPet(now = false): void {
+    this.leadSeq++;
+    if (!this.lead) return;
+    if (!now) {
+      this.lead.leaving = true;
+      this.lead.t = 0;
+      return;
+    }
+    this.scene.remove(this.lead.root);
+    disposeTree(this.lead.root);
+    this.lead = null;
+  }
+
+  /** Huýt sáo: hai vòng sáng nhỏ rồi một vòng lớn lan ra từ người chơi. Có ở mọi mức đồ hoạ. */
+  whistle(): void {
+    for (const [delay, size] of [[0, 1.5], [0.32, 1.5], [0.7, 5.5]] as const) {
+      const mesh = new THREE.Mesh(new THREE.RingGeometry(0.94, 1, 64), new THREE.MeshBasicMaterial({ color: 0xffe9b0, transparent: true, opacity: 0, depthWrite: false }));
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.set(this.playerRoot.position.x, 0.05, this.playerRoot.position.z);
+      mesh.renderOrder = 3;
+      this.scene.add(mesh);
+      this.rings.push({ mesh, t: -delay, size });
+    }
+  }
+
+  private stepStory(dt: number): void {
+    for (const a of this.story.values()) {
+      if (a.gone) {
+        a.gone += dt;
+        a.root.position.x += dt * 1.6;
+        if (a.sprite instanceof CharacterSprite) a.sprite.travel(dt * 1.6), a.sprite.setOpacity(Math.max(0, 1 - a.gone / 1.1));
+        if (a.gone > 1.1) a.root.visible = false;
+      }
+      if (a.sprite instanceof PetSprite) a.sprite.update(this.hush ? 0 : dt, a.flip);
+      else a.sprite?.update(dt);
+    }
+    for (let i = this.rings.length - 1; i >= 0; i--) {
+      const r = this.rings[i]!;
+      r.t += dt / (r.size > 3 ? 1.5 : 0.7);
+      const k = Math.max(0, Math.min(1, r.t));
+      const e = 1 - (1 - k) ** 2;
+      r.mesh.scale.setScalar(0.3 + e * r.size);
+      (r.mesh.material as THREE.MeshBasicMaterial).opacity = r.t <= 0 ? 0 : (1 - k) * 0.85;
+      if (k >= 1) {
+        this.scene.remove(r.mesh);
+        r.mesh.geometry.dispose();
+        (r.mesh.material as THREE.Material).dispose();
+        this.rings.splice(i, 1);
+      }
+    }
+    const l = this.lead;
+    if (!l) return;
+    l.t += dt;
+    const k = Math.min(1, l.t / 0.8);
+    const e = 1 - (1 - k) ** 2;
+    const p = this.playerRoot.position;
+    const off = l.side * (l.leaving ? 0.95 + e * 4 : 4.5 - 3.55 * e);
+    l.root.position.set(p.x + off, 0, p.z + 0.25);
+    l.sprite.setRow(k < 1 ? 'move' : 'idle');
+    l.sprite.update(this.hush ? 0 : dt, this.hush === 'turn' || (l.side < 0) !== l.leaving);
+    if (l.leaving && k >= 1) this.dismissPet(true);
+  }
+
   private frame(dt: number): void {
     this.frameDt = dt;
     this.stepDestMark(dt);
+    this.stepStory(dt);
     this.frameCb?.(dt);
     this.player?.update(dt);
     this.stepSummon(dt);
     for (const n of this.npcs.values()) if (n.sprite instanceof CharacterSprite) n.sprite.update(dt);
     for (const s of this.spawns.values()) {
       // Quái đi lắc nhẹ quanh điểm của nó (không rời ô: vị trí luật vẫn là điểm cố định).
+      if (this.hush) {
+        // P17: cả rừng im — đứng nguyên tại chỗ, rồi cùng quay một phía.
+        if (this.hush === 'turn') s.flip = true;
+        s.sprite.setRow('idle');
+        s.sprite.update(0, s.flip);
+        continue;
+      }
       s.t += dt;
       // Đi một đoạn, đứng nghỉ, quay lại — mỗi con một nhịp, lệch cả chiều sâu để bãi không đi đều như một.
       const w = patrol(s.t, s.base.x * 7 + s.base.y * 13);
@@ -661,7 +834,7 @@ export class Engine {
     // HDP G3: NPC gần nhất trong tầm nói chuyện (kề bên) hiện gợi ý "Chọn · Nói chuyện" dưới tên.
     let talk: HTMLDivElement | null = null;
     let talkD = 1.9;
-    for (const n of this.npcs.values()) {
+    if (this.talkHint) for (const n of this.npcs.values()) {
       if (!n.label || !(n.sprite instanceof CharacterSprite)) continue;
       const d = Math.hypot(n.root.position.x - this.playerRoot.position.x, n.root.position.z - this.playerRoot.position.z);
       if (d < talkD) {
@@ -669,7 +842,7 @@ export class Engine {
         talk = n.label;
       }
     }
-    for (const n of this.npcs.values()) {
+    for (const n of [...this.npcs.values(), ...this.story.values()]) {
       if (!n.label) continue;
       if ((n.label === talk) !== (n.label.dataset.talk === '1')) n.label.dataset.talk = n.label === talk ? '1' : '';
       v.set(n.root.position.x, 1.75, n.root.position.z).project(this.camera);

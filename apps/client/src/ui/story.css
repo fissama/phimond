@@ -1,0 +1,45 @@
+/* P17 — cảnh truyện: hộp thoại đáy dùng khung NPC sẵn có, giọng linh thú là chữ trần giữa màn. */
+.story { position: absolute; inset: 0; z-index: 40; cursor: pointer; user-select: none; display: grid; place-items: end center; padding: 0 10px 14px; background: linear-gradient(to top, rgba(4, 7, 14, 0.62), rgba(4, 7, 14, 0) 50%); transition: background 0.8s; }
+.story.dark { background: #0b0b10 center 60% / cover no-repeat; image-rendering: pixelated; }
+.story.hushed { background: rgba(4, 8, 18, 0.55); }
+/* Đang diễn thì HUD lùi đi, chỉ còn cảnh và lời. */
+.game:has(.story) .hud { opacity: 0; pointer-events: none; }
+.game:has(.story) .world-labels { visibility: hidden; }
+.game:has(.story) .toasts { visibility: hidden; }
+.story-box { width: min(1040px, 100%); animation: panelin 0.18s ease-out; }
+.story-box .npc-bottom { min-height: 118px; grid-template-columns: 136px minmax(0, 1fr); }
+.story-box .npc-bottom:has(.nb-choices) { grid-template-columns: 136px minmax(0, 1fr) minmax(170px, 250px); }
+.story-box .npc-bottom.told { grid-template-columns: minmax(0, 1fr); min-height: 84px; }
+.story-box .told .nb-main { padding: 6px 26px; }
+.story-box .told .nb-line { text-align: center; color: #d9d4c4; }
+.story-box .nb-choice.on { background: rgba(214, 178, 96, 0.22); }
+.story-skip { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); min-height: 44px; padding: 0 18px; font-size: 15px; font-weight: 600; color: #f1ecda; background: rgba(10, 13, 20, 0.72); border: 1px solid rgba(232, 199, 122, 0.5); cursor: pointer; z-index: 2; }
+.story-skip:hover, .story-skip:focus-visible { border-color: #ffe29a; color: #ffe29a; }
+.story-voice { position: absolute; left: 0; right: 0; top: 34%; margin: 0; text-align: center; font-family: var(--font-title); font-size: clamp(30px, 5vw, 52px); letter-spacing: 0.04em; color: #eaf4ff; text-shadow: 0 0 26px rgba(150, 205, 255, 0.75), 0 2px 6px #000; }
+.story-voice .rest { visibility: hidden; }
+.story-whistle small { display: block; font-size: 14px; font-weight: 500; font-family: var(--font-text); font-variant: normal; white-space: nowrap; opacity: 0.85; }
+.story-whistle { position: absolute; left: 50%; bottom: 16%; transform: translateX(-50%); min-height: 60px; padding: 4px 38px 6px; font-family: var(--font-title); font-size: 21px; color: #2a1d08; background: linear-gradient(180deg, #ffe7a8, #d9ac52); border: 1px solid #fff2c8; box-shadow: 0 0 34px rgba(255, 214, 120, 0.45); cursor: pointer; animation: story-breathe 1.8s ease-in-out infinite; }
+.story-pet { position: absolute; left: 50%; top: 52%; opacity: 0; transform: translate(calc(-50% + 52vw), -50%); }
+.story-pet .portrait { background: none; border: 0; image-rendering: pixelated; }
+.story-pet.in { opacity: 1; transform: translate(-50%, -50%); transition: transform 0.95s cubic-bezier(0.2, 0.8, 0.3, 1.05), opacity 0.25s; }
+.story-rings i { position: absolute; left: 50%; top: 58%; width: 90px; height: 90px; margin: -45px; border: 2px solid #ffe9b0; border-radius: 50%; opacity: 0; animation: story-ring 0.7s ease-out; }
+.story-rings i:nth-child(2) { animation-delay: 0.32s; }
+.story-rings i:nth-child(3) { animation: story-ring-long 1.4s 0.7s ease-out; }
+@keyframes story-ring { from { opacity: 0.9; transform: scale(0.3); } to { opacity: 0; transform: scale(1.8); } }
+@keyframes story-ring-long { from { opacity: 0.9; transform: scale(0.3); } to { opacity: 0; transform: scale(7); } }
+@keyframes story-breathe { 50% { box-shadow: 0 0 52px rgba(255, 214, 120, 0.75); } }
+@media (max-width: 640px) {
+  .story-box .npc-bottom, .story-box .npc-bottom:has(.nb-choices) { grid-template-columns: 92px minmax(0, 1fr); }
+  .story-box .npc-bottom .nb-choices { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-height: 500px) {
+  .story-box .npc-bottom { min-height: 92px; grid-template-columns: 96px minmax(0, 1fr); }
+  .story-box .npc-bottom:has(.nb-choices) { grid-template-columns: 96px minmax(0, 1fr) minmax(170px, 250px); }
+  .story-box .nb-sock { width: 92px; height: 92px; }
+  .story-box .nb-sock::before, .story-box .nb-sock img { left: 5px; top: 5px; width: 82px; height: 82px; }
+  .story-box .nb-sock .crop { left: 5px; top: 5px; width: 82px; height: 82px; background-size: 288px 288px; background-position: calc(41px - var(--fx, 96) * 1.5px) calc(4px - var(--ty, 20) * 1.5px); }
+  .dialog.bottom.story-box .nb-name { left: 112px; font-size: 15px; }
+  .story-box .nb-choice { min-height: 36px; }
+}
+@media (max-height: 500px) { .story { padding-bottom: 6px; } .story-box .npc-bottom.told { min-height: 60px; } .story-pet { top: 38%; } .story-whistle { bottom: 10%; } }
+@media (prefers-reduced-motion: reduce) { .story *, .story { animation: none; transition: none; } }

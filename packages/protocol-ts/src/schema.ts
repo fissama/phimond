@@ -489,6 +489,8 @@ export const Catalog = z
     /** P19: quầy theo NPC (khóa = id NPC) và quầy Tinh Thạch ("crystal"). */
     shops: rec(z.object({ currency: z.string(), where: z.string().optional(), stock: list(z.object({ item: z.string(), price: z.number(), daily_limit: z.number().optional() }).passthrough()) }).passthrough()),
     quests: rec(z.object({ id: z.string(), name: z.string() }).passthrough()),
+    /** P17: cảnh thoại cốt truyện; thiếu = truyện tắt. */
+    story_scenes: rec(z.object({ stage: z.string().optional(), lines: list(z.object({}).passthrough()) }).passthrough()).optional(),
     /** Căn Mạch Linh Viên; thiếu = server chưa có vườn. */
     garden: GardenCatalog.optional(),
     /** P14: trang bị pet; thiếu = server chưa mở trang bị. */

@@ -13,7 +13,7 @@ import { atlasPageUrls, prefetch, hd2dUrl } from '../render/assets.ts';
 import { isRegion } from '../render/regions.ts';
 import { settings } from '../state/settings.ts';
 import { noticeOf } from './notice.ts';
-import { battleResultOpen, closeOverlay, enhanceResult, fatal, loading, starterRite, mailUnclaimed, openOverlay, overlay, pushLog, takeErrand, toast } from '../state/ui.ts';
+import { battleResultOpen, closeOverlay, enhanceResult, fatal, loading, starterRite, mailUnclaimed, openOverlay, overlay, pushLog, storyScene, takeErrand, toast } from '../state/ui.ts';
 import { footstep, sfx } from '../ui/sound.ts';
 import { showAreaCard } from '../ui/areaCard.ts';
 import { chebyshev, type Cell, type Direction } from '../world/coords.ts';
@@ -21,6 +21,8 @@ import { Mover } from '../world/mover.ts';
 import { around, findPath, rectCells } from '../world/path.ts';
 import { Content, eventText, viName } from './content.ts';
 import { guardianOf } from './guardians.ts';
+import { activeSteps, inReach, stepLabel, stepPlace, storyProps, type ActiveStep, type StoryScene } from './story.ts';
+import { partyOf } from './party.ts';
 
 const currentTheme = (c: Content, id?: string | null): string => (id ? (c.map(id)?.theme ?? '') : '');
 
@@ -29,6 +31,14 @@ export const currentMap = signal<MapDef | null>(null);
 
 /** Gợi ý hành động của nút "Chọn" (null = không có gì ở gần). Cập nhật khi nhân vật đổi ô. */
 export const interactHint = signal<string | null>(null);
+/** Chỉ cho e2e: không diễn cảnh truyện (localStorage `phimond.story` = `skip`), server vẫn đi đủ bước. */
+const autoSkip = (): boolean => {
+  try {
+    return localStorage.getItem('phimond.story') === 'skip';
+  } catch {
+    return false;
+  }
+};
 /** Số ô quanh điểm chạm để tìm ô đi được gần nhất khi chạm vào ô bị chặn (đánh giá T3). */
 const SNAP_RADIUS = 2;
 
@@ -84,6 +94,16 @@ export class GameWorld {
         this.engine.setNpcDecor(npcDecor(c, this.content));
       }),
     );
+    // P17: vật và người của đoạn truyện đang làm, chỉ người chơi này thấy.
+    this.unsub.push(
+      effect(() => {
+        const c = this.session.character.value;
+        const map = currentMap.value;
+        if (!c || !map) return;
+        this.engine.setStoryProps(c.map_id === map.id ? storyProps(c, this.content, map.id) : []);
+        this.hintKey = ''; // xong một bước thì chữ trên nút phải đổi dù không đi đâu
+      }),
+    );
     // Bãi quái chung: server đẩy tin khi có người giành hoặc trả quái.
     this.unsub.push(
       effect(() => {
@@ -97,7 +117,7 @@ export class GameWorld {
     this.unsub.push(
       effect(() =>
         this.updatePause(
-          overlay.value.kind !== 'none' || !!this.session.character.value?.garden?.inside,
+          overlay.value.kind !== 'none' || storyScene.value !== null || !!this.session.character.value?.garden?.inside,
           this.session.character.value?.battle != null || battleResultOpen.value,
           loading.value !== null,
         ),
@@ -129,6 +149,7 @@ export class GameWorld {
     this.engine.onFrame((dt) => this.frame(dt));
     this.engine.start();
     this.absorb(ch);
+    this.newStory(ch);
     this.welcome(ch);
     await this.enterMap(ch);
   }
@@ -166,6 +187,9 @@ export class GameWorld {
   private async onBatch(b: Batch): Promise<void> {
     const ch = b.character;
     this.absorb(ch);
+    this.newStory(ch);
+    // Khoá ngay từ gói tin, không chờ màn trận dựng xong bảng kết quả: cảnh truyện sau trận không được chen lên trước.
+    if (b.presentation?.completed_battle) battleResultOpen.value = true;
     const fight = (b.presentation?.completed_battle ?? ch.battle) as { units?: { id: string; name: string }[] } | null | undefined;
     const unitName = (id?: string) => viName(fight?.units?.find((u) => u.id === id)?.name ?? '');
     for (const e of b.events) {
@@ -313,6 +337,7 @@ export class GameWorld {
     if (key !== this.hintKey) {
       this.hintKey = key;
       interactHint.value = this.nearby()?.label ?? null;
+      this.engine.talkHint = interactHint.value === 'Nói';
     }
   }
 
@@ -324,6 +349,8 @@ export class GameWorld {
     const map = currentMap.value;
     if (!m || !map) return null;
     const c = m.cell;
+    const st = this.stepHere();
+    if (st) return { label: stepLabel(st.step), run: () => void this.runStep(st) };
     const npc = this.content.npcsOn(map.id).find((n) => chebyshev(n, c) <= 1);
     if (npc) return { label: 'Nói', run: () => void this.talk(npc.id) };
     const ped = map.pedestals.find((p) => chebyshev(p, c) <= 1);
@@ -411,6 +438,12 @@ export class GameWorld {
     const map = currentMap.value;
     if (!map || m.paused) return;
     const c = m.cell;
+    const auto = this.stepHere('scene');
+    if (auto && !starterRite.value && this.autoLatch !== `${auto.quest}:${auto.slot}`) {
+      this.autoLatch = `${auto.quest}:${auto.slot}`; // một lần; lỗi mạng thì bấm nút để xem lại
+      void this.runStep(auto);
+      return;
+    }
     const portal = this.portalAt(c);
     if (!portal) this.portalLatch = null;
     if (portal && portal.id !== this.portalLatch) {
@@ -551,6 +584,21 @@ export class GameWorld {
         if (!ped) return;
         return goTo(around(ped), () => openOverlay({ kind: 'pedestal', index: ped.index }));
       }
+      case 'story': {
+        const a = this.steps().find((s) => s.quest === p.id);
+        const at = a && stepPlace(a.step, this.content);
+        if (!a || !at || at.map !== map.id) return;
+        // Đứng ngang hàng bên cạnh để không che và không giẫm lên vật; hai bên bị chặn thì đứng quanh đó.
+        const taken = storyProps(this.session.character.value!, this.content, map.id);
+        const free = (x: number, y: number) => grid.walkable(x, y) && !taken.some((q) => q.x === x && q.y === y && !q.flat);
+        const cells: Cell[] = [];
+        for (let y = at.y - at.r; y <= at.y + at.r; y++) for (let x = at.x - at.r; x <= at.x + at.r; x++) if ((x !== at.x || y !== at.y) && free(x, y)) cells.push({ x, y });
+        const beside = cells.filter((q) => q.y === at.y && Math.abs(q.x - at.x) === 1);
+        return goTo(beside.length ? beside : cells, () => {
+          const now = this.stepHere();
+          if (now?.quest === p.id) void this.runStep(now);
+        });
+      }
       case 'pillar': {
         const pl = map.pillar;
         if (!pl) return;
@@ -573,6 +621,7 @@ export class GameWorld {
     if (!map || !m || !ch) return;
     if (goal.map === map.id) {
       if (goal.npc) return this.act({ kind: 'npc', id: goal.npc });
+      if (goal.story) return this.act({ kind: 'story', id: goal.story });
       const near = map.wild_spawns
         .filter((w) => (!goal.species || w.species_id === goal.species) && w.zone !== 'guard' && this.spawnVisible(w.id))
         .sort((a, b) => chebyshev(a, m.cell) - chebyshev(b, m.cell))[0];
@@ -587,6 +636,7 @@ export class GameWorld {
 
   /** Nút "Chọn": tương tác với thứ gần nhất trong tầm 1 ô (NPC, bệ, trụ). */
   primary(): void {
+    if (this.mover?.paused) return; // bảng kết quả trận hoặc cảnh truyện còn mở
     const t = this.nearby();
     if (t) return t.run();
     toast('Không có gì để tương tác ở gần');
@@ -595,9 +645,67 @@ export class GameWorld {
   async talk(npcId: string): Promise<void> {
     const ok = await this.intent('npc.interact', { npc_id: npcId });
     if (!ok) return;
+    const step = this.steps().find((a) => a.step.npc === npcId);
+    const tab = takeErrand(npcId);
+    if (step && !tab) return this.playStep(step); // đang nhờ dẫn tới làm việc khác (ấp trứng…) thì mở việc đó trước
     const n = this.content.cat.npcs[npcId]!;
     const line = this.npcLines[npcId] || n.dialogue || '…';
-    openOverlay({ kind: 'npc', npcId, line, tab: takeErrand(npcId) });
+    openOverlay({ kind: 'npc', npcId, line, tab });
+  }
+
+  // ------------------------------------------------------------ cốt truyện (P17)
+  private autoLatch = '';
+  private known: Set<string> | null = null;
+
+  private steps(): ActiveStep[] {
+    const ch = this.session.character.value;
+    return ch ? activeSteps(ch, this.content) : [];
+  }
+
+  /** Bước truyện làm được ngay tại chỗ đang đứng. */
+  private stepHere(kind?: string): ActiveStep | null {
+    const m = this.mover;
+    const map = currentMap.value;
+    if (!m || !map) return null;
+    return this.steps().find((a) => (!kind || a.step.kind === kind) && inReach(a, this.content, map.id, m.cell)) ?? null;
+  }
+
+  private runStep(a: ActiveStep): Promise<void> {
+    return a.step.npc ? this.talk(a.step.npc) : this.playStep(a);
+  }
+
+  /** Diễn cảnh rồi mới báo server: tải lại giữa cảnh thì xem lại từ đầu, không mất và không nhân thưởng. */
+  private async playStep(a: ActiveStep): Promise<void> {
+    if (storyScene.value) return;
+    this.mover?.stop();
+    const scene = this.content.cat.story_scenes?.[a.step.scene] as StoryScene | undefined;
+    if (scene && !autoSkip()) {
+      const ch = this.session.character.value!;
+      const lead = partyOf(ch)[0];
+      const at = stepPlace(a.step, this.content);
+      // Linh thú đứng phía bên kia người chơi so với người/vật đang xem, để không che.
+      if (!scene.stage && lead) this.engine.callPet(lead.species_id, at && at.x > (this.mover?.cell.x ?? 0) ? -1 : at && at.x === this.mover?.cell.x ? -1 : 1);
+      await new Promise<void>((done) => (storyScene.value = { quest: a.quest, slot: a.slot, scene, done }));
+      this.engine.setHush(null);
+      this.engine.dismissPet();
+    }
+    const q = this.content.cat.quests[a.quest] as unknown as { name: string; gold?: number };
+    const ok = await this.intent('story.act', { quest_id: a.quest, slot: a.slot });
+    storyScene.value = null;
+    if (ok && this.session.character.value?.quests[a.quest]?.claimed) toast(`Xong: ${q.name}${q.gold ? ` · +${q.gold} vàng` : ''}`, 3200, 'good');
+  }
+
+  /** Server tự nhận nhiệm vụ truyện mới: báo tên chuyện để người chơi biết có việc. */
+  private newStory(ch: Character): void {
+    const now = new Set(activeSteps(ch, this.content).map((a) => a.quest));
+    const fresh = this.known ? [...now].filter((id) => !this.known!.has(id)) : [];
+    this.known = now;
+    for (const id of fresh) {
+      const q = this.content.cat.quests[id] as unknown as { name: string; story: { steps: { kind: string; hint: string }[] } };
+      if (q.story.steps[0]!.kind === 'scene') continue; // diễn ngay, khỏi báo
+      pushLog(`Chuyện mới: ${q.name}. ${q.story.steps[0]!.hint}.`);
+      toast(`Chuyện mới: ${q.name}`, 3600, 'good');
+    }
   }
 
   async chooseStarter(index: number): Promise<void> {

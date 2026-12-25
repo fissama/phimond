@@ -1,5 +1,6 @@
 import type { Character } from '@phimond/protocol';
 import type { Content } from './content.ts';
+import type { StoryDef } from './story.ts';
 
 export interface QuestDef {
   id: string;
@@ -18,6 +19,8 @@ export interface QuestDef {
   gift_blueprint?: { star: number; by: 'starter' | 'random' };
   /** Nhận nhiệm vụ là được tặng ngay một linh thú 1★ hợp với linh thú khởi đầu, ở cấp này. */
   gift_pet?: { level: number };
+  /** P17: nhiệm vụ truyện — tự nhận, tự trả, đi theo từng bước. */
+  story?: StoryDef;
 }
 export interface QuestView {
   q: QuestDef;
@@ -36,7 +39,8 @@ export function questViews(ch: Character, content: Content): QuestView[] {
     const s = ch.quests[q.id] as QuestView['s'];
     const prevDone = !q.requires || !!ch.quests[q.requires]?.claimed;
     const low = ch.level < (q.min_level ?? 0);
-    return { q, s, ready: !!s && !s.claimed && s.progress >= (q.count ?? 1), available: !s && prevDone && !low, needLevel: !s && prevDone && low ? q.min_level : undefined };
+    return { q, s, ready: !!s && !s.claimed && s.progress >= (q.count ?? 1), available: !s && prevDone && !low && !q.story, // nhiệm vụ truyện server tự nhận
+      needLevel: !s && prevDone && low ? q.min_level : undefined };
   });
 }
 
@@ -52,6 +56,7 @@ export function questHint(v: QuestView, content: Content): string {
   const { q, s } = v;
   const n = q.count ?? 1;
   const prog = `${Math.min(s?.progress ?? 0, n)}/${n}`;
+  if (q.story) return q.story.steps[s?.progress ?? 0]?.hint ?? '';
   switch (q.kind) {
     case 'battle_win':
       return `Thắng trận${q.target ? ` với ${content.speciesName(q.target)}` : ''} · ${prog}`;
@@ -96,6 +101,7 @@ export function npcDecor(ch: Character, content: Content): Record<string, NpcDec
     else if (v.ready) for (const [id, n] of Object.entries(content.cat.npcs)) n.roles.includes('quest') && mark(id, 'done'); // báo cáo ở NPC nhiệm vụ nào cũng được
     else if (v.s && !v.s.claimed && v.q.kind === 'talk_npc') mark(v.q.target, 'active');
     else if (v.s && !v.s.claimed && v.q.kind === 'pet_hatch') mark('pet_hatch', 'active');
+    else if (v.s && !v.s.claimed && v.q.story) mark(v.q.story.steps[v.s.progress]?.npc, 'new');
   }
   return out;
 }

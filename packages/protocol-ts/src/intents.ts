@@ -47,6 +47,8 @@ export interface IntentMap {
   'breeding.reinforce': { parent_a: string; parent_b: string; blessing: 0 | 1 };
   'quest.accept': { quest_id: string };
   'quest.claim': { quest_id: string };
+  /** P17: đã diễn xong cảnh của bước truyện thứ slot (= tiến độ hiện tại) và đang đứng đúng chỗ. */
+  'story.act': { quest_id: string; slot: number };
   /** P19: npc_id chọn quầy (thiếu = NPC shop gần nhất); "crystal" = quầy Tinh Thạch (mở từ menu). */
   'shop.buy': { item_id: string; quantity: number; npc_id?: string };
   /** P19: bán cho NPC shop lấy vàng (đồ khóa không bán được). */

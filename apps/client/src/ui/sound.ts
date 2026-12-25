@@ -352,3 +352,38 @@ export function sfx(kind: Sfx): void {
       break;
   }
 }
+
+/** P17: huýt sáo hai ngắn một dài — hơi rung, lẫn chút tiếng gió ở môi. */
+export function whistleSfx(): void {
+  const vol = settings.value.sound;
+  if (vol <= 0) return;
+  const a = audio();
+  if (!a) return;
+  const out = a.createGain();
+  out.gain.value = vol * 0.4;
+  out.connect(a.destination);
+  const note = (t0: number, dur: number, f0: number, f1: number) => {
+    const o = a.createOscillator();
+    const g = a.createGain();
+    const lfo = a.createOscillator();
+    const depth = a.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f0, t0);
+    o.frequency.exponentialRampToValueAtTime(f1, t0 + dur * 0.35);
+    lfo.frequency.value = 5.5;
+    depth.gain.setValueAtTime(0, t0);
+    depth.gain.linearRampToValueAtTime(dur > 0.4 ? 14 : 4, t0 + dur);
+    lfo.connect(depth).connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.5, t0 + 0.04);
+    g.gain.setValueAtTime(0.5, t0 + dur * 0.7);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g).connect(out);
+    for (const x of [o, lfo]) x.start(t0), x.stop(t0 + dur + 0.02);
+    sweep(a, out, t0, dur, 0.06, 'bandpass', f1, f1, 6, 0.03);
+  };
+  const t = a.currentTime + 0.02;
+  note(t, 0.17, 1500, 1760);
+  note(t + 0.32, 0.17, 1500, 1760);
+  note(t + 0.7, 1.05, 1560, 2090);
+}
