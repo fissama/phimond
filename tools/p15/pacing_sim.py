@@ -57,9 +57,12 @@ class Model:
     def monster_xp(self, lv):
         """Khớp Rules.MonsterXP ở server."""
         x, xp = self.r.get("battle_xp_ramp"), self.r["battle_xp"] * lv
-        if not x or lv <= x["from"]:
-            return xp
-        pct = x["pct"] if lv >= x["to"] else 100 - (100 - x["pct"]) * (lv - x["from"]) / (x["to"] - x["from"])
+        pct = 100
+        if x and lv > x["from"]:
+            pct = x["pct"] if lv >= x["to"] else 100 - (100 - x["pct"]) * (lv - x["from"]) / (x["to"] - x["from"])
+        g = self.r.get("endgame")
+        if g and lv > g["from"]:
+            pct *= 1 + (g["xp_pct"] - 100) / 100 * min(1, (lv - g["from"]) / (g["xp_to"] - g["from"]))
         return round(xp * pct / 100)
 
     def diff(self, d):

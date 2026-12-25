@@ -170,7 +170,8 @@ export class GameWorld {
     const unitName = (id?: string) => viName(fight?.units?.find((u) => u.id === id)?.name ?? '');
     for (const e of b.events) {
       this.grace.onEvent(e.type);
-      if (ch.battle || e.type === 'battle_start' || e.type === 'battle_capture' || ['damage', 'heal', 'miss', 'skill_cast', 'status_applied', 'defend'].includes(e.type)) continue;
+      if (e.type === 'level_gap') pushLog(e.message, 'system'); // báo ở khung chat, không hiện trong màn trận
+      if (ch.battle || e.type === 'battle_start' || e.type === 'level_gap' || e.type === 'battle_capture' || ['damage', 'heal', 'miss', 'skill_cast', 'status_applied', 'defend'].includes(e.type)) continue;
       if (e.type === 'npc_dialogue') {
         // Server chọn câu theo việc người chơi đang làm: "Tên NPC: câu".
         if (e.actor_id) this.npcLines[e.actor_id] = e.message.slice(e.message.indexOf(': ') + 2);

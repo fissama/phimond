@@ -55,8 +55,16 @@
    "gold_pct": 150,
    "scale": 0.8,
    "pack": 0
+  },
+  "hidden": {
+   "xp_pct": 150,
+   "gold_pct": 150,
+   "scale": 0.96,
+   "pack": 0
   }
  },
+ "endgame": {"from": 130, "to": 200, "wild": 2.5, "guard": 1.3, "xp_to": 170, "xp_pct": 160},
+ "level_gap": {"free": 10, "damage_pct": 10},
  "battle_xp": 20,
  "battle_xp_ramp": {"from": 5, "to": 10, "pct": 40},
  "win_mp_bp": 1000,

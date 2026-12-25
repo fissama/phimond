@@ -70,6 +70,7 @@ func (e *Engine) startBattleIn(c *Character, arena bool, contactZone string, con
 	units := []*battle.Unit{unit(p, "player")}
 	units[0].Rank = c.RNG.Next()
 	var first *pet.Pet
+	gapPct, gapLevels := 0, 0
 	for i := 0; i < count; i++ {
 		enemy := e.newWild(c, species, level)
 		if first == nil {
@@ -89,10 +90,16 @@ func (e *Engine) startBattleIn(c *Character, arena bool, contactZone string, con
 			if ps := e.Data.Rules.PackScale; count > 1 && count <= len(ps) && ps[count-1] > 0 {
 				scale *= ps[count-1]
 			}
+			scale *= e.Data.Rules.Endgame.Scale(enemy.Level, role)
 			if scale != 1 {
 				u.MaxHP = max(1, int(math.Round(float64(u.MaxHP)*scale)))
 				u.HP = u.MaxHP
 				u.Power = scale
+			}
+			// Quái hơn linh thú quá nhiều cấp: chỉ đánh đau hơn, không trâu hơn.
+			if pct := e.Data.Rules.LevelGap.Pct(enemy.Level, p.Level); pct > 0 {
+				u.Power = scale * float64(100+pct) / 100
+				gapPct, gapLevels = max(gapPct, pct), max(gapLevels, enemy.Level-p.Level)
 			}
 		}
 		u.Rank = c.RNG.Next()
@@ -103,7 +110,11 @@ func (e *Engine) startBattleIn(c *Character, arena bool, contactZone string, con
 	b.Order = (&fight{e: e, b: b, round: b.Turn}).orderIDs()
 	b.SaveMP = c.AutoCare != nil && c.AutoCare.SaveMP
 	c.Battle = b
-	return []Event{event("battle_start", "Encountered "+first.Name)}, nil
+	evs := []Event{event("battle_start", "Encountered "+first.Name)}
+	if gapPct > 0 {
+		evs = append(evs, event("level_gap", fmt.Sprintf("%s hơn %s %d cấp: đánh đau hơn %d%%", first.Name, p.Name, gapLevels, gapPct)))
+	}
+	return evs, nil
 }
 
 // tutorialPack: số quái tối đa do nhiệm vụ dạy đánh đặt ra (quest.wild_pack), 0 = không giới hạn.

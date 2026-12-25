@@ -198,6 +198,8 @@ def build():
         # Mật thất: Lâu Đài Ma / Cây Thế Giới cấp 190–200 cố định; Tháp Chim / Mê Thành theo tầng chẵn đã vào.
         sec = {"region": r["group"], "map": r["secret_map"], "races": races, "role": "secret"}
         if "190" in r["secret"]["level"]:
+            # Map ẩn sau tầng cuối: khó hơn mật tầng một nấc (owner 2026-12-25).
+            sec["role"] = "hidden"
             avoid = set()
             sec["mode"] = "fixed"
             sec["band"] = [190, 200]
@@ -206,7 +208,7 @@ def build():
                 sid = picker.take(races, [], [3], avoid)
                 avoid.add(sid)
                 sec["zones"].append({"id": f"s{j + 1}", "species": sid, "level": lv, "spread": 1 if lv < 200 else 0,
-                                     "role": "secret"})
+                                     "role": "hidden"})
         else:
             sec["mode"] = "per_even_floor"
             sec["floors"] = []

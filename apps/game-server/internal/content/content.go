@@ -404,6 +404,10 @@ type Rules struct {
 	TrainerLevelCap int `json:"trainer_level_cap"`
 	// ZoneRoles (P15-D08): hệ số theo vai bãi — EXP/vàng (phần trăm), sức quái (thay wild_scale), số quái cố định.
 	ZoneRoles map[string]ZoneRole `json:"zone_roles,omitempty"`
+	// Endgame: quái mạnh dần ở dải cấp cao để người chơi cần linh thú 4★ (owner 2026-12-25).
+	Endgame EndgameRamp `json:"endgame"`
+	// LevelGap: quái hơn linh thú ra trận quá nhiều cấp thì đánh đau hơn.
+	LevelGap LevelGap `json:"level_gap"`
 	// XPLevelDiff (P15-D03): EXP mỗi quái nhân theo chênh cấp quái − pet của từng pet nhận EXP.
 	XPLevelDiff XPLevelDiff `json:"xp_level_diff"`
 	// Fusion (P16): số của ba kiểu ghép.
@@ -429,6 +433,57 @@ type XPLevelDiff struct {
 	ZeroBeyond int `json:"zero_beyond"`
 }
 
+// EndgameRamp: hệ số nhân HP và sức đánh của quái, tăng đều từ 1 ở cấp From tới Wild (quái gác: Guard) ở cấp To.
+// Trận dài hơn nên EXP cũng tăng đều từ 100% ở From tới XPPct ở XPTo. Tất cả 0 = không áp.
+type EndgameRamp struct {
+	From  int     `json:"from"`
+	To    int     `json:"to"`
+	Wild  float64 `json:"wild"`
+	Guard float64 `json:"guard"`
+	XPTo  int     `json:"xp_to"`
+	XPPct int     `json:"xp_pct"`
+}
+
+func rampAt(level, from, to int) float64 {
+	return max(0, min(1, float64(level-from)/float64(to-from)))
+}
+
+// Scale: hệ số sức của quái cấp level ở bãi có vai role.
+func (g EndgameRamp) Scale(level int, role string) float64 {
+	if g.To <= g.From {
+		return 1
+	}
+	top := g.Wild
+	if role == "guard" {
+		top = g.Guard
+	}
+	return 1 + (top-1)*rampAt(level, g.From, g.To)
+}
+
+// XP: phần trăm EXP của quái cấp level.
+func (g EndgameRamp) XP(level int) float64 {
+	if g.XPTo <= g.From {
+		return 100
+	}
+	return 100 + float64(g.XPPct-100)*rampAt(level, g.From, g.XPTo)
+}
+
+func (g EndgameRamp) valid() bool {
+	return g == EndgameRamp{} || g.From >= 1 && g.To > g.From && g.Wild >= 1 && g.Wild <= 10 && g.Guard >= 1 && g.Guard <= 10 &&
+		g.XPTo > g.From && g.XPPct >= 100 && g.XPPct <= 1000
+}
+
+// LevelGap: quái hơn linh thú tới Free cấp thì không đổi; mỗi cấp xa hơn cộng DamagePct% sức đánh.
+type LevelGap struct {
+	Free      int `json:"free"`
+	DamagePct int `json:"damage_pct"`
+}
+
+// Pct: phần trăm sức đánh cộng thêm của quái cấp foe trước linh thú cấp pet.
+func (g LevelGap) Pct(foe, pet int) int {
+	return max(0, foe-pet-g.Free) * g.DamagePct
+}
+
 // XPRamp: xem Rules.BattleXPRamp.
 type XPRamp struct {
 	From int `json:"from"`
@@ -441,14 +496,14 @@ func (r Rules) MonsterXP(level int) int {
 	level = max(1, level)
 	xp := r.BattleXP * level
 	x := r.BattleXPRamp
-	if x.Pct <= 0 || level <= x.From {
-		return xp
+	pct := 100.0
+	if x.Pct > 0 && level > x.From {
+		pct = float64(x.Pct)
+		if level < x.To {
+			pct = 100 - (100-pct)*float64(level-x.From)/float64(x.To-x.From)
+		}
 	}
-	pct := float64(x.Pct)
-	if level < x.To {
-		pct = 100 - (100-pct)*float64(level-x.From)/float64(x.To-x.From)
-	}
-	return int(math.Round(float64(xp) * pct / 100))
+	return int(math.Round(float64(xp) * pct / 100 * r.Endgame.XP(level) / 100))
 }
 
 // XPTierOf: bậc đường cong EXP của một loài (P15-D01).
@@ -770,6 +825,12 @@ func (c *Catalog) validateEffects() error {
 	}
 	if x := r.BattleXPRamp; x != (XPRamp{}) && (x.From < 1 || x.To <= x.From || x.Pct < 1 || x.Pct > 100) {
 		return fmt.Errorf("rules.battle_xp_ramp không hợp lệ")
+	}
+	if !r.Endgame.valid() {
+		return fmt.Errorf("rules.endgame không hợp lệ: %+v", r.Endgame)
+	}
+	if r.LevelGap.Free < 0 || r.LevelGap.DamagePct < 0 || r.LevelGap.DamagePct > 100 {
+		return fmt.Errorf("rules.level_gap không hợp lệ: %+v", r.LevelGap)
 	}
 	if r.WinMPBP < 0 || r.WinMPBP > 10000 {
 		return fmt.Errorf("rules.win_mp_bp không hợp lệ")
