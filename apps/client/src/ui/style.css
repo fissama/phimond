@@ -1711,3 +1711,19 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
 .g-side span { white-space: nowrap; }
 .g-side .tight { font-size: 10px; letter-spacing: -0.3px; }
 @media (max-height: 500px), (max-width: 700px) { .g-side .tight { font-size: 8.5px; letter-spacing: -0.4px; } }
+
+/* Panel cây (PLAN-v3 Task 6): nhãn tiến độ nằm ngoài thanh, thanh vuông kiểu pixel, lý do khi nút bị khoá. */
+.g-prog-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: #e8d8b4; }
+.g-prog-row b { color: #ffe39a; font-size: 12px; }
+.g-prog { height: 10px; border-radius: 0; border: 2px solid #1c1108; background: #2a1c10; overflow: hidden; }
+.g-prog i { background: #6faa4e; }
+.g-prog i.ripe { background: #e0b44a; }
+.g-prog i.stop { background: #8a6a4a; }
+.g-why { display: block; margin-top: 6px; font-size: 12px; color: #ffb48a; }
+@media (max-height: 500px) { .g-why { margin-top: 3px; font-size: 11px; } }
+
+/* Sửa sau lượt chơi thử (hết vàng, nhiều hạt): số hạt không xuống dòng/cắt đáy, huy hiệu 3 chữ số, X không đè chữ panel. */
+.g-owned { white-space: nowrap; }
+.g-side em { padding: 1px 4px; font-size: 10px; right: -8px; white-space: nowrap; }
+.g-panel-head { padding-right: 38px; }
+@media (max-height: 500px) { .g-cards.rack .g-owned small { display: inline; margin-left: 6px; } }

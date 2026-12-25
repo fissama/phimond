@@ -29,6 +29,8 @@ export function SlotPanel(p: {
   const skins = potsOfGrade(p.cat, pot.grade).filter((x) => x.id !== pot.id);
   const mut = cell.mutation > 0 ? p.cat.rules.mutations[cell.mutation - 1] : undefined;
   const pest = cell.pest ? p.cat.rules.pests.find((x) => x.id === cell.pest) : undefined;
+  // Vì sao nút Nâng chậu đang khoá: nói rõ thiếu gì, không để người chơi đoán.
+  const upgradeWhy = !up ? '' : p.g.level < up.unlock_level ? `Nâng chậu cần cấp vườn ${up.unlock_level}.` : p.gold < up.upgrade_cost ? `Còn thiếu ${(up.upgrade_cost - p.gold).toLocaleString('vi-VN')} ◈ để nâng chậu.` : '';
   const stageName = { empty: 'Chậu trống', seed: 'Hạt đang nảy mầm', sprout: 'Mầm non', grow: 'Đang lớn', sparkle: 'Sắp chín', ripe: 'Đã chín' }[v.stage];
   return (
     <section class="garden-panel" data-testid="garden-panel" data-drawer>
@@ -49,11 +51,12 @@ export function SlotPanel(p: {
           </small>
           {crop && (
             <>
-              <div class="g-prog" aria-label={`Tiến độ ${v.pct}%`}>
+              <div class="g-prog-row">
+                <span>{stageName}</span>
+                <b>{v.pct}%</b>
+              </div>
+              <div class="g-prog" role="progressbar" aria-valuenow={v.pct} aria-valuemin={0} aria-valuemax={100} aria-label="Tiến độ chín">
                 <i class={v.ripe ? 'ripe' : v.thirsty || v.pest ? 'stop' : ''} style={{ width: `${v.pct}%` }} />
-                <span>
-                  {stageName} {v.pct}%
-                </span>
               </div>
               <small class={v.thirsty || v.pest ? 'warn' : ''}>
                 {v.ripe
@@ -93,11 +96,11 @@ export function SlotPanel(p: {
         {up && (
           <button
             class="btn"
-            disabled={p.g.level < up.unlock_level || p.gold < up.upgrade_cost}
-            title={p.g.level < up.unlock_level ? `Cần cấp vườn ${up.unlock_level}` : ''}
+            disabled={!!upgradeWhy}
+            aria-describedby={upgradeWhy ? 'g-why' : undefined}
             onClick={p.onUpgrade}
           >
-            Nâng chậu hạng {up.grade}, {up.upgrade_cost.toLocaleString('vi-VN')} ◈{p.g.level < up.unlock_level ? ` (cấp ${up.unlock_level})` : ''}
+            Nâng chậu hạng {up.grade}, {up.upgrade_cost.toLocaleString('vi-VN')} ◈
           </button>
         )}
         {skins.map((s) => (
@@ -106,6 +109,11 @@ export function SlotPanel(p: {
           </button>
         ))}
       </div>
+      {upgradeWhy && (
+        <small class="g-why" id="g-why">
+          {upgradeWhy}
+        </small>
+      )}
     </section>
   );
 }
