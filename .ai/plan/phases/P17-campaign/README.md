@@ -1,6 +1,6 @@
 # P17 — Tiếng Gọi Ngàn Xưa
 
-Cốt truyện chính Lv1–200. **Có spoiler ở mọi file.** Mở đầu và Chương 1–2 đã chơi được (2026-12-25); từ Chương 3 trở đi mới là tài liệu.
+Cốt truyện chính Lv1–200. **Có spoiler ở mọi file.** Mở đầu và Chương 1–2 đã chơi được (2026-12-25); từ Chương 3 trở đi mới là tài liệu. **Chương 3 đang làm** (owner giao 2026-12-25 16:32, session `019DBYpdnA…`), session khác đừng sửa trùng.
 
 | File | Đọc khi |
 |---|---|
