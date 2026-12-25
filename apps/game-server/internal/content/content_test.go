@@ -9,7 +9,7 @@ func TestCatalogLinksAndConfidence(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	if len(c.Species) != 160 || len(c.Skills) != 98 || len(c.Statuses) != 14 || len(c.Races) != 8 {
+	if len(c.Species) != 160 || len(c.Skills) != 101 || len(c.Statuses) != 14 || len(c.Races) != 8 {
 		t.Fatalf("catalog P10/P11/P13 incomplete: %d species, %d skills, %d statuses, %d races", len(c.Species), len(c.Skills), len(c.Statuses), len(c.Races))
 	}
 	if c.Rules.SkillSlots != 6 || len(c.Rules.LevelCaps) != 5 {

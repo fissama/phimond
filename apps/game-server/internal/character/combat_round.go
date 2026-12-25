@@ -33,7 +33,7 @@ func (e *Engine) aiSkills(sp content.Species, level int) []string {
 	out := []string{}
 	for _, id := range sp.Skills {
 		s := e.Data.Skills[id]
-		// Thuẫn kích chỉ cho pet người chơi: quái thủ giữ sức đánh cũ, bãi cấp thấp không khó lên.
+		// Chiêu theo Thủ (Thuẫn kích, Địa chấn) chỉ cho pet người chơi: quái thủ giữ sức đánh cũ, bãi cấp thấp không khó lên.
 		if s.LearnLevel > level || s.Kind == "revive" || s.Kind == "resource" || s.Effect.Scale == "def" {
 			continue
 		}
@@ -180,12 +180,14 @@ func (f *fight) policy(u *battle.Unit, player bool) (*content.Skill, int, *battl
 			return nil, 0, nil
 		}
 		var best *loadout
+		var bestV *big.Rat
 		for i, l := range ls {
 			if (l.skill.Kind != "physical" && l.skill.Kind != "magic") || l.skill.Target != "enemy_all" || !ready(l) || heavy(l) {
 				continue
 			}
-			if best == nil || l.skill.PowerPM*l.rank > best.skill.PowerPM*best.rank {
-				best = &ls[i]
+			// So bằng sát thương thật: chiêu theo Thủ và chiêu theo Công không so được bằng hệ số.
+			if v := f.output(u, l, foes[0]); best == nil || v.Cmp(bestV) > 0 {
+				best, bestV = &ls[i], v
 			}
 		}
 		if best == nil {

@@ -60,7 +60,7 @@ Cách thử: engine thật, 3 pet khởi đầu đi săn từ Lv10 tới Lv20 qu
 | Người mới | Cấp ≤ 5 và chưa thắng trận dạy đánh: quái riêng | `character/field.go` |
 | Chiêu nhẹ | Cường kích và 6 Linh kích: 3 MP, 1.10× (trước 8–10 MP, 1.20×). Để 1.10 chứ không 1.00 vì đòn thường đã là 1.00×ATK, 0 MP | `tools/p01/skill_overrides.py` |
 | Hồi MP | Thắng trận hồi 10% MP tối đa cho pet ra trận | `win_mp_bp` |
-| Pet thủ | Thuẫn kích: 3 MP, 1.00×Thủ, có sẵn ở 22 loài Thủ > Công và Phép. Quái hoang không dùng | `skill_overrides.py`, `effect.scale` |
+| Pet thủ | 22 loài có Thủ > Công và Phép (owner 25/12): Thuẫn kích 3 MP, 1.30×Thủ; dòng Địa chấn đánh cả đàn 0.90 / 1.25 / 1.60×Thủ ở Lv 5 / 20 / 40, MP và hồi chiêu như Càn quét; Phản kích của pet người chơi theo số cao hơn giữa Công và Thủ. Quái hoang không dùng các chiêu theo Thủ, phản kích vẫn theo Công | `skill_overrides.py`, `effect.scale` |
 | EXP quái | Đủ 100% tới Lv5, giảm dần, từ Lv10 còn 40%. Đường cong theo sao (P15-D01) giữ nguyên | `battle_xp_ramp` |
 
 Đo lại (`TestRegionPlaytest`, 3,5 giây/lượt): Lv10→20 từ 73 lên 175 trận, mỗi map 13–25 trận; không kẹt cấp giữa hai map. Tiên Chưởng 13–27 → 6–13 lượt/trận; hồi mỗi 2–6 trận.

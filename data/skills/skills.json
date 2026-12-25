@@ -182,7 +182,7 @@
   "cooldown": 2,
   "learn_level": 10,
   "element": "neutral",
-  "description": "2 vòng: tối đa 1 phản kích/vòng, 0.50×ATK sau khi sống sót qua đòn trực tiếp; không phản đòn phản kích/DoT.",
+  "description": "2 vòng: tối đa 1 phản kích/vòng, 0.50×(ATK hoặc DEF, lấy số cao hơn) sau khi sống sót qua đòn trực tiếp; không phản đòn phản kích/DoT.",
   "functions": [
    "tank"
   ],
@@ -3173,7 +3173,7 @@
   "cooldown": 0,
   "learn_level": 1,
   "element": "neutral",
-  "description": "Một địch, 1.00×DEF; không hiệu ứng phụ.",
+  "description": "Một địch, 1.30×DEF; không hiệu ứng phụ.",
   "functions": [
    "tank"
   ],
@@ -3187,7 +3187,7 @@
    "insect",
    "spirit"
   ],
-  "power_pm": 1000,
+  "power_pm": 1300,
   "effect": {
    "scale": "def"
   },
@@ -3198,5 +3198,110 @@
   "exclusive_species": "",
   "confidence": "authored",
   "source": "Owner 2026-12-23 (phimond_authored)"
+ },
+ "quake": {
+  "id": "quake",
+  "name": "Địa chấn",
+  "kind": "physical",
+  "target": "enemy_all",
+  "mp": 18,
+  "cooldown": 1,
+  "learn_level": 5,
+  "element": "neutral",
+  "description": "Đánh tất cả địch; mỗi mục tiêu 0.90×DEF, trúng và bạo kích tính riêng.",
+  "functions": [
+   "tank"
+  ],
+  "inheritance": [
+   "undead",
+   "plant",
+   "dragon",
+   "demon",
+   "beast",
+   "bird",
+   "insect",
+   "spirit"
+  ],
+  "power_pm": 900,
+  "effect": {
+   "scale": "def"
+  },
+  "rank_policy": "fixed_rank_1",
+  "channel": "physical",
+  "shape": "aoe",
+  "damage_mode": "damage_only",
+  "exclusive_species": "",
+  "confidence": "authored",
+  "source": "Owner 2026-12-25 (phimond_authored)"
+ },
+ "quake_advanced": {
+  "id": "quake_advanced",
+  "name": "Địa chấn cao cấp",
+  "kind": "physical",
+  "target": "enemy_all",
+  "mp": 26,
+  "cooldown": 1,
+  "learn_level": 20,
+  "element": "neutral",
+  "description": "Đánh tất cả địch; mỗi mục tiêu 1.25×DEF, trúng và bạo kích tính riêng.",
+  "functions": [
+   "tank"
+  ],
+  "inheritance": [
+   "undead",
+   "plant",
+   "dragon",
+   "demon",
+   "beast",
+   "bird",
+   "insect",
+   "spirit"
+  ],
+  "power_pm": 1250,
+  "effect": {
+   "scale": "def"
+  },
+  "rank_policy": "fixed_rank_1",
+  "channel": "physical",
+  "shape": "aoe",
+  "damage_mode": "damage_only",
+  "exclusive_species": "",
+  "confidence": "authored",
+  "source": "Owner 2026-12-25 (phimond_authored)"
+ },
+ "quake_super": {
+  "id": "quake_super",
+  "name": "Địa chấn siêu cấp",
+  "kind": "physical",
+  "target": "enemy_all",
+  "mp": 36,
+  "cooldown": 2,
+  "learn_level": 40,
+  "element": "neutral",
+  "description": "Đánh tất cả địch; mỗi mục tiêu 1.60×DEF, trúng và bạo kích tính riêng.",
+  "functions": [
+   "tank"
+  ],
+  "inheritance": [
+   "undead",
+   "plant",
+   "dragon",
+   "demon",
+   "beast",
+   "bird",
+   "insect",
+   "spirit"
+  ],
+  "power_pm": 1600,
+  "effect": {
+   "scale": "def"
+  },
+  "rank_policy": "fixed_rank_1",
+  "channel": "physical",
+  "shape": "aoe",
+  "damage_mode": "damage_only",
+  "exclusive_species": "",
+  "confidence": "authored",
+  "source": "Owner 2026-12-25 (phimond_authored)"
  }
 }

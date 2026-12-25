@@ -320,6 +320,9 @@ func (f *fight) strike(src, t *battle.Unit, offense *big.Rat, powNum, powDen int
 	if react && src.HP > 0 && t.CounterUntil >= f.round && t.CounterUsed != f.round && !hasStatus(t, "bind") {
 		t.CounterUsed = f.round
 		off := f.e.eff(t, "atk")
+		if d := f.e.eff(t, "def"); t.Side == "player" && d.Cmp(off) > 0 {
+			off = d // pet thủ đánh trả theo Thủ; quái giữ sức cũ (owner 2026-12-25)
+		}
 		f.say("counter", t, src, 0, t.Name+" counterattacks", "")
 		f.strike(t, src, off, 50, 100, "neutral", 0, false)
 	}
