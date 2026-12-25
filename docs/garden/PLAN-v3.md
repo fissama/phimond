@@ -124,7 +124,7 @@
 
 ### Task 9: Art lô `garden-g` cho Codex (song song, không chặn)
 **Files:** `docs/garden/ART-BRIEF-v3.md` (đề bài đã viết), `art/src/hd2d/garden-g/` (Codex giao), `tools/garden/install_garden_art.py` (Claude thêm lô g vào danh sách cài).
-- Chậu đã có 2 kiểu mỗi hạng (`pot-g1-tho-dao`, `pot-g1b-thung-tre`, …), nên **không vẽ thêm chậu**. Việc "toàn chậu giống nhau" sửa bằng cách cho kiểu chậu mặc định xen kẽ (làm ở Task 6; **cần owner đồng ý** vì đổi mặc định).
+- Chậu đã có 2 kiểu mỗi hạng, nên **không vẽ thêm chậu**. Owner chốt 2026-12-25: 10 chậu đầu game giữ giống nhau (không xen kẽ kiểu chậu); người chơi biết tới chuyện nâng và đổi chậu qua **quest hướng dẫn** (Task 10b).
 - [ ] Codex vẽ 18 asset trong ART-BRIEF-v3 (bảng đơn treo, dấu giao đơn, Triều Mạch, bảng gỗ giếng, 5 icon xã hội, huy hiệu hạng). Claude duyệt ở kích thước trong game, cài bằng `install_garden_art.py`.
 - [ ] **Chưa có art thì client dùng bản hiện tại**; task nào cần art ghi rõ id để làm sau.
 - [ ] Commit `docs(garden): brief art v3` (đã viết), rồi `feat(garden): cài lô garden-g` khi duyệt xong.
@@ -135,6 +135,13 @@
 **Files:** `data/garden/garden.json` (sinh từ `garden_balance.py`: `FIRST_PLANT_GROW_S = 45`), `internal/character/garden.go` (`rollPlant`), `garden_test.go`.
 - [ ] Test Go: lần gieo đầu của tài khoản → `GrowS == 45`, lần hai trở đi theo bảng G24; cờ lưu trong `Garden` để đăng nhập lại không gieo lần "đầu" thứ hai.
 - [ ] Cài, chạy `garden_balance.py --check`, báo owner trước khi commit (đổi số).
+
+### Task 10b: Quest hướng dẫn nâng chậu (owner chốt 2026-12-25)
+**Files:** đề bài giao P17 (`.ai/plan/phases/P17-campaign/`, quest + thoại Oren), `data/story/quests.json` do phase quest sở hữu; phần vườn chỉ lo mốc sự kiện.
+- Ý: ai cũng bắt đầu với 10 chậu Thổ Đào giống nhau; khi vườn đạt cấp 10 (mở chậu hạng 2, giá 400), Oren giao quest "Nâng một chậu lên hạng 2 và thử đổi kiểu chậu". Lời Oren theo giọng ở [LORE.md](LORE.md).
+- [ ] Server phát sự kiện sẵn có `garden_pot_upgrade` cho quest đếm; test Go: quest đếm đúng một lần/chậu, nâng chậu bằng quest không đổi giá hay luật.
+- [ ] Phần thưởng quest (đề xuất: 3 hạt của cây mở mới nhất + 100 vàng, không Tinh Thạch) **báo owner trước khi commit**.
+- [ ] Trước khi quest có, panel cây vẫn hiện sẵn dòng "Cần vườn cấp 10" ở nút nâng chậu (Task 6), nên không bị kẹt.
 
 ### Task 11: Đơn đặc biệt và Triều Mạch (D2)
 **Files:** `garden_orders.go`, `Orders` UI, test.
