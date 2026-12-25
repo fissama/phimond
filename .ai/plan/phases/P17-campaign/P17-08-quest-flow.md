@@ -196,7 +196,7 @@ Mở khi tới kinh thành và đã xong *Rừng Im Bặt*. Bốn cuộc gặp, 
 - **Lộ ra:** Đích riêng của người chơi
 - **Chống kẹt:** Tuỳ chọn
 
-**Khảo Sát Viên** · `p17_2_surveyor` · Lv10 · sau *Quả Trứng Thứ Chín*
+**Khảo Sát Viên** · `p17_2_surveyor` · Lv8 (đổi từ Lv10 sau lượt chơi 2026-12-25) · sau *Quả Trứng Thứ Chín*
 
 - **Người giao, nơi làm:** Đại Thần Cố Vấn Ezra · Vương Cung
 - **Việc:** Nói chuyện. Báo cáo với Ezra và nhận giấy thông hành
