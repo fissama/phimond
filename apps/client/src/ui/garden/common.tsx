@@ -52,9 +52,9 @@ export function DropArt({ id, size = 32 }: { id: string; size?: number }) {
   );
 }
 
-export function Sheet({ title, onClose, children, testid }: { title: string; onClose: () => void; children: preact.ComponentChildren; testid: string }) {
+export function Sheet({ title, onClose, children, testid, drawer = false }: { title: string; onClose: () => void; children: preact.ComponentChildren; testid: string; drawer?: boolean }) {
   return (
-    <section class="garden-sheet" data-testid={testid} role="dialog" aria-label={title}>
+    <section class={`garden-sheet${drawer ? ' drawer' : ''}`} data-testid={testid} role="dialog" aria-label={title} data-drawer={drawer ? '' : undefined}>
       <header>
         <b>{title}</b>
         <button class="g-x" aria-label="Đóng" onClick={onClose}>

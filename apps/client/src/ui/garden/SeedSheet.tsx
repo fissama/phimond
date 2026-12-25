@@ -1,6 +1,6 @@
 import type { GardenCatalog, GardenCrop, GardenState } from '@phimond/protocol';
 import {
-  cropsFor,
+  visibleSeeds,
   fmtDuration,
   selfWatering,
 } from '../../garden/model.ts';
@@ -15,18 +15,17 @@ export function SeedSheet(p: {
   onBuy: (id: string, n: number) => void;
   onPlant: (id: string) => void;
 }) {
-  const list = cropsFor(p.cat, p.g);
-  const firstLocked = list.findIndex((x) => !x.unlocked);
-  const shown = firstLocked < 0 ? list : list.slice(0, firstLocked + 3);
+  const { open, next } = visibleSeeds(p.cat, p.g);
   return (
-    <Sheet title="Túi hạt giống" onClose={p.onClose} testid="garden-seed-sheet">
+    <Sheet title="Túi hạt giống" onClose={p.onClose} testid="garden-seed-sheet" drawer>
       <p class="g-note">
         Hạt mở theo cấp vườn. Chạm <b>Gieo</b> để trồng vào chậu trống{p.canPlant ? ' đang chọn' : ' đầu tiên'}. Cây ngắn hợp lúc chơi nhiều, cây dài hợp lúc vắng nhà.
       </p>
-      <div class="g-cards">
-        {shown.map(({ crop, unlocked }) => (
-          <SeedCard key={crop.id} crop={crop} selfWater={selfWatering(p.cat, crop.grow_s * 1000)} unlocked={unlocked} owned={p.g.seeds[crop.id] ?? 0} gold={p.gold} onBuy={p.onBuy} onPlant={p.onPlant} />
+      <div class="g-cards rack">
+        {open.map((crop) => (
+          <SeedCard key={crop.id} crop={crop} selfWater={selfWatering(p.cat, crop.grow_s * 1000)} unlocked owned={p.g.seeds[crop.id] ?? 0} gold={p.gold} onBuy={p.onBuy} onPlant={p.onPlant} />
         ))}
+        {next && <SeedCard key={next.id} crop={next} selfWater={false} unlocked={false} owned={0} gold={p.gold} onBuy={p.onBuy} onPlant={p.onPlant} />}
       </div>
     </Sheet>
   );

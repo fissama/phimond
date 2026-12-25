@@ -70,6 +70,7 @@ export function GardenScreen({ world, ch }: { world: GameWorld; ch: Character })
   useEffect(() => {
     const scene = new GardenScene(host.current!, cat);
     sceneRef.current = scene;
+    if (import.meta.env.DEV || location.search.includes('debug')) (window as unknown as { __gardenScene?: GardenScene }).__gardenScene = scene;
     scene.onScroll = () => setTierView(scene.centerTier());
     void preloadGarden([...GARDEN_CORE, ...new Set(g.cells.flatMap((c) => (c.crop ? [c.crop, c.pot] : [c.pot])))]).then(() => setReady(true));
     const t = window.setTimeout(() => setOpening(false), 1100);
@@ -89,6 +90,22 @@ export function GardenScreen({ world, ch }: { world: GameWorld; ch: Character })
   useEffect(() => {
     if (sceneRef.current) sceneRef.current.selected = selected;
   }, [selected]);
+
+  // Ngăn kéo đáy (panel cây, túi hạt) che phần đáy khung: dành chỗ đó trong cảnh và đưa chậu đang chọn lên trên nó.
+  useEffect(() => {
+    const scene = sceneRef.current;
+    const el = host.current?.parentElement?.querySelector<HTMLElement>('[data-drawer]') ?? null;
+    if (!scene) return;
+    const apply = () => {
+      scene.setReservedBottom(el ? el.offsetHeight + 20 : 0);
+      if (el && selected >= 0) scene.revealSlot(selected);
+    };
+    apply();
+    if (!el) return;
+    const ro = new ResizeObserver(apply);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [selected, sheet, ready]);
 
   // Hiệu ứng theo sự kiện server (ô do lệnh vừa gửi).
   useEffect(

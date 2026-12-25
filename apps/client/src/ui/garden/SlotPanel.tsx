@@ -31,7 +31,7 @@ export function SlotPanel(p: {
   const pest = cell.pest ? p.cat.rules.pests.find((x) => x.id === cell.pest) : undefined;
   const stageName = { empty: 'Chậu trống', seed: 'Hạt đang nảy mầm', sprout: 'Mầm non', grow: 'Đang lớn', sparkle: 'Sắp chín', ripe: 'Đã chín' }[v.stage];
   return (
-    <section class="garden-panel" data-testid="garden-panel">
+    <section class="garden-panel" data-testid="garden-panel" data-drawer>
       <button class="g-x" aria-label="Đóng" onClick={p.onClose}>
         ✕
       </button>

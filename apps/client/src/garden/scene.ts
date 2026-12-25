@@ -77,6 +77,8 @@ export class GardenScene {
   private sealAnim: number | null = null;
   private rootSpan = new Map<string, number>();
   private readonly ro: ResizeObserver;
+  /** Chiều cao (px CSS) phần đáy khung đang bị ngăn kéo che: cho phép cuộn thêm để chậu nào cũng nâng lên trên được. */
+  private reservedBottom = 0;
   /** Gọi sau khi cuộn (để UI cập nhật tầng đang xem). */
   onScroll: (() => void) | null = null;
 
@@ -144,6 +146,35 @@ export class GardenScene {
     const o = this.potOrigin(Math.floor(index / per), index % per);
     return { x: (o.x + CELL / 2 - this.scrollX) * this.scale, y: (o.y + MOUTH_Y - this.scrollY) * this.scale };
   }
+  /** Hộp thân chậu (px CSS so với host): chỗ không được để ngăn kéo hay bảng che. */
+  potBox(index: number): { x: number; y: number; w: number; h: number } {
+    const o = this.slotOrigin(index);
+    return { x: (o.x + 32 - this.scrollX) * this.scale, y: (o.y + 50 - this.scrollY) * this.scale, w: 128 * this.scale, h: 120 * this.scale };
+  }
+  setReservedBottom(px: number): void {
+    const v = Math.max(0, Math.round(px));
+    if (v === this.reservedBottom) return;
+    this.reservedBottom = v;
+    this.clampScroll();
+  }
+  /** Đưa chậu vào vùng nhìn thấy, trên phần đáy đã dành cho ngăn kéo (dưới thanh trên ~56 px). */
+  revealSlot(index: number): void {
+    const o = this.slotOrigin(index);
+    const k = this.scale;
+    const winTop = this.scrollY + 56 / k;
+    const winBot = this.scrollY + this.viewH - this.reservedBottom / k - 8 / k;
+    const top = o.y + 20;
+    const bot = o.y + CELL - 30;
+    let y = this.scrollY;
+    if (bot > winBot) y += bot - winBot;
+    else if (top < winTop) y -= winTop - top;
+    if (y !== this.scrollY) this.targetScroll = Math.max(0, Math.min(this.maxScroll(), y));
+    const cx = o.x + CELL / 2;
+    if (cx < this.scrollX + 60 || cx > this.scrollX + this.viewW - 60) {
+      this.scrollX = cx - this.viewW / 2;
+      this.clampScroll();
+    }
+  }
   /** Tầng (1-based) đang ở giữa khung nhìn. */
   centerTier(): number {
     const mid = this.scrollY + this.viewH / 2;
@@ -169,7 +200,7 @@ export class GardenScene {
     return this.scrollX + this.viewW / 2;
   }
   private maxScroll(): number {
-    return Math.max(0, this.sceneH - this.viewH);
+    return Math.max(0, this.sceneH - this.viewH + this.reservedBottom / this.scale);
   }
   private clampScroll(): void {
     this.scrollY = Math.max(0, Math.min(this.maxScroll(), this.scrollY));
