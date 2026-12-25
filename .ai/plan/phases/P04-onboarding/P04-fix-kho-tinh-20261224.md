@@ -14,7 +14,7 @@
   - Nhận thưởng "Tới Hoàng Môn" ở Tessa thì "Báo cáo Quản Sự" tính là đã gặp (`meetNext`).
   - Quái hơn linh thú quá 10 cấp: nhãn trên map đỏ lên và ghi "Đánh đau hơn N%".
   - Cảnh Mira dùng nền chụp từ chính Triệu Linh Điện (`battle-bg-summoning`).
-  - Kiểm: Go toàn bộ, 263 unit, tsc; e2e 58 đạt, 3 bỏ qua, 2 hỏng: một ca tìm Phù Nhị Tinh trong tiệm (đã sửa test), một ca quá giờ lúc chạy trọn bộ; chạy riêng lại cả hai đạt 2/2.
+  - Kiểm trên cây `c61cd0458` (gộp cả lượt 2 và vườn): Go toàn bộ, 272 unit, tsc; e2e trọn bộ 61 đạt, 3 bỏ qua, 2 hỏng do quá giờ khi máy thử chạy hai luồng (`blueprint` Lv20, `ui-fit` trận 1280×720), chạy riêng lại đều đạt.
 - **Đích:** chơi lại đúng đoạn này, không còn điểm nào ở mục 1 bị chê.
 
 ## 0. Đính chính sau khi đọc code và mô phỏng
