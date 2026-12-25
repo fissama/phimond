@@ -1,0 +1,126 @@
+{
+  "bbox_xyxy_cell": [
+    [
+      13,
+      39,
+      83,
+      57
+    ],
+    [
+      7,
+      38,
+      89,
+      58
+    ],
+    [
+      7,
+      37,
+      89,
+      58
+    ],
+    [
+      6,
+      35,
+      90,
+      60
+    ],
+    [
+      13,
+      40,
+      83,
+      56
+    ],
+    [
+      12,
+      39,
+      83,
+      56
+    ]
+  ],
+  "center_drift_max_axis_px": 0.5,
+  "visible_colors": 47,
+  "alpha_values": [
+    0,
+    255
+  ],
+  "checks": {
+    "rgba": true,
+    "binary_alpha": true,
+    "hidden_rgb_zero": true,
+    "palette_le_48": true,
+    "frame_center_drift_le_2": true,
+    "alpha_clear_margin": true,
+    "size_exact": true,
+    "loop_transition_no_larger_than_internal_max": true,
+    "hollow_center": true
+  },
+  "asset_id": "fx-tide-pot",
+  "px": [
+    576,
+    96
+  ],
+  "cell_px": [
+    96,
+    96
+  ],
+  "frame_count": 6,
+  "source_file": "raw/raw-waves.png",
+  "source_sha256": "48e2bfc27c7e1a65661d3bc2267e3425339c37b5f21f6e331bed9956a3749725",
+  "source_rects_xyxy": [
+    [
+      64,
+      371,
+      367,
+      449
+    ],
+    [
+      448,
+      365,
+      804,
+      453
+    ],
+    [
+      861,
+      363,
+      1216,
+      455
+    ],
+    [
+      35,
+      869,
+      398,
+      975
+    ],
+    [
+      474,
+      890,
+      778,
+      958
+    ],
+    [
+      890,
+      889,
+      1196,
+      961
+    ]
+  ],
+  "loop_first_last_bbox_delta_px": 1,
+  "loop_first_last_alpha_iou": 0.5043478260869565,
+  "hollow_center_opaque_counts_28x8": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "loop_alpha_change_by_transition_px": [
+    436,
+    210,
+    452,
+    637,
+    202,
+    171
+  ],
+  "all_pass": true
+}

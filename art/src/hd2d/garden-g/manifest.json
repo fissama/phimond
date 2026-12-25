@@ -1,0 +1,499 @@
+{
+  "batch": "garden-g",
+  "approved": false,
+  "status": "partially_approved_3_redraw",
+  "assets": [
+    {
+      "id": "gd-board-orders",
+      "category": "garden-ui",
+      "file": "gd-board-orders/final.png",
+      "px": [
+        288,
+        224
+      ],
+      "cell_px": null,
+      "frames": 1,
+      "anchor": [
+        144,
+        112
+      ],
+      "slice": null,
+      "notes": "Bảng đơn treo bằng hai dây rễ, có ba giấy trắng ghim đồng và một cụm lá.",
+      "sha256": "125ef15f644621edd297036a5b2fef0c672c070e785495c0574ed61857c8f26a",
+      "qa_file": "gd-board-orders/qa.json",
+      "prompt_file": "gd-board-orders/prompt.md",
+      "review_file": "gd-board-orders/review.md",
+      "preview_file": "gd-board-orders/preview.png",
+      "all_checks_pass": true,
+      "approved": true,
+      "status": "approved",
+      "claude_review": "Claude duyệt 2026-12-25: xem ở kích thước dùng trong game (bảng/biển/biểu tượng thu 24–32 px, 9-slice kéo 4×), đúng px, alpha nhị phân, không chữ."
+    },
+    {
+      "id": "gd-board-slip",
+      "category": "garden-ui",
+      "file": "gd-board-slip/final.png",
+      "px": [
+        128,
+        80
+      ],
+      "cell_px": [
+        64,
+        80
+      ],
+      "frames": 2,
+      "anchor": [
+        32,
+        40
+      ],
+      "slice": null,
+      "notes": "Hai trạng thái giấy trắng cùng chốt đồng, khung đủ hàng có viền vàng và hai điểm sáng.",
+      "sha256": "6de2c3ef1d6ef1d3ebcf1f7711e219558877859679fbbc10b8f2ff73004706aa",
+      "qa_file": "gd-board-slip/qa.json",
+      "prompt_file": "gd-board-slip/prompt.md",
+      "review_file": "gd-board-slip/review.md",
+      "preview_file": "gd-board-slip/preview.png",
+      "all_checks_pass": true,
+      "approved": true,
+      "status": "approved",
+      "claude_review": "Claude duyệt 2026-12-25: xem ở kích thước dùng trong game (bảng/biển/biểu tượng thu 24–32 px, 9-slice kéo 4×), đúng px, alpha nhị phân, không chữ. Lưu ý: khung \"đủ hàng\" chỉ khác khung thường ở viền vàng mảnh; game sẽ thêm quầng sáng bằng canvas."
+    },
+    {
+      "id": "gd-stamp-done",
+      "category": "garden-ui",
+      "file": "gd-stamp-done/final.png",
+      "px": [
+        64,
+        48
+      ],
+      "cell_px": null,
+      "frames": 1,
+      "anchor": [
+        32,
+        24
+      ],
+      "slice": null,
+      "notes": "Dấu lá và vòng mực đỏ son trên nền trong suốt.",
+      "sha256": "67d9c3955c52b691db8629a1fd612623fccd8ce8a86430f9dcc96ca0d9f66967",
+      "qa_file": "gd-stamp-done/qa.json",
+      "prompt_file": "gd-stamp-done/prompt.md",
+      "review_file": "gd-stamp-done/review.md",
+      "preview_file": "gd-stamp-done/preview.png",
+      "all_checks_pass": true,
+      "approved": true,
+      "status": "approved",
+      "claude_review": "Claude duyệt 2026-12-25: xem ở kích thước dùng trong game (bảng/biển/biểu tượng thu 24–32 px, 9-slice kéo 4×), đúng px, alpha nhị phân, không chữ."
+    },
+    {
+      "id": "gd-tide-plaque",
+      "category": "garden-ui",
+      "file": "gd-tide-plaque/final.png",
+      "px": [
+        256,
+        64
+      ],
+      "cell_px": null,
+      "frames": 1,
+      "anchor": [
+        128,
+        32
+      ],
+      "slice": [
+        48,
+        24,
+        48,
+        24
+      ],
+      "notes": "Biển gỗ sẫm, hai đầu bọc đồng và rễ, sóng xanh ngọc chạy sát đáy.",
+      "sha256": "0bf41a197689ecc1c6f65f988a7b7ea6a07f4a436ea59320744cbe85c5db8f5e",
+      "qa_file": "gd-tide-plaque/qa.json",
+      "prompt_file": "gd-tide-plaque/prompt.md",
+      "review_file": "gd-tide-plaque/review.md",
+      "preview_file": "gd-tide-plaque/preview.png",
+      "all_checks_pass": true,
+      "approved": true,
+      "status": "approved",
+      "claude_review": "Claude duyệt 2026-12-25: xem ở kích thước dùng trong game (bảng/biển/biểu tượng thu 24–32 px, 9-slice kéo 4×), đúng px, alpha nhị phân, không chữ. Lưu ý: vệt ở đáy biển là các nét vàng đồng, không phải ngọc lục như đề bài; chấp nhận, game sẽ vẽ sóng ngọc bằng canvas khi cần."
+    },
+    {
+      "id": "gd-tide-emblem-H",
+      "category": "garden-ui",
+      "file": "gd-tide-emblem-H/final.png",
+      "px": [
+        32,
+        32
+      ],
+      "cell_px": null,
+      "frames": 1,
+      "anchor": [
+        16,
+        16
+      ],
+      "slice": null,
+      "notes": "Thảo · lá xanh thon có gân sáng.",
+      "sha256": "49f001076565463b851e1fc6d5def6a6d1b35d2f42e3c78161b4b81b48df2d34",
+      "qa_file": "gd-tide-emblem-H/qa.json",
+      "prompt_file": "gd-tide-emblem-H/prompt.md",
+      "review_file": "gd-tide-emblem-H/review.md",
+      "preview_file": "gd-tide-emblem-H/preview.png",
+      "all_checks_pass": true,
+      "approved": true,
+      "status": "approved",
+      "claude_review": "Claude duyệt 2026-12-25: xem ở kích thước dùng trong game (bảng/biển/biểu tượng thu 24–32 px, 9-slice kéo 4×), đúng px, alpha nhị phân, không chữ."
+    },
+    {
+      "id": "gd-tide-emblem-F",
+      "category": "garden-ui",
+      "file": "gd-tide-emblem-F/final.png",
+      "px": [
+        32,
+        32
+      ],
+      "cell_px": null,
+      "frames": 1,
+      "anchor": [
+        16,
+        16
+      ],
+      "slice": null,
+      "notes": "Hoa · năm cánh hồng cam.",
+      "sha256": "f59b608afd2f714382d33045ccdb6a89cbd885b3cb8272737d2bd0e84c8f25b8",
+      "qa_file": "gd-tide-emblem-F/qa.json",
+      "prompt_file": "gd-tide-emblem-F/prompt.md",
+      "review_file": "gd-tide-emblem-F/review.md",
+      "preview_file": "gd-tide-emblem-F/preview.png",
+      "all_checks_pass": true,
+      "approved": true,
+      "status": "approved",
+      "claude_review": "Claude duyệt 2026-12-25: xem ở kích thước dùng trong game (bảng/biển/biểu tượng thu 24–32 px, 9-slice kéo 4×), đúng px, alpha nhị phân, không chữ."
+    },
+    {
+      "id": "gd-tide-emblem-D",
+      "category": "garden-ui",
+      "file": "gd-tide-emblem-D/final.png",
+      "px": [
+        32,
+        32
+      ],
+      "cell_px": null,
+      "frames": 1,
+      "anchor": [
+        16,
+        16
+      ],
+      "slice": null,
+      "notes": "Quả · quả tròn đỏ, cuống và lá.",
+      "sha256": "2628481f5e9d8538b87b51118ec39c952f5a231a2353c25d73e4eecb184dcef9",
+      "qa_file": "gd-tide-emblem-D/qa.json",
+      "prompt_file": "gd-tide-emblem-D/prompt.md",
+      "review_file": "gd-tide-emblem-D/review.md",
+      "preview_file": "gd-tide-emblem-D/preview.png",
+      "all_checks_pass": true,
+      "approved": true,
+      "status": "approved",
+      "claude_review": "Claude duyệt 2026-12-25: xem ở kích thước dùng trong game (bảng/biển/biểu tượng thu 24–32 px, 9-slice kéo 4×), đúng px, alpha nhị phân, không chữ."
+    },
+    {
+      "id": "gd-tide-emblem-R",
+      "category": "garden-ui",
+      "file": "gd-tide-emblem-R/final.png",
+      "px": [
+        32,
+        32
+      ],
+      "cell_px": null,
+      "frames": 1,
+      "anchor": [
+        16,
+        16
+      ],
+      "slice": null,
+      "notes": "Củ · củ nâu vàng có rễ râu.",
+      "sha256": "160dd0b4c6514e254826892f8593c2fadf5e9e28eb045c41dffda54fd05418eb",
+      "qa_file": "gd-tide-emblem-R/qa.json",
+      "prompt_file": "gd-tide-emblem-R/prompt.md",
+      "review_file": "gd-tide-emblem-R/review.md",
+      "preview_file": "gd-tide-emblem-R/preview.png",
+      "all_checks_pass": true,
+      "approved": true,
+      "status": "approved",
+      "claude_review": "Claude duyệt 2026-12-25: xem ở kích thước dùng trong game (bảng/biển/biểu tượng thu 24–32 px, 9-slice kéo 4×), đúng px, alpha nhị phân, không chữ."
+    },
+    {
+      "id": "gd-tide-emblem-N",
+      "category": "garden-ui",
+      "file": "gd-tide-emblem-N/final.png",
+      "px": [
+        32,
+        32
+      ],
+      "cell_px": null,
+      "frames": 1,
+      "anchor": [
+        16,
+        16
+      ],
+      "slice": null,
+      "notes": "Nấm · mũ tím nhạt có chấm.",
+      "sha256": "f2f4b32fb51913e32ea4e8f22602a82568084cac5001766460830bc26c42838e",
+      "qa_file": "gd-tide-emblem-N/qa.json",
+      "prompt_file": "gd-tide-emblem-N/prompt.md",
+      "review_file": "gd-tide-emblem-N/review.md",
+      "preview_file": "gd-tide-emblem-N/preview.png",
+      "all_checks_pass": true,
+      "approved": true,
+      "status": "approved",
+      "claude_review": "Claude duyệt 2026-12-25: xem ở kích thước dùng trong game (bảng/biển/biểu tượng thu 24–32 px, 9-slice kéo 4×), đúng px, alpha nhị phân, không chữ."
+    },
+    {
+      "id": "gd-tide-emblem-T",
+      "category": "garden-ui",
+      "file": "gd-tide-emblem-T/final.png",
+      "px": [
+        32,
+        32
+      ],
+      "cell_px": null,
+      "frames": 1,
+      "anchor": [
+        16,
+        16
+      ],
+      "slice": null,
+      "notes": "Tinh thể · ba mũi tinh thể lam, cạnh sáng lạnh.",
+      "sha256": "db89dd9ecf23e101ebe8a358630e0fb2107ae39da1f400bb6bacd356e0260c5b",
+      "qa_file": "gd-tide-emblem-T/qa.json",
+      "prompt_file": "gd-tide-emblem-T/prompt.md",
+      "review_file": "gd-tide-emblem-T/review.md",
+      "preview_file": "gd-tide-emblem-T/preview.png",
+      "all_checks_pass": true,
+      "approved": true,
+      "status": "approved",
+      "claude_review": "Claude duyệt 2026-12-25: xem ở kích thước dùng trong game (bảng/biển/biểu tượng thu 24–32 px, 9-slice kéo 4×), đúng px, alpha nhị phân, không chữ."
+    },
+    {
+      "id": "fx-tide-pot",
+      "category": "fx",
+      "file": "fx-tide-pot/final.png",
+      "px": [
+        576,
+        96
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "frames": 6,
+      "anchor": [
+        48,
+        48
+      ],
+      "slice": null,
+      "notes": "Sáu pha gợn sóng quanh miệng chậu, lõi trong suốt.",
+      "sha256": "d109cf37f9117cbb54fc430d423b7ec78a0f04e5829621e6e9a19d5ecc6ffe0e",
+      "qa_file": "fx-tide-pot/qa.json",
+      "prompt_file": "fx-tide-pot/prompt.md",
+      "review_file": "fx-tide-pot/review.md",
+      "preview_file": "fx-tide-pot/preview.png",
+      "all_checks_pass": true,
+      "approved": true,
+      "status": "approved",
+      "fps": 8,
+      "loop": true,
+      "claude_review": "Claude duyệt 2026-12-25: xem ở kích thước dùng trong game (bảng/biển/biểu tượng thu 24–32 px, 9-slice kéo 4×), đúng px, alpha nhị phân, không chữ."
+    },
+    {
+      "id": "gd-board-ranking",
+      "category": "garden-ui",
+      "file": "gd-board-ranking/final.png",
+      "px": [
+        224,
+        192
+      ],
+      "cell_px": null,
+      "frames": 1,
+      "anchor": [
+        112,
+        96
+      ],
+      "slice": null,
+      "notes": "Bảng hơi nghiêng, có vòng rễ trên đỉnh và năm rãnh ngang chìm.",
+      "sha256": "ef1b46d75061c3a6dd223efaa501def54db037cb207d2f38249521e929cecacc",
+      "qa_file": "gd-board-ranking/qa.json",
+      "prompt_file": "gd-board-ranking/prompt.md",
+      "review_file": "gd-board-ranking/review.md",
+      "preview_file": "gd-board-ranking/preview.png",
+      "all_checks_pass": true,
+      "approved": true,
+      "status": "approved",
+      "claude_review": "Claude duyệt 2026-12-25: xem ở kích thước dùng trong game (bảng/biển/biểu tượng thu 24–32 px, 9-slice kéo 4×), đúng px, alpha nhị phân, không chữ."
+    },
+    {
+      "id": "gd-rank-medal",
+      "category": "garden-ui",
+      "file": "gd-rank-medal/final.png",
+      "px": [
+        96,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "frames": 3,
+      "anchor": [
+        16,
+        16
+      ],
+      "slice": null,
+      "notes": "Ba huy hiệu lá cùng hình, lần lượt vàng, bạc, đồng.",
+      "sha256": "6473943a3079a30108ec9e2c21453ab01ddb7ba581d97d67aec36c3d3c92cc0f",
+      "qa_file": "gd-rank-medal/qa.json",
+      "prompt_file": "gd-rank-medal/prompt.md",
+      "review_file": "gd-rank-medal/review.md",
+      "preview_file": "gd-rank-medal/preview.png",
+      "all_checks_pass": true,
+      "approved": true,
+      "status": "approved",
+      "claude_review": "Claude duyệt 2026-12-25: xem ở kích thước dùng trong game (bảng/biển/biểu tượng thu 24–32 px, 9-slice kéo 4×), đúng px, alpha nhị phân, không chữ."
+    },
+    {
+      "id": "gd-ico-neighbors",
+      "category": "garden-ui",
+      "file": "gd-ico-neighbors/final.png",
+      "px": [
+        32,
+        32
+      ],
+      "cell_px": null,
+      "frames": 1,
+      "anchor": [
+        16,
+        16
+      ],
+      "slice": null,
+      "notes": "Hai sợi rễ nối thành vòng, chấm hổ phách tại mối nối.",
+      "sha256": "aa805ea60328a271d5497572d7e35047944d411bde81d438f7a7d4ff7039c5e2",
+      "qa_file": "gd-ico-neighbors/qa.json",
+      "prompt_file": "gd-ico-neighbors/prompt.md",
+      "review_file": "gd-ico-neighbors/review.md",
+      "preview_file": "gd-ico-neighbors/preview.png",
+      "all_checks_pass": true,
+      "approved": true,
+      "status": "approved",
+      "claude_review": "Claude duyệt 2026-12-25: xem ở kích thước dùng trong game (bảng/biển/biểu tượng thu 24–32 px, 9-slice kéo 4×), đúng px, alpha nhị phân, không chữ."
+    },
+    {
+      "id": "gd-ico-visit-water",
+      "category": "garden-ui",
+      "file": "gd-ico-visit-water/final.png",
+      "px": [
+        32,
+        32
+      ],
+      "cell_px": null,
+      "frames": 1,
+      "anchor": [
+        16,
+        16
+      ],
+      "slice": null,
+      "notes": "Gáo gỗ nghiêng và giọt nước xanh ở đầu gáo.",
+      "sha256": "587a711b106a403a723d83be892bf0de3b688591bc68c2e33481d3659191fe35",
+      "qa_file": "gd-ico-visit-water/qa.json",
+      "prompt_file": "gd-ico-visit-water/prompt.md",
+      "review_file": "gd-ico-visit-water/review.md",
+      "preview_file": "gd-ico-visit-water/preview.png",
+      "all_checks_pass": true,
+      "approved": false,
+      "status": "redraw_requested",
+      "claude_review": "Duyệt lại 2026-12-25: thu còn 24 px chỉ thấy một que xiên và một chấm, không đọc ra gáo nước. Nét mảnh 1–2 px."
+    },
+    {
+      "id": "gd-ico-visit-pest",
+      "category": "garden-ui",
+      "file": "gd-ico-visit-pest/final.png",
+      "px": [
+        32,
+        32
+      ],
+      "cell_px": null,
+      "frames": 1,
+      "anchor": [
+        16,
+        16
+      ],
+      "slice": null,
+      "notes": "Kẹp tre giữ một con sâu xanh nhỏ.",
+      "sha256": "ba298bd53af9ea8663f2259b36b24d10533493caf86646e071ddf89594b1be4b",
+      "qa_file": "gd-ico-visit-pest/qa.json",
+      "prompt_file": "gd-ico-visit-pest/prompt.md",
+      "review_file": "gd-ico-visit-pest/review.md",
+      "preview_file": "gd-ico-visit-pest/preview.png",
+      "all_checks_pass": true,
+      "approved": false,
+      "status": "redraw_requested",
+      "claude_review": "Duyệt lại 2026-12-25: thu còn 24 px chỉ thấy hai nét chéo mảnh, không thấy sâu hay kẹp."
+    },
+    {
+      "id": "gd-ico-visit-grab",
+      "category": "garden-ui",
+      "file": "gd-ico-visit-grab/final.png",
+      "px": [
+        32,
+        32
+      ],
+      "cell_px": null,
+      "frames": 1,
+      "anchor": [
+        16,
+        16
+      ],
+      "slice": null,
+      "notes": "Bàn tay rễ ngửa đỡ bên dưới một quả đỏ đang rơi.",
+      "sha256": "9ffef23d9d70f8d38e1772f7e479a7c697835cabae22c36f631389bbe46ed1f4",
+      "qa_file": "gd-ico-visit-grab/qa.json",
+      "prompt_file": "gd-ico-visit-grab/prompt.md",
+      "review_file": "gd-ico-visit-grab/review.md",
+      "preview_file": "gd-ico-visit-grab/preview.png",
+      "all_checks_pass": true,
+      "approved": false,
+      "status": "redraw_requested",
+      "claude_review": "Duyệt lại 2026-12-25: bàn tay rễ và quả quá nhỏ, nhìn như một đốm nâu ở 24 px; không phân biệt được bàn tay với quả."
+    },
+    {
+      "id": "gd-ico-gift",
+      "category": "garden-ui",
+      "file": "gd-ico-gift/final.png",
+      "px": [
+        32,
+        32
+      ],
+      "cell_px": null,
+      "frames": 1,
+      "anchor": [
+        16,
+        16
+      ],
+      "slice": null,
+      "notes": "Gói hạt giấy dó buộc dây, lá xanh làm nơ.",
+      "sha256": "1803bab226c865a3b72217db702bbac516dd35ae728a57e8a0a8ab548ad5e8a2",
+      "qa_file": "gd-ico-gift/qa.json",
+      "prompt_file": "gd-ico-gift/prompt.md",
+      "review_file": "gd-ico-gift/review.md",
+      "preview_file": "gd-ico-gift/preview.png",
+      "all_checks_pass": true,
+      "approved": true,
+      "status": "approved",
+      "claude_review": "Claude duyệt 2026-12-25: xem ở kích thước dùng trong game (bảng/biển/biểu tượng thu 24–32 px, 9-slice kéo 4×), đúng px, alpha nhị phân, không chữ."
+    }
+  ],
+  "contact_sheet": "contact-sheet.png",
+  "group_previews": {
+    "A": "preview-a.png",
+    "B": "preview-b.png",
+    "C": "preview-c.png",
+    "D": "preview-d.png"
+  },
+  "icons_preview": "preview-icons-24.png"
+}

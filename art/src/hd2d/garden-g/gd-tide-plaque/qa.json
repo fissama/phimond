@@ -1,0 +1,63 @@
+{
+  "bbox_xyxy_cell": [
+    [
+      4,
+      5,
+      252,
+      59
+    ]
+  ],
+  "center_drift_max_axis_px": 0.0,
+  "visible_colors": 48,
+  "alpha_values": [
+    0,
+    255
+  ],
+  "checks": {
+    "rgba": true,
+    "binary_alpha": true,
+    "hidden_rgb_zero": true,
+    "palette_le_48": true,
+    "frame_center_drift_le_2": true,
+    "alpha_clear_margin": true,
+    "size_exact": true,
+    "jade_in_bottom_slice": true,
+    "four_slice_corners_pixel_exact": true
+  },
+  "asset_id": "gd-tide-plaque",
+  "px": [
+    256,
+    64
+  ],
+  "cell_px": [
+    256,
+    64
+  ],
+  "frame_count": 1,
+  "source_file": "raw/raw-plaque.png",
+  "source_sha256": "fea281172e023c1f7a52710814bf10adfef2dfca7346ea7d438742e87587584f",
+  "source_rects_xyxy": [
+    [
+      38,
+      210,
+      2134,
+      504
+    ]
+  ],
+  "jade_rows_y_range": [
+    52,
+    53
+  ],
+  "slice": [
+    48,
+    24,
+    48,
+    24
+  ],
+  "stretch_preview_px": [
+    1024,
+    256
+  ],
+  "stretch_preview_file": "stretch-4x.png",
+  "all_pass": true
+}
