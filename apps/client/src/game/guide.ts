@@ -1,6 +1,7 @@
 import type { Character, MapDef, Npc } from '@phimond/protocol';
 import type { Content } from './content.ts';
 import type { QuestView } from './quests.ts';
+import { partyOf } from './party.ts';
 import { stepPlace } from './story.ts';
 
 /** Đích của một nhiệm vụ: NPC, loài quái ở một bãi, hoặc chỉ cần tới map. */
@@ -38,12 +39,27 @@ export function routes(content: Content, ch: Character, from: string): Map<strin
   return out;
 }
 
+/** Bãi quái hợp cấp linh thú dẫn đầu nhất trong các map tới được: sát cấp trước, gần trước. Không tính quái gác và mật thất. */
+export function trainingSpot(content: Content, ch: Character, here: string): Goal | null {
+  const lead = partyOf(ch)[0]?.level ?? ch.level;
+  let best: { goal: Goal; gap: number } | null = null;
+  for (const id of routes(content, ch, here).keys()) {
+    for (const z of content.map(id)?.spawn_zones ?? []) {
+      if (z.level <= 0 || (z as { role?: string }).role) continue;
+      const gap = Math.abs(z.level - lead);
+      if (!best || gap < best.gap) best = { goal: { map: id, species: z.species[0] }, gap };
+    }
+  }
+  return best?.goal ?? null;
+}
+
 const questNpc = (n: Npc) => n.roles.includes('quest');
 
 /** Nơi cần tới cho nhiệm vụ này lúc này; null khi không có gì để dẫn (bắt thú tuỳ ý mà quanh đây không có bãi, chưa đủ cấp…). */
 export function questGoal(v: QuestView, content: Content, ch: Character, here: string): Goal | null {
   const { q, s } = v;
-  if (s?.claimed || v.needLevel) return null;
+  if (s?.claimed) return null;
+  if (v.needLevel) return trainingSpot(content, ch, here);
   const npc = (id?: string): Goal | null => {
     const n = id ? content.cat.npcs[id] : undefined;
     return n ? { map: n.map_id, npc: n.id } : null;

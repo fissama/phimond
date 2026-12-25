@@ -2,13 +2,13 @@ import { effect, signal } from '@preact/signals';
 import type { Character, IntentMap, IntentOp, MapDef } from '@phimond/protocol';
 import type { Batch, Session } from '../net/session.ts';
 import { recordWorldReady } from '../render/bench.ts';
-import { Engine, type Pick, type PortalLabel } from '../render/engine.ts';
+import { Engine, type Pick, type PortalLabel, type SpawnTag } from '../render/engine.ts';
 import { FleeGrace } from './fleeGrace.ts';
 import { npcDecor } from './quests.ts';
 import { assetUrl } from '../assetUrl.ts';
 import { battleBgPath } from './battleBg.ts';
 import { routes, type Goal } from './guide.ts';
-import { spawnLabel } from './xp.ts';
+import { spawnGap, spawnLabel } from './xp.ts';
 import { atlasPageUrls, prefetch, hd2dUrl } from '../render/assets.ts';
 import { isRegion } from '../render/regions.ts';
 import { settings } from '../state/settings.ts';
@@ -171,9 +171,16 @@ export class GameWorld {
   }
 
   // ------------------------------------------------------------ trạng thái server
+  private leadLevel = 0;
   private absorb(ch: Character): void {
     if (ch.server_time_ms) this.serverOffset = ch.server_time_ms - Date.now();
     this.hidden = { ...ch.spawn_hidden };
+    // Đổi con dẫn đầu hoặc lên cấp thì cảnh báo trên nhãn quái đổi theo.
+    const lead = partyOf(ch)[0]?.level ?? 0;
+    if (lead !== this.leadLevel) {
+      this.leadLevel = lead;
+      if (this.mover?.mapId === ch.map_id) this.engine.setSpawnTags((w) => this.spawnTag(ch.map_id, w));
+    }
   }
 
   /** P19: đếm thư chưa nhận (lỗi mạng bỏ qua, lần sau thử lại). */
@@ -244,7 +251,7 @@ export class GameWorld {
     this.loadingMap = map.id;
     loading.value = map.name;
     const t0 = performance.now();
-    await this.engine.loadMap(map, this.content.npcsOn(map.id), this.playerAsset, (w) => spawnLabel(this.content.cat, map.id, w.zone, this.content.speciesName(w.species_id)), (p) => this.portalLabel(p));
+    await this.engine.loadMap(map, this.content.npcsOn(map.id), this.playerAsset, (w) => this.spawnTag(map.id, w), (p) => this.portalLabel(p));
     const latest = this.session.character.value ?? ch;
     if (!this.mover) {
       this.mover = new Mover(grid, map.id, { x: latest.x, y: latest.y }, (dir) => this.sendMove(dir));
@@ -290,9 +297,16 @@ export class GameWorld {
     this.engine.setQuality(q);
     if (!map) return;
     loading.value = map.name;
-    await this.engine.loadMap(map, this.content.npcsOn(map.id), this.playerAsset, (w) => spawnLabel(this.content.cat, map.id, w.zone, this.content.speciesName(w.species_id)), (p) => this.portalLabel(p));
+    await this.engine.loadMap(map, this.content.npcsOn(map.id), this.playerAsset, (w) => this.spawnTag(map.id, w), (p) => this.portalLabel(p));
     this.refreshSpawns();
     loading.value = null;
+  }
+
+  /** Nhãn bãi quái: loài, cấp, và cảnh báo khi quái hơn linh thú dẫn đầu quá nhiều cấp. */
+  private spawnTag(mapId: string, w: { zone?: string; species_id: string }): SpawnTag {
+    const lead = partyOf(this.session.character.value!)[0];
+    const pct = spawnGap(this.content.cat, mapId, w.zone, lead?.level ?? 0);
+    return { text: spawnLabel(this.content.cat, mapId, w.zone, this.content.speciesName(w.species_id)), warn: pct > 0 ? `Đánh đau hơn ${pct}%` : '' };
   }
 
   /** Biển tên trên cổng vòm: đi đâu, cấp quái, và cấp người chơi còn thiếu. */

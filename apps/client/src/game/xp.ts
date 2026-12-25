@@ -31,3 +31,11 @@ export function spawnLabel(cat: Catalog, mapId: string, zoneId: string | undefin
   const name = zoneId === 'guard' ? `Quái gác ${speciesName}` : speciesName;
   return z && z.level > 0 ? `${name} · Lv ${z.level}${z.spread ? `–${z.level + z.spread}` : ''}` : name;
 }
+
+/** Quái ở bãi này đánh đau hơn bao nhiêu % vì hơn linh thú quá nhiều cấp (content.LevelGap); 0 = không phạt. */
+export function spawnGap(cat: Catalog, mapId: string, zoneId: string | undefined, petLevel: number): number {
+  const z = cat.maps[mapId]?.spawn_zones.find((x) => x.id === zoneId);
+  const g = cat.rules?.level_gap;
+  if (!z || !g || z.level <= 0 || petLevel <= 0) return 0;
+  return Math.max(0, z.level + z.spread - petLevel - g.free) * g.damage_pct;
+}

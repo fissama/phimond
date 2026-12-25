@@ -15,6 +15,11 @@ import { follow } from '../world/smooth.ts';
 import { setSpriteLightEnabled, setSpriteLightTone, setSpritePixelScale } from './spriteLight.ts';
 import { attachBench, detachBench } from './bench.ts';
 
+/** Nhãn bãi quái; warn = cảnh báo quái hơn cấp quá nhiều, rỗng là không có. */
+export interface SpawnTag {
+  text: string;
+  warn: string;
+}
 export interface PortalLabel {
   name: string;
   sub?: string;
@@ -88,6 +93,15 @@ const PLAYER_FOLLOW = 24;
  * nhãn tên (DOM), giới hạn FPS và mức đồ họa.
  */
 export type { NpcDecor };
+
+function writeTag(el: HTMLDivElement, t: SpawnTag): void {
+  el.className = `label label-spawn${t.warn ? ' strong' : ''}`;
+  el.textContent = t.text;
+  if (!t.warn) return;
+  const w = document.createElement('i');
+  w.textContent = t.warn;
+  el.append(w);
+}
 
 export class Engine {
   readonly renderer: THREE.WebGLRenderer;
@@ -184,7 +198,7 @@ export class Engine {
   }
 
   /** Dựng cảnh map mới (giải phóng cảnh cũ). NPC/quái/người chơi được dựng lại theo dữ liệu map. */
-  async loadMap(map: MapDef, npcs: Npc[], playerAsset: string, spawnLabel?: (s: WildSpawn) => string, portalLabel?: (p: MapDef['portals'][number]) => PortalLabel | null): Promise<void> {
+  async loadMap(map: MapDef, npcs: Npc[], playerAsset: string, spawnLabel?: (s: WildSpawn) => SpawnTag, portalLabel?: (p: MapDef['portals'][number]) => PortalLabel | null): Promise<void> {
     this.unloadMap();
     this.map = map;
     const T = THEMES[map.theme] ?? THEMES.forest!;
@@ -273,6 +287,14 @@ export class Engine {
     textures.trim();
   }
 
+  /** Viết lại nhãn quái khi cấp linh thú dẫn đầu đổi. */
+  setSpawnTags(tag: (s: WildSpawn) => SpawnTag): void {
+    for (const s of this.map?.wild_spawns ?? []) {
+      const l = this.spawns.get(s.id)?.label;
+      if (l) writeTag(l, tag(s));
+    }
+  }
+
   /** Biển tên cổng; gọi lại khi người chơi lên cấp để bỏ cảnh báo thiếu cấp. */
   setPortalLabels(portalLabel: (p: MapDef['portals'][number]) => PortalLabel | null): void {
     for (const p of this.portalTags) p.el.remove();
@@ -297,7 +319,7 @@ export class Engine {
     }
   }
 
-  private async addSpawn(s: WildSpawn, real: boolean, text?: string): Promise<void> {
+  private async addSpawn(s: WildSpawn, real: boolean, tag?: SpawnTag): Promise<void> {
     // Quái gác tầng tháp to hơn hẳn quái thường để nhận ra từ xa.
     const sprite = await PetSprite.create(s.species_id, { castShadow: real, projectShadow: !real, ...(s.zone === 'guard' ? { scale: 1.05 } : {}) });
     const root = new THREE.Group();
@@ -312,11 +334,10 @@ export class Engine {
     this.scene.add(root);
     // P15-D02: nhãn bãi quái "Loài · Lv N" để người chơi chọn đúng bãi cho cấp pet.
     let label: HTMLDivElement | null = null;
-    if (text) {
+    if (tag?.text) {
       label = document.createElement('div');
-      label.className = 'label label-spawn';
       label.dataset.testid = `spawn-label-${s.id}`;
-      label.textContent = text;
+      writeTag(label, tag);
       label.style.cssText = 'position:absolute;transform:translate(-50%,-100%);';
       this.labels.appendChild(label);
     }

@@ -5,6 +5,8 @@ import type { Content } from '../../src/game/content.ts';
 import { goalLabel, questGoal, routes } from '../../src/game/guide.ts';
 import { Grid } from '../../src/world/grid.ts';
 import { questViews } from '../../src/game/quests.ts';
+import { currentGoal, openQuests } from '../../src/game/goal.ts';
+import { spawnGap } from '../../src/game/xp.ts';
 
 // Dữ liệu thật của game (map, NPC, nhiệm vụ), dựng thành catalog như server gửi.
 const data = new URL('../../../../data/', import.meta.url).pathname;
@@ -25,7 +27,7 @@ const content = {
   npcsOn: (id: string) => Object.values(npcs).filter((n) => n.map_id === id),
   guardNeeded: () => 0,
 } as unknown as Content;
-const hero = (level: number, quests: object, visited: string[] = []) => ({ level, quests, visited, tower_cleared: {} }) as unknown as Character;
+const hero = (level: number, quests: object, visited: string[] = [], petLevel = level) => ({ level, quests, visited, tower_cleared: {}, map_id: 'city_square', battle: null, active_pet_id: 'p', party: [], pets: [{ id: 'p', level: petLevel, retired: false }] }) as unknown as Character;
 const done = { progress: 9, claimed: true };
 const view = (ch: Character, id: string) => questViews(ch, content).find((v) => v.q.id === id)!;
 const WOODS = 'emerald_forest_main_woods';
@@ -76,5 +78,45 @@ describe('dẫn đường nhiệm vụ', () => {
         if (!Grid.parse(m.walk, m.width, m.height || m.width).walkable(x + Math.floor((w - 1) / 2), y + Math.floor((h - 1) / 2))) bad.push(`${m.id}/${p.id}`);
       }
     expect(bad).toEqual([]);
+  });
+});
+
+describe('sổ nhiệm vụ và nơi luyện cấp (chơi khó tính 25/12)', () => {
+  const claimed = (...ids: string[]) => Object.fromEntries(ids.map((id) => [id, done]));
+  const all = Object.keys(content.cat.quests);
+
+  it('dòng đầu trong sổ luôn là việc khung mục tiêu đang hiện', () => {
+    const cases: [number, object][] = [
+      [8, { to_gate: { progress: 1, claimed: false }, first_steps: { progress: 0, claimed: false } }],
+      [8, { ...claimed('to_gate', 'report_tessa', 'first_hatch') }],
+      [10, { ...claimed('to_gate', 'report_tessa', 'first_hatch') }],
+      [20, { ...claimed('to_gate', 'report_tessa', 'first_hatch') }],
+    ];
+    for (const [lv, q] of cases) {
+      const ch = hero(lv, q);
+      expect(openQuests(ch, content)[0]!.q.name).toBe(currentGoal(ch, content)!.title);
+    }
+  });
+  it('thiếu cấp: chọn việc gần cấp nhất, chỉ đúng nơi luyện và có nút dẫn đường', () => {
+    const early = claimed(...all.filter((id) => !/^(beach_0|desert_0|haru|next|cành|wind|first_hatch_2)/.test(id) && !content.cat.quests[id]!.min_level));
+    const ch = hero(8, { ...early }, [], 6);
+    const [v] = openQuests(ch, content);
+    expect(v!.needLevel).toBe(10);
+    expect(currentGoal(ch, content)!.detail).toContain('Luyện ở Rừng Sâu Lục Bảo');
+    const g = questGoal(v!, content, ch, 'city_square')!;
+    expect(g.map).toBe(DEEP);
+    expect(goalLabel(g, content, ch, 'city_square').ok).toBe(true);
+  });
+  it('Lv10–20 lần nào mở sổ cũng có việc nhận hoặc làm được', () => {
+    const q: Record<string, object> = claimed('to_gate', 'report_tessa', 'first_hatch');
+    for (let lv = 10; lv < 20; lv++) {
+      const free = openQuests(hero(lv, q), content).filter((v) => v.available);
+      expect(free.length, `Lv${lv}`).toBeGreaterThan(0);
+      for (const v of free) q[v.q.id] = done;
+    }
+  });
+  it('nhãn quái: chỉ cảnh báo khi hơn quá 10 cấp', () => {
+    const cat = { maps: { m: { spawn_zones: [{ id: 'z', level: 30, spread: 1 }] } }, rules: { level_gap: { free: 10, damage_pct: 10 } } } as never;
+    expect([31, 21, 20, 10].map((lv) => spawnGap(cat, 'm', 'z', lv))).toEqual([0, 0, 10, 110]);
   });
 });

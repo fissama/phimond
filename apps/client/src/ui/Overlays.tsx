@@ -17,6 +17,7 @@ import { sfx, typeTick } from './sound.ts';
 import { MAX_PARTY, partyOf } from '../game/party.ts';
 import { npcLabel, questHint, questViews, type QuestDef, type QuestView } from '../game/quests.ts';
 import { goalLabel, questGoal } from '../game/guide.ts';
+import { openQuests } from '../game/goal.ts';
 import { skillText } from '../game/skillText.ts';
 import { useSignal } from '@preact/signals';
 import { PetGear } from './GearParts.tsx';
@@ -460,10 +461,8 @@ function PetDetail({ world, ch, p, onBack }: { world: GameWorld; ch: Character; 
 /** P19: hòm thư hệ thống — đồ chờ do túi đầy, thưởng nhiệm vụ dư, quà event/admin, mốc. Nhận trọn thư hoặc không. */
 function Quests({ world, ch }: { world: GameWorld; ch: Character }) {
   const views = questViews(ch, world.content);
-  const mine = views.filter((v) => v.s && !v.s.claimed);
   const done = views.filter((v) => v.s?.claimed);
-  const next = views.find((v) => v.available) ?? views.find((v) => v.needLevel);
-  const open = next ? [...mine, next] : mine;
+  const open = openQuests(ch, world.content); // cùng thứ tự khung mục tiêu: bấm khung là mở đúng việc đang hiện
   // P03-UK: tab theo trạng thái. Dữ liệu hiện chỉ có một chuỗi nhiệm vụ chính nên không tách Chính/Phụ/Hằng ngày.
   const [tab, setTab] = useState<'open' | 'done'>('open');
   const list = tab === 'open' ? open : [...done].reverse();

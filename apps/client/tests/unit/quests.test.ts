@@ -12,16 +12,17 @@ const content = {
     },
     npcs: { aven: { name: 'Aven' }, haru: { name: 'Haru' }, pet_master: { name: 'Haru' } },
   },
+  map: () => undefined,
   mapName: (x: string) => x,
   speciesName: (x: string) => x,
 } as unknown as Content;
-const ch = (level: number, quests: object = {}) => ({ level, quests, map_id: 'm', battle: null, pets: [{ retired: false }] }) as unknown as Character;
+const ch = (level: number, quests: object = {}) => ({ level, quests, map_id: 'm', battle: null, active_pet_id: 'p', party: [], pets: [{ id: 'p', retired: false }] }) as unknown as Character;
 
 describe('P20-S05 nhiệm vụ có cấp tối thiểu', () => {
-  it('chưa đủ cấp: không cho nhận, HUD nói cần cấp mấy và gặp ai', () => {
+  it('chưa đủ cấp: không cho nhận, HUD nói cần cấp mấy', () => {
     const v = questViews(ch(12), content);
     expect([v[0]!.available, v[0]!.needLevel, v[1]!.available, v[1]!.needLevel]).toEqual([false, 20, false, undefined]);
-    expect(currentGoal(ch(12), content)?.detail).toBe('Lên cấp nhân vật 20 (đang cấp 12), rồi gặp Aven');
+    expect(currentGoal(ch(12), content)?.detail).toBe('Lên cấp nhân vật 20 (đang cấp 12)');
   });
   it('đủ cấp thì nhận được; Rễ và cành mở sau khi nhận bản vẽ', () => {
     expect(questViews(ch(20), content)[0]!.available).toBe(true);

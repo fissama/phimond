@@ -485,7 +485,9 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
   // Bắt: hết Phù, hoặc loài không bắt được (đấu trường, loài cấm bắt).
   const bagRoom = eggRoom(ch); // P16: bắt được sẽ là trứng, cần 1 ô túi
   const storyFight = !!(live as unknown as { story?: string } | null)?.story; // trận truyện (P17): không bắt được
-  const catchable = !storyFight && aliveFoes.some((u) => (world.content.cat.species[u.species_id] as unknown as { catchable?: boolean } | undefined)?.catchable !== false);
+  const catchable = !storyFight && aliveFoes.some((u) => world.content.canCapture(u.species_id));
+  const maxStar = cat.rules?.capture_max_star ?? 0;
+  const overStar = !storyFight && maxStar > 0 && aliveFoes.every((u) => ((cat.species[u.species_id] as unknown as { star?: number })?.star ?? 1) > maxStar);
 
   // P03 UXR-1: dưới chân luôn có tên + cấp (+ icon hệ và sao với quái) để người chơi đọc trận không cần rê chuột.
   const unitPlate = (u: typeof foe, side: 'player' | 'enemy', showName: boolean) => {
@@ -866,7 +868,7 @@ export function Battle({ world, ch }: { world: GameWorld; ch: Character }) {
               {round('attack', 'Tấn công', 'icon_attack', busy || myStatus.has('bind'), myStatus.has('bind') ? 'Bị trói' : '', () => begin('attack'))}
               {skills.length > 0 && round('skill', 'Kỹ năng', 'icon_magic', busy, '', () => (setMore(false), setMenu('skill')))}
               {round('defend', 'Phòng thủ', 'icon_defend', busy, '', () => void act('defend'))}
-              {round('capture', `Bắt (${seals})${soloOdds === null || !catchable ? '' : ` · ${soloOdds}%`}`, 'capture_seal', busy || seals === 0 || !catchable || !bagRoom, seals === 0 ? 'Hết Phù' : !catchable ? 'Không bắt được' : !bagRoom ? 'Túi đầy' : '', () => (sealList.length === 1 ? begin('capture', { item_id: sealList[0]![0] }) : (setMore(false), setMenu('seal'))))}
+              {round('capture', `Bắt (${seals})${soloOdds === null || !catchable ? '' : ` · ${soloOdds}%`}`, 'capture_seal', busy || seals === 0 || !catchable || !bagRoom, seals === 0 ? 'Hết Phù' : !catchable ? (overStar ? `Chỉ bắt ${maxStar}★` : 'Không bắt được') : !bagRoom ? 'Túi đầy' : '', () => (sealList.length === 1 ? begin('capture', { item_id: sealList[0]![0] }) : (setMore(false), setMenu('seal'))))}
               {round('flee', 'Chạy', 'icon_run', busy, '', () => void act('flee'))}
               {round('item', 'Vật phẩm', 'icon_inventory', busy || consumables.length === 0, consumables.length === 0 ? 'Trống' : '', () => (setMore(false), setMenu(menu === 'item' ? null : 'item')))}
             </div>

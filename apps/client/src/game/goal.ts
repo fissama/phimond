@@ -1,6 +1,6 @@
 import type { Character } from '@phimond/protocol';
 import type { Content } from './content.ts';
-import { questGoal } from './guide.ts';
+import { questGoal, trainingSpot } from './guide.ts';
 import { npcLabel, questHint, questViews, type QuestView } from './quests.ts';
 
 /**
@@ -17,16 +17,29 @@ export function currentGoal(ch: Character, content: Content): { title: string; d
       detail: ch.map_id.includes('summoning_hall') ? 'Đi tới một bệ đá rồi bấm Chọn' : 'Về Triệu Linh Điện để chọn bệ đá',
     };
   }
+  const v = openQuests(ch, content)[0];
+  if (!v) {
+    const at = trainingSpot(content, ch, ch.map_id);
+    return { title: 'Tự do khám phá', detail: at ? `Luyện linh thú ở ${content.mapName(at.map)}, săn bản vẽ để dung hợp` : 'Luyện linh thú và săn bản vẽ để dung hợp' };
+  }
+  if (v.ready) return { title: v.q.name, detail: `Xong. Gặp ${npcLabel(content, questGoal(v, content, ch, ch.map_id)?.npc) || 'NPC nhiệm vụ'} để nhận thưởng` };
+  if (v.s) return { title: v.q.name, detail: questHint(v, content) };
+  if (v.available) return { title: v.q.name, detail: `Nhận nhiệm vụ: gặp ${npcLabel(content, v.q.giver) || 'NPC nhiệm vụ'}` };
+  const at = trainingSpot(content, ch, ch.map_id);
+  return { title: v.q.name, detail: `Lên cấp nhân vật ${v.needLevel} (đang cấp ${ch.level})${at ? `. Luyện ở ${content.mapName(at.map)}` : ''}` };
+}
+
+/**
+ * Việc trong sổ, xếp đúng thứ tự khung mục tiêu dùng: dòng đầu luôn là việc đang hiện ở HUD.
+ * Xong chờ thưởng → đang làm → nhận được ngay (sát cấp mình trước) → việc gần nhất còn thiếu cấp.
+ */
+export function openQuests(ch: Character, content: Content): QuestView[] {
   const views = questViews(ch, content);
-  const ready = views.find((v) => v.ready);
-  if (ready) return { title: ready.q.name, detail: `Xong. Gặp ${npcLabel(content, questGoal(ready, content, ch, ch.map_id)?.npc) || 'NPC nhiệm vụ'} để nhận thưởng` };
   // Chuyện chính làm được ngay ở map này đứng trước, rồi tới việc khác, việc phụ đứng cuối.
   const rank = (v: QuestView) => (!v.q.story ? 1 : v.q.story.optional ? 3 : questGoal(v, content, ch, ch.map_id)?.map === ch.map_id ? 0 : 2);
-  const active = views.filter((v) => v.s && !v.s.claimed).sort((a, b) => rank(a) - rank(b))[0];
-  if (active) return { title: active.q.name, detail: questHint(active, content) };
-  const next = views.find((v) => v.available);
-  if (next) return { title: next.q.name, detail: `Nhận nhiệm vụ: gặp ${npcLabel(content, next.q.giver) || 'NPC nhiệm vụ'}` };
-  const soon = views.filter((v) => v.needLevel && !v.q.story?.optional).sort((a, b) => a.needLevel! - b.needLevel!)[0];
-  if (soon) return { title: soon.q.name, detail: `Lên cấp nhân vật ${soon.needLevel} (đang cấp ${ch.level})${soon.q.giver ? `, rồi gặp ${npcLabel(content, soon.q.giver)}` : ''}` };
-  return { title: 'Tự do khám phá', detail: 'Luyện linh thú, săn bản vẽ và bắt thêm bạn mới' };
+  const ready = views.filter((v) => v.ready);
+  const active = views.filter((v) => v.s && !v.s.claimed && !v.ready).sort((a, b) => rank(a) - rank(b));
+  const free = views.filter((v) => v.available).sort((a, b) => (b.q.min_level ?? 0) - (a.q.min_level ?? 0));
+  const soon = views.filter((v) => v.needLevel && !v.q.story?.optional).sort((a, b) => a.needLevel! - b.needLevel!);
+  return [...ready, ...active, ...free, ...soon.slice(0, 1)];
 }

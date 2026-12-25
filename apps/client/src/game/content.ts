@@ -58,6 +58,13 @@ export class Content {
   npcsOn(mapId: string): Npc[] {
     return Object.values(this.cat.npcs).filter((n) => n.map_id === mapId);
   }
+  /** Bắt được ngoài hoang hay không (cùng luật content.CanCapture ở server). */
+  canCapture(id: string): boolean {
+    const s = this.cat.species[id] as unknown as { catchable?: boolean; star?: number } | undefined;
+    const max = this.cat.rules?.capture_max_star ?? 0;
+    return s?.catchable !== false && (max === 0 || (s?.star ?? 1) <= max);
+  }
+
   speciesName(id: string): string {
     return this.cat.species[id]?.name ?? id;
   }
@@ -93,7 +100,7 @@ export const STARTERS: Record<string, { name: string; blurb: string }> = {
 export const ELEMENT_VI: Record<string, string> = { earth: 'Thổ', water: 'Thủy', wind: 'Phong', fire: 'Hỏa', neutral: 'Vô', light: 'Quang', dark: 'Ám' };
 export const RACE_VI: Record<string, string> = { plant: 'Thực vật', insect: 'Côn trùng', beast: 'Thú', undead: 'Bất tử', dragon: 'Rồng', fish: 'Thủy tộc', bird: 'Phi cầm', demon: 'Ma', spirit: 'Linh' };
 export const ITEM_DESC: Record<string, string> = {
-  capture_seal: 'Dùng trong trận để bắt linh thú hoang. Quái càng yếu máu càng dễ bắt. Bắt được sẽ là trứng.',
+  capture_seal: 'Dùng trong trận để bắt linh thú hoang 1★. Quái càng yếu máu càng dễ bắt. Bắt được sẽ là trứng.',
   potion: 'Hồi 120 HP cho linh thú. Dùng được trong và ngoài trận.',
   ether: 'Hồi 30 MP cho linh thú. Dùng được trong và ngoài trận.',
 };

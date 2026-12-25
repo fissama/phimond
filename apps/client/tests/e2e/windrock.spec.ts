@@ -71,7 +71,7 @@ test('Mỏm Đá Gió: qua cầu tới trại, mua đồ, cổng khóa cấp, đ
 
   await go(page, { kind: 'npc', id: 'wind_iris' });
   await page.getByTestId('npc-role-shop').click({ timeout: 30_000 });
-  await expect(page.getByText('Phù Nhị Tinh').first()).toBeVisible();
+  await expect(page.getByText('Phù Nhất Tinh').first()).toBeVisible();
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   // Nhân vật Lv20: Hẻm Gió Gào cần Lv21.
