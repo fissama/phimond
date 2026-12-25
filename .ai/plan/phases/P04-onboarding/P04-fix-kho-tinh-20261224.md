@@ -1,9 +1,10 @@
 # P04 — Sửa theo góp ý người chơi khó tính (đoạn mở đầu, Lv 1–8)
 
-- **Ngày:** 2026-12-24. **Trạng thái:** owner đã chốt mục 2 (24/12), đang sửa.
+- **Ngày:** 2026-12-24. **Trạng thái:** Đợt 1 và 2 xong code trên `main` máy, chờ Đợt 4 nghiệm thu.
 - **Nguồn:** Claude chơi tài khoản mới tới Lv 8 (18 trận, thua 4), bản `e1edf1f3b`, Chromium 1280×720 và 844×390.
 - **Đợt 1 xong (16:00 24/12):** 1.1–1.8 đã vào main máy. Kiểm: Go, 244 unit, e2e (trọn bộ, 4 ca nhãn cấp sửa phép kiểm rồi chạy lại đạt), ảnh 1280×720 và 844×390. Nút dẫn đường đã đưa lên ngay dưới mục tiêu, 844×390 thấy đủ không phải cuộn; đo vào trận đầu: nền đã nạp xong từ trước.
-- **Đang làm (16:30 24/12):** Đợt 2 (2.1–2.5, 2.7–2.9) chuyển cho session `019DBYpe…` theo lệnh owner; session lập kế hoạch và session khác dừng, đừng sửa trùng.
+- **Đợt 2 xong (24/12):** 2.1–2.5, 2.7–2.9 ở `2f586a928` (server, data) và `7d505cfb5` (client). Kiểm lại 25/12 trên cây `6b3e9e5c7`: Go toàn bộ, 249 unit, tsc đạt; e2e trọn bộ 54 đạt, 3 bỏ qua, 1 hỏng (`ui-gate` tablet 1024×768, lúc máy đang build song song; chạy riêng lại 5/5 đạt). Chưa làm: Đợt 4, iPhone/Safari.
+- **Hai bản Đợt 2:** session `019DBYpe…` cũng làm Đợt 2, nằm ở nhánh `origin/p04-dot2` (chưa vào main). Hai bản trùng việc, không gộp chồng lên nhau; muốn đổi bản thì owner chọn.
 - **Đích:** chơi lại đúng đoạn này, không còn điểm nào ở mục 1 bị chê.
 
 ## 0. Đính chính sau khi đọc code và mô phỏng
