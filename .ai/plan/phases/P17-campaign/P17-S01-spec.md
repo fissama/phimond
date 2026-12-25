@@ -1,6 +1,6 @@
 # P17-S01 — Chương 1 và 2 chơi được
 
-- **Phase:** P17 (cùng P04-R01, R02). **Ngày:** 2026-12-24. **Trạng thái: ready, chờ P04 Đợt 2 xong.**
+- **Phase:** P17 (cùng P04-R01, R02). **Ngày:** 2026-12-24. **Trạng thái: đã làm xong 2026-12-25, chờ owner chơi thử.** Cách chơi và chỗ chỉnh số: [P17-S01-guide.md](P17-S01-guide.md)
 - **Owner đã duyệt:** phạm vi Chương 1–2, chơi thử rồi mới làm tiếp; đổi lời *Sói Rừng Sâu* (đã đổi trong data).
 - **Vì sao chờ:** P04 Đợt 2 đang sửa cùng `quests.json`, `apply.go`, hộp thoại NPC và đoạn Triệu Linh Điện. Làm song song là sửa trùng.
 - **Lời thoại lấy ở:** [08 Nhiệm vụ](P17-08-quest-flow.md) mục 6. Lời ở đó là bản chuẩn, spec này không chép lại.
