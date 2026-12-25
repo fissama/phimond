@@ -5,7 +5,8 @@ import type { Content } from '../../src/game/content.ts';
 import { currentGoal } from '../../src/game/goal.ts';
 import { questGoal } from '../../src/game/guide.ts';
 import { questViews, type QuestDef } from '../../src/game/quests.ts';
-import { activeSteps, fillText, inReach, storyProps, type StoryScene } from '../../src/game/story.ts';
+import { activeSteps, fillText, inReach, shuffled, storyProps, type StoryScene } from '../../src/game/story.ts';
+import { BEAT_S, beacon } from '../../src/render/storySky.ts';
 
 const DATA = '../../data/';
 const json = <T,>(f: string): T => JSON.parse(readFileSync(DATA + f, 'utf8')) as T;
@@ -81,6 +82,43 @@ describe('cốt truyện P17', () => {
     expect(JSON.stringify(quests.field_training)).toContain('Linh thú tìm người giỏi hơn người tìm linh thú nhiều'); // F02
     for (const [id, s] of Object.entries(scenes))
       for (const l of s.lines) if (/(hai|một) (tiếng )?(ngắn|dài|cụt)/i.test(l.text ?? '')) expect(['summoner_mira', 'sau_free'], id).toContain(l.who);
+  });
+  it('chương 3: đủ manh mối, đèn nháy đúng nhịp mà không ai tả nhịp bằng lời (F05, D02, D04, D05)', () => {
+    // F05: hai sáng ngắn, một sáng dài trong một chu kỳ.
+    const runs: number[] = [];
+    let on = 0;
+    for (let t = -0.3; t < BEAT_S - 0.3; t += 0.01) {
+      if (beacon(t) > 0.5) on += 0.01;
+      else if (on) runs.push(on), (on = 0);
+    }
+    expect(runs).toHaveLength(3);
+    expect(runs[2]!).toBeGreaterThan(3 * Math.max(runs[0]!, runs[1]!));
+    const lamp = quests.p17_3_lighthouse!.story!;
+    expect(lamp.props!.some((p) => p.glow === 'rhythm' && p.until === 'p17_3_storm')).toBe(true);
+    expect(scenes.lamp_top!.lines.some((l) => !l.text && (l.pause ?? 0) > BEAT_S * 1000)).toBe(true); // khoảng lặng đủ xem trọn một nhịp
+    const say = (id: string) => scenes[id]!.lines.map((l) => l.text ?? '').join(' ');
+    expect(say('bridge')).toContain('Ở đây chưa bao giờ có cầu.'); // D05
+    expect(scenes.bridge!.lines.find((l) => l.fx === 'land')!.text).toContain('rơi xuống cát'); // D02
+    const [art] = scenes.bridge_done!.pictures!; // D04: chỉ Dune không có bóng nước
+    expect(art!.items.map((i) => [i.sprite ?? 'player', !!i.reflect])).toEqual([['fishing-boat-01', true], ['player', true], ['npc-maze_dune', false]]);
+    expect(say('bridge_done')).toContain('chỉ vẽ đúng những gì tôi thấy');
+  });
+  it('năm bức tranh của Sen: càng mới càng nhiều chim quay một phía, bày ra không bức nào đúng chỗ', () => {
+    const right = scenes.paintings!.pictures!.map((p) => p.items.filter((i) => i.pet && i.flip).length);
+    expect(right).toEqual([2, 3, 4, 5, 6]);
+    const deal = shuffled(5);
+    expect([...deal].sort()).toEqual([0, 1, 2, 3, 4]);
+    expect(deal.every((v, i) => v !== i)).toBe(true);
+  });
+  it('rồng ở bến nằm tới đêm bão, gọi xuống rồi thì ở lại; NPC trong truyện chỉ có một bản', () => {
+    const ben = 'treasure_beach_fishermen_beach';
+    const pets = (q: Record<string, [number, boolean]>) => storyProps(hero(q), content, ben).filter((p) => p.pet);
+    expect(pets({ p17_3_fallen: [5, true] })).toHaveLength(6);
+    expect(pets({ p17_3_fallen: [5, true], p17_3_dream_coin: [3, true] })).toHaveLength(0);
+    const down = pets({ p17_3_call_down: [1, true] });
+    expect(down).toHaveLength(5);
+    expect(down.every((p) => p.landed)).toBe(true);
+    expect(storyProps(hero({ p17_3_storm: [1, false] }), content, ben).map((p) => p.sky)).toEqual(['storm']);
   });
   it('con sói già và đống lửa của Tamo còn mãi sau bài huýt sáo', () => {
     const at = storyProps(hero({ p17_0_whistle: [1, true] }), content, 'emerald_forest_deep_woods');

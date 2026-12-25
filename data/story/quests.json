@@ -381,5 +381,570 @@
     "pal_advisor": "Ngươi tên gì ấy nhỉ? À. Có viết đây rồi."
    }
   }
+ },
+ "p17_3_fallen": {
+  "id": "p17_3_fallen",
+  "name": "Đàn Rồng Trên Cát",
+  "description": "Bến Ngư Châu đầy Dực Long nằm bẹp trên cát, kiệt sức sau những đêm bay ra khơi.",
+  "kind": "story",
+  "gold": 120,
+  "xp": 260,
+  "min_level": 10,
+  "requires": "p17_2_surveyor",
+  "items": {
+   "potion": 5
+  },
+  "story": {
+   "chapter": "Chương 3 · Ngọn đèn không người thắp",
+   "steps": [
+    {
+     "kind": "talk",
+     "npc": "beach_guide",
+     "scene": "fallen_ask",
+     "hint": "Hỏi Hoa Tiêu Nia về đàn Dực Long",
+     "heal": true
+    },
+    {
+     "kind": "battle",
+     "map": "treasure_beach_fishermen_beach",
+     "x": 7,
+     "y": 8,
+     "r": 1,
+     "scene": "fallen_1",
+     "hint": "Giữ yên con Dực Long thứ nhất",
+     "label": "Giữ lại",
+     "battle": {
+      "species": "species_0039",
+      "level": 10,
+      "scale": 0.55,
+      "name": "Dực Long Hoảng Loạn"
+     }
+    },
+    {
+     "kind": "battle",
+     "map": "treasure_beach_fishermen_beach",
+     "x": 16,
+     "y": 7,
+     "r": 1,
+     "scene": "fallen_2",
+     "hint": "Giữ yên con Dực Long thứ hai",
+     "label": "Giữ lại",
+     "battle": {
+      "species": "species_0039",
+      "level": 10,
+      "scale": 0.55,
+      "name": "Dực Long Hoảng Loạn"
+     }
+    },
+    {
+     "kind": "battle",
+     "map": "treasure_beach_fishermen_beach",
+     "x": 22,
+     "y": 7,
+     "r": 1,
+     "scene": "fallen_3",
+     "hint": "Giữ yên con Dực Long thứ ba",
+     "label": "Giữ lại",
+     "battle": {
+      "species": "species_0039",
+      "level": 11,
+      "scale": 0.6,
+      "name": "Dực Long Hoảng Loạn"
+     }
+    },
+    {
+     "kind": "talk",
+     "npc": "beach_guide",
+     "scene": "fallen_done",
+     "hint": "Báo lại cho Hoa Tiêu Nia",
+     "heal": true
+    }
+   ],
+   "props": [
+    {
+     "map": "treasure_beach_fishermen_beach",
+     "x": 7,
+     "y": 8,
+     "pet": "species_0039",
+     "down_from": 2,
+     "face": "right",
+     "until": "p17_3_dream_coin"
+    },
+    {
+     "map": "treasure_beach_fishermen_beach",
+     "x": 16,
+     "y": 7,
+     "pet": "species_0039",
+     "down_from": 3,
+     "until": "p17_3_dream_coin",
+     "face": "right"
+    },
+    {
+     "map": "treasure_beach_fishermen_beach",
+     "x": 22,
+     "y": 7,
+     "pet": "species_0039",
+     "down_from": 4,
+     "face": "right",
+     "until": "p17_3_dream_coin"
+    },
+    {
+     "map": "treasure_beach_fishermen_beach",
+     "x": 3,
+     "y": 7,
+     "pet": "species_0039",
+     "lying": true,
+     "until": "p17_3_dream_coin",
+     "face": "right"
+    },
+    {
+     "map": "treasure_beach_fishermen_beach",
+     "x": 10,
+     "y": 9,
+     "pet": "species_0039",
+     "lying": true,
+     "face": "right",
+     "until": "p17_3_dream_coin"
+    },
+    {
+     "map": "treasure_beach_fishermen_beach",
+     "x": 24,
+     "y": 9,
+     "pet": "species_0039",
+     "lying": true,
+     "until": "p17_3_dream_coin",
+     "face": "right"
+    }
+   ],
+   "after": {
+    "fish_free": "Đừng có nhìn ta thế. Chúng nó ăn khoẻ thì mới bay đi cho ta câu."
+   }
+  }
+ },
+ "p17_3_lighthouse": {
+  "id": "p17_3_lighthouse",
+  "name": "Hải Đăng Cũ",
+  "description": "Hải đăng bỏ hoang đêm nào cũng sáng, và đàn rồng cứ nhắm nó mà bay.",
+  "kind": "story",
+  "gold": 100,
+  "xp": 200,
+  "min_level": 11,
+  "requires": "p17_3_fallen",
+  "story": {
+   "chapter": "Chương 3 · Ngọn đèn không người thắp",
+   "steps": [
+    {
+     "kind": "talk",
+     "npc": "east_free",
+     "scene": "lamp_ask",
+     "hint": "Hỏi Pua về hải đăng ở Bờ Đông"
+    },
+    {
+     "kind": "inspect",
+     "map": "treasure_beach_east_beach",
+     "x": 29,
+     "y": 3,
+     "r": 1,
+     "scene": "lamp_top",
+     "hint": "Trèo lên xem ngọn đèn hải đăng",
+     "label": "Trèo lên"
+    },
+    {
+     "kind": "talk",
+     "npc": "east_free",
+     "scene": "lamp_done",
+     "hint": "Kể cho Pua nghe"
+    }
+   ],
+   "props": [
+    {
+     "map": "treasure_beach_east_beach",
+     "x": 28,
+     "y": 2.1,
+     "up": 3.72,
+     "glow": "rhythm",
+     "until": "p17_3_storm"
+    },
+    {
+     "map": "treasure_beach_east_beach",
+     "x": 0,
+     "y": 0,
+     "sky": "night",
+     "from": 1
+    }
+   ],
+   "after": {
+    "east_free": "Tôi dọn chỗ ngồi sang tảng đá bên kia rồi. Ngồi trên đèn cứ thấy nhột."
+   }
+  }
+ },
+ "p17_3_paintings": {
+  "id": "p17_3_paintings",
+  "name": "Hai Trăm Bức Tranh",
+  "description": "Sen vẽ đi vẽ lại một con thuyền mắc cạn, và có bằng chứng mà không biết.",
+  "kind": "story",
+  "gold": 120,
+  "xp": 240,
+  "min_level": 12,
+  "requires": "p17_3_lighthouse",
+  "items": {
+   "potion": 3
+  },
+  "story": {
+   "chapter": "Chương 3 · Ngọn đèn không người thắp",
+   "steps": [
+    {
+     "kind": "talk",
+     "npc": "west_free",
+     "scene": "paintings",
+     "hint": "Xem tranh của Họa Sĩ Sen ở Bờ Tây"
+    }
+   ],
+   "after": {
+    "west_free": "Giờ tôi vẽ chim trước, thuyền sau. Con nào quay lại là tôi biết ngay."
+   }
+  }
+ },
+ "p17_3_bridge": {
+  "id": "p17_3_bridge",
+  "name": "Cây Cầu Không Có",
+  "description": "Có người cứ đi vòng quanh con thuyền mắc cạn để tìm một cây cầu.",
+  "kind": "story",
+  "gold": 100,
+  "xp": 200,
+  "min_level": 13,
+  "requires": "p17_3_paintings",
+  "story": {
+   "chapter": "Chương 3 · Ngọn đèn không người thắp",
+   "steps": [
+    {
+     "kind": "talk",
+     "npc": "west_free",
+     "scene": "bridge_ask",
+     "hint": "Gặp Họa Sĩ Sen ở Bờ Tây"
+    },
+    {
+     "kind": "inspect",
+     "map": "treasure_beach_west_beach",
+     "x": 18,
+     "y": 3,
+     "r": 1,
+     "scene": "bridge",
+     "hint": "Tới chỗ con thuyền mắc cạn",
+     "label": "Nói chuyện"
+    },
+    {
+     "kind": "talk",
+     "npc": "west_free",
+     "scene": "bridge_done",
+     "hint": "Xem bức tranh Sen vừa vẽ"
+    }
+   ],
+   "props": [
+    {
+     "map": "treasure_beach_west_beach",
+     "x": 18,
+     "y": 3,
+     "npc": "maze_dune",
+     "label": "Dune",
+     "face": "left",
+     "from": 1,
+     "to": 1,
+     "calm": true
+    },
+    {
+     "map": "treasure_beach_west_beach",
+     "x": 15.6,
+     "y": 3.4,
+     "npc": "west_free",
+     "from": 1,
+     "to": 1
+    },
+    {
+     "map": "treasure_beach_west_beach",
+     "x": 17.35,
+     "y": 3.5,
+     "sprite": "shell-conch",
+     "scale": 0.7,
+     "land": 1,
+     "from": 1,
+     "to": 1
+    }
+   ],
+   "after": {
+    "west_free": "Bức ấy tôi vẫn giữ. Thỉnh thoảng lại lấy ra đếm bóng."
+   }
+  }
+ },
+ "p17_3_dream_coin": {
+  "id": "p17_3_dream_coin",
+  "name": "Đồng Vàng Biết Mơ",
+  "description": "Ai cầm đồng vàng ở Đảo Phú Quý cũng mơ thấy nhà của người khác.",
+  "kind": "story",
+  "gold": 150,
+  "xp": 300,
+  "min_level": 14,
+  "requires": "p17_3_paintings",
+  "items": {
+   "potion": 5
+  },
+  "story": {
+   "chapter": "Chương 3 · Ngọn đèn không người thắp",
+   "steps": [
+    {
+     "kind": "talk",
+     "npc": "isl_captain",
+     "scene": "coin_ask",
+     "hint": "Gặp Thuyền Trưởng Fenn ở Đảo Phú Quý"
+    },
+    {
+     "kind": "scene",
+     "map": "treasure_beach_fishermen_beach",
+     "x": 14,
+     "y": 7,
+     "r": 40,
+     "scene": "coin_dream",
+     "hint": "Mang đồng vàng về Bến Ngư Châu"
+    },
+    {
+     "kind": "talk",
+     "npc": "fish_shop",
+     "scene": "coin_done",
+     "hint": "Đưa đồng vàng cho Ngư Thương Coda"
+    }
+   ],
+   "after": {
+    "fish_shop": "Tôi treo đồng ấy trước cửa. Mơ thấy cha suốt, dễ chịu.",
+    "isl_captain": "Còn cả rương nữa. Cậu rảnh thì về đây, tôi đọc tên cho mà đi trả."
+   }
+  }
+ },
+ "p17_3_seabed": {
+  "id": "p17_3_seabed",
+  "name": "Thứ Dưới Đáy Vực",
+  "description": "Thợ lặn Maro thấy dưới đáy vực một thứ sáng giống hệt ngọn đèn.",
+  "kind": "story",
+  "gold": 100,
+  "xp": 200,
+  "min_level": 14,
+  "requires": "p17_3_lighthouse",
+  "story": {
+   "chapter": "Chương 3 · Ngọn đèn không người thắp",
+   "optional": true,
+   "steps": [
+    {
+     "kind": "talk",
+     "npc": "deep_diver",
+     "scene": "seabed",
+     "hint": "Hỏi Thợ Lặn Maro ở Vực Hải Lam"
+    }
+   ],
+   "after": {
+    "deep_diver": "Đêm qua nó chảy nhanh hơn. Tôi không thích thế."
+   }
+  }
+ },
+ "p17_3_storm": {
+  "id": "p17_3_storm",
+  "name": "Đêm Bão",
+  "description": "Bão kéo tới. Con Dực Long đầu đàn dẫn cả đàn lao vào ngọn đèn.",
+  "kind": "story",
+  "gold": 250,
+  "xp": 500,
+  "min_level": 15,
+  "requires": "p17_3_dream_coin",
+  "items": {
+   "potion": 5
+  },
+  "story": {
+   "chapter": "Chương 3 · Ngọn đèn không người thắp",
+   "steps": [
+    {
+     "kind": "talk",
+     "npc": "beach_guide",
+     "scene": "storm_ask",
+     "hint": "Gặp Hoa Tiêu Nia ở Bến Ngư Châu",
+     "heal": true
+    },
+    {
+     "kind": "battle",
+     "map": "treasure_beach_east_beach",
+     "x": 30,
+     "y": 4,
+     "r": 1,
+     "scene": "storm_before",
+     "hint": "Giữ con Dực Long đầu đàn ở chân hải đăng",
+     "label": "Giữ nó lại",
+     "battle": {
+      "species": "species_0039",
+      "level": 15,
+      "scale": 1.1,
+      "name": "Dực Long Đầu Đàn"
+     }
+    },
+    {
+     "kind": "scene",
+     "map": "treasure_beach_east_beach",
+     "x": 30,
+     "y": 4,
+     "r": 4,
+     "scene": "storm_after",
+     "hint": "Che ngọn đèn lại"
+    }
+   ],
+   "props": [
+    {
+     "map": "treasure_beach_fishermen_beach",
+     "x": 0,
+     "y": 0,
+     "sky": "storm",
+     "from": 1
+    },
+    {
+     "map": "treasure_beach_east_beach",
+     "x": 0,
+     "y": 0,
+     "sky": "storm",
+     "until": "p17_3_call_down",
+     "from": 1
+    },
+    {
+     "map": "treasure_beach_east_beach",
+     "x": 30,
+     "y": 3,
+     "pet": "species_0039",
+     "scale": 1.9,
+     "down_from": 2,
+     "until": "p17_3_call_down",
+     "from": 1
+    },
+    {
+     "map": "treasure_beach_east_beach",
+     "x": 30.2,
+     "y": 5.6,
+     "npc": "beach_guide",
+     "face": "left",
+     "from": 2
+    },
+    {
+     "map": "treasure_beach_east_beach",
+     "x": 27.2,
+     "y": 3,
+     "pet": "species_0039",
+     "land": 91,
+     "from": 1
+    },
+    {
+     "map": "treasure_beach_east_beach",
+     "x": 28.6,
+     "y": 3.4,
+     "pet": "species_0039",
+     "land": 92,
+     "from": 1
+    },
+    {
+     "map": "treasure_beach_east_beach",
+     "x": 29.6,
+     "y": 2.8,
+     "pet": "species_0039",
+     "land": 93,
+     "from": 1
+    },
+    {
+     "map": "treasure_beach_east_beach",
+     "x": 28,
+     "y": 2.12,
+     "up": 3.12,
+     "sprite": "sail-cloth",
+     "scale": 0.82,
+     "land": 1,
+     "keep": true,
+     "from": 2
+    }
+   ]
+  }
+ },
+ "p17_3_call_down": {
+  "id": "p17_3_call_down",
+  "name": "Gọi Đàn Hạ Cánh",
+  "description": "Đèn đã che. Đàn rồng trên trời cần một tiếng quen để hạ xuống.",
+  "kind": "story",
+  "gold": 250,
+  "xp": 500,
+  "min_level": 15,
+  "requires": "p17_3_storm",
+  "items": {
+   "capture_seal": 5,
+   "potion": 5
+  },
+  "story": {
+   "chapter": "Chương 3 · Ngọn đèn không người thắp",
+   "steps": [
+    {
+     "kind": "whistle",
+     "map": "treasure_beach_fishermen_beach",
+     "x": 11,
+     "y": 7,
+     "r": 2,
+     "scene": "call_down",
+     "hint": "Huýt sáo gọi đàn rồng từ bãi cát Bến Ngư Châu"
+    }
+   ],
+   "props": [
+    {
+     "map": "treasure_beach_fishermen_beach",
+     "x": 0,
+     "y": 0,
+     "sky": "storm"
+    },
+    {
+     "map": "treasure_beach_fishermen_beach",
+     "x": 8,
+     "y": 8,
+     "pet": "species_0039",
+     "land": 1,
+     "face": "right",
+     "keep": true
+    },
+    {
+     "map": "treasure_beach_fishermen_beach",
+     "x": 17,
+     "y": 7,
+     "pet": "species_0039",
+     "land": 2,
+     "keep": true
+    },
+    {
+     "map": "treasure_beach_fishermen_beach",
+     "x": 5,
+     "y": 6.6,
+     "pet": "species_0039",
+     "land": 3,
+     "face": "right",
+     "keep": true
+    },
+    {
+     "map": "treasure_beach_fishermen_beach",
+     "x": 20.6,
+     "y": 8.2,
+     "pet": "species_0039",
+     "land": 3,
+     "keep": true
+    },
+    {
+     "map": "treasure_beach_fishermen_beach",
+     "x": 24,
+     "y": 6.2,
+     "pet": "species_0039",
+     "land": 3,
+     "keep": true,
+     "face": "right"
+    }
+   ],
+   "after": {
+    "fish_free": "Năm con ở lại, đuổi không đi. Thôi thì… thêm năm cái miệng.",
+    "beach_guide": "Đêm qua cả đàn ngủ yên. Tôi cũng ngủ được một giấc. Lần đầu từ đầu mùa."
+   }
+  }
  }
 }

@@ -334,5 +334,794 @@
     "text": "Bãi biển. Có con gì to hơn ngươi thì chạy."
    }
   ]
+ },
+ "fallen_ask": {
+  "lines": [
+   {
+    "who": "beach_guide",
+    "text": "Đừng dẫm lên cánh nó! …Xin lỗi. Tôi thức ba đêm rồi."
+   },
+   {
+    "who": "beach_guide",
+    "text": "Đêm nào chúng cũng bay ra khơi, chẳng thấy gì, quay về rồi rơi xuống đây."
+   },
+   {
+    "who": "fish_free",
+    "text": "Cá trốn sạch. Còn ta thì ngồi chia mẻ cá đầu cho rồng."
+   },
+   {
+    "who": "beach_guide",
+    "text": "Con nào quẫy quá thì cậu giữ giúp, tôi đắp khăn.",
+    "choices": [
+     "Để tôi giữ.",
+     "Nó có cắn không?"
+    ]
+   },
+   {
+    "who": "beach_guide",
+    "text": "Nhẹ tay. Cánh chúng mỏng hơn trông thấy đấy."
+   }
+  ]
+ },
+ "fallen_1": {
+  "lines": [
+   {
+    "text": "Con Dực Long đập cánh loạn xạ, cát bay mù mịt. {pet} đứng chắn, không cho nó lao ra đá."
+   }
+  ]
+ },
+ "fallen_2": {
+  "lines": [
+   {
+    "text": "Con này cố bay lên lần nữa. Mắt nó cứ dán vào một chỗ ở bờ phía đông."
+   }
+  ]
+ },
+ "fallen_3": {
+  "lines": [
+   {
+    "who": "fish_free",
+    "text": "Con ấy lì lắm. Hôm qua nó hất ta xuống nước hai lần!"
+   }
+  ]
+ },
+ "fallen_done": {
+  "lines": [
+   {
+    "who": "beach_guide",
+    "text": "Mười hai con. Hôm qua có bảy."
+   },
+   {
+    "text": "Nia đắp khăn ướt lên cánh con cuối cùng. Nó thở ra một hơi dài rồi ngủ."
+   },
+   {
+    "who": "beach_guide",
+    "text": "Con nào ngã xuống cũng quay đầu về Bờ Đông. Ở đó chỉ có cái hải đăng bỏ hoang.",
+    "choices": [
+     "Hải đăng còn sáng không?"
+    ]
+   },
+   {
+    "who": "beach_guide",
+    "text": "Sáng. Đấy mới là chuyện lạ. Cậu hỏi Pua xem, cô ấy ở đó suốt."
+   }
+  ]
+ },
+ "lamp_ask": {
+  "lines": [
+   {
+    "who": "east_free",
+    "text": "Hải đăng ấy à? Tối nào nó cũng sáng. Ai thắp thì tôi chịu."
+   },
+   {
+    "who": "east_free",
+    "text": "Dạo này nó còn chập chờn. Rồng tưởng là chỗ đáp, cứ thế lao vào đá."
+   },
+   {
+    "fx": "night",
+    "pause": 1500
+   },
+   {
+    "text": "Nắng tắt. Trên bờ đá, ngọn đèn tự sáng lên."
+   },
+   {
+    "who": "east_free",
+    "text": "Đấy. Cậu trèo lên xem giúp tôi, tôi sợ độ cao."
+   }
+  ]
+ },
+ "lamp_top": {
+  "lines": [
+   {
+    "text": "Cửa không khoá. Bạn leo hết cầu thang xoắn."
+   },
+   {
+    "fx": "lift",
+    "pause": 4600
+   },
+   {
+    "text": "Không dầu, không bấc, không có ai. Ánh sáng thấm lên từ kẽ đá."
+   },
+   {
+    "text": "Sáng, tắt, rồi lại sáng. {pet} vểnh tai, ngoái nhìn bạn như vừa nghe ai gọi."
+   },
+   {
+    "fx": "lift_end",
+    "pause": 300
+   }
+  ]
+ },
+ "lamp_done": {
+  "lines": [
+   {
+    "who": "east_free",
+    "text": "Có dầu không?",
+    "choices": [
+     "Không có dầu."
+    ]
+   },
+   {
+    "who": "east_free",
+    "text": "Không à? Thế thì cái gì cháy?",
+    "choices": [
+     "Nó sáng từ kẽ đá."
+    ]
+   },
+   {
+    "who": "east_free",
+    "text": "Từ kẽ đá à… Tôi ngồi đây ba năm mà không biết dưới mông mình có đèn."
+   }
+  ]
+ },
+ "paintings": {
+  "pictures": [
+   {
+    "items": [
+     {
+      "sprite": "fishing-boat-01",
+      "x": 50,
+      "y": 36,
+      "h": 30
+     },
+     {
+      "pet": "species_0095",
+      "x": 18,
+      "y": 64,
+      "h": 37
+     },
+     {
+      "pet": "species_0095",
+      "x": 50,
+      "y": 61,
+      "h": 37
+     },
+     {
+      "pet": "species_0095",
+      "x": 82,
+      "y": 65,
+      "h": 37,
+      "flip": true
+     },
+     {
+      "pet": "species_0095",
+      "x": 20,
+      "y": 99,
+      "h": 37
+     },
+     {
+      "pet": "species_0095",
+      "x": 52,
+      "y": 97,
+      "h": 37
+     },
+     {
+      "pet": "species_0095",
+      "x": 84,
+      "y": 99,
+      "h": 37,
+      "flip": true
+     }
+    ]
+   },
+   {
+    "items": [
+     {
+      "sprite": "fishing-boat-01",
+      "x": 50,
+      "y": 36,
+      "h": 30
+     },
+     {
+      "pet": "species_0095",
+      "x": 18,
+      "y": 64,
+      "h": 37,
+      "flip": true
+     },
+     {
+      "pet": "species_0095",
+      "x": 50,
+      "y": 61,
+      "h": 37
+     },
+     {
+      "pet": "species_0095",
+      "x": 82,
+      "y": 65,
+      "h": 37
+     },
+     {
+      "pet": "species_0095",
+      "x": 20,
+      "y": 99,
+      "h": 37,
+      "flip": true
+     },
+     {
+      "pet": "species_0095",
+      "x": 52,
+      "y": 97,
+      "h": 37
+     },
+     {
+      "pet": "species_0095",
+      "x": 84,
+      "y": 99,
+      "h": 37,
+      "flip": true
+     }
+    ]
+   },
+   {
+    "items": [
+     {
+      "sprite": "fishing-boat-01",
+      "x": 50,
+      "y": 36,
+      "h": 30
+     },
+     {
+      "pet": "species_0095",
+      "x": 18,
+      "y": 64,
+      "h": 37,
+      "flip": true
+     },
+     {
+      "pet": "species_0095",
+      "x": 50,
+      "y": 61,
+      "h": 37,
+      "flip": true
+     },
+     {
+      "pet": "species_0095",
+      "x": 82,
+      "y": 65,
+      "h": 37
+     },
+     {
+      "pet": "species_0095",
+      "x": 20,
+      "y": 99,
+      "h": 37,
+      "flip": true
+     },
+     {
+      "pet": "species_0095",
+      "x": 52,
+      "y": 97,
+      "h": 37
+     },
+     {
+      "pet": "species_0095",
+      "x": 84,
+      "y": 99,
+      "h": 37,
+      "flip": true
+     }
+    ]
+   },
+   {
+    "items": [
+     {
+      "sprite": "fishing-boat-01",
+      "x": 50,
+      "y": 36,
+      "h": 30
+     },
+     {
+      "pet": "species_0095",
+      "x": 18,
+      "y": 64,
+      "h": 37,
+      "flip": true
+     },
+     {
+      "pet": "species_0095",
+      "x": 50,
+      "y": 61,
+      "h": 37,
+      "flip": true
+     },
+     {
+      "pet": "species_0095",
+      "x": 82,
+      "y": 65,
+      "h": 37,
+      "flip": true
+     },
+     {
+      "pet": "species_0095",
+      "x": 20,
+      "y": 99,
+      "h": 37
+     },
+     {
+      "pet": "species_0095",
+      "x": 52,
+      "y": 97,
+      "h": 37,
+      "flip": true
+     },
+     {
+      "pet": "species_0095",
+      "x": 84,
+      "y": 99,
+      "h": 37,
+      "flip": true
+     }
+    ]
+   },
+   {
+    "items": [
+     {
+      "sprite": "fishing-boat-01",
+      "x": 50,
+      "y": 36,
+      "h": 30
+     },
+     {
+      "pet": "species_0095",
+      "x": 18,
+      "y": 64,
+      "h": 37,
+      "flip": true
+     },
+     {
+      "pet": "species_0095",
+      "x": 50,
+      "y": 61,
+      "h": 37,
+      "flip": true
+     },
+     {
+      "pet": "species_0095",
+      "x": 82,
+      "y": 65,
+      "h": 37,
+      "flip": true
+     },
+     {
+      "pet": "species_0095",
+      "x": 20,
+      "y": 99,
+      "h": 37,
+      "flip": true
+     },
+     {
+      "pet": "species_0095",
+      "x": 52,
+      "y": 97,
+      "h": 37,
+      "flip": true
+     },
+     {
+      "pet": "species_0095",
+      "x": 84,
+      "y": 99,
+      "h": 37,
+      "flip": true
+     }
+    ]
+   }
+  ],
+  "lines": [
+   {
+    "who": "west_free",
+    "text": "Hai trăm bức, cùng một con thuyền. Tôi vẽ con thuyền thôi. Chim là tiện tay."
+   },
+   {
+    "who": "west_free",
+    "text": "Gió thổi tung cả xấp. Cậu xếp lại năm bức này theo năm giúp tôi nhé?"
+   },
+   {
+    "who": "west_free",
+    "text": "Bức nào cũ hơn? Nhìn chim ấy, đừng nhìn thuyền.",
+    "do": "order"
+   },
+   {
+    "who": "west_free",
+    "text": "Trời. Con nào cũng quay về một phía.",
+    "show": 5
+   },
+   {
+    "fx": "turn",
+    "pause": 900
+   },
+   {
+    "text": "Bạn nhìn lên bãi. Lũ chim thật cũng đang quay về phía ấy."
+   },
+   {
+    "who": "west_free",
+    "text": "Tôi vẽ chúng ngần ấy năm… mà chưa nhìn chúng lần nào."
+   },
+   {
+    "fx": "hush_end",
+    "pause": 300
+   }
+  ]
+ },
+ "bridge_ask": {
+  "lines": [
+   {
+    "who": "west_free",
+    "text": "Cậu tới đúng lúc. Có ông khách đi vòng quanh con thuyền từ sáng, hỏi tôi cây cầu."
+   },
+   {
+    "who": "west_free",
+    "text": "Dáng ông ấy hay lắm. Tôi ra vẽ đây, cậu ra cùng đi."
+   }
+  ]
+ },
+ "bridge": {
+  "lines": [
+   {
+    "text": "Chim dữ đậu kín quanh chân chú, không con nào buồn động đậy."
+   },
+   {
+    "who": "maze_dune",
+    "text": "À, cậu. Hồi trước có cây cầu ở đây. Tôi đi qua nó suốt.",
+    "name": "Dune"
+   },
+   {
+    "who": "west_free",
+    "text": "Ở đây chưa bao giờ có cầu."
+   },
+   {
+    "who": "maze_dune",
+    "text": "Thế à? Vậy chắc tôi đi qua nó ở chỗ khác.",
+    "choices": [
+     "Hay chú nhớ nhầm bến?",
+     "Cầu trông thế nào ạ?"
+    ],
+    "name": "Dune"
+   },
+   {
+    "who": "maze_dune",
+    "text": "Hay là nó đi rồi? Cầu cũng có lúc muốn đi chứ.",
+    "name": "Dune"
+   },
+   {
+    "text": "Chú chìa cho bạn một vỏ ốc. Nó lọt qua kẽ tay chú, rơi xuống cát.",
+    "fx": "land"
+   },
+   {
+    "who": "maze_dune",
+    "text": "Ơ. Tay với chả chân.",
+    "name": "Dune"
+   },
+   {
+    "who": "west_free",
+    "text": "Đứng yên nào. Cả hai người. …Xong, đẹp lắm."
+   },
+   {
+    "who": "maze_dune",
+    "text": "Thôi, để tôi hỏi bên kia mũi thuyền.",
+    "fx": "vanish",
+    "name": "Dune"
+   },
+   {
+    "text": "Bạn vòng ra sau mũi thuyền. Trên cát chỉ có dấu chân của bạn."
+   }
+  ]
+ },
+ "bridge_done": {
+  "pictures": [
+   {
+    "items": [
+     {
+      "sprite": "fishing-boat-01",
+      "x": 27,
+      "y": 66,
+      "h": 36,
+      "reflect": true
+     },
+     {
+      "player": true,
+      "x": 57,
+      "y": 66,
+      "h": 36,
+      "reflect": true
+     },
+     {
+      "sprite": "npc-maze_dune",
+      "x": 78,
+      "y": 66,
+      "h": 36
+     }
+    ]
+   }
+  ],
+  "lines": [
+   {
+    "who": "west_free",
+    "text": "Ông ấy đi nhanh thế? Tôi còn chưa kịp tặng tranh."
+   },
+   {
+    "who": "west_free",
+    "text": "Cậu xem này. Thuyền có bóng dưới nước. Cậu cũng có…",
+    "show": 1
+   },
+   {
+    "text": "Dưới chân Dune, mặt nước trống trơn.",
+    "show": 1,
+    "pause": 900
+   },
+   {
+    "who": "west_free",
+    "text": "Tôi quên vẽ à? Không… tôi chỉ vẽ đúng những gì tôi thấy.",
+    "show": 1
+   }
+  ]
+ },
+ "coin_ask": {
+  "lines": [
+   {
+    "who": "isl_captain",
+    "text": "Rương vàng này ai lấy cũng quay lại trả. Mỗi đồng là của một người đi biển không về."
+   },
+   {
+    "who": "isl_captain",
+    "text": "Cầm nó mà ngủ là mơ thấy nhà người ta. Có mâm cơm phần, đêm nào cũng nóng."
+   },
+   {
+    "who": "isl_captain",
+    "text": "Đồng này kêu tên một nhà ở Bến Ngư Châu. Đêm nào cũng kêu.",
+    "choices": [
+     "Để tôi mang về cho.",
+     "Nhà ai vậy ạ?"
+    ]
+   },
+   {
+    "who": "isl_captain",
+    "text": "Nhà Coda. Đừng ngủ khi cầm nó. Trừ khi cậu thích canh cá."
+   }
+  ]
+ },
+ "coin_dream": {
+  "stage": "dream",
+  "pictures": [
+   {
+    "tint": "night",
+    "items": [
+     {
+      "sprite": "fisher-hut",
+      "x": 50,
+      "y": 88,
+      "h": 74
+     },
+     {
+      "glow": "rgba(255,176,86,0.8)",
+      "x": 56,
+      "y": 74,
+      "h": 44
+     },
+     {
+      "glow": "rgba(255,220,150,0.6)",
+      "x": 56,
+      "y": 74,
+      "h": 15
+     }
+    ]
+   }
+  ],
+  "lines": [
+   {
+    "text": "Thuyền lắc nhẹ. Bạn chợp mắt lúc nào không hay.",
+    "show": 1
+   },
+   {
+    "text": "Một căn nhà ở bến. Mâm cơm đậy lồng bàn, bát canh cá còn bốc khói.",
+    "show": 1
+   },
+   {
+    "text": "Có người ngồi quay lưng ra cửa, chờ ai. Rồi bạn tỉnh dậy, đồng vàng ấm trong tay.",
+    "show": 1
+   }
+  ]
+ },
+ "coin_done": {
+  "lines": [
+   {
+    "text": "Bạn đặt đồng vàng lên quầy. Coda thôi đếm hàng."
+   },
+   {
+    "who": "fish_shop",
+    "text": "…Vết mẻ này là tôi cắn. Hồi năm tuổi, tôi tưởng nó là kẹo."
+   },
+   {
+    "text": "Coda cầm đồng tiền rất lâu."
+   },
+   {
+    "who": "fish_shop",
+    "text": "Cậu mơ thấy gì?",
+    "choices": [
+     "Một mâm cơm. Vẫn còn nóng."
+    ]
+   },
+   {
+    "who": "fish_shop",
+    "text": "Ông ấy vẫn để phần cơm cho tôi."
+   },
+   {
+    "who": "fish_shop",
+    "text": "Thôi, mua gì thì mua đi. Mắt tôi dính muối ấy mà."
+   }
+  ]
+ },
+ "seabed": {
+  "lines": [
+   {
+    "who": "deep_diver",
+    "text": "Sáng xanh, lên từ kẽ đá? Tôi thấy nó từ hồi mới biết lặn."
+   },
+   {
+    "who": "deep_diver",
+    "text": "Ở dưới kia nhiều lắm. Nó chảy. Ánh sáng mà chảy, cậu tin không?",
+    "choices": [
+     "Tin chứ.",
+     "Chảy từ đâu ra?"
+    ]
+   },
+   {
+    "who": "deep_diver",
+    "text": "Ánh sáng trong đèn với thứ dưới đáy vực là một."
+   },
+   {
+    "who": "deep_diver",
+    "text": "Chảy từ phía sa mạc ra. Tôi cá cái mặt nạ đấy."
+   }
+  ]
+ },
+ "storm_ask": {
+  "lines": [
+   {
+    "who": "beach_guide",
+    "text": "Đàn rồng khoẻ lại là bay hết ra khơi. Đúng đêm nay!"
+   },
+   {
+    "fx": "storm",
+    "pause": 1700
+   },
+   {
+    "text": "Gió giật tung mấy tấm lưới. Ngoài kia, cả đàn đang quần quanh ngọn đèn."
+   },
+   {
+    "who": "beach_guide",
+    "text": "Con đầu đàn dẫn chúng lao vào hải đăng. Nó mà gãy cánh là cả đàn theo nó."
+   },
+   {
+    "who": "beach_guide",
+    "text": "Cậu giữ nó lại! Cho nó mệt đi. Mệt thì mới nghe."
+   }
+  ]
+ },
+ "storm_before": {
+  "lines": [
+   {
+    "text": "Con rồng lao vào ngọn đèn, bật ra, rồi lại lao vào."
+   },
+   {
+    "who": "east_camp",
+    "text": "Đừng để nó đập cánh vào đá! Chỗ này trống, dụ nó ra đây!"
+   }
+  ]
+ },
+ "storm_after": {
+  "lines": [
+   {
+    "who": "beach_guide",
+    "text": "Nó nằm xuống rồi. Che đèn lại, nhanh!"
+   },
+   {
+    "fx": "lift",
+    "pause": 900
+   },
+   {
+    "who": "east_camp",
+    "text": "Kéo! Một, hai… Pua, cô bám vào dây chứ đừng bám vào tôi!"
+   },
+   {
+    "fx": "land",
+    "pause": 700
+   },
+   {
+    "text": "Cả bến ghì tấm bạt. Ngọn đèn nháy thêm một lần nữa, rồi tối hẳn.",
+    "fx": "douse"
+   },
+   {
+    "fx": "lift_end",
+    "pause": 400
+   },
+   {
+    "who": "beach_guide",
+    "text": "Cả đàn còn trên trời, giờ chẳng thấy gì. Về bến, tôi cần cậu!"
+   }
+  ]
+ },
+ "call_down": {
+  "lines": [
+   {
+    "who": "beach_guide",
+    "text": "Chúng không thấy gì cả. Cậu gọi đi, tiếng ai cũng biết ấy."
+   },
+   {
+    "fx": "lift",
+    "pause": 700
+   },
+   {
+    "do": "whistle"
+   },
+   {
+    "fx": "land",
+    "pause": 1900
+   },
+   {
+    "text": "Một cái bóng tách khỏi đàn, nghiêng cánh, đáp xuống cát."
+   },
+   {
+    "who": "beach_guide",
+    "text": "Lại đi. Con cuối hàng chưa nghe."
+   },
+   {
+    "do": "whistle"
+   },
+   {
+    "fx": "land",
+    "pause": 1500
+   },
+   {
+    "fx": "land",
+    "pause": 1900
+   },
+   {
+    "text": "Rồi con nữa. Con nữa. Bãi cát đầy tiếng thở."
+   },
+   {
+    "fx": "lift_end",
+    "pause": 300
+   },
+   {
+    "fx": "calm",
+    "pause": 1500
+   },
+   {
+    "who": "beach_guide",
+    "text": "Từng con một. Đẹp quá. Bako, ông khóc đấy à?"
+   },
+   {
+    "who": "fish_free",
+    "text": "Cát bay."
+   },
+   {
+    "who": "beach_guide",
+    "text": "Tấm bạt che được vài đêm thôi. Maro bảo thứ sáng ấy chảy từ phía sa mạc ra."
+   },
+   {
+    "who": "beach_guide",
+    "text": "Cậu huýt mà cả trời quay lại. Nếu tôi lạc, cậu cũng gọi nhé."
+   }
+  ]
  }
 }
