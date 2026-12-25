@@ -23,6 +23,8 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${WEB_PORT}`,
     trace: 'retain-on-failure',
+    // P17: test cũ không diễn cảnh truyện (server vẫn đi đủ bước); story.spec.ts tự tắt cờ này.
+    storageState: { cookies: [], origins: [WEB_PORT, MULTI_WEB_PORT].map((p) => ({ origin: `http://127.0.0.1:${p}`, localStorage: [{ name: 'phimond.story', value: 'skip' }] })) },
   },
   workers: 2,
   // webkit/iphone cần `npx playwright install webkit` trên máy dev.

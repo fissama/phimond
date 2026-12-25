@@ -151,7 +151,10 @@ test('Nâng sao ở Lão Sư Haru: Tiên Chưởng + Lam Lang ra Trúc Linh 2★
 test('Nhiệm vụ Lv20: Aven → Haru tặng bản vẽ theo pet khởi đầu → Rễ và cành ra 2★', async ({ page, request }) => {
   test.setTimeout(300_000);
   await newPlayer(page, 'lv20'); // devserver: cấp 20, đã xong chuỗi tới Quản Sự Tessa
-  await expect(page.getByTestId('hud-goal')).toContainText('Dấu Khắc Trên Cát');
+  // HUD ưu tiên chuyện chính làm được ngay ở map này (P17); việc Lv20 vẫn nằm trong sổ.
+  await page.keyboard.press('KeyJ');
+  await expect(page.getByTestId('quest-row-haru_blueprint')).toBeVisible();
+  await page.keyboard.press('Escape');
   await gift(page, request, { pets: [{ species_id: 'species_0109', level: 20 }, { species_id: 'species_0074', level: 20 }] });
   await expect.poll(async () => (await ch(page)).pets.length).toBe(3);
   await page.getByTestId('overlay-close').click();
