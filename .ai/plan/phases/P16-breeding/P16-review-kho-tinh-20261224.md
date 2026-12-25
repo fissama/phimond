@@ -48,6 +48,17 @@ Có test: `fusion.spec.ts` "Kho đầy: nhiều công thức, nhiều trứng, c
 
 Đã chạy cho vòng ba, trên `main` `935a5c558`: e2e Chromium toàn bộ 52 đạt, 3 bỏ qua, 0 hỏng; Go `-race` có MariaDB đạt, gồm mất mạng giữa lúc tẩy và chọn; 238 vitest. Ghép tiếp với `c0908a9ca` (P04 Đợt 1): Go, vitest và e2e phần P16 chạy lại. Test: `TestRerollNeverLosesGrades`, `TestFirstHatchGift`, `fusion.spec.ts`, `eggs.spec.ts`. Lúc nộp nhiệm vụ, thông báo nay ghi rõ tên từng món thưởng thay cho "Nhận vật phẩm thưởng".
 
+### Vòng bốn: chơi trọn vòng bằng cảm ứng, có nhân Safari (2026-12-24)
+
+`p16-journey.spec.ts` chơi như người mới trên điện thoại ngang và dọc: chỉ chạm, đi theo nút dẫn đường, nhận việc, ấp, nộp, dùng bùa, tẩy, tải lại trang giữa lúc chọn, ghép, ấp con 2★. Cùng vòng đó (trừ phần nhiệm vụ) chạy trên WebKitGTK 2.52 ở 932×500 và 440×990: trọn vòng, không lỗi JavaScript. Đây là nhân của Safari, không phải iPhone thật.
+
+| Người chơi sẽ chê | Đã sửa |
+|---|---|
+| Điện thoại dọc: "Giữ bộ cũ" và "Lấy bộ mới" lệch hai hàng, to nhỏ khác nhau | Ngang hàng, bằng nhau ở mọi cỡ màn |
+| "Tới chỗ ấp" dừng ở lời chào, phải bấm thêm "Ấp trứng" | Mở thẳng ổ ấp |
+| Điện thoại ngang: nở trứng bị cắt mất dòng cấp và chỗ ở, hai nút xếp chồng | Hiện trọn, hai nút chung hàng |
+| Kết quả ghép: dòng cuối bị cắt nửa chữ | Rút gọn câu |
+
 Icon Đá Tẩy Đơn, Phù Hoàn Noãn, Phù Phân Linh: duyệt, cắt sát hình rồi cài.
 
 ## Vẫn có thể bị chê (là quyết định thiết kế, không phải lỗi)
