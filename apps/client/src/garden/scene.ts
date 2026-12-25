@@ -70,6 +70,9 @@ export class GardenScene {
   scrollY = 0;
   /** Màn dọc: cảnh phóng to hơn bề ngang màn nên kéo ngang được (0 ở màn ngang). */
   scrollX = 0;
+  /** Điện thoại dọc: mỗi tầng gập thành 2 hàng × 5 chậu, vừa bề ngang, không kéo ngang. */
+  private rows = 1;
+  private sceneW = SCENE_W;
   private viewW = SCENE_W;
   private tiersSeen = 0;
   private targetScroll: number | null = null;
@@ -114,7 +117,7 @@ export class GardenScene {
       this.tiersSeen = this.visibleTiers(); // chiều cao cảnh đổi theo số tầng
       this.resize();
     }
-    if (first && this.viewW < SCENE_W) this.scrollX = SLOT_X0 - 40;
+    if (first && this.viewW < this.sceneW) this.scrollX = SLOT_X0 - 40;
   }
 
   // ------------------------------------------------------------ hình học
@@ -122,7 +125,7 @@ export class GardenScene {
     const tiers = this.visibleTiers();
     // Tầng cổng phong ấn còn khóa: chừa chỗ cho chân cổng lớn + bảng điều kiện treo dưới (b + 70).
     const sealedLocked = !!this.g && this.g.tiers < tiers && !!this.cat.rules.tiers[tiers - 1]?.sealed;
-    return TOP0 + (tiers - 1) * PITCH + 90 + (this.hasCover() ? 200 : 0) + (sealedLocked ? 150 : 0);
+    return TOP0 + (tiers * this.rows - 1) * PITCH + 90 + (this.hasCover() ? 200 : 0) + (sealedLocked ? 150 : 0);
   }
   private visibleTiers(): number {
     const g = this.g;
@@ -137,8 +140,14 @@ export class GardenScene {
   }
   /** Gốc ô 192 của chậu ở (tầng t 0-based, chỗ i 0-based). */
   potOrigin(t: number, i: number): { x: number; y: number } {
-    const cx = SLOT_X0 + i * SLOT_W + SLOT_W / 2;
-    return { x: cx - CELL / 2, y: this.base(t) - CONTACT_Y };
+    const perRow = this.cat.rules.slots_per_tier / this.rows;
+    const row = Math.floor(i / perRow);
+    const col = i % perRow;
+    const cx = this.slotX0 + col * SLOT_W + SLOT_W / 2;
+    return { x: cx - CELL / 2, y: this.base(t * this.rows + row) - CONTACT_Y };
+  }
+  private get slotX0(): number {
+    return this.rows > 1 ? 0 : SLOT_X0;
   }
   /** Toạ độ màn hình (px CSS, so với host) của tâm miệng chậu: để đặt bảng/nút DOM cạnh ô. */
   slotScreen(index: number): { x: number; y: number } {
@@ -178,7 +187,8 @@ export class GardenScene {
   /** Tầng (1-based) đang ở giữa khung nhìn. */
   centerTier(): number {
     const mid = this.scrollY + this.viewH / 2;
-    return Math.max(1, Math.min(this.visibleTiers(), Math.round((mid - TOP0 + PITCH / 2) / PITCH) + 1));
+    const vt = Math.round((mid - TOP0 + PITCH / 2) / PITCH);
+    return Math.max(1, Math.min(this.visibleTiers(), Math.floor(vt / this.rows) + 1));
   }
 
   private resize(): void {
@@ -186,7 +196,10 @@ export class GardenScene {
     const h = Math.max(1, this.host.clientHeight);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     // Màn dọc mà vừa bề ngang thì chậu chỉ còn ~27 px: phóng to theo chiều cao, thấy khoảng 3 chậu, kéo ngang để xem tiếp.
-    this.scale = h > w ? Math.max(w / SCENE_W, Math.min(0.66, h / this.sceneH)) : w / SCENE_W;
+    const fold = h > w && w <= 600;
+    this.rows = fold ? 2 : 1;
+    this.sceneW = fold ? (this.cat.rules.slots_per_tier / 2) * SLOT_W : SCENE_W;
+    this.scale = fold ? w / this.sceneW : h > w ? Math.max(w / SCENE_W, Math.min(0.66, h / this.sceneH)) : w / SCENE_W;
     this.viewH = h / this.scale;
     this.viewW = w / this.scale;
     this.canvas.style.width = `${w}px`;
@@ -204,7 +217,7 @@ export class GardenScene {
   }
   private clampScroll(): void {
     this.scrollY = Math.max(0, Math.min(this.maxScroll(), this.scrollY));
-    this.scrollX = Math.max(0, Math.min(SCENE_W - this.viewW, this.scrollX));
+    this.scrollX = Math.max(0, Math.min(this.sceneW - this.viewW, this.scrollX));
   }
   scrollBy(dyCss: number, dxCss = 0): void {
     this.targetScroll = null;
@@ -217,7 +230,7 @@ export class GardenScene {
   scrollToTier(tier: number): void {
     const t = Math.max(1, Math.min(this.visibleTiers(), tier)) - 1;
     // Tầng cuối: cuộn hết xuống đáy (thấy trọn tầng khóa/cổng phong ấn + bảng điều kiện).
-    const y = t === this.visibleTiers() - 1 ? this.maxScroll() : this.base(t) - PITCH / 2 - 40 - this.viewH / 2 + PITCH / 2;
+    const y = t === this.visibleTiers() - 1 ? this.maxScroll() : this.base(t * this.rows + (this.rows - 1) / 2) - 40 - this.viewH / 2;
     this.targetScroll = Math.max(0, Math.min(this.maxScroll(), y));
   }
 
@@ -227,12 +240,15 @@ export class GardenScene {
     const x = px / this.scale + this.scrollX;
     const y = py / this.scale + this.scrollY;
     const per = this.cat.rules.slots_per_tier;
+    const perRow = per / this.rows;
     for (let t = 0; t < this.g.tiers; t++) {
-      const b = this.base(t);
-      if (y < b - 270 || y > b + 30) continue;
-      const i = Math.floor((x - SLOT_X0) / SLOT_W);
-      if (i < 0 || i >= per) return null;
-      return { tier: t + 1, slot: i + 1 };
+      for (let r = 0; r < this.rows; r++) {
+        const b = this.base(t * this.rows + r);
+        if (y < b - 270 || y > b + 30) continue;
+        const i = Math.floor((x - this.slotX0) / SLOT_W);
+        if (i < 0 || i >= perRow) return null;
+        return { tier: t + 1, slot: r * perRow + i + 1 };
+      }
     }
     return null;
   }
@@ -331,40 +347,41 @@ export class GardenScene {
     const top = this.scrollY;
     const bottom = this.scrollY + this.viewH;
     c.fillStyle = '#0d0907';
-    c.fillRect(0, top, SCENE_W, this.viewH + 2);
+    c.fillRect(0, top, this.sceneW, this.viewH + 2);
     const g = this.g;
     if (!g) return;
-    const tiers = this.visibleTiers();
+    const R = this.rows;
+    const tiers = this.visibleTiers() * R; // số hàng bệ (mỗi tầng gập thành R hàng)
+    const opened = g.tiers * R;
     const serverNow = this.now();
     // Nền + bệ từng tầng (vẽ cả tầng khóa kế tiếp).
     // Hai lượt: tường mọi tầng trước, rồi bệ/trụ/đèn (tường tầng dưới không được đè lên bệ tầng trên).
     for (let t = 0; t < tiers; t++) {
       const b = this.base(t);
       if (b + 60 < top || b - PITCH - 120 > bottom) continue;
-      this.drawTierWall(t, g.tiers);
+      this.drawTierWall(t, opened);
     }
     // Đáy giếng phía trên tầng 1 (art vòng 2): cho thấy vườn nằm ngay dưới giếng Điền Trang.
     const mouth = gardenImg('gd-well-mouth', true);
-    if (ready(mouth) && top < 260) c.drawImage(mouth, SCENE_W / 2 - 320, 0, 640, 240);
+    if (ready(mouth) && top < 260) c.drawImage(mouth, this.sceneW / 2 - 320, 0, 640, 240);
     for (let t = 0; t < tiers; t++) {
       const b = this.base(t);
       if (b + 170 < top || b - PITCH > bottom) continue;
-      this.drawTierFront(t, g.tiers);
+      this.drawTierFront(t, opened);
       // Dải chuyển vùng dưới bệ tầng 3 (nông → sâu) và tầng 6 (sâu → vực).
-      const band = t + 1 === 3 ? gardenImg('gd-band-shallow-deep', true) : t + 1 === 6 ? gardenImg('gd-band-deep-abyss', true) : null;
-      if (band && ready(band) && t + 1 < tiers) for (let x = 0; x < SCENE_W; x += 512) c.drawImage(band, x, b + 50, 512, 128);
+      const band = (t + 1) / R === 3 ? gardenImg('gd-band-shallow-deep', true) : (t + 1) / R === 6 ? gardenImg('gd-band-deep-abyss', true) : null;
+      if (band && ready(band) && t + 1 < tiers) for (let x = 0; x < this.sceneW; x += 512) c.drawImage(band, x, b + 50, 512, 128);
     }
     if (this.hasCover()) this.drawCover(tiers, bottom);
     // Chậu + cây (tầng đã mở).
     const per = this.cat.rules.slots_per_tier;
     for (let t = 0; t < g.tiers; t++) {
-      const b = this.base(t);
-      if (b + 60 < top || b - 300 > bottom) continue;
+      if (this.base(t * R + R - 1) + 60 < top || this.base(t * R) - 300 > bottom) continue;
       for (let i = 0; i < per; i++) this.drawSlot(t * per + i, t, i, now, serverNow);
     }
     // Tầng khóa kế tiếp: mô đất bị rễ phủ.
     if (g.tiers < this.cat.rules.tiers.length) this.drawLockedTier(g.tiers, now);
-    this.drawLight(tiers, g.tiers, now);
+    this.drawLight(tiers, opened, now);
     // Chữ bay.
     this.floaters = this.floaters.filter((f) => now - f.t0 < 1.4);
     for (const f of this.floaters) {
@@ -382,16 +399,16 @@ export class GardenScene {
     }
     // Vignette theo khung nhìn.
     const vh = this.viewH;
-    const vg = c.createRadialGradient(this.midX, top + vh / 2, vh * 0.25, this.midX, top + vh / 2, SCENE_W * 0.65);
+    const vg = c.createRadialGradient(this.midX, top + vh / 2, vh * 0.25, this.midX, top + vh / 2, this.sceneW * 0.65);
     vg.addColorStop(0, 'rgba(0,0,0,0)');
     vg.addColorStop(1, 'rgba(0,0,0,0.22)');
     c.fillStyle = vg;
-    c.fillRect(0, top, SCENE_W, vh);
+    c.fillRect(0, top, this.sceneW, vh);
   }
 
   private drawTierWall(t: number, opened: number): void {
     const c = this.ctx;
-    const tier = t + 1;
+    const tier = Math.floor(t / this.rows) + 1;
     const z = ZONE[zoneOf(tier)];
     const b = this.base(t);
     const y0 = t === 0 ? Math.min(0, this.scrollY) : b - PITCH - 50;
@@ -400,10 +417,10 @@ export class GardenScene {
     if (ready(wall)) {
       c.save();
       c.beginPath();
-      c.rect(0, y0, SCENE_W, y1 - y0 + (t === this.visibleTiers() - 1 ? 400 : 0));
+      c.rect(0, y0, this.sceneW, y1 - y0 + (t === this.visibleTiers() * this.rows - 1 ? 400 : 0));
       c.clip();
       // Ô 512 vẽ 514 để mép ô không lộ khe nền khi thu nhỏ không làm mịn.
-      for (let y = Math.floor(y0 / 512) * 512; y < y1 + 400; y += 512) for (let x = 0; x < SCENE_W; x += 512) c.drawImage(wall, x, y, 514, 514);
+      for (let y = Math.floor(y0 / 512) * 512; y < y1 + 400; y += 512) for (let x = 0; x < this.sceneW; x += 512) c.drawImage(wall, x, y, 514, 514);
       c.restore();
     }
     // Ấm màu + tối dần theo độ sâu; tầng khóa tối hơn.
@@ -411,50 +428,53 @@ export class GardenScene {
     c.globalCompositeOperation = 'multiply';
     c.globalAlpha = 0.1;
     c.fillStyle = 'rgb(168,92,44)';
-    c.fillRect(0, y0, SCENE_W, y1 - y0);
+    c.fillRect(0, y0, this.sceneW, y1 - y0);
     c.globalAlpha = 0.05 + t * 0.005;
     c.fillStyle = `rgb(${z.tint})`;
-    c.fillRect(0, y0, SCENE_W, y1 - y0);
+    c.fillRect(0, y0, this.sceneW, y1 - y0);
     c.restore();
     const dark = z.dark + (t >= opened ? 0.35 : 0);
     if (dark > 0) {
       c.fillStyle = `rgba(5,8,14,${dark})`;
-      c.fillRect(0, y0, SCENE_W, y1 - y0);
+      c.fillRect(0, y0, this.sceneW, y1 - y0);
     }
     const glow = c.createLinearGradient(0, b - 250, 0, b);
     glow.addColorStop(0, 'rgba(0,0,0,0)');
     glow.addColorStop(1, t >= opened ? 'rgba(0,0,0,0)' : 'rgba(224,166,64,.06)');
     c.fillStyle = glow;
-    c.fillRect(0, b - 250, SCENE_W, 250);
+    c.fillRect(0, b - 250, this.sceneW, 250);
   }
 
   private drawTierFront(t: number, opened: number): void {
     const c = this.ctx;
-    const tier = t + 1;
+    const tier = Math.floor(t / this.rows) + 1;
+    const fold = this.rows > 1;
     const z = ZONE[zoneOf(tier)];
     const b = this.base(t);
     // Bệ: lát ngang, chồng 2px để không hở.
     const ledge = gardenImg(z.ledges[t % z.ledges.length]!);
-    if (ready(ledge)) for (let x = -40; x < SCENE_W; x += 510) c.drawImage(ledge, Math.round(x), b - 50);
+    if (ready(ledge)) for (let x = -40; x < this.sceneW; x += 510) c.drawImage(ledge, Math.round(x), b - 50);
     if (t >= opened) {
       c.fillStyle = 'rgba(5,8,14,0.35)';
-      c.fillRect(0, b - 50, SCENE_W, 168);
+      c.fillRect(0, b - 50, this.sceneW, 168);
     }
     // Trụ che hai đầu bệ (đổi tông theo vùng nếu trình duyệt hỗ trợ filter).
     const left = gardenImg(t % 2 ? 'gd-pillar-02' : 'gd-pillar-01');
     const right = gardenImg(t % 2 ? 'gd-pillar-01' : 'gd-pillar-02');
     c.save();
     if (z.pillar !== 'none' && 'filter' in c) c.filter = z.pillar;
-    if (ready(left)) c.drawImage(left, 0, b - 340);
-    if (ready(right)) c.drawImage(right, SCENE_W - 160, b - 340);
+    if (!fold && ready(left)) c.drawImage(left, 0, b - 340);
+    if (!fold && ready(right)) c.drawImage(right, this.sceneW - 160, b - 340);
     c.restore();
-    if (t < opened) {
+    if (fold) {
+      // Gập 2 hàng: không trụ/đèn (chừa chỗ cho chậu), chỉ biển tầng ở hàng trên.
+    } else if (t < opened) {
       const decor = gardenImg(t % 2 ? 'gd-decor-08' : 'gd-decor-07');
-      if (ready(decor) && zoneOf(tier) === 'shallow') c.drawImage(decor, t % 2 ? SCENE_W - 164 : 0, b - 146);
+      if (ready(decor) && zoneOf(tier) === 'shallow') c.drawImage(decor, t % 2 ? this.sceneW - 164 : 0, b - 146);
       const lit = gardenImg('gd-lantern-lit');
       if (ready(lit)) {
         c.drawImage(lit, 42, b - 348);
-        c.drawImage(lit, SCENE_W - 140, b - 348);
+        c.drawImage(lit, this.sceneW - 140, b - 348);
       }
     } else {
       const unlit = gardenImg('gd-lantern-unlit');
@@ -462,7 +482,8 @@ export class GardenScene {
     }
     // Biển tầng.
     // Biển tầng: phóng to + chữ viền tối để đọc được cả trên điện thoại (thay khi có biển nền tối, xem docs/garden/ART-BRIEF-v2.md).
-    const px = Math.max(0, this.scrollX - SLOT_X0 + 40); // kéo ngang thì biển tầng đi theo
+    const px = fold ? -132 : Math.max(0, this.scrollX - SLOT_X0 + 40); // kéo ngang thì biển tầng đi theo
+    if (fold && t % this.rows !== 0) return;
     const plaque2 = gardenImg(`${z.plaque.replace('-blank-', '-v2-')}`, true);
     const plaque = gardenImg(z.plaque);
     if (ready(plaque2)) c.drawImage(plaque2, 148 + px, b - 312, 192, 64);
@@ -483,7 +504,7 @@ export class GardenScene {
     const info = this.cat.rules.tiers[t];
     if (!info) return;
     const z = ZONE[zoneOf(tier)];
-    const b = this.base(t);
+    const b = this.base(t * this.rows);
     const per = this.cat.rules.slots_per_tier;
     const gate2 = gardenImg('gd-seal-gate-v2', true);
     const roots = gardenImg('gd-lock-roots', true);
@@ -491,16 +512,16 @@ export class GardenScene {
       // Một tấm rễ phủ kín cả tầng (art vòng 2) thay cho 10 ụ đất giống nhau.
       c.save();
       if (z.pillar !== 'none' && 'filter' in c) c.filter = z.pillar;
-      for (let x = 0; x < SCENE_W; x += 384) c.drawImage(roots, x, b - 300, 384, 300);
+      for (let r = 0; r < this.rows; r++) for (let x = 0; x < this.sceneW; x += 384) c.drawImage(roots, x, this.base(t * this.rows + r) - 300, 384, 300);
       c.restore();
     }
     if (info.sealed && !this.sealAnim) {
       // Tầng cuối: cổng phong ấn ở giữa, rễ khóa hai bên.
       const f = Math.floor(now * 4) % 4;
-      if (ready(gate2)) c.drawImage(gate2, f * 640, 0, 640, 320, SCENE_W / 2 - 320, b - 300, 640, 320);
+      if (ready(gate2)) c.drawImage(gate2, f * 640, 0, 640, 320, this.sceneW / 2 - 320, b - 300, 640, 320);
       else {
         const gate = gardenImg('gd-seal-gate');
-        if (ready(gate)) c.drawImage(gate, f * 256, 0, 256, 256, SCENE_W / 2 - 128, b - 240, 256, 256);
+        if (ready(gate)) c.drawImage(gate, f * 256, 0, 256, 256, this.sceneW / 2 - 128, b - 240, 256, 256);
       }
     }
     const locked = gardenImg(z.locked);
@@ -539,8 +560,8 @@ export class GardenScene {
     if (this.sealAnim) {
       const gate = gardenImg('gd-seal-gate');
       const f = Math.min(7, Math.floor((this.clock() - this.sealAnim) * 8));
-      if (ready(gate2)) c.drawImage(gate2, (f % 4) * 640, (1 + Math.floor(f / 4)) * 320, 640, 320, SCENE_W / 2 - 320, b - 300, 640, 320);
-      else if (ready(gate)) c.drawImage(gate, (f % 4) * 256, (1 + Math.floor(f / 4)) * 256, 256, 256, SCENE_W / 2 - 128, b - 240, 256, 256);
+      if (ready(gate2)) c.drawImage(gate2, (f % 4) * 640, (1 + Math.floor(f / 4)) * 320, 640, 320, this.sceneW / 2 - 320, b - 300, 640, 320);
+      else if (ready(gate)) c.drawImage(gate, (f % 4) * 256, (1 + Math.floor(f / 4)) * 256, 256, 256, this.sceneW / 2 - 128, b - 240, 256, 256);
       if (this.clock() - this.sealAnim > 1.4) this.sealAnim = null;
     }
   }
@@ -553,25 +574,25 @@ export class GardenScene {
     if (ready(cover)) {
       c.save();
       if ('filter' in c) c.filter = 'brightness(.55) saturate(.65)';
-      for (let yy = y; yy < Math.max(y + 1, bottom); yy += 330) for (let x = 0; x < SCENE_W; x += 192) c.drawImage(cover, 0, 0, 192, 512, x, yy, 192, 330);
+      for (let yy = y; yy < Math.max(y + 1, bottom); yy += 330) for (let x = 0; x < this.sceneW; x += 192) c.drawImage(cover, 0, 0, 192, 512, x, yy, 192, 330);
       c.restore();
     }
     const fade = c.createLinearGradient(0, y + 60, 0, y + 330);
     fade.addColorStop(0, 'rgba(13,9,7,0)');
     fade.addColorStop(1, 'rgba(13,9,7,.86)');
     c.fillStyle = fade;
-    c.fillRect(0, y, SCENE_W, Math.max(340, bottom - y + 2));
+    c.fillRect(0, y, this.sceneW, Math.max(340, bottom - y + 2));
   }
 
   private drawLight(tiers: number, opened: number, now: number): void {
     const c = this.ctx;
     c.save();
     c.globalCompositeOperation = 'screen';
-    for (let t = 0; t < Math.min(tiers, opened); t++) {
+    for (let t = 0; t < Math.min(tiers, opened) && this.rows === 1; t++) {
       const b = this.base(t);
       for (const [x, ph] of [
         [90, t * 0.9],
-        [SCENE_W - 92, t * 0.9 + 1.7],
+        [this.sceneW - 92, t * 0.9 + 1.7],
       ] as const) {
         const pulse = 1 + Math.sin(now * ((2 * Math.PI) / 2.8) + ph) * 0.035;
         const y = b - 256;

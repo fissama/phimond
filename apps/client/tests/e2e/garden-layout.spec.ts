@@ -110,3 +110,28 @@ for (const [name, vp] of VIEWPORTS) {
     await page.screenshot({ path: test.info().outputPath(`vuon-${vp.width}x${vp.height}.png`) });
   });
 }
+
+// Điện thoại dọc: mỗi tầng gập thành 2 hàng × 5 chậu, thấy đủ 10 chậu, không kéo ngang (PLAN-v3 Task 1, phương án A).
+test('điện thoại dọc: tầng gập 2 hàng, đủ 10 chậu trong khung, chạm chậu hàng dưới trúng đúng ô', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await newPlayer(page);
+  await page.getByTestId('menu-open').click();
+  await page.getByTestId('menu-garden').click();
+  await expect(page.getByTestId('garden')).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('.garden-loading')).toHaveCount(0, { timeout: 20_000 });
+  const boxes = await Promise.all(Array.from({ length: 10 }, (_, i) => measure(page, i).then((m) => m.pot)));
+  for (const b of boxes) {
+    expect(b.x).toBeGreaterThanOrEqual(0);
+    expect(b.x + b.width).toBeLessThanOrEqual(390);
+    expect(b.width).toBeGreaterThanOrEqual(48); // đủ lớn để chạm
+  }
+  // Hai hàng: 5 chậu đầu cùng một hàng, 5 chậu sau thấp hơn.
+  expect(Math.abs(boxes[4]!.y - boxes[0]!.y)).toBeLessThan(2);
+  expect(boxes[5]!.y).toBeGreaterThan(boxes[0]!.y + boxes[0]!.height * 0.9);
+  expect(Math.abs(boxes[5]!.x - boxes[0]!.x)).toBeLessThan(2);
+  // Chạm chậu số 6 (hàng dưới, cột đầu) mở panel/ngăn kéo cho đúng ô đó.
+  await page.mouse.click(boxes[5]!.x + boxes[5]!.width / 2, boxes[5]!.y + boxes[5]!.height / 2);
+  await expect(page.getByTestId('garden-seed-sheet').or(page.getByTestId('garden-panel'))).toBeVisible({ timeout: 5_000 });
+  await page.screenshot({ path: test.info().outputPath('vuon-gap-390x844.png') });
+});
