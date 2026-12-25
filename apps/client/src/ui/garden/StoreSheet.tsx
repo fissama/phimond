@@ -13,7 +13,7 @@ export function StoreSheet({ cat, g, onClose, onSell, onSellAll }: { cat: Garden
   const total = produce.reduce((s, id) => s + spare(id) * (cat.crops[id]?.sell_price ?? 0), 0) + drops.reduce((s, p) => s + (g.drops[p.drop] ?? 0) * p.drop_price, 0);
   const kept = produce.some((id) => (keep[id] ?? 0) > 0);
   return (
-    <Sheet title="Kho nông sản" onClose={onClose} testid="garden-store-sheet">
+    <Sheet title="Nhà kho" onClose={onClose} testid="garden-store-sheet">
       {produce.length === 0 && drops.length === 0 && <p class="g-note">Kho trống. Thu hoạch cây chín hoặc bắt sâu để có hàng bán.</p>}
       {(produce.length > 0 || drops.length > 0) && (
         <div class="g-store-head">
@@ -28,7 +28,7 @@ export function StoreSheet({ cat, g, onClose, onSell, onSellAll }: { cat: Garden
               onSellAll([...produce.filter((id) => spare(id) > 0).map((id) => [id, spare(id)] as [string, number]), ...drops.map((p) => [p.drop, g.drops[p.drop] ?? 0] as [string, number])])
             }
           >
-            {kept ? 'Bán phần dư (chừa hàng cho đơn)' : 'Bán hết kho'} · {total.toLocaleString('vi-VN')} ◈
+            {kept ? 'Bán phần dư (chừa hàng cho đơn)' : 'Bán hết kho'}: {total.toLocaleString('vi-VN')} ◈
           </button>
           {kept && (
             <button
@@ -51,14 +51,14 @@ export function StoreSheet({ cat, g, onClose, onSell, onSellAll }: { cat: Garden
               <span>
                 <b>{cr.name}</b> ×{n}
                 <small>
-                  {cr.sell_price} ◈ mỗi cái{(keep[id] ?? 0) > 0 ? ` · đơn cần ${keep[id]}` : ''}
+                  {cr.sell_price} ◈ mỗi cái{(keep[id] ?? 0) > 0 ? `, đơn cần ${keep[id]}` : ''}
                 </small>
               </span>
               <button class="btn small" onClick={() => onSell(id, 1)}>
                 Bán 1
               </button>
               <button class="btn small primary" onClick={() => onSell(id, n)}>
-                Bán hết · {n * cr.sell_price}◈
+                Bán hết {n * cr.sell_price}◈
               </button>
             </div>
           );
@@ -70,10 +70,10 @@ export function StoreSheet({ cat, g, onClose, onSell, onSellAll }: { cat: Garden
               <DropArt id={p.drop} size={40} />
               <span>
                 <b>{p.drop_name}</b> ×{n}
-                <small>Từ {p.name} · {p.drop_price} ◈</small>
+                <small>Từ {p.name}, {p.drop_price} ◈</small>
               </span>
               <button class="btn small primary" onClick={() => onSell(p.drop, n)}>
-                Bán hết · {n * p.drop_price}◈
+                Bán hết {n * p.drop_price}◈
               </button>
             </div>
           );

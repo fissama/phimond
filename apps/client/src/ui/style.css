@@ -1705,3 +1705,9 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
 .hud-heal { display: block; margin-top: 4px; min-height: 40px; max-width: min(280px, 42vw); padding: 6px 12px; text-align: left; font: inherit; font-size: 13.5px; font-weight: 700; color: #ffe3d8; background: linear-gradient(90deg, rgba(120, 28, 20, 0.9), rgba(120, 28, 20, 0.55)); border: 0; border-left: 3px solid #ff8d6b; pointer-events: auto; cursor: pointer; text-shadow: 0 1px 2px #000; }
 .item.pil-on { box-shadow: inset 3px 0 0 #e8c77a; background: rgba(232, 199, 122, 0.16) !important; }
 .pil-why { color: #f3cf7a; font-size: 13.5px; }
+.pil-why { color: #f3cf7a; font-size: 13.5px; }
+
+/* Nhãn dài của nút bên (Sổ linh thảo): thu chữ cho vừa nút, không xuống dòng. */
+.g-side span { white-space: nowrap; }
+.g-side .tight { font-size: 10px; letter-spacing: -0.3px; }
+@media (max-height: 500px), (max-width: 700px) { .g-side .tight { font-size: 8.5px; letter-spacing: -0.4px; } }

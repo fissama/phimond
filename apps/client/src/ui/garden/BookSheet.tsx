@@ -4,8 +4,8 @@ import { CropArt, Sheet } from './common.tsx';
 export function BookSheet({ cat, g, onClose }: { cat: GardenCatalog; g: GardenState; onClose: () => void }) {
   const known = Object.keys(g.book).length;
   return (
-    <Sheet title={`Sách Linh Thảo · ${known}/${cat.crop_order.length}`} onClose={onClose} testid="garden-book-sheet">
-      <p class="g-note">Thu hoạch lần đầu một loại cây để ghi vào sách.</p>
+    <Sheet title={`Sổ linh thảo (${known}/${cat.crop_order.length})`} onClose={onClose} testid="garden-book-sheet">
+      <p class="g-note">Thu hoạch lần đầu một loại cây để ghi vào sổ.</p>
       <div class="g-book">
         {cat.crop_order.map((id) => {
           const cr = cat.crops[id]!;

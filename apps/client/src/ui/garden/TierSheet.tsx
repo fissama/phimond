@@ -10,7 +10,7 @@ export function TierSheet({ cat, g, gold, onClose, onOpen }: { cat: GardenCatalo
   const okLv = g.level >= next.unlock_level;
   const okGold = gold >= next.unlock_cost;
   return (
-    <Sheet title={next.sealed ? `Cổng phong ấn · Tầng ${next.tier}` : `Mở tầng ${next.tier}`} onClose={onClose} testid="garden-tier-sheet">
+    <Sheet title={next.sealed ? `Cổng phong ấn, tầng ${next.tier}` : `Đào sâu: tầng ${next.tier}`} onClose={onClose} testid="garden-tier-sheet">
       <p class="g-note">
         {next.sealed
           ? 'Tầng cuối nằm sau cổng phong ấn của Linh Mạch. Phá ấn để có thêm 10 chậu sâu nhất.'
@@ -23,7 +23,7 @@ export function TierSheet({ cat, g, gold, onClose, onOpen }: { cat: GardenCatalo
         </li>
       </ul>
       <button class="btn primary" disabled={!okLv || !okGold} onClick={onOpen} data-testid="garden-tier-open">
-        {next.sealed ? 'Phá ấn' : `Mở tầng ${next.tier}`}
+        {next.sealed ? 'Phá ấn' : `Đào tầng ${next.tier}`}
       </button>
     </Sheet>
   );

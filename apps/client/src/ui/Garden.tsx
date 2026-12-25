@@ -359,9 +359,9 @@ export function GardenScreen({ world, ch }: { world: GameWorld; ch: Character })
     if (pest) return `Sâu ở ${pest} chậu: chạm để bắt, để tới lúc thu sẽ mất ${cat.rules.pest_yield_cut_pct ?? 0}%.${all}`;
     if (ripe) return `${ripe} cây đã chín: chạm để thu hoạch.${all}`;
     if (thirsty) return `${thirsty} cây đang khát (bong bóng giọt nước): chạm để tưới.${all}`;
-    if (ordersReady) return `Đủ hàng giao ${ordersReady} đơn: mở Đơn hàng để nhận EXP vườn.`;
-    if (empty === g.cells.length && seedsOwned > 0) return 'Chạm vào một chậu trống để gieo hạt.';
-    if (empty === g.cells.length) return 'Mở Túi hạt để mua hạt giống, rồi chạm chậu trống để gieo.';
+    if (ordersReady) return `Đủ hàng cho ${ordersReady} đơn: xem Bảng đơn để giao.`;
+    if (empty === g.cells.length && seedsOwned > 0) return 'Chọn một chậu trống.';
+    if (empty === g.cells.length) return 'Mở Giỏ hạt để mua hạt, rồi chọn một chậu trống.';
     return '';
   }, [g, now]);
 
@@ -373,12 +373,12 @@ export function GardenScreen({ world, ch }: { world: GameWorld; ch: Character })
 
       <header class="garden-top">
         <button class="btn g-back" data-testid="garden-leave" onClick={() => void world.leaveGarden()} title="Về Quảng Trường">
-          <span aria-hidden="true">⬆</span> <b>Lên<i class="long"> mặt đất</i></b>
+          <b>Lên<i class="long"> giếng</i></b>
         </button>
         <div class="g-title">
           <b>Căn Mạch Linh Viên</b>
           <small>
-            Tầng {tierView} · {zoneOf(tierView) === 'shallow' ? 'Đất Nông' : zoneOf(tierView) === 'deep' ? 'Rễ Cổ Thụ' : 'Linh Mạch Sâu'}
+            Tầng {tierView}, {zoneOf(tierView) === 'shallow' ? 'Đất Nông' : zoneOf(tierView) === 'deep' ? 'Rễ Cổ Thụ' : 'Linh Mạch Sâu'}
           </small>
         </div>
         <div class="g-level" data-testid="garden-level" title={need ? `${g.xp}/${need} EXP` : 'Cấp tối đa'}>
@@ -396,7 +396,7 @@ export function GardenScreen({ world, ch }: { world: GameWorld; ch: Character })
       <nav class="garden-side">
         <button class={`g-side${sheet === 'seeds' ? ' on' : ''}`} data-testid="garden-seeds" onClick={() => setSheet(sheet === 'seeds' ? 'none' : 'seeds')}>
           <Icon id="seed-bag-H" size={34} />
-          <span>Túi hạt</span>
+          <span>Giỏ hạt</span>
           {seedsOwned > 0 && <em>{seedsOwned}</em>}
         </button>
         {tendOn && (
@@ -414,24 +414,24 @@ export function GardenScreen({ world, ch }: { world: GameWorld; ch: Character })
         {cat.rules.orders && (
           <button class={`g-side${sheet === 'orders' ? ' on' : ''}${ordersReady > 0 ? ' ready' : ''}`} data-testid="garden-orders" onClick={() => setSheet(sheet === 'orders' ? 'none' : 'orders')}>
             <Icon id="produce-T" size={34} />
-            <span>Đơn hàng</span>
+            <span>Bảng đơn</span>
             {ordersReady > 0 ? <em>{ordersReady}</em> : ordersLeft > 0 && <em class="soft">{ordersLeft}</em>}
           </button>
         )}
         <button class={`g-side${sheet === 'store' ? ' on' : ''}`} data-testid="garden-store" onClick={() => setSheet(sheet === 'store' ? 'none' : 'store')}>
           <Icon id="produce-D" size={34} />
-          <span>Kho</span>
+          <span>Nhà kho</span>
           {produceOwned > 0 && <em>{produceOwned}</em>}
         </button>
         <button class={`g-side${sheet === 'book' ? ' on' : ''}`} data-testid="garden-book" onClick={() => setSheet(sheet === 'book' ? 'none' : 'book')}>
           <Icon id="tool-glove" size={34} />
-          <span>Sách</span>
+          <span class="tight">Sổ linh thảo</span>
           <em class="soft">{Object.keys(g.book).length}/{cat.crop_order.length}</em>
         </button>
         {nextTier && (
           <button class={`g-side${sheet === 'tiers' ? ' on' : ''}${g.level >= nextTier.unlock_level ? ' ready' : ''}`} data-testid="garden-tiers" onClick={() => setSheet(sheet === 'tiers' ? 'none' : 'tiers')}>
             <Icon id="tool-shovel" size={34} />
-            <span>Mở tầng</span>
+            <span>Đào sâu</span>
           </button>
         )}
         <div class="g-tiernav">

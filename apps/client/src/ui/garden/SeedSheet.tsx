@@ -17,9 +17,9 @@ export function SeedSheet(p: {
 }) {
   const { open, next } = visibleSeeds(p.cat, p.g);
   return (
-    <Sheet title="Túi hạt giống" onClose={p.onClose} testid="garden-seed-sheet" drawer>
+    <Sheet title="Giỏ hạt" onClose={p.onClose} testid="garden-seed-sheet" drawer>
       <p class="g-note">
-        Hạt mở theo cấp vườn. Chạm <b>Gieo</b> để trồng vào chậu trống{p.canPlant ? ' đang chọn' : ' đầu tiên'}. Cây ngắn hợp lúc chơi nhiều, cây dài hợp lúc vắng nhà.
+        Hạt mở dần theo cấp vườn. Bấm <b>Gieo</b> để trồng vào chậu trống{p.canPlant ? ' đang chọn' : ' đầu tiên'}.
       </p>
       <div class="g-cards rack">
         {open.map((crop) => (
@@ -41,7 +41,7 @@ function SeedCard({ crop, selfWater, unlocked, owned, gold, onBuy, onPlant }: { 
       <b>{unlocked ? crop.name : '???'}</b>
       <small>
         {unlocked
-          ? `Chín ${fmtDuration(crop.grow_s * 1000)}${selfWater ? ' (không cần tưới)' : ''} · thu ${crop.yield_min}–${crop.yield_max} × ${crop.sell_price}◈ · ${crop.exp} EXP`
+          ? `Chín sau ${fmtDuration(crop.grow_s * 1000)}${selfWater ? ', không cần tưới' : ''}. Thu ${crop.yield_min} đến ${crop.yield_max} quả, mỗi quả ${crop.sell_price}◈, ${crop.exp} EXP.`
           : `Mở ở cấp vườn ${crop.unlock_level}`}
       </small>
       {unlocked && (

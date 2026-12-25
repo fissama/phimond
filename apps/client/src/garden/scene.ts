@@ -311,7 +311,7 @@ export class GardenScene {
     a.seat = { row: 'harvest-dirt', t0: t };
     a.big = { row: 'harvest-glow', t0: t };
     const o = this.slotOrigin(i);
-    const label = mutation > 0 ? `+${amount} ✦` : `+${amount}`;
+    const label = mutation > 0 ? `+${amount} biến dị` : `+${amount}`;
     this.floaters.push({ x: o.x + 96, y: o.y + 40, text: label, color: mutation > 0 ? '#ffe9a8' : '#ffd774', t0: t });
   }
   playUpgrade(i: number): void {
@@ -608,7 +608,7 @@ export class GardenScene {
       const bk = Math.min(1, (this.viewW * 0.92) / 560); // bảng luôn lọt trong khung nhìn
       const lv = this.g?.level ?? 0;
       const ok = lv >= info.unlock_level;
-      const text = `${info.sealed ? 'Cổng phong ấn' : `Tầng ${tier}`} · cấp vườn ${info.unlock_level} · ${info.unlock_cost.toLocaleString('vi-VN')}◈`;
+      const text = `${info.sealed ? 'Cổng phong ấn' : `Tầng ${tier}`}: cấp vườn ${info.unlock_level}, ${info.unlock_cost.toLocaleString('vi-VN')}◈`;
       const board = gardenImg('gd-lock-board', true);
       c.font = `700 32px ${FONT}`;
       // Trên bảng gỗ: vùng chữ rộng 460 px, chữ dài (cổng phong ấn) thì thu nhỏ cho vừa.

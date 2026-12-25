@@ -40,10 +40,10 @@ export function SlotPanel(p: {
         <div class="g-panel-txt">
           <b>
             {crop ? crop.name : 'Chậu trống'}
-            {mut && <span class={`g-mut m${mut.level}`}>✦ {mut.name}</span>}
+            {mut && <span class={`g-mut m${mut.level}`}>{mut.name}</span>}
           </b>
           <small>
-            Tầng {p.tier} · Chậu {p.slot} · {pot.name} (hạng {pot.grade}
+            Tầng {p.tier}, chậu {p.slot}: {pot.name} (hạng {pot.grade}
             {pot.grow_cut_pct ? `, chín nhanh ${pot.grow_cut_pct}%` : ''}
             {pot.mutation_bonus_pct ? `, biến dị +${pot.mutation_bonus_pct}%` : ''})
           </small>
@@ -52,7 +52,7 @@ export function SlotPanel(p: {
               <div class="g-prog" aria-label={`Tiến độ ${v.pct}%`}>
                 <i class={v.ripe ? 'ripe' : v.thirsty || v.pest ? 'stop' : ''} style={{ width: `${v.pct}%` }} />
                 <span>
-                  {stageName} · {v.pct}%
+                  {stageName} {v.pct}%
                 </span>
               </div>
               <small class={v.thirsty || v.pest ? 'warn' : ''}>
@@ -87,7 +87,7 @@ export function SlotPanel(p: {
         )}
         {crop && !v.ripe && !v.pest && (
           <button class={`btn${v.thirsty ? ' primary' : ''}`} onClick={() => p.onAct('water')}>
-            {v.thirsty ? 'Tưới nước' : 'Tưới thêm'}
+            Tưới
           </button>
         )}
         {up && (
@@ -97,7 +97,7 @@ export function SlotPanel(p: {
             title={p.g.level < up.unlock_level ? `Cần cấp vườn ${up.unlock_level}` : ''}
             onClick={p.onUpgrade}
           >
-            Nâng chậu hạng {up.grade} · {up.upgrade_cost.toLocaleString('vi-VN')} ◈{p.g.level < up.unlock_level ? ` (cấp ${up.unlock_level})` : ''}
+            Nâng chậu hạng {up.grade}, {up.upgrade_cost.toLocaleString('vi-VN')} ◈{p.g.level < up.unlock_level ? ` (cấp ${up.unlock_level})` : ''}
           </button>
         )}
         {skins.map((s) => (

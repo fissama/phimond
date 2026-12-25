@@ -9,7 +9,7 @@ import { CropArt, Sheet } from './common.tsx';
 export function OrdersSheet({ cat, g, now, onClose, onDeliver }: { cat: GardenCatalog; g: GardenState; now: number; onClose: () => void; onDeliver: (slot: number) => void }) {
   const done = g.orders.filter((o) => o.done).length;
   return (
-    <Sheet title={`Đơn hàng · ${done}/${g.orders.length}`} onClose={onClose} testid="garden-orders-sheet">
+    <Sheet title={`Bảng đơn (${done}/${g.orders.length})`} onClose={onClose} testid="garden-orders-sheet">
       <p class="g-note">Giao nông sản để nhận EXP vườn (và ít vàng). Đơn mới sau {fmtDuration(msToNextOrders(cat, now))}.</p>
       <div class="g-rows">
         {g.orders.map((ord: GardenOrder, i) => {
@@ -37,7 +37,7 @@ export function OrdersSheet({ cat, g, now, onClose, onDeliver }: { cat: GardenCa
                 {ord.crystals > 0 && <small>+{ord.crystals} Tinh Thạch</small>}
               </span>
               {ord.done ? (
-                <span class="g-order-done">✓ Đã giao</span>
+                <span class="g-order-done">Đã giao</span>
               ) : (
                 <button class={`btn small${ready ? ' primary' : ''}`} disabled={!ready} data-testid={`garden-deliver-${i + 1}`} onClick={() => onDeliver(i + 1)}>
                   Giao
