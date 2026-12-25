@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { GardenCatalog, GardenCell } from '@phimond/protocol';
-import { cellIndex, fmtDuration, msToNextOrders, needMs, needsCare, nextPot, orderDay, orderReady, reservedForOrders, selfWatering, tapAction, view, zoneOf } from '../../src/garden/model.ts';
+import { cellIndex, fmtDuration, visibleSeeds, msToNextOrders, needMs, needsCare, nextPot, orderDay, orderReady, reservedForOrders, selfWatering, tapAction, view, zoneOf } from '../../src/garden/model.ts';
 
 // Dữ liệu thật (data/garden), dựng giống /api/content của server.
 const read = (f: string) => JSON.parse(readFileSync(new URL(`../../../../data/garden/${f}`, import.meta.url), 'utf8'));
@@ -92,5 +92,27 @@ describe('vườn: tiện ích', () => {
     } as unknown as Parameters<typeof orderReady>[0];
     expect(g.orders.map((o) => orderReady(g, o))).toEqual([true, false, false]);
     expect(reservedForOrders(g)).toEqual({ 'cr-bac-ha': 13 });
+  });
+});
+
+describe('vườn: gói hạt chỉ hiện hạt đã mở và một hạt kế tiếp', () => {
+  const at = (level: number) => ({ level }) as never;
+  it('cấp 1: một hạt đã mở, hạt kế tiếp mở ở cấp cao hơn', () => {
+    const v = visibleSeeds(cat, at(1));
+    expect(v.open.length).toBeGreaterThanOrEqual(1);
+    expect(v.open.every((x) => x.unlock_level <= 1)).toBe(true);
+    expect(v.next).not.toBeNull();
+    expect(v.next!.unlock_level).toBeGreaterThan(1);
+    expect(v.next!.unlock_level).toBe(Math.min(...cat.crop_order.map((id) => cat.crops[id]!.unlock_level).filter((l) => l > 1)));
+  });
+  it('mở hết: không còn hạt kế tiếp', () => {
+    const v = visibleSeeds(cat, at(999));
+    expect(v.open.length).toBe(cat.crop_order.length);
+    expect(v.next).toBeNull();
+  });
+  it('luôn đúng thứ tự roster và không lặp', () => {
+    const v = visibleSeeds(cat, at(30));
+    expect(new Set(v.open.map((c) => c.id)).size).toBe(v.open.length);
+    expect(v.open.map((c) => c.id)).toEqual(cat.crop_order.filter((id) => cat.crops[id]!.unlock_level <= 30));
   });
 });

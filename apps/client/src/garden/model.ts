@@ -1,4 +1,4 @@
-import type { GardenCatalog, GardenCell, GardenOrder, GardenState } from '@phimond/protocol';
+import type { GardenCatalog, GardenCell, GardenCrop, GardenOrder, GardenState } from '@phimond/protocol';
 
 /**
  * Căn Mạch Linh Viên — luật hiển thị phía client. Server là nguồn sự thật; ở đây chỉ tính lại giai đoạn/khát/sâu
@@ -73,6 +73,15 @@ export function levelNeed(cat: GardenCatalog, level: number): number {
 /** Danh sách cây theo cấp mở, kèm cờ đã mở. */
 export function cropsFor(cat: GardenCatalog, g: GardenState) {
   return cat.crop_order.map((id) => ({ crop: cat.crops[id]!, unlocked: (cat.crops[id]?.unlock_level ?? 999) <= g.level }));
+}
+
+/** Gói hạt: các hạt đã mở (theo thứ tự roster) và đúng một hạt kế tiếp để người chơi biết mình sắp mở gì. */
+export function visibleSeeds(cat: GardenCatalog, g: Pick<GardenState, 'level'>): { open: GardenCrop[]; next: GardenCrop | null } {
+  const all = cat.crop_order.map((id) => cat.crops[id]!);
+  const open = all.filter((c) => c.unlock_level <= g.level);
+  const locked = all.filter((c) => c.unlock_level > g.level);
+  const next = locked.length ? locked.reduce((a, b) => (b.unlock_level < a.unlock_level ? b : a)) : null;
+  return { open, next };
 }
 
 /** Kiểu chậu cùng hạng theo thứ tự khai báo. */
