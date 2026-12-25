@@ -1,7 +1,7 @@
 {
   "batch": "garden-g",
-  "approved": false,
-  "status": "partially_approved_3_redraw",
+  "approved": true,
+  "status": "approved",
   "assets": [
     {
       "id": "gd-board-orders",
@@ -398,16 +398,17 @@
         16
       ],
       "slice": null,
-      "notes": "Gáo gỗ nghiêng và giọt nước xanh ở đầu gáo.",
-      "sha256": "587a711b106a403a723d83be892bf0de3b688591bc68c2e33481d3659191fe35",
+      "notes": "Ở 24 px đọc được dáng gáo nghiêng nhờ lòng gáo tối và miệng gỗ sáng.",
+      "sha256": "8c0760d1887bc6f96b8a49b99e33dec2b0bce050c5c27ea284640c53603ff0ff",
       "qa_file": "gd-ico-visit-water/qa.json",
       "prompt_file": "gd-ico-visit-water/prompt.md",
       "review_file": "gd-ico-visit-water/review.md",
       "preview_file": "gd-ico-visit-water/preview.png",
       "all_checks_pass": true,
-      "approved": false,
-      "status": "redraw_requested",
-      "claude_review": "Duyệt lại 2026-12-25: thu còn 24 px chỉ thấy một que xiên và một chấm, không đọc ra gáo nước. Nét mảnh 1–2 px."
+      "approved": true,
+      "status": "approved",
+      "icon_24_file": "gd-ico-visit-water/icon-24.png",
+      "claude_review": "Claude duyệt 2026-12-25 (vẽ lại lần 2): xem ở 24 px trên nền đất, đọc được vật chính: gáo + giọt xanh / sâu xanh giữa hai càng / quả đỏ trên bàn tay rễ. Không có hình tượng trộm cắp."
     },
     {
       "id": "gd-ico-visit-pest",
@@ -424,16 +425,17 @@
         16
       ],
       "slice": null,
-      "notes": "Kẹp tre giữ một con sâu xanh nhỏ.",
-      "sha256": "ba298bd53af9ea8663f2259b36b24d10533493caf86646e071ddf89594b1be4b",
+      "notes": "Ở 24 px, thân sâu xanh chia đốt và hai mắt đen tách rõ khỏi kẹp tre màu hổ phách.",
+      "sha256": "9ef8333f8c2271f47f0ba7e10139e68f279a3c8f32890fa0e57aa33fada983e8",
       "qa_file": "gd-ico-visit-pest/qa.json",
       "prompt_file": "gd-ico-visit-pest/prompt.md",
       "review_file": "gd-ico-visit-pest/review.md",
       "preview_file": "gd-ico-visit-pest/preview.png",
       "all_checks_pass": true,
-      "approved": false,
-      "status": "redraw_requested",
-      "claude_review": "Duyệt lại 2026-12-25: thu còn 24 px chỉ thấy hai nét chéo mảnh, không thấy sâu hay kẹp."
+      "approved": true,
+      "status": "approved",
+      "icon_24_file": "gd-ico-visit-pest/icon-24.png",
+      "claude_review": "Claude duyệt 2026-12-25 (vẽ lại lần 2): xem ở 24 px trên nền đất, đọc được vật chính: gáo + giọt xanh / sâu xanh giữa hai càng / quả đỏ trên bàn tay rễ. Không có hình tượng trộm cắp."
     },
     {
       "id": "gd-ico-visit-grab",
@@ -450,16 +452,17 @@
         16
       ],
       "slice": null,
-      "notes": "Bàn tay rễ ngửa đỡ bên dưới một quả đỏ đang rơi.",
-      "sha256": "9ffef23d9d70f8d38e1772f7e479a7c697835cabae22c36f631389bbe46ed1f4",
+      "notes": "Ở 24 px, khối quả đỏ và hình bàn tay mở đỡ bên dưới tách rõ.",
+      "sha256": "ea4e58276e3dbe6d9c7906b76df364bedb950130092cfc9ebc3417c99151e27b",
       "qa_file": "gd-ico-visit-grab/qa.json",
       "prompt_file": "gd-ico-visit-grab/prompt.md",
       "review_file": "gd-ico-visit-grab/review.md",
       "preview_file": "gd-ico-visit-grab/preview.png",
       "all_checks_pass": true,
-      "approved": false,
-      "status": "redraw_requested",
-      "claude_review": "Duyệt lại 2026-12-25: bàn tay rễ và quả quá nhỏ, nhìn như một đốm nâu ở 24 px; không phân biệt được bàn tay với quả."
+      "approved": true,
+      "status": "approved",
+      "icon_24_file": "gd-ico-visit-grab/icon-24.png",
+      "claude_review": "Claude duyệt 2026-12-25 (vẽ lại lần 2): xem ở 24 px trên nền đất, đọc được vật chính: gáo + giọt xanh / sâu xanh giữa hai càng / quả đỏ trên bàn tay rễ. Không có hình tượng trộm cắp."
     },
     {
       "id": "gd-ico-gift",
