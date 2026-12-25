@@ -58,3 +58,25 @@ func (e *Engine) questDepth(id string) int {
 	}
 	return d
 }
+
+// meetNext: việc kế tiếp chỉ là "tới gặp" đúng người mình đang đứng cạnh thì coi như đã gặp, không bắt chạy đi tìm người
+// giao rồi quay lại đây (Tessa trả thưởng "Tới Hoàng Môn", trong khi Karn chỉ nhờ xuống báo cáo Tessa).
+func (e *Engine) meetNext(c *Character, done string) []Event {
+	var ids []string
+	for id, q := range e.Data.Quests {
+		if q.Requires == done && q.Kind == "talk_npc" && q.Story == nil && c.Quests[id] == nil && c.Level >= q.MinLevel {
+			ids = append(ids, id)
+		}
+	}
+	slices.Sort(ids)
+	var ev []Event
+	for _, id := range ids {
+		q := e.Data.Quests[id]
+		if _, err := e.npcNear(c, q.Target); err != nil {
+			continue
+		}
+		c.Quests[id] = &QuestState{Progress: q.Count}
+		ev = append(ev, event("quest_accept", q.Name))
+	}
+	return ev
+}

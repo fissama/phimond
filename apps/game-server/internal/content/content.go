@@ -406,6 +406,8 @@ type Rules struct {
 	TrainerLevelCap int `json:"trainer_level_cap"`
 	// ZoneRoles (P15-D08): hệ số theo vai bãi — EXP/vàng (phần trăm), sức quái (thay wild_scale), số quái cố định.
 	ZoneRoles map[string]ZoneRole `json:"zone_roles,omitempty"`
+	// CaptureMaxStar: chỉ bắt được linh thú hoang tới sao này (owner 2026-12-25: 1). Sao cao hơn phải dung hợp. 0 = không giới hạn.
+	CaptureMaxStar int `json:"capture_max_star"`
 	// Endgame: quái mạnh dần ở dải cấp cao để người chơi cần linh thú 4★ (owner 2026-12-25).
 	Endgame EndgameRamp `json:"endgame"`
 	// LevelGap: quái hơn linh thú ra trận quá nhiều cấp thì đánh đau hơn.
@@ -433,6 +435,12 @@ type XPLevelDiff struct {
 	FullWithin int `json:"full_within"`
 	StepPct    int `json:"step_pct"`
 	ZeroBeyond int `json:"zero_beyond"`
+}
+
+// CanCapture: loài này bắt được ngoài hoang hay không. `catchable` là theo loài (thần thú thì không), trần sao là luật chung.
+func (c *Catalog) CanCapture(species string) bool {
+	sp, ok := c.Species[species]
+	return ok && sp.Catchable && (c.Rules.CaptureMaxStar == 0 || sp.Star <= c.Rules.CaptureMaxStar)
 }
 
 // EndgameRamp: hệ số nhân HP và sức đánh của quái, tăng đều từ 1 ở cấp From tới Wild (quái gác: Guard) ở cấp To.
@@ -833,6 +841,9 @@ func (c *Catalog) validateEffects() error {
 	if x := r.BattleXPRamp; x != (XPRamp{}) && (x.From < 1 || x.To <= x.From || x.Pct < 1 || x.Pct > 100) {
 		return fmt.Errorf("rules.battle_xp_ramp không hợp lệ")
 	}
+	if r.CaptureMaxStar < 0 || r.CaptureMaxStar > 5 {
+		return fmt.Errorf("rules.capture_max_star %d ngoài 0–5", r.CaptureMaxStar)
+	}
 	if !r.Endgame.valid() {
 		return fmt.Errorf("rules.endgame không hợp lệ: %+v", r.Endgame)
 	}
@@ -884,6 +895,9 @@ func (c *Catalog) validateEffects() error {
 		}
 		if q.MinLevel < 0 || q.TargetStar < 0 || q.TargetStar > 5 {
 			return fmt.Errorf("quest %s: min_level/target_star không hợp lệ", id)
+		}
+		if q.Kind == "pet_capture" && q.Target != "" && !c.CanCapture(q.Target) {
+			return fmt.Errorf("quest %s bắt %s nhưng loài này không bắt được", id, q.Target)
 		}
 		if q.Requires != "" {
 			if _, ok := c.Quests[q.Requires]; !ok || q.Requires == id {

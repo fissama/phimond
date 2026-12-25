@@ -299,7 +299,11 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 		if !ok || state == nil || state.Claimed || state.Progress < q.Count {
 			return nil, fmt.Errorf("quest is not ready for reward")
 		}
-		return e.payQuest(c, q, state)
+		ev, err := e.payQuest(c, q, state)
+		if err != nil {
+			return nil, err
+		}
+		return append(ev, e.meetNext(c, q.ID)...), nil
 	case "story.act":
 		return e.storyAct(c, d)
 	case "mail.claim":

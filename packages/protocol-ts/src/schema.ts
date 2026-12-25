@@ -509,6 +509,10 @@ export const Catalog = z
         trainer_xp_curve: z.object({ a: z.number(), p: z.number() }).nullable().optional().default(null),
         trainer_level_cap: z.number().optional().default(0),
         level_caps: list(z.number()),
+        /** Ngoài hoang chỉ bắt được tới sao này; 0 = không giới hạn. */
+        capture_max_star: z.number().optional().default(0),
+        /** P15-S05: quái hơn linh thú quá `free` cấp thì mỗi cấp đánh đau thêm `damage_pct`%. */
+        level_gap: z.object({ free: z.number(), damage_pct: z.number() }).optional().default({ free: 0, damage_pct: 0 }),
         fusion: FusionRules.optional(),
         /** P20-S05: loài khởi đầu → sao → loài của bản vẽ nhiệm vụ tặng. */
         starter_branches: rec(rec(z.string())).optional(),

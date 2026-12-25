@@ -226,6 +226,267 @@
    "after": "Bạn mới của bạn khoẻ chứ? Hai linh thú đi cùng thì đỡ hẳn."
   }
  },
+ "beach_01_letter": {
+  "id": "beach_01_letter",
+  "name": "Thư Gửi Ra Bến",
+  "description": "Tessa có lá thư gửi Hoa Tiêu Nia ở Bến Ngư Châu. Qua trụ đá tới Bờ Đông Ngọc Bích rồi đi về phía tây.",
+  "kind": "talk_npc",
+  "target": "beach_guide",
+  "count": 1,
+  "gold": 80,
+  "xp": 260,
+  "items": {
+   "potion": 5
+  },
+  "requires": "first_hatch",
+  "giver": "sq_board",
+  "min_level": 10,
+  "confidence": "designed",
+  "source": "Lv10–20 (owner 2026-12-25): việc phụ Bãi biển và Sa Mạc, không thuộc cốt truyện chính",
+  "say": {
+   "active": "Trụ đá giữa quảng trường đưa bạn tới Bờ Đông. Từ đó cứ đi về phía tây.",
+   "met": "Thư của Tessa à? Chữ chị ấy vẫn nghiêng như thuyền gặp sóng.",
+   "done": "Nia đọc thư rồi à? Tốt, vậy là bến có người giúp.",
+   "after": "Ra biển về mà giày không dính cát thì ta không tin đâu."
+  }
+ },
+ "beach_02_nets": {
+  "id": "beach_02_nets",
+  "name": "Lưới Rách Bờ Đông",
+  "description": "Phú Quý Quy lên Bờ Đông Ngọc Bích phơi nắng, nằm đè rách lưới của cả bến. Thắng ba trận với chúng để chúng dời chỗ.",
+  "kind": "battle_win",
+  "target": "species_0073",
+  "count": 3,
+  "gold": 90,
+  "xp": 320,
+  "items": {
+   "capture_seal": 5
+  },
+  "requires": "beach_01_letter",
+  "giver": "beach_guide",
+  "min_level": 10,
+  "confidence": "designed",
+  "source": "Lv10–20 (owner 2026-12-25): việc phụ Bãi biển và Sa Mạc, không thuộc cốt truyện chính",
+  "say": {
+   "active": "Rùa thôi, nhưng lì lắm. Đẩy một con, con khác lại nằm vào chỗ ấy.",
+   "done": "Lưới còn nguyên này! Bako khỏi phải thức vá đêm nay.",
+   "after": "Chúng dời ra mỏm đá rồi. Vẫn phơi nắng, mà không phơi trên lưới nữa."
+  }
+ },
+ "beach_03_wind": {
+  "id": "beach_03_wind",
+  "name": "Gió Đổi Chiều",
+  "description": "Phong Điểu về bờ là gió sắp đổi. Thắng ba trận với Phong Điểu ở Bờ Đông Ngọc Bích để Nia biết đàn đang bay hướng nào.",
+  "kind": "battle_win",
+  "target": "species_0089",
+  "count": 3,
+  "gold": 100,
+  "xp": 380,
+  "items": {
+   "ether": 3
+  },
+  "requires": "beach_02_nets",
+  "giver": "beach_guide",
+  "min_level": 11,
+  "confidence": "designed",
+  "source": "Lv10–20 (owner 2026-12-25): việc phụ Bãi biển và Sa Mạc, không thuộc cốt truyện chính",
+  "say": {
+   "active": "Để ý lúc chúng bỏ chạy: chúng luôn chạy xuôi gió.",
+   "done": "Đàn bay về tây à? Vậy mai thuyền ra được.",
+   "after": "Bạn đoán gió giỏi hơn nửa số người trên bến này đấy."
+  }
+ },
+ "beach_04_seaweed": {
+  "id": "beach_04_seaweed",
+  "name": "Rong Thuốc Bờ Tây",
+  "description": "Y Sư Kuri hái rong ở Bờ Tây Hoàng Sa mà bị Dạ Kiêu quấy suốt. Thắng ba trận với chúng.",
+  "kind": "battle_win",
+  "target": "species_0094",
+  "count": 3,
+  "gold": 110,
+  "xp": 440,
+  "items": {
+   "potion_mid": 2
+  },
+  "requires": "beach_03_wind",
+  "giver": "beach_guide",
+  "min_level": 12,
+  "confidence": "designed",
+  "source": "Lv10–20 (owner 2026-12-25): việc phụ Bãi biển và Sa Mạc, không thuộc cốt truyện chính",
+  "say": {
+   "active": "Kuri ở mép nước phía tây. Dạ Kiêu hay rình mấy cái giỏ có mùi cá.",
+   "done": "Kuri hái đầy giỏ rồi. Phần thuốc này là của bạn.",
+   "after": "Rong phơi khô rồi, cả bến có mùi như nồi canh."
+  }
+ },
+ "beach_05_reef": {
+  "id": "beach_05_reef",
+  "name": "Đường Xuống Rạn",
+  "description": "Maro tìm được lối xuống thềm san hô ở Vực Hải Lam, nhưng Hoa Quan Điểu làm tổ chắn ngang. Thắng bốn trận với chúng.",
+  "kind": "battle_win",
+  "target": "species_0091",
+  "count": 4,
+  "gold": 120,
+  "xp": 520,
+  "items": {
+   "ether_mid": 2
+  },
+  "requires": "beach_04_seaweed",
+  "giver": "beach_guide",
+  "min_level": 13,
+  "confidence": "designed",
+  "source": "Lv10–20 (owner 2026-12-25): việc phụ Bãi biển và Sa Mạc, không thuộc cốt truyện chính",
+  "say": {
+   "active": "Lối phía nam của bến. Triều lên thì quay về, đừng cố.",
+   "done": "Chúng dời tổ lên cao rồi. Maro xuống nước từ sáng, chưa chịu lên.",
+   "after": "Maro bảo dưới đó đẹp lắm. Hỏi đẹp thế nào thì anh ấy chỉ cười."
+  }
+ },
+ "beach_06_island": {
+  "id": "beach_06_island",
+  "name": "Chuyến Đò Đảo Phú Quý",
+  "description": "Thuyền Trưởng Fenn ở Đảo Phú Quý lâu rồi không nhắn gì về bến. Nia nhờ bạn ghé xem ông ấy ra sao.",
+  "kind": "talk_npc",
+  "target": "isl_captain",
+  "count": 1,
+  "gold": 140,
+  "xp": 560,
+  "items": {
+   "potion_mid": 3,
+   "revive": 1
+  },
+  "requires": "beach_05_reef",
+  "giver": "beach_guide",
+  "min_level": 14,
+  "confidence": "designed",
+  "source": "Lv10–20 (owner 2026-12-25): việc phụ Bãi biển và Sa Mạc, không thuộc cốt truyện chính",
+  "say": {
+   "active": "Qua hết Bờ Tây là có lối sang đảo.",
+   "met": "Nia sai bạn tới à? Bảo nó ta vẫn sống. Chỉ là hết giấy viết thư.",
+   "done": "Hết giấy? Ông ấy năm nào cũng nói thế. Cảm ơn bạn nhé.",
+   "after": "Ta gửi cho Fenn một chồng giấy rồi. Kiểu gì ông ấy cũng gấp thuyền."
+  }
+ },
+ "desert_01_caravan": {
+  "id": "desert_01_caravan",
+  "name": "Theo Đoàn Lái Buôn",
+  "description": "Đoàn buôn sắp vào Hoàng Mạc mà chưa có người dẫn thú. Tessa nhờ bạn tới Sa Thạch Cổ Thành báo trước cho Trạm Trưởng Aven.",
+  "kind": "talk_npc",
+  "target": "desert_aven",
+  "count": 1,
+  "gold": 150,
+  "xp": 620,
+  "items": {
+   "potion_mid": 3
+  },
+  "requires": "beach_06_island",
+  "giver": "sq_board",
+  "min_level": 15,
+  "confidence": "designed",
+  "source": "Lv10–20 (owner 2026-12-25): việc phụ Bãi biển và Sa Mạc, không thuộc cốt truyện chính",
+  "say": {
+   "active": "Trụ đá đưa bạn tới Cửa Ngõ Hoàng Mạc. Đi về phía tây là thấy thành cổ.",
+   "met": "Đoàn buôn của Tessa? Để ta dọn sân. Bạn uống ngụm nước đi đã.",
+   "done": "Aven nhận tin rồi à? Đoàn buôn lên đường ngay chiều nay.",
+   "after": "Đoàn buôn tới nơi đủ người, đủ thú. Nhờ bạn cả."
+  }
+ },
+ "desert_02_bones": {
+  "id": "desert_02_bones",
+  "name": "Xương Động Trong Cát",
+  "description": "Cốt Xà ở Phong Ấn Cổ Địa bò lên tận đường lấy nước của thành. Thắng bốn trận với chúng.",
+  "kind": "battle_win",
+  "target": "species_0041",
+  "count": 4,
+  "gold": 160,
+  "xp": 700,
+  "items": {
+   "ether_mid": 2
+  },
+  "requires": "desert_01_caravan",
+  "giver": "desert_aven",
+  "min_level": 16,
+  "confidence": "designed",
+  "source": "Lv10–20 (owner 2026-12-25): việc phụ Bãi biển và Sa Mạc, không thuộc cốt truyện chính",
+  "say": {
+   "active": "Phía nam thành. Thấy cát gợn mà trời lặng gió thì lùi lại.",
+   "done": "Đường nước yên rồi. Đêm nay lính gác được ngủ.",
+   "after": "Thỉnh thoảng vẫn thấy cát gợn. Nhưng chúng không bén mảng tới gần nữa."
+  }
+ },
+ "desert_03_gourd": {
+  "id": "desert_03_gourd",
+  "name": "Quả Bầu Rỗng",
+  "description": "Aven gửi trả Fenwick quả bầu đựng nước mượn từ mùa trước. Mang tới Bộ Lạc Hồ Lô giúp ông ấy.",
+  "kind": "talk_npc",
+  "target": "desert_fenwick",
+  "count": 1,
+  "gold": 160,
+  "xp": 740,
+  "items": {
+   "potion_mid": 3
+  },
+  "requires": "desert_02_bones",
+  "giver": "desert_aven",
+  "min_level": 17,
+  "confidence": "designed",
+  "source": "Lv10–20 (owner 2026-12-25): việc phụ Bãi biển và Sa Mạc, không thuộc cốt truyện chính",
+  "say": {
+   "active": "Fenwick ở Bộ Lạc Hồ Lô, phía tây. Đừng để nứt quả bầu, ông ấy quý lắm.",
+   "met": "Aven chịu trả rồi à? Ta tưởng ông ấy đem trồng cây trong đó.",
+   "done": "Trả rồi thì ta nhẹ người. Món nợ ấy ta mang cả năm trời.",
+   "after": "Fenwick vừa cho ta mượn quả bầu khác. Lần này ta ghi sổ."
+  }
+ },
+ "desert_04_tunnels": {
+  "id": "desert_04_tunnels",
+  "name": "Hang Dưới Hoang Sa",
+  "description": "Xuyên Sơn Giáp đào rỗng cả lối đi ở Hoang Sa Vô Tận, lạc đà sụt chân liên tục. Thắng bốn trận với chúng.",
+  "kind": "battle_win",
+  "target": "species_0075",
+  "count": 4,
+  "gold": 180,
+  "xp": 860,
+  "items": {
+   "synthesis_soul_2": 1,
+   "ether_mid": 2
+  },
+  "requires": "desert_03_gourd",
+  "giver": "desert_aven",
+  "min_level": 18,
+  "confidence": "designed",
+  "source": "Lv10–20 (owner 2026-12-25): việc phụ Bãi biển và Sa Mạc, không thuộc cốt truyện chính",
+  "say": {
+   "active": "Qua Bộ Lạc Hồ Lô về phía xa. Bước chỗ cát sẫm màu, chỗ nhạt là rỗng đấy.",
+   "done": "Lạc đà đi được rồi. Con đầu đàn còn chịu chạy nữa cơ.",
+   "after": "Mấy cái hang cũ giờ thành chỗ trú bão. Cũng hay."
+  }
+ },
+ "desert_05_swarm": {
+  "id": "desert_05_swarm",
+  "name": "Bầy Ong Lối Bắc",
+  "description": "Độc Phong ở Tai Ương Sa Mạc bay sát về bộ lạc. Thắng bốn trận với chúng trước khi bầy ong làm tổ mới.",
+  "kind": "battle_win",
+  "target": "species_0108",
+  "count": 4,
+  "gold": 220,
+  "xp": 960,
+  "items": {
+   "synthesis_soul_2": 1,
+   "blessing_leaf_2": 1,
+   "revive": 2
+  },
+  "requires": "desert_04_tunnels",
+  "giver": "desert_aven",
+  "min_level": 19,
+  "confidence": "designed",
+  "source": "Lv10–20 (owner 2026-12-25): việc phụ Bãi biển và Sa Mạc, không thuộc cốt truyện chính",
+  "say": {
+   "active": "Lối bắc của Hồ Lô. Mang thuốc giải độc theo, đừng tiếc.",
+   "done": "Bầy ong lui rồi. Người đi được tới đó rồi về, ta đếm chưa hết một bàn tay.",
+   "after": "Bộ lạc bảo đêm nay để cửa mở mà ngủ. Lâu lắm rồi mới thế."
+  }
+ },
  "haru_blueprint": {
   "id": "haru_blueprint",
   "name": "Dấu Khắc Trên Cát",
@@ -313,7 +574,7 @@
   "gold": 120,
   "xp": 100,
   "items": {
-   "seal_two_star": 3
+   "potion_mid": 3
   },
   "requires": "report_tessa",
   "giver": "sq_board",
@@ -354,15 +615,15 @@
  "wind_goat": {
   "id": "wind_goat",
   "name": "Đàn Miên Dương Đi Lạc",
-  "description": "Kestra lạc mất đàn Miên Dương trên Dãy Phong Lĩnh. Bắt một con mang trứng về báo tin; quả trứng bạn giữ.",
-  "kind": "pet_capture",
+  "description": "Kestra lạc mất đàn Miên Dương trên Dãy Phong Lĩnh. Thắng ba trận với những con hoảng loạn để cả đàn chịu dừng lại, rồi báo tin cho Hesper.",
+  "kind": "battle_win",
   "target": "species_0078",
-  "count": 1,
+  "count": 3,
   "gold": 180,
   "xp": 160,
   "items": {
    "synthesis_soul_2": 2,
-   "seal_two_star": 2
+   "potion_mid": 3
   },
   "requires": "wind_canyon",
   "giver": "wind_hesper",
@@ -371,7 +632,7 @@
   "source": "Mỏm Đá Gió (2026-12-23): chuỗi giới thiệu vùng Lv20–25",
   "say": {
    "active": "Dê núi nhát lắm. Đi chậm thôi.",
-   "done": "Bạn tìm được nó thật à? Có người trong trại đi cả mùa không gặp.",
+   "done": "Đàn dừng lại rồi à? Kestra khóc từ nãy tới giờ. Khóc vì mừng thôi.",
    "after": "Con dê đó khôn hơn nửa cái trại này."
   }
  },

@@ -54,7 +54,7 @@ func (e *Engine) captureView(c *Character) map[string]map[string]int {
 		return out
 	}
 	for _, u := range sideUnits(c.Battle, "enemy") {
-		if u.HP <= 0 || u.Pet == nil || !e.Data.Species[u.SpeciesID].Catchable {
+		if u.HP <= 0 || u.Pet == nil || !e.Data.CanCapture(u.SpeciesID) {
 			continue
 		}
 		for id, n := range c.Inventory {
@@ -83,7 +83,7 @@ func (e *Engine) CaptureChance(p *pet.Pet, hp, maxHP, trainerLevel int) float64 
 
 // CaptureChanceWith: như CaptureChance, nhân thêm hệ số của phù (P19e) trước khi áp trần.
 func (e *Engine) CaptureChanceWith(p *pet.Pet, hp, maxHP, trainerLevel int, mult float64) float64 {
-	if hp <= 0 || maxHP <= 0 || !e.Data.Species[p.SpeciesID].Catchable {
+	if hp <= 0 || maxHP <= 0 || !e.Data.CanCapture(p.SpeciesID) {
 		return 0
 	}
 	r := e.Data.Rules

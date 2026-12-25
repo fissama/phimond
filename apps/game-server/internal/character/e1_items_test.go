@@ -102,6 +102,7 @@ func speciesOf(e *Engine, star int, race string) string {
 
 func TestE1SealsRespectStarAndRaceAndDoNotLeakOnRefusal(t *testing.T) {
 	e := engine(t)
+	e.Data.Rules.CaptureMaxStar = 0 // chỉ kiểm luật của từng loại phù; trần 1★ có test riêng
 	c := e1Char(t, e, "seal", 2)
 	c.Inventory["seal_one_star"], c.Inventory["seal_spirit"], c.Inventory["seal_race_beast"] = 1, 1, 1
 	two := speciesOf(e, 2, "")
@@ -345,13 +346,13 @@ func TestE1LuckCharmRaisesItemDropsNotSeeds(t *testing.T) {
 func TestE1ShippedShops(t *testing.T) {
 	e := engine(t)
 	mk, _ := e.Data.ShopFor("mk_general")
-	for _, id := range []string{"potion_mid", "potion_high", "potion_pct", "potion_full", "ether_mid", "ether_high", "revive", "cure_dot", "cure_control", "cure_all", "seal_one_star", "seal_two_star", "town_scroll"} {
+	for _, id := range []string{"potion_mid", "potion_high", "potion_pct", "potion_full", "ether_mid", "ether_high", "revive", "cure_dot", "cure_control", "cure_all", "seal_one_star", "town_scroll"} {
 		if _, ok := stockPrice(mk, id); !ok {
 			t.Fatalf("Thương Phố phải bán %s", id)
 		}
 	}
 	cr, _ := e.Data.ShopFor(content.CrystalShopID)
-	for _, id := range []string{"seal_spirit", "seal_race_beast", "seal_race_spirit", "teleport_scroll", "pet_chest_1", "pet_chest_4", "gold_charm", "luck_charm"} {
+	for _, id := range []string{"teleport_scroll", "pet_chest_1", "pet_chest_4", "gold_charm", "luck_charm"} {
 		if _, ok := stockPrice(cr, id); !ok || !e.Data.Items[id].Bound() {
 			t.Fatalf("Tiệm Tinh Thạch phải bán %s và là đồ khóa", id)
 		}
