@@ -26,6 +26,8 @@ V2_IDS = [
     "gd-well-mouth", "gd-lock-roots", "gd-lock-board", "gd-band-shallow-deep", "gd-band-deep-abyss",
     "gd-seal-gate-v2", "icon-tend",
 ]
+# Lô garden-g (docs/garden/ART-BRIEF-v3.md): chỉ cài asset đã có chỗ dùng; thêm id vào đây khi task cần (PLAN-v3).
+G_IDS = ["gd-board-orders", "gd-board-slip", "gd-stamp-done"]
 # Kit khung giao diện vườn (lô garden-f, docs/garden/ART-BRIEF-v2b.md). Ảnh nhiều trạng thái được cắt thành từng file
 # `<id>-<trạng thái>.png` (CSS border-image không cắt được một phần ảnh): (hướng xếp khung, tên trạng thái).
 UI_IDS = [
@@ -93,18 +95,22 @@ def plan():
 
 def plan_v2():
     """Asset vòng 2 đã duyệt trong garden-e: [(nguồn, id)] theo thứ tự V2_IDS."""
-    man = ART / "garden-e/manifest.json"
-    if not man.exists():
-        return []
-    m = json.loads(man.read_text(encoding="utf-8"))
     got = {}
-    for a in m.get("assets", []):
-        if a.get("approved") is not True:
+    for batch, ids in (("garden-e", V2_IDS), ("garden-g", None)):
+        man = ART / batch / "manifest.json"
+        if not man.exists():
             continue
-        if a["id"] not in V2_IDS:
-            sys.exit(f"garden-e/{a['id']}: id lạ, xem V2_IDS trong {Path(__file__).name}")
-        got[a["id"]] = ART / "garden-e" / a["file"]
-    return [(got[i], i) for i in V2_IDS if i in got]
+        m = json.loads(man.read_text(encoding="utf-8"))
+        for a in m.get("assets", []):
+            if a.get("approved") is not True:
+                continue
+            if ids is None:  # garden-g: id ngoài G_IDS là chưa cần cài, bỏ qua
+                if a["id"] not in G_IDS:
+                    continue
+            elif a["id"] not in ids:
+                sys.exit(f"{batch}/{a['id']}: id lạ, xem V2_IDS trong {Path(__file__).name}")
+            got[a["id"]] = ART / batch / a["file"]
+    return [(got[i], i) for i in V2_IDS + G_IDS if i in got]
 
 
 def plan_ui():
