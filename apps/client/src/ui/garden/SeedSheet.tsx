@@ -1,0 +1,70 @@
+import type { GardenCatalog, GardenCrop, GardenState } from '@phimond/protocol';
+import {
+  cropsFor,
+  fmtDuration,
+  selfWatering,
+} from '../../garden/model.ts';
+import { CropArt, Icon, FAMILY_ICON, Sheet } from './common.tsx';
+
+export function SeedSheet(p: {
+  cat: GardenCatalog;
+  g: GardenState;
+  gold: number;
+  canPlant: boolean;
+  onClose: () => void;
+  onBuy: (id: string, n: number) => void;
+  onPlant: (id: string) => void;
+}) {
+  const list = cropsFor(p.cat, p.g);
+  const firstLocked = list.findIndex((x) => !x.unlocked);
+  const shown = firstLocked < 0 ? list : list.slice(0, firstLocked + 3);
+  return (
+    <Sheet title="Túi hạt giống" onClose={p.onClose} testid="garden-seed-sheet">
+      <p class="g-note">
+        Hạt mở theo cấp vườn. Chạm <b>Gieo</b> để trồng vào chậu trống{p.canPlant ? ' đang chọn' : ' đầu tiên'}. Cây ngắn hợp lúc chơi nhiều, cây dài hợp lúc vắng nhà.
+      </p>
+      <div class="g-cards">
+        {shown.map(({ crop, unlocked }) => (
+          <SeedCard key={crop.id} crop={crop} selfWater={selfWatering(p.cat, crop.grow_s * 1000)} unlocked={unlocked} owned={p.g.seeds[crop.id] ?? 0} gold={p.gold} onBuy={p.onBuy} onPlant={p.onPlant} />
+        ))}
+      </div>
+    </Sheet>
+  );
+}
+
+function SeedCard({ crop, selfWater, unlocked, owned, gold, onBuy, onPlant }: { crop: GardenCrop; selfWater: boolean; unlocked: boolean; owned: number; gold: number; onBuy: (id: string, n: number) => void; onPlant: (id: string) => void }) {
+  return (
+    <div class={`g-card${unlocked ? '' : ' locked'}`} data-testid={`seed-${crop.id}`}>
+      <div class="g-card-art">
+        <CropArt id={crop.id} size={80} dark={!unlocked} />
+        <Icon id={`seed-bag-${FAMILY_ICON[crop.family] ?? 'H'}`} size={22} />
+      </div>
+      <b>{unlocked ? crop.name : '???'}</b>
+      <small>
+        {unlocked
+          ? `Chín ${fmtDuration(crop.grow_s * 1000)}${selfWater ? ' (không cần tưới)' : ''} · thu ${crop.yield_min}–${crop.yield_max} × ${crop.sell_price}◈ · ${crop.exp} EXP`
+          : `Mở ở cấp vườn ${crop.unlock_level}`}
+      </small>
+      {unlocked && (
+        <div class="g-card-act">
+          <span class="g-owned">
+            Có {owned}
+            <small>{crop.seed_price}◈/hạt</small>
+          </span>
+          {owned > 0 && (
+            <button class="btn small primary" onClick={() => onPlant(crop.id)}>
+              Gieo
+            </button>
+          )}
+          <div class="g-card-buy">
+            {[1, 5, 10].map((n) => (
+              <button key={n} class="btn small" disabled={gold < crop.seed_price * n} onClick={() => onBuy(crop.id, n)} title={`Mua ${n} hạt: ${crop.seed_price * n} vàng`}>
+                +{n}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
