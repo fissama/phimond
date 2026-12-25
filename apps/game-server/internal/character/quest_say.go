@@ -17,6 +17,11 @@ func (e *Engine) questLine(c *Character, n content.NPC) string {
 	active, after, depth := "", "", 0
 	for _, id := range ids {
 		q, st := e.Data.Quests[id], c.Quests[id]
+		if q.Story != nil && st.Claimed && q.Story.After[n.ID] != "" {
+			if d := e.questDepth(id); d > depth {
+				after, depth = q.Story.After[n.ID], d
+			}
+		}
 		if q.Say == nil {
 			continue
 		}

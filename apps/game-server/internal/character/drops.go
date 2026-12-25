@@ -15,7 +15,7 @@ func (e *Engine) rollDrops(c *Character, b *Battle, foes []*battle.Unit) (map[st
 
 // rollDropsBoost: như rollDrops, tỉ lệ đồ rơi (trừ hạt vườn) nhân dropPct/100 (Phúc Duyên Phù), trần 100%.
 func (e *Engine) rollDropsBoost(c *Character, b *Battle, foes []*battle.Unit, dropPct int) (map[string]int, map[string]int) {
-	if b.Arena {
+	if b.Arena || b.Story != "" {
 		return nil, nil
 	}
 	d := e.Data.Drops

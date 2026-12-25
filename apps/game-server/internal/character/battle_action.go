@@ -75,7 +75,7 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 		if chosen != nil && chosen.Side == "enemy" {
 			enemy = chosen
 		}
-		if b.Arena || !e.Data.Species[enemy.SpeciesID].Catchable {
+		if b.Arena || b.Story != "" || !e.Data.Species[enemy.SpeciesID].Catchable {
 			return nil, battleErr("cannot_capture", "Không thể bắt mục tiêu này")
 		}
 		// P16-D04/D07: bắt ra trứng, trứng cần 1 ô túi; đầy thì chặn trước khi tốn phù và lượt.
@@ -291,6 +291,15 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 		if !b.Arena {
 			e.afterWildBattle(c, b, emit)
 			e.autoCare(c, emit)
+		}
+		if b.Result == "win" && b.Story != "" {
+			got, err := e.storyBattleWon(c, b)
+			if err != nil {
+				return nil, err
+			}
+			for _, x := range got {
+				emit(x)
+			}
 		}
 		c.History = append(c.History, b)
 		if len(c.History) > 20 {

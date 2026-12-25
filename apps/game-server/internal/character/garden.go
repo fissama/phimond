@@ -70,7 +70,7 @@ var (
 
 // gardenBlocked: lệnh cần vị trí trên map, không dùng được khi đang ở trong vườn.
 var gardenBlocked = map[string]bool{"world.move": true, "world.portal": true, "world.encounter": true,
-	"pillar.travel": true, "arena.challenge": true, "starter.choose": true, "npc.interact": true}
+	"pillar.travel": true, "arena.challenge": true, "starter.choose": true, "npc.interact": true, "story.act": true}
 
 // gardenOp xử lý mọi lệnh "garden.*".
 func (e *Engine) gardenOp(c *Character, op string, d Intent) ([]Event, error) {

@@ -1,0 +1,363 @@
+{
+ "p17_0_whistle": {
+  "id": "p17_0_whistle",
+  "name": "Hai Ngắn Một Dài",
+  "description": "Học tiếng huýt gọi linh thú của người thuần linh.",
+  "kind": "story",
+  "gold": 10,
+  "xp": 10,
+  "min_level": 1,
+  "story": {
+   "chapter": "Mở đầu",
+   "new_only": "first_battle",
+   "steps": [
+    {
+     "kind": "scene",
+     "map": "emerald_forest_main_woods",
+     "x": 3,
+     "y": 6,
+     "r": 40,
+     "scene": "whistle_lesson",
+     "hint": "Học tiếng huýt gọi"
+    }
+   ]
+  }
+ },
+ "p17_1_lost_man": {
+  "id": "p17_1_lost_man",
+  "name": "Người Hỏi Đường",
+  "description": "Có người đứng loay hoay với tấm bản đồ gần lối vào Rừng Sâu.",
+  "kind": "story",
+  "gold": 40,
+  "xp": 40,
+  "min_level": 4,
+  "requires": "field_training",
+  "items": {
+   "potion": 2
+  },
+  "story": {
+   "chapter": "Chương 1 · Rừng im bặt",
+   "steps": [
+    {
+     "kind": "inspect",
+     "map": "emerald_forest_main_woods",
+     "x": 31,
+     "y": 5,
+     "r": 1,
+     "scene": "lost_man",
+     "hint": "Hỏi thăm người đứng gần lối vào Rừng Sâu",
+     "label": "Nói chuyện"
+    }
+   ],
+   "props": [
+    {
+     "map": "emerald_forest_main_woods",
+     "x": 31,
+     "y": 5,
+     "npc": "maze_dune",
+     "label": "Người lạ",
+     "face": "left"
+    }
+   ],
+   "after": {
+    "forest_guide": "Cái ông cầm ngược bản đồ ấy hả? Năm nào tôi chẳng chỉ đường cho ổng."
+   }
+  }
+ },
+ "p17_1_pack_circle": {
+  "id": "p17_1_pack_circle",
+  "name": "Đàn Sói Không Săn",
+  "description": "Đàn sói đi thành vòng quanh một chỗ. Cụ Rêu Tamo muốn biết chúng quanh cái gì.",
+  "kind": "story",
+  "gold": 40,
+  "xp": 50,
+  "min_level": 6,
+  "requires": "wolf_hunt",
+  "story": {
+   "chapter": "Chương 1 · Rừng im bặt",
+   "steps": [
+    {
+     "kind": "talk",
+     "npc": "sau_free",
+     "scene": "pack_ask",
+     "hint": "Gặp Cụ Rêu Tamo"
+    },
+    {
+     "kind": "inspect",
+     "map": "emerald_forest_deep_woods",
+     "x": 6,
+     "y": 7,
+     "r": 1,
+     "scene": "pack_track_1",
+     "hint": "Xem dấu chân sói thứ nhất"
+    },
+    {
+     "kind": "inspect",
+     "map": "emerald_forest_deep_woods",
+     "x": 6,
+     "y": 4,
+     "r": 1,
+     "scene": "pack_track_2",
+     "hint": "Xem dấu chân sói thứ hai"
+    },
+    {
+     "kind": "inspect",
+     "map": "emerald_forest_deep_woods",
+     "x": 2,
+     "y": 4,
+     "r": 1,
+     "scene": "pack_track_3",
+     "hint": "Xem dấu chân sói thứ ba"
+    },
+    {
+     "kind": "talk",
+     "npc": "sau_free",
+     "scene": "pack_told",
+     "hint": "Kể lại cho Cụ Rêu Tamo"
+    }
+   ],
+   "props": [
+    {
+     "map": "emerald_forest_deep_woods",
+     "x": 6,
+     "y": 7,
+     "sprite": "story-wolf-tracks",
+     "flat": true,
+     "scale": 1.5,
+     "tint": "#8f8a72",
+     "from": 1
+    },
+    {
+     "map": "emerald_forest_deep_woods",
+     "x": 6,
+     "y": 4,
+     "sprite": "story-wolf-tracks",
+     "flat": true,
+     "scale": 1.5,
+     "tint": "#8f8a72",
+     "from": 1
+    },
+    {
+     "map": "emerald_forest_deep_woods",
+     "x": 2,
+     "y": 4,
+     "sprite": "story-wolf-tracks",
+     "flat": true,
+     "scale": 1.5,
+     "tint": "#8f8a72",
+     "from": 1
+    }
+   ]
+  }
+ },
+ "p17_1_alpha": {
+  "id": "p17_1_alpha",
+  "name": "Kẻ Canh Trứng Lạnh",
+  "description": "Con sói đầu đàn chắn trước gốc cây già, không cho ai tới gần.",
+  "kind": "story",
+  "gold": 80,
+  "xp": 120,
+  "min_level": 7,
+  "requires": "p17_1_pack_circle",
+  "items": {
+   "potion": 3
+  },
+  "story": {
+   "icon": "story-cold-egg",
+   "chapter": "Chương 1 · Rừng im bặt",
+   "steps": [
+    {
+     "kind": "battle",
+     "map": "emerald_forest_deep_woods",
+     "x": 5,
+     "y": 3,
+     "r": 1,
+     "scene": "alpha_before",
+     "hint": "Làm con sói đầu đàn chịu nằm xuống",
+     "label": "Tới gần",
+     "battle": {
+      "species": "species_0074",
+      "level": 9,
+      "scale": 0.9,
+      "name": "Lam Lang Đầu Đàn"
+     }
+    },
+    {
+     "kind": "scene",
+     "map": "emerald_forest_deep_woods",
+     "x": 4,
+     "y": 3,
+     "r": 3,
+     "scene": "alpha_after",
+     "hint": "Xem thứ con sói canh giữ"
+    }
+   ],
+   "props": [
+    {
+     "map": "emerald_forest_deep_woods",
+     "x": 4,
+     "y": 3,
+     "sprite": "story-cold-egg"
+    },
+    {
+     "map": "emerald_forest_deep_woods",
+     "x": 5,
+     "y": 3,
+     "pet": "species_0074",
+     "scale": 1.25,
+     "down_from": 1,
+     "face": "right"
+    }
+   ]
+  }
+ },
+ "p17_1_listen": {
+  "id": "p17_1_listen",
+  "name": "Rừng Im Bặt",
+  "description": "Cụ Tamo bảo thử gọi linh thú bên cạnh quả trứng lạnh.",
+  "kind": "story",
+  "gold": 60,
+  "xp": 80,
+  "min_level": 7,
+  "requires": "p17_1_alpha",
+  "story": {
+   "icon": "story-cold-egg",
+   "chapter": "Chương 1 · Rừng im bặt",
+   "steps": [
+    {
+     "kind": "talk",
+     "npc": "sau_free",
+     "scene": "listen_ask",
+     "hint": "Nói chuyện với Cụ Rêu Tamo"
+    },
+    {
+     "kind": "whistle",
+     "map": "emerald_forest_deep_woods",
+     "x": 4,
+     "y": 8,
+     "r": 3,
+     "scene": "listen",
+     "hint": "Huýt sáo cạnh Cụ Rêu Tamo"
+    }
+   ],
+   "props": [
+    {
+     "map": "emerald_forest_deep_woods",
+     "x": 3,
+     "y": 7,
+     "sprite": "story-cold-egg"
+    }
+   ],
+   "after": {
+    "sau_free": "Đừng giữ… đừng giữ cái gì nhỉ. Cháu mà nghe được thì nhớ về kể cụ."
+   }
+  }
+ },
+ "p17_2_ninth_egg": {
+  "id": "p17_2_ninth_egg",
+  "name": "Quả Trứng Thứ Chín",
+  "description": "Mang quả trứng lạnh tới Ấp Sư Nimu ở Phòng thú cưng trong kinh thành.",
+  "kind": "story",
+  "gold": 60,
+  "xp": 60,
+  "min_level": 8,
+  "requires": "p17_1_listen",
+  "story": {
+   "icon": "story-cold-egg",
+   "chapter": "Chương 2 · Người chịu nghe",
+   "steps": [
+    {
+     "kind": "talk",
+     "npc": "pet_hatch",
+     "scene": "ninth_egg",
+     "hint": "Mang trứng lạnh tới Ấp Sư Nimu"
+    }
+   ],
+   "after": {
+    "pet_hatch": "Tôi xếp chín quả thành vòng. Sáng ra thì chúng đã tự quay hết về phía biển."
+   }
+  }
+ },
+ "p17_2_king_story": {
+  "id": "p17_2_king_story",
+  "name": "Xương Cá",
+  "description": "Người kể chuyện Hanae quên mất tên một vị vua.",
+  "kind": "story",
+  "gold": 30,
+  "xp": 30,
+  "min_level": 8,
+  "requires": "p17_1_listen",
+  "story": {
+   "chapter": "Chương 2 · Người chịu nghe",
+   "optional": true,
+   "steps": [
+    {
+     "kind": "talk",
+     "npc": "sq_free",
+     "scene": "king_story",
+     "hint": "Nghe Hanae kể chuyện nhà vua"
+    },
+    {
+     "kind": "inspect",
+     "map": "city_square",
+     "x": 4,
+     "y": 8,
+     "r": 1,
+     "scene": "king_statue",
+     "hint": "Nhìn tượng vua ở Quảng Trường"
+    }
+   ]
+  }
+ },
+ "p17_2_blank_sign": {
+  "id": "p17_2_blank_sign",
+  "name": "Tấm Biển Trống",
+  "description": "Trong phòng Lão Sư Haru có một tấm biển không đề chữ nào.",
+  "kind": "story",
+  "gold": 30,
+  "xp": 30,
+  "min_level": 8,
+  "requires": "p17_1_listen",
+  "story": {
+   "chapter": "Chương 2 · Người chịu nghe",
+   "optional": true,
+   "steps": [
+    {
+     "kind": "talk",
+     "npc": "pet_master",
+     "scene": "blank_sign",
+     "hint": "Hỏi Lão Sư Haru về tấm biển trống"
+    }
+   ]
+  }
+ },
+ "p17_2_surveyor": {
+  "id": "p17_2_surveyor",
+  "name": "Khảo Sát Viên",
+  "description": "Báo chuyện trứng lạnh cho cố vấn Ezra ở Vương Cung.",
+  "kind": "story",
+  "gold": 150,
+  "xp": 120,
+  "min_level": 10,
+  "requires": "p17_2_ninth_egg",
+  "items": {
+   "capture_seal": 5,
+   "potion": 5
+  },
+  "story": {
+   "icon": "story-cold-egg",
+   "chapter": "Chương 2 · Người chịu nghe",
+   "steps": [
+    {
+     "kind": "talk",
+     "npc": "pal_advisor",
+     "scene": "surveyor",
+     "hint": "Gặp Cố Vấn Ezra ở Vương Cung"
+    }
+   ],
+   "after": {
+    "pal_advisor": "Ngươi tên gì ấy nhỉ? À. Có viết đây rồi."
+   }
+  }
+ }
+}

@@ -169,6 +169,8 @@ type Battle struct {
 	Order []string `json:"order,omitempty"`
 	// ZoneRole: vai bãi lúc vào trận (P15-D08: "guard", "secret"; rỗng = thường) — quyết định hệ số thưởng.
 	ZoneRole string `json:"zone_role,omitempty"`
+	// Story: id nhiệm vụ của trận truyện (P17): không bắt được, không rơi đồ; thắng thì qua bước truyện.
+	Story string `json:"story,omitempty"`
 	// SaveMP: chép từ AutoCare lúc vào trận.
 	SaveMP bool `json:"save_mp,omitempty"`
 }

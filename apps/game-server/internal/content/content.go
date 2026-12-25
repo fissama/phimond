@@ -315,6 +315,8 @@ type Quest struct {
 	GiftPet *PetGift `json:"gift_pet,omitempty"`
 	// Say: câu của NPC theo tình trạng nhiệm vụ; thiếu câu nào thì dùng lời chào thường.
 	Say *QuestSay `json:"say,omitempty"`
+	// Story: các bước truyện (P17), chỉ với Kind "story"; khai báo ở data/story/quests.json.
+	Story *Story `json:"story,omitempty"`
 	Evidence
 }
 
@@ -600,6 +602,8 @@ type Catalog struct {
 	// Drops: bảng rơi theo map/loài (P19c); không gửi cho client.
 	Drops   Drops             `json:"-"`
 	Quests  map[string]Quest  `json:"quests"`
+	// StoryScenes: cảnh thoại của cốt truyện (P17), rỗng khi truyện tắt.
+	StoryScenes map[string]StoryScene `json:"story_scenes,omitempty"`
 	Rules   Rules             `json:"rules"`
 	// Garden: Căn Mạch Linh Viên (data/garden); nil nếu chưa có dữ liệu.
 	Garden *Garden `json:"garden,omitempty"`
@@ -663,6 +667,9 @@ func LoadFS(root fs.FS) (*Catalog, error) {
 		return nil, err
 	}
 	if err := c.loadSpecialRecipes(root); err != nil {
+		return nil, err
+	}
+	if err := c.loadStory(root); err != nil {
 		return nil, err
 	}
 	if err := c.Rules.buildFusion(); err != nil {
@@ -888,6 +895,9 @@ func (c *Catalog) validateEffects() error {
 				return fmt.Errorf("quest %s giver %s is not a quest NPC", id, q.Giver)
 			}
 		}
+	}
+	if err := c.validateStory(); err != nil {
+		return err
 	}
 	if err := c.validateItems(); err != nil {
 		return err

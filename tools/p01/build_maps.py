@@ -347,7 +347,8 @@ def city_square():
     for x, y, ch in [(18, 9, "A"), (21, 9, "A"), (24, 10, "A"), (3, 7, "W"), (28, 10, "k"), (29, 9, "x"),
                      (6, 2, "n"), (26, 2, "n"), (11, 2, "b"), (19, 2, "b"), (17, 7, "b"),
                      # Đơn 10: bồn sư tử, cây cắt tỉa hai bên đài phun, biển treo, xe bán hàng + bao tải.
-                     (8, 2, "P"), (13, 2, "Y"), (17, 2, "Y"), (24, 2, "G"), (16, 10, "V"), (17, 10, "X")]:
+                     (8, 2, "P"), (13, 2, "Y"), (17, 2, "Y"), (24, 2, "G"), (16, 10, "V"), (17, 10, "X"),
+                     (27, 8, "w")]:  # P17: tượng vua không tên, cạnh Hanae
         put(x, y, ch)
     rows = mirror_rows(rows)  # bản phác APK: cổng Hoàng Môn bên phải, Chợ bên trái, trụ teleport dưới-phải (P12 U1)
     g = from_rows(rows)
@@ -477,6 +478,7 @@ def city_royal_palace():
         ],
         "npcs": [
             {"id": "pal_healer", "x": 9, "y": 6, "face": "right"},
+            {"id": "pal_advisor", "x": 17, "y": 6, "face": "left"},  # P17: Cố Vấn Ezra
         ],
         "spawn_zones": [],
         "backdrop": "city-skyline-far",
@@ -567,7 +569,7 @@ def city_farm():
         "respawn_to": "city_square",
         "portals": [
             {"id": "farm_to_square", "rect": [0, 6, 1, 2], "to": "city_square",
-             "arrive": {"x": 23, "y": 6, "face": "left"}},
+             "arrive": {"x": 21, "y": 6, "face": "left"}},
             {"id": "farm_to_pet_room", "rect": [33, 6, 1, 2], "to": "city_pet_room",
              "arrive": {"x": 3, "y": 6, "face": "right"}},
         ],
