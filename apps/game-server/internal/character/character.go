@@ -134,7 +134,7 @@ type Character struct {
 	Eggs []*Egg `json:"eggs,omitempty"`
 	// Archive: linh thú đã rời tay (bố mẹ đã ghép, đã thả), id → bản ghi JSON nguyên trạng (P16). Không gửi client.
 	Archive map[string]json.RawMessage `json:"archive,omitempty"`
-	// AutoCare: tự dùng thuốc sau trận và tiết kiệm MP khi đánh tự động (nil = tắt).
+	// AutoCare: tự dùng thuốc sau trận và tiết kiệm MP khi đánh tự động (nil = tắt; nhân vật mới bật HP 50%).
 	AutoCare *AutoCare `json:"auto_care,omitempty"`
 	// box: hòm thư trong giao dịch đang áp (không lưu).
 	box mail.Tx

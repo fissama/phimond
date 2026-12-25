@@ -23,6 +23,8 @@ const StartMap = "summoning_hall_main_hall"
 func (e *Engine) NewCharacter(id, name string, seed uint64) *Character {
 	m := e.Data.Maps[StartMap]
 	c := &Character{ID: id, Name: name, Level: 1, Gold: 100, MapID: StartMap, X: m.SpawnDefault.X, Y: m.SpawnDefault.Y, Inventory: map[string]int{"capture_seal": 10, "potion": 5, "ether": 3, "synthesis_soul": 2}, Quests: map[string]*QuestState{}, Pets: []*pet.Pet{}, RNG: RNG{seed}, Visited: []string{StartMap}}
+	// Người mới chưa biết mở Cài đặt: tự uống thuốc khi máu dưới một nửa (owner 2026-12-25). Tắt được trong Cài đặt.
+	c.AutoCare = &AutoCare{HP: 50}
 	if len(e.Data.Rules.XPCurve) > 0 {
 		c.XPCurve = XPCurveVersion
 	}

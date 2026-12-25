@@ -9,7 +9,8 @@ import (
 	"phimond/server/internal/pet"
 )
 
-// AutoCare: thiết lập tự chăm sóc khi đi farm (owner chốt 2026-12-15, P15-D09). Mặc định tắt hết (nil).
+// AutoCare: thiết lập tự chăm sóc khi đi farm (owner chốt 2026-12-15, P15-D09). nil = tắt hết; nhân vật mới bật sẵn
+// hồi HP dưới 50% (owner chốt 2026-12-25), nhân vật cũ giữ nguyên lựa chọn của họ.
 type AutoCare struct {
 	// HP, MP: ngưỡng % của linh thú chính; sau trận mà thấp hơn thì tự dùng thuốc trong túi. 0 = tắt.
 	HP int `json:"hp,omitempty"`

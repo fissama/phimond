@@ -138,7 +138,8 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 					done++
 				}
 			}
-			if i := (done + c.Talks[n.ID]) % (len(n.Lines) + 1); i > 0 {
+			// Lần gặp đầu luôn là câu gốc (tự giới thiệu), dù đã xong bao nhiêu nhiệm vụ.
+			if i := (done + c.Talks[n.ID]) % (len(n.Lines) + 1); i > 0 && c.Talks[n.ID] > 0 {
 				line = n.Lines[i-1]
 			}
 			if c.Talks == nil {
