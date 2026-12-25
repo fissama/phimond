@@ -251,6 +251,7 @@ test('Chương 3: từ đàn rồng trên cát tới tiếng huýt trong bão', 
   await play('p17_3_storm');
   // Tải lại giữa đêm bão: vẫn đang chờ gọi đàn.
   await page.reload();
+  await expect(page.getByTestId('hud-status')).toHaveText('Trực tuyến', { timeout: 40_000 });
   await expect(page.getByTestId('loading')).toHaveCount(0, { timeout: 40_000 });
   expect((await quest(page, 'p17_3_call_down'))!.claimed).toBe(false);
   await goStep(page, 'p17_3_call_down', SEA).catch(() => undefined);
