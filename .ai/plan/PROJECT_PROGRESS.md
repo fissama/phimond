@@ -1,8 +1,32 @@
 # Phimond — Tiến độ dự án
 
-**Cập nhật:** 2026-12-23 (đóng P20).
+**Cập nhật:** 2026-12-28.
 **Nguồn phạm vi/phụ thuộc:** [Master spec §5](PHIMOND_MASTER_SPEC.md#5-roadmap-và-phụ-thuộc).
 **Điểm vào công việc:** [ACTIVE.md](../ACTIVE.md).
+
+## Tình hình ngày 2026-12-28
+
+**Người chơi đang chơi `v1.1.1` (2026-11-19).** Mọi thứ làm từ đó tới nay chưa tới người chơi, vì CI phát hành hỏng từ 2026-12-02. Bản sửa nằm ở nhánh `fix/release-layers`, chưa gộp vào `main`.
+
+| Nơi | Đang có gì |
+|---|---|
+| Live | `v1.1.1`: 11 map, chưa có trang bị, vật phẩm mới, bản vẽ, trứng |
+| `origin/main` (`25fef5e59`, 25/12) | P02, P03, P14, P15, P19, P20, P16, mọi map tới Lv200, P04 Đợt 1–2, bản đầu của vườn |
+| `main` trên máy owner | Thêm 38 commit chưa push: cốt truyện mở đầu và Chương 1–2, cân bằng Lv130+, chỉ bắt 1★, 11 việc phụ Lv10–19, P04 lượt khó tính 2–3, vườn v3 |
+| Chưa vào `main` | Cốt truyện Chương 3 (bản vá `p17-chuong3.mbox` ở chat "cốt truyện") |
+
+**Đang làm song song:** cốt truyện P17 · vườn Căn Mạch Linh Viên v3 · câu cá FSH (bản thử riêng) · Codex vẽ `batch-23-people` và [đơn Chương 3](phases/P17-campaign/P17-S02-art-order.md).
+
+**Thứ tự đề xuất, chờ owner chốt:**
+
+1. Ghép Chương 3 vào `main`.
+2. Owner chơi thử một lượt từ tài khoản mới, trên máy tính và iPhone. Đây là điều kiện đóng còn lại của P16 và P04.
+3. Phát hành theo [P16 closure](phases/P16-breeding/P16-closure.md): kiểm sổ migration, sao lưu DB, gộp `fix/release-layers`, push, chạy migrate.
+4. Làm tiếp P17 Chương 4–8, rồi P05 (nghiệm thu M1), P06.
+
+**Chưa ai kiểm:** iPhone/Safari thật · nghe âm thanh · MySQL và cụm máy thật với bản mới · tải 50 người cùng lúc. Lượt e2e trọn bộ gần nhất trên `main` là ở `c61cd0458` (25/12): 61 đạt, 3 bỏ qua, 2 hết giờ khi máy tải nặng và đạt khi chạy riêng. Các commit sau đó chưa có lượt trọn bộ nào được ghi lại.
+
+**Nợ thiết kế:** vàng mỗi giờ giảm từ Lv130 trở lên, chưa bù · sau Lv24 chưa có nhiệm vụ nào ngoài cốt truyện, nên bản vẽ 3★ và 4★ chỉ có từ rơi đồ, chưa có nhiệm vụ tặng · đường EXP 4★ tới Lv189 đo được khoảng 429 giờ.
 
 ## Hoàn tất có bằng chứng
 
@@ -23,22 +47,30 @@ số file hoặc số atlas. ID phase giữ nguyên, thứ tự theo master plan
 |---|---|
 | P11 stats | Design **ĐÓNG 2026-10-12** theo master §5 ([closure](phases/P11-stats/P11-closure.md)); runtime áp vào v1.0.0. Dòng cũ "Scaffold NOT STARTED" đã lỗi thời (sửa 2026-11-17) |
 | P12 world | **ĐÓNG 2026-10-17** (owner exit review). Stage 2 đóng 2026-10-14; Stage 3 đóng 2026-10-16 (Three.js, ADR-0001; iPhone high ~60 FPS); Stage 4 và 5 đóng 2026-10-17 (validate.py 17/17, 12 mục hoãn có chủ, R05 tạm duyệt, R06 chỉ đo iPhone high). Chi tiết: `phases/P12-world/P12-closure-checklist.md` |
-| P01 world slice | **ĐÓNG CÓ NỢ 2026-11-13** (owner chốt). v1.0.0 golive 2026-11-05, v1.1.0 (Đợt B1, 11 map) tag 2026-11-10; đo hiệu năng và test thiết bị thật chuyển thành nợ N07–N13; Bãi biển là cập nhật nội dung sau. **B3 Mỏm Đá Gió và B4 mọi map còn lại (Lv25–200, bốn tháp) xong code 2026-12-24, commit local, chưa push**; 17 map chờ luật chơi. Chi tiết: `phases/P01-world/P01-closure.md`, `P01-B3-windrock.md`, `P01-B4-high-regions.md` |
+| P01 world slice | **ĐÓNG CÓ NỢ 2026-11-13** (owner chốt). v1.0.0 golive 2026-11-05, v1.1.0 (Đợt B1, 11 map) tag 2026-11-10; đo hiệu năng và test thiết bị thật chuyển thành nợ N07–N13; Bãi biển là cập nhật nội dung sau. **B3 Mỏm Đá Gió và B4 mọi map còn lại (Lv25–200, bốn tháp) xong code 2026-12-24, đã lên origin/main, chưa phát hành**; 53 NPC ngoài thành có hình riêng; 17 map chờ luật chơi. Chi tiết: `phases/P01-world/P01-closure.md`, `P01-B3-windrock.md`, `P01-B4-high-regions.md` |
 | P19 items | **Đã đóng 2026-11-26; P19e đóng 2026-12-02** (E1: 30 vật phẩm dùng được; E2: 160 bản vẽ; E3: nguyên liệu rèn + đá cường hoá, tỉ lệ rơi 0 chờ P20/P14). Đã lên origin/main (đẩy 2026-12-02). [Closure P19](phases/P19-items/P19-closure.md) · [Closure P19e](phases/P19-items/P19e-closure.md) |
 | P02 PvE | **ĐÓNG 2026-11-27** ([closure](phases/P02-pve/P02-closure.md)): S01–S03 + tặng đòn khi chọn pet + 12 FX + 7 icon trạng thái + căn chân 5 loài; Go/vitest 60/e2e 24 đạt. Owner miễn chơi thử tay/đo iPhone (chuyển P05/N09). Đã lên origin/main (đẩy 2026-12-02); owner xác nhận đóng 2026-12-14 |
 | P14 equipment | **Đã đóng 2026-12-15** (owner chốt; đã lên origin/main). 6 ô, rèn/cường hoá/phân giải ở Thợ Rèn Gorun, đồ đúng sao, trả đồ qua thư; dòng chính % có thêm phần cộng thẳng nhỏ (owner 12-15). Chơi tay → P05, cân bằng số → P15/P19. [P14 closure](phases/P14-equipment/P14-closure.md) · [design](phases/P14-equipment/P14-design.md) |
-| P15 training | **Đã đóng 2026-12-15** (chờ owner xác nhận; đã lên origin/main) — [closure](phases/P15-training/P15-closure.md). EXP theo bậc sao (1★ tới Lv60 ~9,6 giờ, 5★ đặc biệt tới Lv100 ~62 giờ); mỗi bãi một loài một cấp, EXP theo chênh cấp từng pet; dải cấp 45 field + 200 tầng + 4 mật thất trong `data/world/levels.json` có validator; quái gác/mật thất thưởng riêng; kinh tế đo bằng engine, phục hồi không kẹt; hành trình account sạch → dung hợp đầu 3,5 giờ (1,75 giờ có EXP share) với map Lv1–10 |
-| P20 recipe | **Đã đóng 2026-12-23** (owner chốt). Học bản vẽ, nâng sao, danh mục công thức, nguồn rơi 1★, nhiệm vụ tặng 2★; bản vẽ 5★/thần thú chỉ từ sự kiện và admin. S01–S06 đã lên origin/main. Nguồn rơi 2★–4★ có trong P01-B4 (chưa push); chơi tay → P05. [Closure](phases/P20-recipe/P20-closure.md) · [Scope](phases/P20-recipe/P20-scope.md) · [Review](phases/P20-recipe/P20-review.md) |
+| P15 training | **Đã đóng 2026-12-15** (chờ owner xác nhận; đã lên origin/main) — [closure](phases/P15-training/P15-closure.md). EXP theo bậc sao (1★ tới Lv60 ~9,6 giờ, 5★ đặc biệt tới Lv100 ~62 giờ); mỗi bãi một loài một cấp, EXP theo chênh cấp từng pet; dải cấp 45 field + 200 tầng + 4 mật thất trong `data/world/levels.json` có validator; quái gác/mật thất thưởng riêng; kinh tế đo bằng engine, phục hồi không kẹt; hành trình account sạch → dung hợp đầu 3,5 giờ (1,75 giờ có EXP share) với map Lv1–10. **Bổ sung S05 (2026-12-25, chưa push):** quái Lv130+ mạnh dần, phạt chênh cấp, map ẩn Lv190–200 khó hơn ([S05](phases/P15-training/P15-S05-endgame.md)) |
+| P20 recipe | **Đã đóng 2026-12-23** (owner chốt). Học bản vẽ, nâng sao, danh mục công thức, nguồn rơi 1★, nhiệm vụ tặng 2★; bản vẽ 5★/thần thú chỉ từ sự kiện và admin. S01–S06 đã lên origin/main. Nguồn rơi 2★–4★ có trong P01-B4 (đã lên origin/main); chơi tay → P05. [Closure](phases/P20-recipe/P20-closure.md) · [Scope](phases/P20-recipe/P20-scope.md) · [Review](phases/P20-recipe/P20-review.md) |
 | P03 pet UI | **Đã đóng 2026-12-15** (owner chốt; đã lên origin/main). Kho 30 chỗ (+10/Chuồng Mở Rộng, tối đa 100), Thẻ Đặt Tên, danh sách/chi tiết linh thú làm lại, 160 atlas, giám định + bàn dung hợp ở Lão Sư Haru (chỉ cần bản vẽ + cấp + vật phẩm), phả hệ. Art Codex theo dõi riêng; học bản vẽ → P20; dung hợp đầu-cuối → P16; chơi tay/chấm R07 → P05. [P03 closure](phases/P03-pet-ui/P03-closure.md) · [S03 + R06](phases/P03-pet-ui/P03-S03-R06-20261214.md) · Màn túi/trang bị/thợ rèn/cửa hàng làm lại 2026-12-22: [UXR](phases/UXR-ui-refresh/UXR-menu-refactor-20261222.md) |
-| P16 breeding | **Code xong S01–S05, đã lên `main` 2026-12-23**, lượt soi khó tính và art xong 2026-12-24. **Chưa tới người chơi:** CI phát hành hỏng từ 2026-12-02, cần gộp `fix/release-layers` và chạy migration theo [closure](phases/P16-breeding/P16-closure.md). Đã diễn tập nâng cấp từ `v1.1.1` không mất dữ liệu. Chỉ còn owner chơi thử và phát hành. [Handoff](phases/P16-breeding/handoff-20261224.md) · [Bàn giao](phases/P16-breeding/P16-S02-S05-20261223.md) · [Review khó tính](phases/P16-breeding/P16-review-kho-tinh-20261224.md) · [Design](phases/P16-breeding/P16-design.md) |
-| P04 onboarding | Đợt 1, 2 sửa theo người chơi khó tính đã xong code; chờ Đợt 4 nghiệm thu và thử iPhone ([kế hoạch](phases/P04-onboarding/P04-fix-kho-tinh-20261224.md)) |
+| P16 breeding | **Code xong S01–S05, đã lên `main` 2026-12-23**, lượt soi khó tính và art xong 2026-12-24. **Chưa tới người chơi:** CI phát hành hỏng từ 2026-12-02, cần gộp `fix/release-layers` và chạy migration theo [closure](phases/P16-breeding/P16-closure.md). Đã diễn tập nâng cấp từ `v1.1.1` không mất dữ liệu. Chỉ còn owner chơi thử và phát hành. **Luật mới (2026-12-25, chưa push):** chỉ bắt được linh thú 1★; Rương Linh Thú 2★–4★ vẫn bán bằng Tinh Thạch (P16-D11, D12). [Handoff](phases/P16-breeding/handoff-20261224.md) · [Bàn giao](phases/P16-breeding/P16-S02-S05-20261223.md) · [Review khó tính](phases/P16-breeding/P16-review-kho-tinh-20261224.md) · [Design](phases/P16-breeding/P16-design.md) |
+| P04 onboarding | Đợt 1, 2 xong code; đã sửa theo ba lượt chơi khó tính (24–25/12), thêm 11 việc phụ Lv10–19. **Còn:** owner chơi nghiệm thu (Đợt 4) và thử iPhone ([kế hoạch](phases/P04-onboarding/P04-fix-kho-tinh-20261224.md) · [handoff](phases/P04-onboarding/handoff-20261225.md)) |
 | P05 solo alpha | Chưa nghiệm thu M1; polish/HD-2D/web/device/playtest |
 | P06 shared world | Chưa nghiệm thu 50 CCU. Thêm 2026-11-27: danh sách bạn bè (tối đa 50, kết bạn hai chiều) + cơ chế ghi an toàn vào nhân vật khác; vườn dùng để thăm/tưới/trộm. |
 | P07 party/PvP | Chưa nghiệm thu M2. Thêm 2026-11-27: mời bạn vào party/PvP từ danh sách bạn. |
 | P08 economy | Nhánh M3 tùy chọn; chưa có closure. Thêm 2026-11-27: bang hội cơ bản (endgame bang để sau phát hành). |
-| P17 campaign | Chưa có closure |
+| P17 campaign | **Đang làm.** Hồ sơ cốt truyện Lv1–200 owner đã duyệt. Mở đầu và Chương 1–2 chơi được trên `main` (chưa push). Chương 3 làm xong, chờ ghép (owner chọn bản của chat "cốt truyện" 2026-12-28). Chương 4–8 và Quyển II–V chưa làm ([P17](phases/P17-campaign/README.md)) |
 | P09 release | Chưa nghiệm thu M4 |
 | P18 side stories | Sau baseline phát hành; chưa có closure |
+
+### Việc ngoài bảng phase
+
+| Việc | Trạng thái |
+|---|---|
+| Vườn Căn Mạch Linh Viên | Chơi được (60 cây, 10 tầng, đơn hàng ngày). Đang refactor theo [PLAN-v3](../../docs/garden/PLAN-v3.md), giai đoạn 1–2; thăm vườn và hái trộm chờ bạn bè ở P06 |
+| Câu cá, Hồ Linh Ngư, Nhà Sáng Đèn (FSH) | Bản thử riêng, **chưa có trong game**. Art 5 lô đã duyệt. Lượt chơi khó tính 2026-12-28 chấm gameplay 6/10, sẵn sàng ghép 3/10. Ghép sau đợt phát hành ([plan](phases/FSH-fishing/FSH-plan.md) · [review](phases/FSH-fishing/FSH-review-kho-tinh-20261228.md)) |
+| HDP làm đẹp HD-2D | Đã cài icon kỹ năng, chân dung NPC, hiệu ứng tộc, nhạc nền mọi map. NPC trùng hình đang vẽ lại ở `batch-23-people` (Codex dừng vì hết quota) |
 
 ## Atlas sẵn sàng bàn giao, tích hợp chưa nghiệm thu
 

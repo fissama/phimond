@@ -178,9 +178,15 @@ Các finding trên là review kỹ thuật; không sửa production code trong l
 
 ## 5. Roadmap và phụ thuộc
 
-### Tiến độ đã xác nhận — cập nhật 2026-11-27 (P02 đóng)
+### Tiến độ đã xác nhận — cập nhật 2026-12-28
 
-Bảng tiến độ dự án: [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md).
+Bảng tiến độ dự án, việc đang làm và thứ tự đề xuất: [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md).
+
+- **Người chơi vẫn ở `v1.1.1` (2026-11-19).** Mọi phase đóng sau ngày đó chưa phát hành, chờ gộp `fix/release-layers`.
+- **Đã đóng:** P00, P10, P11, P12, P13, P01 (có nợ), P19, P02, P14, P15, P03, P20.
+- **Đang mở:** P16 và P04 (code xong, chờ owner chơi thử; P16 còn chờ phát hành), P17 (xong Chương 1–2).
+- **Chưa bắt đầu:** P05, P06, P07, P08, P09, P18.
+- Client đang chạy là Three.js + Preact (ADR-0001, chốt ở P12), không còn là Godot như dòng "Stack hiện tại" ở đầu tài liệu.
 
 | Phạm vi | Trạng thái | Bằng chứng / phần tiếp theo |
 |---|---|---|
@@ -191,13 +197,16 @@ Bảng tiến độ dự án: [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md).
 | P11 stats | Design CLOSED2026-10-12; catalog v2, layout gate PASS; runtime chưa kích hoạt | [P11 closure](phases/P11-stats/P11-closure.md); P13/P15/P16/P19 triển khai và kiểm chứng tiếp |
 | P12 world | Đã đóng 2026-10-17 | [P12 closure checklist](phases/P12-world/P12-closure-checklist.md); 12 mục hoãn có phase sở hữu |
 | P13 skills | Design đã đóng 2026-10-20 | [P13 closure](phases/P13-skills/P13-closure.md); áp vào runtime từ v1.0.0 |
-| P01 world slice | **Đóng có nợ 2026-11-13** | [P01 closure](phases/P01-world/P01-closure.md); v1.0.0/v1.1.0 đã phát hành; nợ N07–N16 (đo hiệu năng, thiết bị thật, QA). Các map sau: [B3](phases/P01-world/P01-B3-windrock.md), [B4](phases/P01-world/P01-B4-high-regions.md) (2026-12-24, chưa push) |
+| P01 world slice | **Đóng có nợ 2026-11-13** | [P01 closure](phases/P01-world/P01-closure.md); v1.0.0/v1.1.0 đã phát hành; nợ N07–N16 (đo hiệu năng, thiết bị thật, QA). Các map sau: [B3](phases/P01-world/P01-B3-windrock.md), [B4](phases/P01-world/P01-B4-high-regions.md) (2026-12-24, đã lên origin/main, chưa phát hành) |
 | P19 items | **Đã đóng 2026-11-26** | [P19 closure](phases/P19-items/P19-closure.md); test tự động + đối kháng; owner miễn chơi thử tay; đã lên origin/main 2026-12-02 |
 | P02 PvE | **Đã đóng 2026-11-27** | [P02 closure](phases/P02-pve/P02-closure.md); Phòng thủ, Hòa 50 lượt, thưởng theo cấp + hệ số đàn, 18 FX, icon trạng thái, kiểm sprite 160 loài; owner miễn chơi thử tay/đo iPhone (→ P05/N09); đã lên origin/main 2026-12-02, owner xác nhận đóng 2026-12-14. Luật trận hiện hành + định hướng C1–C6: [combat-overview](../design/combat-overview.md) |
 | P14 equipment | **Đã đóng 2026-12-15** | [P14 closure](phases/P14-equipment/P14-closure.md): 6 ô, rèn ở Thợ Rèn Gorun, cường hoá +10, đồ đúng sao, dòng chính % kèm cộng thẳng nhỏ; chơi tay → P05 |
 | P03 pet UI | **Đã đóng 2026-12-15** | [P03 closure](phases/P03-pet-ui/P03-closure.md): kho 30–100 chỗ, Thẻ Đặt Tên, danh sách/chi tiết linh thú, giám định + bàn dung hợp ở Haru, phả hệ; art Codex theo dõi riêng, dung hợp đầu-cuối → P16, học bản vẽ → P20 |
-| P15 training | **Đã đóng 2026-12-15** (chờ owner xác nhận) | [P15 closure](phases/P15-training/P15-closure.md): EXP theo bậc sao, bãi quái một loài một cấp, EXP theo chênh cấp từng pet, dải cấp toàn thế giới có validator, quái gác/mật thất, hành trình account sạch đo trên engine; P04 nghiệm thu lại từ account sạch; chưa push |
-| P20 recipe | **Đã đóng 2026-12-23** | [P20 closure](phases/P20-recipe/P20-closure.md): học bản vẽ, nâng sao theo loài đích, danh mục công thức, rơi 1★ ở 11 map, nhiệm vụ tặng 2★; 5★/thần thú chỉ event/admin. Nguồn rơi 2★–4★ có ở P01-B4 (chưa push); cường hoá, thần thú → P16; chơi tay → P05 |
+| P15 training | **Đã đóng 2026-12-15** (chờ owner xác nhận) | [P15 closure](phases/P15-training/P15-closure.md): EXP theo bậc sao, bãi quái một loài một cấp, EXP theo chênh cấp từng pet, dải cấp toàn thế giới có validator, quái gác/mật thất, hành trình account sạch đo trên engine; P04 nghiệm thu lại từ account sạch; đã lên origin/main. Bổ sung [S05 cuối game](phases/P15-training/P15-S05-endgame.md) 2026-12-25, chưa push |
+| P20 recipe | **Đã đóng 2026-12-23** | [P20 closure](phases/P20-recipe/P20-closure.md): học bản vẽ, nâng sao theo loài đích, danh mục công thức, rơi 1★ ở 11 map, nhiệm vụ tặng 2★; 5★/thần thú chỉ event/admin. Nguồn rơi 2★–4★ có ở P01-B4 (đã lên origin/main); cường hoá, thần thú → P16; chơi tay → P05 |
+| P16 breeding | **Code xong, chưa đóng** | [P16 closure](phases/P16-breeding/P16-closure.md): trứng, độ cộng, cường hoá, 28 cặp thần thú, tẩy, tách. Còn owner chơi thử và phát hành. Từ 2026-12-25 chỉ bắt được linh thú 1★ |
+| P04 onboarding | **Code Đợt 1–2 xong, chưa đóng** | [Kế hoạch](phases/P04-onboarding/P04-fix-kho-tinh-20261224.md): đã sửa theo ba lượt chơi khó tính. Còn owner nghiệm thu và thử iPhone |
+| P17 campaign | **Đang làm** | [P17](phases/P17-campaign/README.md): owner duyệt cốt truyện Lv1–200; mở đầu và Chương 1–2 chơi được, Chương 3 chờ ghép |
 
 160atlas art được chọn khóa đường dẫn/SHA-256 trong
 [owner-atlas-selection-160.json](phases/P10-pet-model/redraw-kit/owner-atlas-selection-160.json). Historical152snapshot giữ nguyên.0147 cần profile contact-origin/scale đã duyệt; closureART-I01–06 giữ các gate runtime.

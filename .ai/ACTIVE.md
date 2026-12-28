@@ -1,5 +1,7 @@
 # Active Development
 
+> **2026-12-28:** tình hình hiện tại nằm ở [PROJECT_PROGRESS.md](plan/PROJECT_PROGRESS.md). Phần dưới là ghi chép giai đoạn thiết kế tháng 10, giữ làm lịch sử.
+
 - **Last reviewed:** 2026-10-12
 - **Phase:** **P10 design phase CLOSED** (closure report [`.ai/plan/phases/P10-pet-model/P10-closure.md`](plan/phases/P10-pet-model/P10-closure.md)). P11 design is closed; see [P11 closure](plan/phases/P11-stats/P11-closure.md).
 - **Project progress:** [PROJECT_PROGRESS.md](plan/PROJECT_PROGRESS.md); master plan ở [PHIMOND_MASTER_SPEC.md](plan/PHIMOND_MASTER_SPEC.md) §5.
