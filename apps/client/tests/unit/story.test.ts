@@ -103,6 +103,28 @@ describe('cốt truyện P17', () => {
     expect(art!.items.map((i) => [i.sprite ?? 'player', !!i.reflect])).toEqual([['fishing-boat-01', true], ['player', true], ['npc-maze_dune', false]]);
     expect(say('bridge_done')).toContain('chỉ vẽ đúng những gì tôi thấy');
   });
+  it('chương 4: ai cũng góp sức xoay đĩa, tiếng bầu chỉ nghe chứ không tả nhịp (F06), linh thú gọi tên người chơi', () => {
+    const seal = quests.p17_4_turn_seal!.story!;
+    expect(scenes.gourd_kids!.lines.filter((l) => l.fx === 'gourd' && !l.text)).toHaveLength(2);
+    const lines = scenes.turn_seal!.lines;
+    const at = (f: (l: (typeof lines)[number]) => boolean) => lines.findIndex(f);
+    // Một con đẩy không nổi → huýt sáo → cả đàn tới → đĩa xoay → nước lên → gọi tên.
+    expect(at((l) => l.fx === 'nudge')).toBeLessThan(at((l) => l.do === 'whistle'));
+    expect(at((l) => l.do === 'whistle')).toBeLessThan(at((l) => l.fx === 'spin'));
+    expect(at((l) => l.fx === 'spin')).toBeLessThan(at((l) => l.who === 'pet'));
+    expect(fillText(lines.find((l) => l.who === 'pet')!.text!, { name: 'An' } as never, 'Mộc')).toBe('…An.');
+    const lands = lines.filter((l) => l.fx === 'land').length;
+    expect(Math.max(...seal.props!.map((p) => p.land ?? 0))).toBe(lands);
+    expect(seal.props!.some((p) => p.spin && p.keep)).toBe(true);
+  });
+  it('chương 5: đủ manh mối D02, D06, D07, F07', () => {
+    const say = (id: string) => scenes[id]!.lines.map((l) => l.text ?? '').join(' ');
+    expect(say('watch_ask')).toContain('như được gọi về. Mà tôi có gọi đâu!'); // F07
+    expect(say('watch_dune')).toContain('sợ cả bướm'); // D06
+    expect(scenes.watch_dune!.lines.find((l) => l.fx === 'land')!.text).toContain('tuột khỏi tay chú'); // D02
+    expect(say('watch_dune')).toContain('hốc đá có cây thông'); // D07: Loren nhận ra lối đã sập
+    expect(say('steps_ask')).toContain('sập từ đời ông cố');
+  });
   it('năm bức tranh của Sen: càng mới càng nhiều chim quay một phía, bày ra không bức nào đúng chỗ', () => {
     const right = scenes.paintings!.pictures!.map((p) => p.items.filter((i) => i.pet && i.flip).length);
     expect(right).toEqual([2, 3, 4, 5, 6]);

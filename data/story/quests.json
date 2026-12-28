@@ -946,5 +946,1059 @@
     "beach_guide": "Đêm qua cả đàn ngủ yên. Tôi cũng ngủ được một giấc. Lần đầu từ đầu mùa."
    }
   }
+ },
+ "p17_4_dry_basin": {
+  "id": "p17_4_dry_basin",
+  "name": "Giếng Cạn",
+  "description": "Dòng sáng dưới biển chảy ra từ sa mạc. Ở Sa Thạch Cổ Thành có người đêm nào cũng nghe thấy nước.",
+  "kind": "story",
+  "gold": 150,
+  "xp": 320,
+  "min_level": 15,
+  "requires": "p17_3_call_down",
+  "items": {
+   "potion_mid": 3
+  },
+  "story": {
+   "chapter": "Chương 4 · Tiếng nước dưới cát",
+   "steps": [
+    {
+     "kind": "talk",
+     "npc": "desert_dalia",
+     "scene": "basin_ask",
+     "hint": "Hỏi Dalia ở Sa Thạch Cổ Thành"
+    },
+    {
+     "kind": "inspect",
+     "map": "desert_shicheng_ruins",
+     "x": 18,
+     "y": 8,
+     "r": 1,
+     "scene": "basin_listen",
+     "hint": "Áp tai vào giếng cạn",
+     "label": "Áp tai nghe"
+    },
+    {
+     "kind": "talk",
+     "npc": "desert_dalia",
+     "scene": "basin_done",
+     "hint": "Kể cho Dalia nghe"
+    }
+   ],
+   "props": [
+    {
+     "map": "desert_shicheng_ruins",
+     "x": 19.2,
+     "y": 8.4,
+     "npc": "desert_dalia",
+     "face": "left",
+     "from": 1,
+     "to": 1
+    }
+   ],
+   "after": {
+    "desert_dalia": "Giờ đêm nào cũng có người ra nằm cạnh tôi. Có hôm phải xếp hàng."
+   }
+  }
+ },
+ "p17_4_red_flower": {
+  "id": "p17_4_red_flower",
+  "name": "Hoa Đỏ",
+  "description": "Edda tìm nước theo hoa xương rồng. Hoa đỏ mọc ở đâu, mạch ngầm ở đó.",
+  "kind": "story",
+  "gold": 160,
+  "xp": 380,
+  "min_level": 15,
+  "requires": "p17_4_dry_basin",
+  "items": {
+   "potion_mid": 3
+  },
+  "story": {
+   "chapter": "Chương 4 · Tiếng nước dưới cát",
+   "steps": [
+    {
+     "kind": "talk",
+     "npc": "desert_edda",
+     "scene": "flower_ask",
+     "hint": "Gặp Edda ở Cửa Ngõ Hoàng Mạc"
+    },
+    {
+     "kind": "inspect",
+     "map": "desert_entrance",
+     "x": 30,
+     "y": 8,
+     "r": 1,
+     "scene": "flower_1",
+     "hint": "Đánh dấu bụi hoa đỏ thứ nhất",
+     "label": "Cắm mốc"
+    },
+    {
+     "kind": "inspect",
+     "map": "desert_entrance",
+     "x": 15,
+     "y": 5,
+     "r": 1,
+     "scene": "flower_2",
+     "hint": "Đánh dấu bụi hoa đỏ thứ hai",
+     "label": "Cắm mốc"
+    },
+    {
+     "kind": "inspect",
+     "map": "desert_entrance",
+     "x": 4,
+     "y": 8,
+     "r": 1,
+     "scene": "flower_3",
+     "hint": "Đánh dấu bụi hoa đỏ thứ ba",
+     "label": "Cắm mốc"
+    },
+    {
+     "kind": "talk",
+     "npc": "desert_edda",
+     "scene": "flower_done",
+     "hint": "Chỉ cho Edda ba chỗ vừa cắm mốc"
+    }
+   ],
+   "props": [
+    {
+     "map": "desert_entrance",
+     "x": 30.8,
+     "y": 7.5,
+     "sprite": "desert-cactus-tall",
+     "scale": 0.7,
+     "keep": true
+    },
+    {
+     "map": "desert_entrance",
+     "x": 15.8,
+     "y": 4.2,
+     "sprite": "desert-cactus-tall",
+     "scale": 0.7,
+     "keep": true
+    },
+    {
+     "map": "desert_entrance",
+     "x": 4.6,
+     "y": 7.3,
+     "sprite": "desert-cactus-tall",
+     "scale": 0.7,
+     "keep": true
+    },
+    {
+     "map": "desert_entrance",
+     "x": 29.3,
+     "y": 8.6,
+     "sprite": "desert-nomad-stake-banner",
+     "scale": 0.45,
+     "from": 2
+    },
+    {
+     "map": "desert_entrance",
+     "x": 14.3,
+     "y": 4.6,
+     "sprite": "desert-nomad-stake-banner",
+     "scale": 0.45,
+     "from": 3
+    },
+    {
+     "map": "desert_entrance",
+     "x": 2.9,
+     "y": 8.6,
+     "sprite": "desert-nomad-stake-banner",
+     "scale": 0.45,
+     "from": 4
+    }
+   ],
+   "after": {
+    "desert_edda": "Ba bụi ấy sang tuần nở thêm. Tôi đếm rồi. Hai lần."
+   }
+  }
+ },
+ "p17_4_gourds": {
+  "id": "p17_4_gourds",
+  "name": "Điệu Thổi Bầu",
+  "description": "Bộ Lạc Hồ Lô có cách kéo nước riêng: không con nào kéo một mình.",
+  "kind": "story",
+  "gold": 180,
+  "xp": 420,
+  "min_level": 17,
+  "requires": "p17_4_red_flower",
+  "items": {
+   "potion_mid": 3
+  },
+  "story": {
+   "chapter": "Chương 4 · Tiếng nước dưới cát",
+   "steps": [
+    {
+     "kind": "talk",
+     "npc": "desert_fenwick",
+     "scene": "gourd_ask",
+     "hint": "Gặp Fenwick ở Bộ Lạc Hồ Lô"
+    },
+    {
+     "kind": "inspect",
+     "map": "desert_hulu_tribe",
+     "x": 14,
+     "y": 5,
+     "r": 2,
+     "scene": "gourd_kids",
+     "hint": "Tới lều quả bầu xem lũ trẻ thổi gì",
+     "label": "Nghe thổi bầu"
+    },
+    {
+     "kind": "talk",
+     "npc": "desert_fenwick",
+     "scene": "gourd_done",
+     "hint": "Quay lại chỗ Fenwick"
+    }
+   ],
+   "after": {
+    "desert_fenwick": "Lối bắc nuốt mất ba người bạn của tôi. Không phải ma quỷ gì. Bão cát thôi."
+   }
+  }
+ },
+ "p17_4_compass": {
+  "id": "p17_4_compass",
+  "name": "La Bàn Nói Dối",
+  "description": "Phiến đá la bàn ở Hoang Sa Vô Tận lúc nào cũng quay về một phía, mà không phải phía bắc.",
+  "kind": "story",
+  "gold": 180,
+  "xp": 400,
+  "min_level": 18,
+  "requires": "p17_4_gourds",
+  "story": {
+   "chapter": "Chương 4 · Tiếng nước dưới cát",
+   "optional": true,
+   "steps": [
+    {
+     "kind": "talk",
+     "npc": "desert_galen",
+     "scene": "compass_ask",
+     "hint": "Gặp Galen ở Hoang Sa Vô Tận"
+    },
+    {
+     "kind": "inspect",
+     "map": "desert_barren_sands",
+     "x": 8,
+     "y": 5,
+     "r": 1,
+     "scene": "compass_look",
+     "hint": "Xem phiến đá la bàn",
+     "label": "Xem la bàn"
+    },
+    {
+     "kind": "talk",
+     "npc": "desert_galen",
+     "scene": "compass_done",
+     "hint": "Kể cho Galen"
+    }
+   ],
+   "after": {
+    "desert_galen": "Tôi thôi sửa nó rồi. Biết đâu nó đúng, còn bản đồ mới sai."
+   }
+  }
+ },
+ "p17_4_three_flags": {
+  "id": "p17_4_three_flags",
+  "name": "Ba Lá Cờ",
+  "description": "Ba người bạn của Fenwick đi lối bắc rồi không về. Họ có mang theo cờ hiệu.",
+  "kind": "story",
+  "gold": 180,
+  "xp": 400,
+  "min_level": 19,
+  "requires": "p17_4_gourds",
+  "story": {
+   "chapter": "Chương 4 · Tiếng nước dưới cát",
+   "optional": true,
+   "steps": [
+    {
+     "kind": "talk",
+     "npc": "desert_fenwick",
+     "scene": "flags_ask",
+     "hint": "Gặp Fenwick ở Bộ Lạc Hồ Lô"
+    },
+    {
+     "kind": "inspect",
+     "map": "desert_disaster_sands",
+     "x": 21,
+     "y": 7,
+     "r": 2,
+     "scene": "flags_found",
+     "hint": "Tìm ba lá cờ hiệu ở Tai Ương Sa Mạc",
+     "label": "Tới gần"
+    },
+    {
+     "kind": "talk",
+     "npc": "desert_fenwick",
+     "scene": "flags_done",
+     "hint": "Kể cho Fenwick"
+    }
+   ],
+   "props": [
+    {
+     "map": "desert_disaster_sands",
+     "x": 20,
+     "y": 5.9,
+     "sprite": "windrock-wind-flag",
+     "scale": 0.95,
+     "tint": "#bfe0ff",
+     "keep": true
+    },
+    {
+     "map": "desert_disaster_sands",
+     "x": 21.1,
+     "y": 5.7,
+     "sprite": "windrock-wind-flag",
+     "scale": 1,
+     "tint": "#bfe0ff",
+     "keep": true
+    },
+    {
+     "map": "desert_disaster_sands",
+     "x": 22.2,
+     "y": 6,
+     "sprite": "windrock-wind-flag",
+     "scale": 0.9,
+     "tint": "#bfe0ff",
+     "keep": true
+    }
+   ],
+   "after": {
+    "desert_fenwick": "Tôi đi lối bắc rồi. Mang theo bốn cái cốc. Ngồi tới tối mới về."
+   }
+  }
+ },
+ "p17_4_old_tiger": {
+  "id": "p17_4_old_tiger",
+  "name": "Con Hổ Không Ngủ",
+  "description": "Một con Kiếm Xỉ Hổ già nằm chắn trước đĩa đá ở Phong Ấn Cổ Địa, không cho ai tới gần.",
+  "kind": "story",
+  "gold": 250,
+  "xp": 700,
+  "min_level": 20,
+  "requires": "p17_4_gourds",
+  "items": {
+   "potion_mid": 5
+  },
+  "story": {
+   "chapter": "Chương 4 · Tiếng nước dưới cát",
+   "steps": [
+    {
+     "kind": "talk",
+     "npc": "desert_aven",
+     "scene": "tiger_ask",
+     "hint": "Hỏi Trạm Trưởng Aven về Phong Ấn Cổ Địa",
+     "heal": true
+    },
+    {
+     "kind": "battle",
+     "map": "desert_sealed_land",
+     "x": 26,
+     "y": 7,
+     "r": 1,
+     "scene": "tiger_before",
+     "hint": "Đối mặt con hổ già trước đĩa đá",
+     "label": "Bước tới",
+     "battle": {
+      "species": "species_0076",
+      "level": 20,
+      "scale": 1.05,
+      "name": "Kiếm Xỉ Hổ Già"
+     }
+    },
+    {
+     "kind": "scene",
+     "map": "desert_sealed_land",
+     "x": 26,
+     "y": 7,
+     "r": 4,
+     "scene": "tiger_after",
+     "hint": "Xem con hổ già đang giữ thứ gì"
+    }
+   ],
+   "props": [
+    {
+     "map": "desert_sealed_land",
+     "x": 26,
+     "y": 5.7,
+     "pet": "species_0076",
+     "tint": "#d6cfc0",
+     "scale": 1.7,
+     "down_from": 2,
+     "clear": true,
+     "until": "p17_4_turn_seal"
+    },
+    {
+     "map": "desert_sealed_land",
+     "x": 23.4,
+     "y": 6.6,
+     "npc": "desert_aven",
+     "face": "right",
+     "from": 2
+    },
+    {
+     "map": "desert_sealed_land",
+     "x": 28.6,
+     "y": 6.6,
+     "npc": "pet_master",
+     "face": "left",
+     "from": 2
+    }
+   ]
+  }
+ },
+ "p17_4_turn_seal": {
+  "id": "p17_4_turn_seal",
+  "name": "Xoay Đĩa Đá",
+  "description": "Nước ở ngay dưới đĩa đá. Một linh thú không xoay nổi, nên phải gọi thêm.",
+  "kind": "story",
+  "gold": 300,
+  "xp": 800,
+  "min_level": 20,
+  "requires": "p17_4_old_tiger",
+  "items": {
+   "potion_mid": 5,
+   "capture_seal": 5
+  },
+  "story": {
+   "chapter": "Chương 4 · Tiếng nước dưới cát",
+   "steps": [
+    {
+     "kind": "whistle",
+     "map": "desert_sealed_land",
+     "x": 26,
+     "y": 7,
+     "r": 2,
+     "scene": "turn_seal",
+     "hint": "Huýt sáo trước đĩa đá ở Phong Ấn Cổ Địa"
+    },
+    {
+     "kind": "inspect",
+     "map": "desert_shicheng_ruins",
+     "x": 18,
+     "y": 8,
+     "r": 1,
+     "scene": "water_back",
+     "hint": "Về Sa Thạch Cổ Thành xem giếng nước",
+     "label": "Nhìn giếng"
+    }
+   ],
+   "props": [
+    {
+     "map": "desert_sealed_land",
+     "x": 26,
+     "y": 4.05,
+     "sprite": "desert-sealed-land-disk",
+     "spin": {
+      "x": 292,
+      "y": 184,
+      "r": 118
+     },
+     "keep": true
+    },
+    {
+     "map": "desert_sealed_land",
+     "x": 28.6,
+     "y": 6.6,
+     "npc": "pet_master",
+     "face": "left",
+     "clear": true
+    },
+    {
+     "map": "desert_sealed_land",
+     "x": 23.4,
+     "y": 6.6,
+     "npc": "desert_aven",
+     "face": "right"
+    },
+    {
+     "map": "desert_sealed_land",
+     "x": 24.3,
+     "y": 5.2,
+     "pet": "species_0075",
+     "land": 1,
+     "enter": "dig",
+     "scale": 1.1
+    },
+    {
+     "map": "desert_sealed_land",
+     "x": 21.9,
+     "y": 6,
+     "pet": "species_0074",
+     "land": 2,
+     "enter": "left",
+     "scale": 1.1
+    },
+    {
+     "map": "desert_sealed_land",
+     "x": 30.2,
+     "y": 6,
+     "pet": "species_0074",
+     "land": 2,
+     "enter": "right",
+     "scale": 1.1
+    },
+    {
+     "map": "desert_sealed_land",
+     "x": 28.1,
+     "y": 5.1,
+     "pet": "species_0075",
+     "land": 2,
+     "enter": "dig",
+     "scale": 1
+    },
+    {
+     "map": "desert_sealed_land",
+     "x": 26,
+     "y": 5.1,
+     "glow": "spring",
+     "land": 3,
+     "keep": true
+    },
+    {
+     "map": "desert_sealed_land",
+     "x": 26,
+     "y": 6.4,
+     "sprite": "decal-puddle",
+     "flat": true,
+     "land": 3,
+     "enter": "dig",
+     "scale": 2.6,
+     "keep": true
+    },
+    {
+     "map": "desert_sealed_land",
+     "x": 24.4,
+     "y": 6.1,
+     "sprite": "fountain-water",
+     "land": 3,
+     "enter": "dig",
+     "scale": 1.5,
+     "keep": true
+    },
+    {
+     "map": "desert_sealed_land",
+     "x": 27.6,
+     "y": 6.1,
+     "sprite": "fountain-water",
+     "land": 3,
+     "enter": "dig",
+     "scale": 1.5,
+     "keep": true
+    },
+    {
+     "map": "desert_sealed_land",
+     "x": 26,
+     "y": 4.9,
+     "sprite": "fountain-water",
+     "land": 3,
+     "enter": "dig",
+     "scale": 1.9,
+     "keep": true
+    },
+    {
+     "map": "desert_sealed_land",
+     "x": 25,
+     "y": 7.0,
+     "sprite": "fountain-water",
+     "land": 3,
+     "enter": "dig",
+     "scale": 1,
+     "keep": true
+    },
+    {
+     "map": "desert_sealed_land",
+     "x": 27.2,
+     "y": 7.1,
+     "sprite": "fountain-water",
+     "land": 3,
+     "enter": "dig",
+     "scale": 1,
+     "keep": true
+    },
+    {
+     "map": "desert_sealed_land",
+     "x": 26,
+     "y": 6.1,
+     "pet": "species_0076",
+     "tint": "#d6cfc0",
+     "scale": 1.7,
+     "lying": true,
+     "keep": true,
+     "from": 1
+    },
+    {
+     "map": "desert_shicheng_ruins",
+     "x": 17.95,
+     "y": 8.1,
+     "sprite": "fountain-water",
+     "up": 0.95,
+     "scale": 1.3,
+     "keep": true,
+     "from": 1
+    },
+    {
+     "map": "desert_shicheng_ruins",
+     "x": 18.1,
+     "y": 8.6,
+     "sprite": "decal-puddle",
+     "flat": true,
+     "scale": 1.6,
+     "keep": true,
+     "from": 1
+    },
+    {
+     "map": "desert_shicheng_ruins",
+     "x": 19.2,
+     "y": 8.4,
+     "npc": "desert_dalia",
+     "face": "left",
+     "from": 1,
+     "to": 1
+    }
+   ],
+   "after": {
+    "pet_master": "Mở phả hệ ra xem. Con nào đã dung hợp cũng còn tên ở đó. Có mất đi đâu.",
+    "desert_aven": "Con hổ già dậy rồi. Uống nước, đi một vòng, rồi lại nằm. Lần này là nằm chơi.",
+    "desert_dalia": "Nước nhiều quá, đêm không nghe được gì nữa. Tôi ngủ ngon phát chán."
+   }
+  }
+ },
+ "p17_5_night_watch": {
+  "id": "p17_5_night_watch",
+  "name": "Rình Trộm Cừu",
+  "description": "Cứ nửa đêm đàn Miên Dương lại bật dậy chạy lên núi. Kestra tin là có trộm.",
+  "kind": "story",
+  "gold": 200,
+  "xp": 900,
+  "min_level": 22,
+  "requires": "wind_goat",
+  "items": {
+   "potion_mid": 5
+  },
+  "story": {
+   "chapter": "Chương 5 · Đàn thú đi ngược gió",
+   "needs": "p17_4_turn_seal",
+   "steps": [
+    {
+     "kind": "talk",
+     "npc": "wind_kestra",
+     "scene": "watch_ask",
+     "hint": "Gặp Kestra ở Trại Phong Thạch"
+    },
+    {
+     "kind": "inspect",
+     "map": "windrock_mountain_mountain_range",
+     "x": 14,
+     "y": 7,
+     "r": 1,
+     "scene": "watch",
+     "hint": "Nằm rình cùng Kestra ở Dãy Phong Lĩnh",
+     "label": "Nằm rình"
+    },
+    {
+     "kind": "inspect",
+     "map": "windrock_mountain_mountain_range",
+     "x": 24,
+     "y": 7,
+     "r": 1,
+     "scene": "watch_dune",
+     "hint": "Đuổi theo đàn cừu",
+     "label": "Tới gần"
+    },
+    {
+     "kind": "talk",
+     "npc": "wind_kestra",
+     "scene": "watch_done",
+     "hint": "Kể cho Kestra ở Trại Phong Thạch"
+    }
+   ],
+   "props": [
+    {
+     "map": "windrock_mountain_mountain_range",
+     "x": 0,
+     "y": 0,
+     "sky": "night",
+     "from": 1,
+     "to": 2
+    },
+    {
+     "map": "windrock_mountain_mountain_range",
+     "x": 12.6,
+     "y": 7.2,
+     "npc": "wind_kestra",
+     "face": "right",
+     "clear": true,
+     "from": 1,
+     "to": 1
+    },
+    {
+     "map": "windrock_mountain_mountain_range",
+     "x": 16.2,
+     "y": 6.2,
+     "pet": "species_0078",
+     "scale": 1,
+     "from": 1,
+     "to": 1
+    },
+    {
+     "map": "windrock_mountain_mountain_range",
+     "x": 17.4,
+     "y": 7.3,
+     "pet": "species_0078",
+     "scale": 1.05,
+     "face": "right",
+     "from": 1,
+     "to": 1
+    },
+    {
+     "map": "windrock_mountain_mountain_range",
+     "x": 18.4,
+     "y": 6.1,
+     "pet": "species_0078",
+     "scale": 0.95,
+     "from": 1,
+     "to": 1
+    },
+    {
+     "map": "windrock_mountain_mountain_range",
+     "x": 19.3,
+     "y": 7.5,
+     "pet": "species_0078",
+     "scale": 1,
+     "face": "right",
+     "from": 1,
+     "to": 1
+    },
+    {
+     "map": "windrock_mountain_mountain_range",
+     "x": 20.4,
+     "y": 6.4,
+     "pet": "species_0078",
+     "scale": 1.1,
+     "from": 1,
+     "to": 1
+    },
+    {
+     "map": "windrock_mountain_mountain_range",
+     "x": 25,
+     "y": 6.2,
+     "npc": "maze_dune",
+     "label": "Dune",
+     "face": "left",
+     "clear": true,
+     "from": 2,
+     "to": 2
+    },
+    {
+     "map": "windrock_mountain_mountain_range",
+     "x": 26.1,
+     "y": 6.6,
+     "pet": "species_0078",
+     "scale": 1.35,
+     "lying": true,
+     "from": 2,
+     "to": 2
+    },
+    {
+     "map": "windrock_mountain_mountain_range",
+     "x": 24.5,
+     "y": 6.7,
+     "sprite": "shell-conch",
+     "scale": 0.7,
+     "land": 1,
+     "from": 2,
+     "to": 2
+    }
+   ],
+   "after": {
+    "wind_kestra": "Đêm nào tôi cũng đếm. Đếm tới con thứ bảy là tôi ngủ. Cừu thì vẫn thức."
+   }
+  }
+ },
+ "p17_5_giant_steps": {
+  "id": "p17_5_giant_steps",
+  "name": "Dấu Chân Trên Cầu",
+  "description": "Cầu Thiên Thạch rộng gấp mười lần cần thiết. Loren muốn biết ai đã xây nó.",
+  "kind": "story",
+  "gold": 200,
+  "xp": 900,
+  "min_level": 23,
+  "requires": "p17_5_night_watch",
+  "items": {
+   "potion_mid": 5
+  },
+  "story": {
+   "chapter": "Chương 5 · Đàn thú đi ngược gió",
+   "steps": [
+    {
+     "kind": "talk",
+     "npc": "wind_loren",
+     "scene": "steps_ask",
+     "hint": "Gặp Loren ở Cầu Thiên Thạch"
+    },
+    {
+     "kind": "inspect",
+     "map": "windrock_mountain_stone_bridge",
+     "x": 12,
+     "y": 7,
+     "r": 1,
+     "scene": "steps",
+     "hint": "Xem vết lõm trong đá ở đầu cầu",
+     "label": "Đặt chân vào"
+    },
+    {
+     "kind": "talk",
+     "npc": "wind_loren",
+     "scene": "steps_done",
+     "hint": "Kể cho Loren nghe"
+    }
+   ],
+   "props": [
+    {
+     "map": "windrock_mountain_stone_bridge",
+     "x": 8.6,
+     "y": 7.3,
+     "sprite": "windrock-decal-rock-fissure-01",
+     "flat": true,
+     "scale": 1.1,
+     "tint": "#8d93a3",
+     "keep": true
+    },
+    {
+     "map": "windrock_mountain_stone_bridge",
+     "x": 11.2,
+     "y": 6.5,
+     "sprite": "windrock-decal-rock-fissure-01",
+     "flat": true,
+     "scale": 1.2,
+     "tint": "#8d93a3",
+     "keep": true
+    },
+    {
+     "map": "windrock_mountain_stone_bridge",
+     "x": 14,
+     "y": 7.2,
+     "sprite": "windrock-decal-rock-fissure-01",
+     "flat": true,
+     "scale": 1.1,
+     "tint": "#8d93a3",
+     "keep": true
+    },
+    {
+     "map": "windrock_mountain_stone_bridge",
+     "x": 22.6,
+     "y": 6.6,
+     "sprite": "windrock-decal-rock-fissure-01",
+     "flat": true,
+     "scale": 1.1,
+     "tint": "#8d93a3",
+     "keep": true
+    },
+    {
+     "map": "windrock_mountain_stone_bridge",
+     "x": 25.4,
+     "y": 7.3,
+     "sprite": "windrock-decal-rock-fissure-01",
+     "flat": true,
+     "scale": 1.2,
+     "tint": "#8d93a3",
+     "keep": true
+    }
+   ],
+   "after": {
+    "wind_loren": "Tôi đi giữa cầu quen rồi. Giờ tự nhiên cứ nép sang bên, nhường đường."
+   }
+  }
+ },
+ "p17_5_cliff": {
+  "id": "p17_5_cliff",
+  "name": "Đường Xuống Bị Chặn",
+  "description": "Đàn cừu kẹt trên đỉnh núi, sát mép vực. Một con Nham Long hoảng loạn chắn giữa chúng và lối xuống.",
+  "kind": "story",
+  "gold": 300,
+  "xp": 1300,
+  "min_level": 25,
+  "requires": "p17_5_giant_steps",
+  "items": {
+   "potion_mid": 5
+  },
+  "story": {
+   "chapter": "Chương 5 · Đàn thú đi ngược gió",
+   "needs": "wind_summit",
+   "steps": [
+    {
+     "kind": "talk",
+     "npc": "wind_orla",
+     "scene": "cliff_ask",
+     "hint": "Gặp bà Orla ở Đỉnh Thiên Phong",
+     "heal": true
+    },
+    {
+     "kind": "battle",
+     "map": "windrock_mountain_summit",
+     "x": 12,
+     "y": 7,
+     "r": 1,
+     "scene": "cliff_before",
+     "hint": "Dụ con Nham Long tránh xa đàn cừu",
+     "label": "Dụ nó vào",
+     "battle": {
+      "species": "species_0045",
+      "level": 25,
+      "scale": 1.1,
+      "name": "Nham Long Hoảng Loạn"
+     }
+    },
+    {
+     "kind": "scene",
+     "map": "windrock_mountain_summit",
+     "x": 12,
+     "y": 7,
+     "r": 4,
+     "scene": "cliff_after",
+     "hint": "Xem con Nham Long"
+    }
+   ],
+   "props": [
+    {
+     "map": "windrock_mountain_summit",
+     "x": 10.3,
+     "y": 6,
+     "pet": "species_0045",
+     "scale": 1.9,
+     "down_from": 2,
+     "clear": true,
+     "until": "p17_5_bring_home"
+    },
+    {
+     "map": "windrock_mountain_summit",
+     "x": 7.2,
+     "y": 5.2,
+     "pet": "species_0078",
+     "scale": 1
+    },
+    {
+     "map": "windrock_mountain_summit",
+     "x": 8.3,
+     "y": 6.6,
+     "pet": "species_0078",
+     "scale": 1.05
+    },
+    {
+     "map": "windrock_mountain_summit",
+     "x": 7.6,
+     "y": 7.8,
+     "pet": "species_0078",
+     "scale": 0.95
+    }
+   ]
+  }
+ },
+ "p17_5_bring_home": {
+  "id": "p17_5_bring_home",
+  "name": "Về Trại Thôi",
+  "description": "Đàn cừu đứng sát vực, nhìn ra khơi. Kestra gọi khản cổ mà không con nào quay lại.",
+  "kind": "story",
+  "gold": 300,
+  "xp": 1300,
+  "min_level": 25,
+  "requires": "p17_5_cliff",
+  "items": {
+   "potion_mid": 5,
+   "capture_seal": 5
+  },
+  "story": {
+   "chapter": "Chương 5 · Đàn thú đi ngược gió",
+   "steps": [
+    {
+     "kind": "whistle",
+     "map": "windrock_mountain_summit",
+     "x": 11,
+     "y": 7,
+     "r": 1,
+     "scene": "bring_home",
+     "hint": "Huýt sáo gọi đàn cừu ở mép vực Đỉnh Thiên Phong"
+    }
+   ],
+   "props": [
+    {
+     "map": "windrock_mountain_summit",
+     "x": 14.3,
+     "y": 7.8,
+     "npc": "wind_kestra",
+     "face": "left",
+     "clear": true
+    },
+    {
+     "map": "windrock_mountain_summit",
+     "x": 7.2,
+     "y": 5.2,
+     "pet": "species_0078",
+     "scale": 1
+    },
+    {
+     "map": "windrock_mountain_summit",
+     "x": 8.3,
+     "y": 6.6,
+     "pet": "species_0078",
+     "scale": 1.05
+    },
+    {
+     "map": "windrock_mountain_summit",
+     "x": 7.6,
+     "y": 7.8,
+     "pet": "species_0078",
+     "scale": 0.95
+    },
+    {
+     "map": "windrock_mountain_summit",
+     "x": 9,
+     "y": 4.6,
+     "pet": "species_0078",
+     "scale": 1
+    },
+    {
+     "map": "windrock_mountain_summit",
+     "x": 8.8,
+     "y": 8.3,
+     "pet": "species_0078",
+     "scale": 1.1
+    },
+    {
+     "map": "windrock_mountain_camp",
+     "x": 4.4,
+     "y": 8.4,
+     "pet": "species_0078",
+     "scale": 1,
+     "keep": true,
+     "from": 1
+    },
+    {
+     "map": "windrock_mountain_camp",
+     "x": 5.6,
+     "y": 9.2,
+     "pet": "species_0078",
+     "scale": 1.05,
+     "keep": true,
+     "face": "right",
+     "from": 1
+    },
+    {
+     "map": "windrock_mountain_camp",
+     "x": 9,
+     "y": 9.1,
+     "pet": "species_0078",
+     "scale": 0.95,
+     "keep": true,
+     "from": 1
+    }
+   ],
+   "after": {
+    "wind_kestra": "Đêm qua không con nào chạy cả. Tôi thì dậy bốn lần, xem chúng có chạy không.",
+    "wind_orla": "Viên dưới cùng không có tên. Bà của bà bảo, người đặt nó đứng cả đêm mà không đọc nổi tên ai.",
+    "wind_hesper": "Trại ngủ được rồi. Lần đầu ta nghe tiếng gió mà thấy êm."
+   }
+  }
  }
 }

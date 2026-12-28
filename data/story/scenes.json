@@ -1123,5 +1123,694 @@
     "text": "Cậu huýt mà cả trời quay lại. Nếu tôi lạc, cậu cũng gọi nhé."
    }
   ]
+ },
+ "basin_ask": {
+  "lines": [
+   {
+    "who": "desert_dalia",
+    "text": "Thành còn nước cho mười một ngày. Ai cũng đếm. Còn tôi thì nghe."
+   },
+   {
+    "who": "desert_dalia",
+    "text": "Nước ở ngay dưới giếng cạn. Tôi nói mà ai cũng bảo tôi lẩn thẩn.",
+    "choices": [
+     "Nghe thế nào ạ?",
+     "Anh nghe thấy từ bao giờ?"
+    ]
+   },
+   {
+    "who": "desert_dalia",
+    "text": "Ra đây. Đêm nào nó cũng chảy, mà ban ngày cũng chảy."
+   }
+  ]
+ },
+ "basin_listen": {
+  "lines": [
+   {
+    "who": "desert_dalia",
+    "text": "Nằm xuống đây. Tai chạm đá. Nghe chưa?"
+   },
+   {
+    "who": "desert_dalia",
+    "text": "Đừng thở mạnh."
+   },
+   {
+    "fx": "hush",
+    "pause": 2200
+   },
+   {
+    "text": "Đá mát lạnh. Rất sâu bên dưới, có tiếng nước đang chảy."
+   },
+   {
+    "text": "{pet} cũng nằm xuống cạnh bạn, tai áp sát đá."
+   },
+   {
+    "fx": "hush_end",
+    "pause": 300
+   }
+  ]
+ },
+ "basin_done": {
+  "lines": [
+   {
+    "who": "desert_dalia",
+    "text": "Sao?",
+    "choices": [
+     "Có tiếng nước."
+    ]
+   },
+   {
+    "who": "desert_dalia",
+    "text": "Nghe rồi chứ gì! Vậy là hai người lẩn thẩn."
+   },
+   {
+    "who": "desert_dalia",
+    "text": "Nhưng nó chảy từ đâu tới thì tôi chịu. Cậu hỏi Edda ở Cửa Ngõ xem, cô ấy tìm nước bằng hoa."
+   }
+  ]
+ },
+ "flower_ask": {
+  "lines": [
+   {
+    "who": "desert_edda",
+    "text": "Khoan bước! …À, không sao. Bụi đấy không có hoa."
+   },
+   {
+    "who": "desert_edda",
+    "text": "Hoa đỏ là có nước. Rễ nó phải chạm mạch ngầm mới đỏ được."
+   },
+   {
+    "who": "desert_edda",
+    "text": "Đánh dấu giúp tôi ba bụi. Tôi giữ bản đồ, cậu cắm mốc.",
+    "choices": [
+     "Để tôi.",
+     "Hoa hồng có tính không?"
+    ]
+   },
+   {
+    "who": "desert_edda",
+    "text": "Bụi hồng không tính. Bụi hồng là nó làm màu thôi."
+   }
+  ]
+ },
+ "flower_1": {
+  "lines": [
+   {
+    "text": "Hoa đỏ như than. Bạn cắm mốc. Cát dưới gốc mát hơn chỗ khác."
+   }
+  ]
+ },
+ "flower_2": {
+  "lines": [
+   {
+    "text": "Bụi này cao quá đầu người. {pet} đào thử một chút, mũi dính đầy cát ẩm."
+   }
+  ]
+ },
+ "flower_3": {
+  "lines": [
+   {
+    "text": "Bụi cuối. Đứng đây nhìn lại, ba cái mốc nằm thẳng một hàng."
+   }
+  ]
+ },
+ "flower_done": {
+  "lines": [
+   {
+    "who": "desert_edda",
+    "text": "Khoan, để tôi kẻ. Một, hai, ba…"
+   },
+   {
+    "who": "desert_edda",
+    "text": "Nối ba điểm lại… nó chạy thẳng tới Phong Ấn."
+   },
+   {
+    "who": "desert_edda",
+    "text": "Ở đó có cái đĩa đá to bằng căn nhà. Một linh thú không xoay nổi đâu.",
+    "choices": [
+     "Vậy phải làm sao?"
+    ]
+   },
+   {
+    "who": "desert_edda",
+    "text": "Người Hồ Lô kéo nước giỏi nhất vùng này. Cậu tìm Fenwick mà hỏi."
+   }
+  ]
+ },
+ "gourd_ask": {
+  "lines": [
+   {
+    "who": "desert_fenwick",
+    "text": "Kéo nước ấy à? Bọn tôi không kéo nước. Bọn tôi gọi, ai rảnh thì tới kéo.",
+    "choices": [
+     "Gọi ai cơ?",
+     "Linh thú hoang cũng tới sao?"
+    ]
+   },
+   {
+    "who": "desert_fenwick",
+    "text": "Con nào nghe thấy thì tới. Kéo xong cho uống trước. Thế thôi."
+   },
+   {
+    "who": "desert_fenwick",
+    "text": "Cậu ra lều quả bầu mà xem, đám trẻ đang thổi đấy."
+   }
+  ]
+ },
+ "gourd_kids": {
+  "lines": [
+   {
+    "fx": "gourd",
+    "pause": 3000
+   },
+   {
+    "name": "Trẻ con Hồ Lô",
+    "text": "Chưa đúng! Đoạn cuối phải thở ra hết cơ!"
+   },
+   {
+    "fx": "gourd",
+    "pause": 3000
+   },
+   {
+    "text": "{pet} đứng khựng lại, tai vểnh về phía lều. Bạn thấy quen quen, mà không nhớ đã nghe ở đâu."
+   }
+  ]
+ },
+ "gourd_done": {
+  "lines": [
+   {
+    "who": "desert_fenwick",
+    "text": "Đám trẻ thổi điệu gì ấy à? Học của nước đấy.",
+    "choices": [
+     "Nước dạy ạ?"
+    ]
+   },
+   {
+    "who": "desert_fenwick",
+    "text": "Áp tai xuống giếng là nghe. Ông nội tôi cũng thổi thế, ông nội của ông cũng thế."
+   },
+   {
+    "who": "desert_fenwick",
+    "text": "Còn cái đĩa đá của cậu, cứ gọi cho đông vào. Đông thì nhẹ. Có vậy thôi mà lắm người không tin."
+   }
+  ]
+ },
+ "compass_ask": {
+  "lines": [
+   {
+    "who": "desert_galen",
+    "text": "La bàn của tôi hỏng. La bàn đá ngoài kia cũng hỏng. Hai cái hỏng giống hệt nhau."
+   },
+   {
+    "who": "desert_galen",
+    "text": "Bão sắp tới là nó quay. Mà lần nào cũng quay về một chỗ."
+   },
+   {
+    "who": "desert_galen",
+    "text": "Chân tôi kém rồi. Cậu ra xem nó chỉ đi đâu."
+   }
+  ]
+ },
+ "compass_look": {
+  "lines": [
+   {
+    "text": "Mặt đá tròn đầy vết xước cũ, vết nào cũng dừng ở cùng một chỗ."
+   },
+   {
+    "text": "Bạn đặt tay lên. Đĩa đá tự nhích đi, chậm như người ngủ mê trở mình, rồi dừng.",
+    "pause": 600
+   },
+   {
+    "text": "Bạn nhìn theo hướng ấy. Không phải bắc."
+   }
+  ]
+ },
+ "compass_done": {
+  "lines": [
+   {
+    "who": "desert_galen",
+    "text": "Đấy, không phải bắc. Thế nó chỉ đi đâu?",
+    "choices": [
+     "Ra biển."
+    ]
+   },
+   {
+    "who": "desert_galen",
+    "text": "Ngoài đó chỉ có biển thôi mà."
+   },
+   {
+    "who": "desert_galen",
+    "text": "…Tám mươi tuổi rồi mà còn bị một cục đá làm cho mất ngủ."
+   }
+  ]
+ },
+ "flags_ask": {
+  "lines": [
+   {
+    "who": "desert_fenwick",
+    "text": "Tôi không đi lối đó. Nhưng cậu thì đi, tôi biết. Để ý giúp tôi ba lá cờ."
+   },
+   {
+    "who": "desert_fenwick",
+    "text": "Cờ xanh, vá một góc. Tôi vá đấy. Vá xấu lắm, nhìn là biết."
+   }
+  ]
+ },
+ "flags_found": {
+  "lines": [
+   {
+    "text": "Ba lá cờ cắm sát nhau, chụm về một phía cho khuất gió. Góc nào cũng có một miếng vá vụng."
+   },
+   {
+    "text": "Dưới chân cờ có ba cái cốc, úp ngay ngắn. {pet} ngồi xuống cạnh đó, không kêu tiếng nào."
+   }
+  ]
+ },
+ "flags_done": {
+  "lines": [
+   {
+    "who": "desert_fenwick",
+    "text": "Thấy rồi à? …Ở đâu?",
+    "choices": [
+     "Ba lá ở cạnh nhau."
+    ]
+   },
+   {
+    "who": "desert_fenwick",
+    "text": "Ở cạnh nhau à?",
+    "pause": 900
+   },
+   {
+    "who": "desert_fenwick",
+    "text": "…Tốt. Vậy là không ai đi một mình."
+   }
+  ]
+ },
+ "tiger_ask": {
+  "lines": [
+   {
+    "who": "desert_aven",
+    "text": "Phong Ấn à? Có con hổ già nằm chắn cái đĩa đá. Kiếm Xỉ Hổ."
+   },
+   {
+    "who": "desert_aven",
+    "text": "Nó nằm đó từ trước khi có thành. Chưa ăn thịt ai. Nhưng cũng chưa cho ai qua."
+   },
+   {
+    "who": "desert_aven",
+    "text": "Nó gầy lắm. Đánh vừa thôi. Để ta chữa cho cả đội trước đã."
+   }
+  ]
+ },
+ "tiger_before": {
+  "lines": [
+   {
+    "text": "Con hổ già đứng dậy, chân run. Xương sườn hằn rõ dưới lớp lông."
+   },
+   {
+    "text": "Nó không gầm. Nó chỉ bước lên một bước, chắn trước đĩa đá."
+   }
+  ]
+ },
+ "tiger_after": {
+  "lines": [
+   {
+    "text": "Con hổ khuỵu xuống, vẫn cố lết về đúng chỗ cũ. Chỗ nó nằm có một vết nứt."
+   },
+   {
+    "who": "desert_aven",
+    "text": "Nó… đang lấy thân bịt vết nứt. Bao lâu rồi, trời ơi."
+   },
+   {
+    "who": "pet_master",
+    "text": "Cát mà lọt xuống là lấp mất mạch. Nó biết thế đấy.",
+    "choices": [
+     "Lão sư? Sao thầy ở đây?"
+    ]
+   },
+   {
+    "who": "pet_master",
+    "text": "Ta theo con từ thành cổ. Đi chậm, con không thấy thôi."
+   },
+   {
+    "who": "pet_master",
+    "text": "Dấu trên đĩa là của Bạch Hổ. Con này chắc cháu mấy chục đời. Chẳng ai dặn mà vẫn giữ."
+   }
+  ]
+ },
+ "turn_seal": {
+  "lines": [
+   {
+    "text": "{pet} tì cả người vào đĩa đá."
+   },
+   {
+    "fx": "nudge",
+    "pause": 1100
+   },
+   {
+    "text": "Đĩa đá rung lên một cái, rồi thôi."
+   },
+   {
+    "who": "pet_master",
+    "text": "Con làm như người Hồ Lô ấy. Gọi, rồi xem ai rảnh."
+   },
+   {
+    "do": "whistle"
+   },
+   {
+    "fx": "land",
+    "pause": 1300
+   },
+   {
+    "who": "pet_master",
+    "text": "Xuyên Sơn Giáp tới rồi. Đợi đàn sói chút, chúng nó đi bộ."
+   },
+   {
+    "fx": "land",
+    "pause": 2300
+   },
+   {
+    "text": "Không ai ra lệnh. Con nào cũng tự tìm một chỗ, rồi tì vai vào đá."
+   },
+   {
+    "fx": "nudge",
+    "pause": 700
+   },
+   {
+    "fx": "spin",
+    "pause": 2600
+   },
+   {
+    "fx": "land",
+    "pause": 1500
+   },
+   {
+    "who": "pet_master",
+    "text": "Nước! Nghe tiếng nước chưa?"
+   },
+   {
+    "text": "Con hổ già uống một ngụm. Rồi nó ngủ, giấc ngủ đầu tiên không phải canh gì."
+   },
+   {
+    "who": "pet_master",
+    "text": "Kìa, linh thú của con nhìn con kìa."
+   },
+   {
+    "fx": "hush",
+    "pause": 1400
+   },
+   {
+    "text": "{pet} nhìn bạn rất lâu. Rồi nó cất tiếng, vụng về, gần như một tiếng ho."
+   },
+   {
+    "who": "pet",
+    "text": "…{player}.",
+    "pause": 1800
+   },
+   {
+    "fx": "hush_end",
+    "pause": 400
+   }
+  ]
+ },
+ "water_back": {
+  "lines": [
+   {
+    "who": "desert_dalia",
+    "text": "Cậu ơi! Giếng tràn rồi! Tôi ướt tới gối đây này! Tới GỐI!"
+   },
+   {
+    "text": "Cả thành đứng quanh giếng. Có người khóc, có người múc nước tạt nhau."
+   },
+   {
+    "who": "desert_dalia",
+    "text": "Mười một ngày ấy tôi đếm nhầm. Phải là mười một đời."
+   },
+   {
+    "who": "desert_dalia",
+    "text": "À, có người chăn dê từ Mỏm Đá Gió xuống xin nước, bảo đàn thú trên ấy đi ngược gió cả tuần nay."
+   }
+  ]
+ },
+ "watch_ask": {
+  "lines": [
+   {
+    "who": "wind_kestra",
+    "text": "Có đứa gọi trộm cừu của tôi! Nửa đêm là cả đàn bật dậy, chạy lên núi."
+   },
+   {
+    "who": "wind_kestra",
+    "text": "Chạy trốn thì tôi hiểu. Đằng này chúng chạy vui như được gọi về. Mà tôi có gọi đâu!",
+    "choices": [
+     "Để tôi rình cùng.",
+     "Chắc chỉ là gió thôi."
+    ]
+   },
+   {
+    "who": "wind_kestra",
+    "text": "Đêm nay bắt quả tang. Cậu nằm bụi này, tôi nằm bụi kia. Dãy Phong Lĩnh, đừng tới muộn."
+   }
+  ]
+ },
+ "watch": {
+  "lines": [
+   {
+    "who": "wind_kestra",
+    "text": "Nằm thấp xuống. Thở nhẹ thôi."
+   },
+   {
+    "fx": "hush",
+    "pause": 1800
+   },
+   {
+    "who": "wind_kestra",
+    "text": "Suỵt. Ai ngáy đấy? …Tôi à?"
+   },
+   {
+    "fx": "turn",
+    "pause": 1500
+   },
+   {
+    "text": "Cả đàn cùng ngẩng lên, cùng nhìn về một phía. Không có ai ở đó."
+   },
+   {
+    "fx": "hush_end",
+    "pause": 200
+   },
+   {
+    "fx": "run",
+    "pause": 2200
+   },
+   {
+    "who": "wind_kestra",
+    "text": "Lại chạy rồi! Cậu đuổi theo đi, tôi vướng cái áo!"
+   }
+  ]
+ },
+ "watch_dune": {
+  "lines": [
+   {
+    "who": "maze_dune",
+    "text": "Suỵt. Nó sợ sấm. Mấy đứa to xác hay sợ những thứ như vậy.",
+    "name": "Dune"
+   },
+   {
+    "text": "Con cừu đực hung nhất đàn đang gối đầu cạnh chân chú, ngủ khì."
+   },
+   {
+    "who": "maze_dune",
+    "text": "Tôi từng quen một đứa sợ cả bướm.",
+    "choices": [
+     "Đứa nào vậy chú?"
+    ],
+    "name": "Dune"
+   },
+   {
+    "who": "maze_dune",
+    "text": "…Ừ nhỉ. Đứa nào nhỉ?",
+    "pause": 900,
+    "name": "Dune"
+   },
+   {
+    "text": "Chú lục túi, chìa cho bạn một vỏ ốc. Nó tuột khỏi tay chú, rơi xuống tuyết.",
+    "fx": "land"
+   },
+   {
+    "who": "maze_dune",
+    "text": "Lạ thật. Cái này tôi rơi một lần rồi thì phải.",
+    "name": "Dune"
+   },
+   {
+    "who": "maze_dune",
+    "text": "Về trại thì men sườn núi này, qua hốc đá có cây thông. Ngắn hơn một nửa.",
+    "name": "Dune"
+   },
+   {
+    "who": "maze_dune",
+    "text": "Thôi, tôi lên kia xem mây một lát.",
+    "fx": "vanish",
+    "name": "Dune"
+   }
+  ]
+ },
+ "watch_done": {
+  "lines": [
+   {
+    "who": "wind_kestra",
+    "text": "Bắt được chưa? Trộm mặt mũi thế nào?",
+    "choices": [
+     "Không có trộm."
+    ]
+   },
+   {
+    "who": "wind_kestra",
+    "text": "Không có ai? Vậy chúng nó chạy theo cái gì?"
+   },
+   {
+    "who": "wind_kestra",
+    "text": "Mà sao cậu về nhanh thế? Loren đi đường ấy còn mất nửa buổi. Hỏi anh ta xem."
+   }
+  ]
+ },
+ "steps_ask": {
+  "lines": [
+   {
+    "who": "wind_loren",
+    "text": "Lối men sườn núi? Qua hốc đá có cây thông? Cậu đùa tôi đấy à?"
+   },
+   {
+    "who": "wind_loren",
+    "text": "Lối ấy sập từ đời ông cố tôi. Ai chỉ cho cậu?",
+    "choices": [
+     "Một chú lạc đường."
+    ]
+   },
+   {
+    "who": "wind_loren",
+    "text": "Người lạc mà thuộc đường hơn thợ săn. …Thôi. Cậu tinh mắt, ra đầu cầu xem giúp tôi cái này."
+   }
+  ]
+ },
+ "steps": {
+  "lines": [
+   {
+    "who": "wind_loren",
+    "text": "Đặt chân vào đó thử đi. Vừa không?",
+    "name": "Loren gọi với theo"
+   },
+   {
+    "text": "Ba ngón, hằn sâu vào nền đá đầu cầu. Cả người bạn đứng lọt trong một ngón."
+   },
+   {
+    "text": "Dấu nối dấu, lên cầu, sang bên kia, ra biển. {pet} bước vào một dấu, rồi bước sang dấu kế, như đi theo ai."
+   }
+  ]
+ },
+ "steps_done": {
+  "lines": [
+   {
+    "who": "wind_loren",
+    "text": "Có dấu đi ra, có dấu đi về. Tôi đếm mấy năm rồi. Dấu về ít hơn."
+   },
+   {
+    "who": "wind_loren",
+    "text": "Cầu rộng thế này, người đi thì phí quá.",
+    "choices": [
+     "Hay là nó không xây cho người?"
+    ]
+   },
+   {
+    "who": "wind_loren",
+    "text": "…Vậy là cầu xây cho chúng, không phải cho mình."
+   }
+  ]
+ },
+ "cliff_ask": {
+  "lines": [
+   {
+    "who": "wind_orla",
+    "text": "Lại lên đấy à? Đừng nhìn viên đá nữa. Nhìn mép vực kia kìa."
+   },
+   {
+    "who": "wind_orla",
+    "text": "Cừu của Kestra dồn hết ra đó, đứng nhìn biển từ hôm qua. Muốn dắt chúng xuống thì vướng con kia."
+   },
+   {
+    "who": "wind_orla",
+    "text": "Con kia sợ quá nên chặn đường. Nó mà lùi là đẩy cả đàn xuống vực."
+   },
+   {
+    "who": "wind_orla",
+    "text": "Dụ nó vào trong. Đừng để nó quay đuôi. Đưa thú đây ta xem vết thương trước."
+   }
+  ]
+ },
+ "cliff_before": {
+  "lines": [
+   {
+    "text": "Con Nham Long gầm, mà bốn chân cứ dò về phía sau. Phía sau nó là đàn cừu, rồi tới khoảng không."
+   }
+  ]
+ },
+ "cliff_after": {
+  "lines": [
+   {
+    "who": "wind_orla",
+    "text": "Nó nằm xuống rồi. Giờ thì đàn cừu."
+   },
+   {
+    "who": "wind_orla",
+    "text": "Gọi thì chúng không nghe đâu. Ta thử rồi. Kestra đang lên kia, để xem."
+   }
+  ]
+ },
+ "bring_home": {
+  "pictures": [
+   {
+    "bg": "nightmare-backdrop-far",
+    "items": []
+   }
+  ],
+  "lines": [
+   {
+    "who": "wind_kestra",
+    "text": "Tôi gọi hết hơi mà chúng không thèm nhìn. Cậu thử xem."
+   },
+   {
+    "do": "whistle"
+   },
+   {
+    "fx": "turn",
+    "pause": 1300
+   },
+   {
+    "who": "wind_kestra",
+    "text": "Chúng ngoảnh lại rồi! Sao mặt đứa nào cũng thất vọng thế?"
+   },
+   {
+    "text": "Cả đàn nhìn bạn. Rồi con đầu đàn thở phì một tiếng, bước theo."
+   },
+   {
+    "fx": "hush_end",
+    "pause": 200
+   },
+   {
+    "fx": "run",
+    "pause": 2400
+   },
+   {
+    "who": "wind_kestra",
+    "text": "Bốn, năm, sáu… Về đủ! Khoan, ngoài khơi kia…"
+   },
+   {
+    "who": "wind_kestra",
+    "text": "Hôm qua làm gì có đảo?",
+    "show": 1
+   },
+   {
+    "text": "Một hòn đảo tím sẫm nằm giữa biển. Bản đồ của Hesper không có nó.",
+    "show": 1
+   }
+  ]
  }
 }

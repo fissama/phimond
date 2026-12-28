@@ -45,7 +45,7 @@ func winStoryBattle(t *testing.T, e *Engine, c *Character) {
 	t.Helper()
 	for i := 0; c.Battle != nil && i < 40; i++ {
 		c.Battle.Units[1].HP = 1
-		command(t, e, c, "battle.action", map[string]any{"battle_id": c.Battle.ID, "turn": c.Battle.Turn, "choice": "attack"})
+		command(t, e, c, "battle.action", map[string]any{"battle_id": c.Battle.ID, "turn": c.Battle.Turn, "choice": "auto"})
 	}
 }
 
@@ -129,46 +129,72 @@ func TestStoryTwoChaptersOldAccount(t *testing.T) {
 	}
 }
 
-// Chương 3: chuỗi Lv10–15 đi hết được, các trận đúng loài và cấp, chuyện bên lề không chặn đường.
-func TestStoryChapterThree(t *testing.T) {
-	e := engine(t)
-	c := veteran(e, "sea", "Biển", 31)
-	c.Level = 9
-	for id, q := range e.Data.Quests {
-		if q.Story == nil || strings.HasPrefix(id, "p17_0") || strings.HasPrefix(id, "p17_1") || strings.HasPrefix(id, "p17_2") {
-			c.Quests[id] = &QuestState{Progress: q.Count, Claimed: true}
-		}
-	}
-	e.storyTick(c)
-	if c.Quests["p17_3_fallen"] != nil {
-		t.Fatal("chưa đủ cấp 10")
-	}
-	c.Level = 15
-	e.storyTick(c)
-	for _, id := range []string{"p17_3_fallen", "p17_3_lighthouse", "p17_3_paintings", "p17_3_bridge", "p17_3_dream_coin", "p17_3_storm", "p17_3_call_down"} {
-		for i, s := range e.Data.Quests[id].Story.Steps {
-			storyGo(t, e, c, id)
-			if s.Battle == nil {
-				continue
+// Chương 3 trở đi: mỗi chuỗi đi hết được đúng thứ tự, trận đúng tên và cấp, chuyện bên lề không chặn đường.
+func TestStoryChapterChains(t *testing.T) {
+	for _, tc := range []struct {
+		ch          string
+		from, to    int
+		side        []string
+		main        []string
+		needsRegion []string
+	}{
+		{"3", 9, 15, []string{"p17_3_seabed"}, []string{"p17_3_fallen", "p17_3_lighthouse", "p17_3_paintings", "p17_3_bridge", "p17_3_dream_coin", "p17_3_storm", "p17_3_call_down"}, nil},
+		{"4", 14, 20, []string{"p17_4_compass", "p17_4_three_flags"}, []string{"p17_4_dry_basin", "p17_4_red_flower", "p17_4_gourds", "p17_4_old_tiger", "p17_4_turn_seal"}, nil},
+		{"5", 21, 25, nil, []string{"p17_5_night_watch", "p17_5_giant_steps", "p17_5_cliff", "p17_5_bring_home"}, []string{"wind_goat", "wind_summit"}},
+	} {
+		t.Run("chương "+tc.ch, func(t *testing.T) {
+			e := engine(t)
+			c := veteran(e, "ch"+tc.ch, "Người"+tc.ch, 31)
+			c.Level = tc.from
+			for id, q := range e.Data.Quests {
+				if q.Story != nil && id[:5] < "p17_"+tc.ch {
+					c.Quests[id] = &QuestState{Progress: q.Count, Claimed: true}
+				}
 			}
-			foe := c.Battle.Units[1]
-			if len(c.Battle.Units) != 2 || foe.Name != s.Battle.Name || foe.Level != s.Battle.Level {
-				t.Fatalf("%s bước %d: trận sai %+v", id, i, foe)
+			for _, id := range tc.needsRegion {
+				delete(c.Quests, id)
 			}
-			winStoryBattle(t, e, c)
-			if c.Quests[id].Progress != i+1 {
-				t.Fatalf("%s bước %d: thắng phải qua bước", id, i)
+			e.storyTick(c)
+			if c.Quests[tc.main[0]] != nil {
+				t.Fatal("chưa đủ cấp")
 			}
-			for _, p := range c.Pets {
-				p.HP = p.MaxHP
+			c.Level = tc.to
+			e.storyTick(c)
+			for _, id := range tc.needsRegion { // chương xen với chuỗi việc của vùng: chờ xong mới mở
+				if c.Quests[tc.main[0]] != nil {
+					t.Fatalf("còn thiếu %s mà đã mở", id)
+				}
+				c.Quests[id] = &QuestState{Progress: e.Data.Quests[id].Count, Claimed: true}
 			}
-		}
-		if !c.Quests[id].Claimed {
-			t.Fatalf("%s chưa xong", id)
-		}
-	}
-	if st := c.Quests["p17_3_seabed"]; st == nil || st.Claimed || !e.Data.Quests["p17_3_seabed"].Story.Optional {
-		t.Fatal("Thứ Dưới Đáy Vực là chuyện bên lề, để ngỏ mà vẫn đi hết chương")
+			e.storyTick(c)
+			for _, id := range tc.main {
+				for i, s := range e.Data.Quests[id].Story.Steps {
+					storyGo(t, e, c, id)
+					if s.Battle == nil {
+						continue
+					}
+					foe := c.Battle.Units[1]
+					if len(c.Battle.Units) != 2 || foe.Name != s.Battle.Name || foe.Level != s.Battle.Level {
+						t.Fatalf("%s bước %d: trận sai %+v", id, i, foe)
+					}
+					winStoryBattle(t, e, c)
+					if c.Quests[id].Progress != i+1 {
+						t.Fatalf("%s bước %d: thắng phải qua bước", id, i)
+					}
+					for _, p := range c.Pets {
+						p.HP = p.MaxHP
+					}
+				}
+				if !c.Quests[id].Claimed {
+					t.Fatalf("%s chưa xong", id)
+				}
+			}
+			for _, id := range tc.side {
+				if st := c.Quests[id]; st == nil || st.Claimed || !e.Data.Quests[id].Story.Optional {
+					t.Fatalf("%s là chuyện bên lề, để ngỏ mà vẫn đi hết chương", id)
+				}
+			}
+		})
 	}
 }
 
@@ -214,8 +240,8 @@ func TestStoryNeverGiftsPets(t *testing.T) {
 			t.Fatalf("%s tặng linh thú hoặc bản vẽ", id)
 		}
 	}
-	if n != 17 {
-		t.Fatalf("có %d nhiệm vụ truyện, muốn 17", n)
+	if n != 28 {
+		t.Fatalf("có %d nhiệm vụ truyện, muốn 28", n)
 	}
 }
 
