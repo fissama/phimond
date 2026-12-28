@@ -76,6 +76,9 @@ func New(s Storage, e *character.Engine) *Server {
 		e.Field = field
 	}
 	seen := newPresence()
+	if e != nil {
+		seen.words = newWordFilter(e.Data.BannedWords)
+	}
 	return &Server{field: field, presence: seen, social: newSocial(s, seen), playing: playing{now: map[string]*seat{}}, metrics: newRuntimeMetrics(os.Getenv("GAME_METRICS") == "1"), Store: s, Game: e, limits: map[string]window{}, connections: map[string]int{}, live: map[string]*liveCharacter{}, sessions: map[string]sessionEntry{}, cors: parseCORSOrigins(os.Getenv("GAME_CORS_ORIGINS")), mailer: mailerFromEnv(), trustedProxies: parseTrustedProxies(os.Getenv("GAME_TRUSTED_PROXIES"))}
 }
 func jsonResponse(w http.ResponseWriter, status int, data any) {

@@ -175,7 +175,7 @@ func (s *social) sendList(id string) {
 	}
 	lists := map[string][]person{persistence.RelFriend: {}, persistence.RelIn: {}, persistence.RelOut: {}, persistence.RelBlocked: {}}
 	for other, r := range t.rel {
-		p := person{ID: s.seen.publicID(other), Name: r.Name, Gender: r.Gender, Level: r.Level}
+		p := person{ID: s.seen.publicID(other), Name: s.seen.words.mask(r.Name), Gender: r.Gender, Level: r.Level}
 		// Chỉ bạn bè mới biết nhau có đang chơi hay không.
 		if a, ok := s.seen.of(other); ok && r.Kind == persistence.RelFriend && s.on[other] != nil {
 			p.Level, p.Online = a.Level, true
@@ -319,8 +319,9 @@ func (s *social) say(me, other, channel, raw string) error {
 		return persistence.SocialError("Trò chuyện đang tạm gián đoạn, thử lại sau.")
 	}
 	s.seq++
+	// Sổ báo xấu giữ câu gốc; người chơi chỉ thấy câu đã che.
 	rec := chatRec{Channel: channel, Text: text, At: time.Now().UnixMilli(), mapID: where, to: other}
-	msg := map[string]any{"seq": s.seq, "channel": channel, "text": text, "at": rec.At, "from": person{ID: here.ID, Name: here.Name, Level: here.Level}}
+	msg := map[string]any{"seq": s.seq, "channel": channel, "text": s.seen.words.mask(text), "at": rec.At, "from": person{ID: here.ID, Name: here.Name, Level: here.Level}}
 	if channel == "private" {
 		to := s.on[other]
 		if other == me {

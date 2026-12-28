@@ -627,6 +627,8 @@ type Catalog struct {
 	SpecialRecipes []SpecialRecipe `json:"special_recipes"`
 	// LegacySpecies ánh xạ id loài trước P11 sang id chuẩn (tùy chọn, chỉ để chuyển save cũ).
 	LegacySpecies map[string]string `json:"-"`
+	// BannedWords: từ bị che trong chat và tên hiện cho người khác (data/social/banned_words.json); không gửi cho client.
+	BannedWords []string `json:"-"`
 }
 
 func read(root fs.FS, name string, out any) error {
@@ -658,6 +660,15 @@ func LoadFS(root fs.FS) (*Catalog, error) {
 		if err := json.Unmarshal(b, &c.LegacySpecies); err != nil {
 			return nil, fmt.Errorf("pets/legacy_species.json: %w", err)
 		}
+	}
+	if b, err := fs.ReadFile(root, "social/banned_words.json"); err == nil {
+		var f struct {
+			Words []string `json:"words"`
+		}
+		if err := json.Unmarshal(b, &f); err != nil {
+			return nil, fmt.Errorf("social/banned_words.json: %w", err)
+		}
+		c.BannedWords = f.Words
 	}
 	if err := c.loadMaps(root); err != nil {
 		return nil, err

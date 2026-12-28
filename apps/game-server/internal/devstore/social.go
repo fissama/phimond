@@ -194,3 +194,11 @@ func (m *Store) AccountOf(_ context.Context, token string) (string, error) {
 	}
 	return acc, nil
 }
+
+// Put ghi thẳng trạng thái một nhân vật (cho test dựng cảnh).
+func (m *Store) Put(id string, state any) {
+	raw, _ := json.Marshal(state)
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.chars[id] = raw
+}

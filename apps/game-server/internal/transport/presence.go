@@ -21,10 +21,12 @@ const presenceEvery = 150 * time.Millisecond
 type presence struct {
 	on   bool
 	salt [16]byte
-	mu   sync.Mutex
-	rev  int64
-	who  map[string]*presentActor // id nhân vật → chỗ đang đứng
-	subs map[*presenceSub]struct{}
+	// words che từ xấu trong tên và chat trước khi cho người khác thấy.
+	words wordFilter
+	mu    sync.Mutex
+	rev   int64
+	who   map[string]*presentActor // id nhân vật → chỗ đang đứng
+	subs  map[*presenceSub]struct{}
 }
 
 // actor là tất cả những gì người khác được biết. ID đổi theo mỗi lần chạy server, không phải id nhân vật.
@@ -108,7 +110,7 @@ func (p *presence) follow(s *presenceSub, e *character.Engine, c *character.Char
 	if _, ok := e.Data.Maps[mapID]; !ok || c.Draft || privateMaps[mapID] || (c.Garden != nil && c.Garden.Inside) {
 		mapID = ""
 	}
-	next := actor{ID: p.publicID(s.owner), Name: c.Name, Gender: c.Gender, Level: c.Level, X: c.X, Y: c.Y, Busy: c.Battle != nil, Pet: leadSpecies(c)}
+	next := actor{ID: p.publicID(s.owner), Name: p.words.mask(c.Name), Gender: c.Gender, Level: c.Level, X: c.X, Y: c.Y, Busy: c.Battle != nil, Pet: leadSpecies(c)}
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if s.mapID != mapID {

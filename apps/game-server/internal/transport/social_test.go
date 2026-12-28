@@ -49,6 +49,7 @@ type wire struct {
 		Text      string
 		From, To  person
 		Actors    []actor
+		Gone      []string
 		Friends   []person
 		Incoming  []person
 		Outgoing  []person
@@ -110,6 +111,18 @@ func (pl *player) enter() *player {
 	}()
 	pl.write("auth.session", map[string]string{"token": pl.token})
 	return pl
+}
+
+// dialSilent xác thực rồi không đọc gì nữa.
+func (pl *player) dialSilent() *websocket.Conn {
+	pl.p.t.Helper()
+	conn, _, err := websocket.Dial(pl.p.t.Context(), "ws"+strings.TrimPrefix(pl.p.url, "http")+"/ws", nil)
+	if err != nil {
+		pl.p.t.Fatal(err)
+	}
+	pl.conn = conn
+	pl.write("auth.session", map[string]string{"token": pl.token})
+	return conn
 }
 
 func (pl *player) write(op string, data any) string {
@@ -212,7 +225,9 @@ func TestSocialChatFriendsAndBlocks(t *testing.T) {
 	if e := an.ask("social.request", to(binh)); e != "" {
 		t.Fatal(e)
 	}
-	binh.wait("lời mời", func(w wire) bool { return w.Op == "social" && len(w.Data.Incoming) == 1 && w.Data.Incoming[0].Name == "An" && !w.Data.Incoming[0].Online })
+	binh.wait("lời mời", func(w wire) bool {
+		return w.Op == "social" && len(w.Data.Incoming) == 1 && w.Data.Incoming[0].Name == "An" && !w.Data.Incoming[0].Online
+	})
 	if e := binh.ask("social.accept", to(an)); e != "" {
 		t.Fatal(e)
 	}
@@ -223,12 +238,14 @@ func TestSocialChatFriendsAndBlocks(t *testing.T) {
 	an.wait("bạn trở lại", func(w wire) bool { return w.Op == "social" && len(w.Data.Friends) == 1 && w.Data.Friends[0].Online })
 
 	// Báo xấu chỉ kèm những câu người báo đã thấy.
-	binh.ask("chat.send", say("map", "câu xấu"))
+	binh.ask("chat.send", say("map", "câu xấu đm"))
+	xa.quiet("chat map")
+	an.wait("câu đã che", isChat("câu xấu **"))
 	binh.ask("chat.send", say("private", "bí mật", xa))
 	if e := an.ask("social.report", to(binh)); e != "" {
 		t.Fatal(e)
 	}
-	if r := p.store.Reports(); len(r) != 1 || !bytes.Contains(r[0], []byte("câu xấu")) || bytes.Contains(r[0], []byte("bí mật")) {
+	if r := p.store.Reports(); len(r) != 1 || !bytes.Contains(r[0], []byte("câu xấu đm")) || bytes.Contains(r[0], []byte("bí mật")) {
 		t.Fatalf("báo xấu: %s", r)
 	}
 
