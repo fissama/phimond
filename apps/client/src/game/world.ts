@@ -23,6 +23,7 @@ import { Content, eventText, viName } from './content.ts';
 import { guardianOf } from './guardians.ts';
 import { activeSteps, inReach, stepLabel, stepPlace, storyProps, type ActiveStep, type StoryScene } from './story.ts';
 import { partyOf } from './party.ts';
+import { bindSocial } from '../state/social.ts';
 
 const currentTheme = (c: Content, id?: string | null): string => (id ? (c.map(id)?.theme ?? '') : '');
 
@@ -121,6 +122,12 @@ export class GameWorld {
         const o = this.session.others.value;
         const map = currentMap.value;
         if (map && loading.value === null) this.engine.setOthers(o.mapId === map.id ? o.actors : new Map());
+      }),
+      bindSocial(this.session),
+      // Con đang ra trận đi theo sau lưng (owner 2026-12-28: chỉ một con).
+      effect(() => {
+        const c = this.session.character.value;
+        this.engine.setFollower(c?.pets.find((p) => p.id === c.active_pet_id)?.species_id ?? '');
       }),
     );
     // Mở lớp phủ/hiện trận/mất focus → dừng di chuyển ngay (P01-R03).
@@ -602,6 +609,12 @@ export class GameWorld {
         const n = this.content.cat.npcs[p.id];
         if (!n) return;
         return goTo(around(n), () => void this.talk(p.id));
+      }
+      case 'player': {
+        // Người khác: mở bảng ngay, không cần đi tới (họ có thể đang chạy).
+        const a = this.session.others.value.actors.get(p.id);
+        if (a) openOverlay({ kind: 'player', id: a.id, name: a.name });
+        return;
       }
       case 'pedestal': {
         const ped = map.pedestals.find((q) => q.index === p.index);

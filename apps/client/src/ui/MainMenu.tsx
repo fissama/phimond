@@ -24,9 +24,11 @@ export function MainMenu({ world, ch }: { world: GameWorld; ch: Character }) {
     ['quests', 'Nhiệm vụ', 'menu-quest', 'root-quests', 'J'],
     ['mail', 'Hòm thư', 'gift_box', 'menu-mail'],
     ['crystal', 'Tiệm Tinh Thạch', 'menu-shop', 'menu-crystal'],
+    ...(session.social.value ? ([['friends', 'Bạn bè', 'button-chat', 'menu-friends']] as [Page, string, string, string][]) : []),
     ['settings', 'Cài đặt', 'menu-settings', 'menu-settings-root'],
   ];
   const mail = mailUnclaimed.value;
+  const asks = session.social.value?.incoming.length ?? 0;
   return (
     <Screen title={ch.name} sub={`Cấp ${ch.level}, ${world.content.mapName(ch.map_id)}`} ch={ch} crystals cls="s-root" hints={[['↑ ↓', 'Chọn'], ['Enter', 'Mở'], ['Esc', 'Đóng']]}>
       <section class="s-list">
@@ -37,7 +39,7 @@ export function MainMenu({ world, ch }: { world: GameWorld; ch: Character }) {
               <span class="s-txt">
                 <b>{label}</b>
               </span>
-              <span class="s-end">{page === 'mail' && mail > 0 ? <em class="s-new">{mail} thư mới</em> : key ? <kbd class="s-key">{key}</kbd> : null}</span>
+              <span class="s-end">{page === 'mail' && mail > 0 ? <em class="s-new">{mail} thư mới</em> : page === 'friends' && asks > 0 ? <em class="s-new">{asks} lời mời</em> : key ? <kbd class="s-key">{key}</kbd> : null}</span>
             </button>
           ))}
         </div>

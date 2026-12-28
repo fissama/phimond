@@ -2,7 +2,7 @@ import { signal } from '@preact/signals';
 import type { Guardian } from '../game/guardians.ts';
 import type { StoryScene } from '../game/story.ts';
 
-export type LogTab = 'all' | 'system' | 'world' | 'area' | 'party' | 'private';
+export type LogTab = 'all' | 'system' | 'world' | 'area' | 'party' | 'private' | 'friend' | 'guild';
 export const LOG_TABS: { id: LogTab; label: string }[] = [
   { id: 'all', label: 'Tất cả' },
   { id: 'system', label: 'Hệ thống' },
@@ -10,20 +10,33 @@ export const LOG_TABS: { id: LogTab; label: string }[] = [
   { id: 'area', label: 'Khu vực' },
   { id: 'party', label: 'Đội' },
   { id: 'private', label: 'Riêng' },
+  { id: 'friend', label: 'Bạn bè' },
+  { id: 'guild', label: 'Bang hội' },
 ];
 
 export interface LogLine {
   id: number;
   tab: Exclude<LogTab, 'all'>;
   text: string;
+  /** Tin của người chơi: bấm tên để mở bảng của họ. */
+  chat?: ChatMeta;
 }
+export interface ChatMeta {
+  who: { id: string; name: string };
+  lead: string;
+  me: boolean;
+}
+/** Yêu cầu khung chat mở một tab và đưa con trỏ vào ô nhập. */
+export const chatFocus = signal<{ tab: LogTab; at: number } | null>(null);
 
 let nextId = 1;
 export const log = signal<LogLine[]>([]);
-export function pushLog(text: string, tab: LogLine['tab'] = 'system'): void {
+export function pushLog(text: string, tab: LogLine['tab'] = 'system', chat?: ChatMeta): void {
   const prev = log.value[log.value.length - 1];
   if (prev && prev.text === text && prev.tab === tab && /^(Đã chạy thoát|Chiến thắng!|Thất bại…)$/.test(text)) return; // server gửi hai sự kiện kết thúc
-  log.value = [...log.value.slice(-79), { id: nextId++, tab, text }];
+  // Tin trò chuyện và tin hệ thống giữ riêng hạn mức, để chỗ đông người không đẩy mất thông báo của game.
+  const kept = log.value.filter((l) => !l.chat === !chat).slice(-79)[0]?.id ?? 0;
+  log.value = [...log.value.filter((l) => !l.chat !== !chat || l.id >= kept), { id: nextId++, tab, text, ...(chat ? { chat } : {}) }];
 }
 
 export interface Toast {
@@ -46,8 +59,9 @@ export function toast(text: string, ms = 2200, tone: Tone = 'info', key?: string
 /** Lớp phủ đang mở trên world. Mọi lớp phủ đều dừng di chuyển (P01-R03). */
 export type Overlay =
   | { kind: 'none' }
-  | { kind: 'menu'; page: 'root' | 'pets' | 'gear' | 'bag' | 'recipes' | 'quests' | 'mail' | 'crystal' | 'settings'; pet?: string; slot?: string }
+  | { kind: 'menu'; page: 'root' | 'pets' | 'gear' | 'bag' | 'recipes' | 'quests' | 'mail' | 'crystal' | 'friends' | 'settings'; pet?: string; slot?: string }
   | { kind: 'npc'; npcId: string; line: string; tab?: string }
+  | { kind: 'player'; id: string; name: string }
   | { kind: 'pedestal'; index: number }
   | { kind: 'pillar'; to?: string; goal?: string };
 

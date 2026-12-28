@@ -6,7 +6,7 @@ class FakeSocket implements SocketLike {
   readyState = 0;
   onopen: (() => void) | null = null;
   onmessage: ((d: string) => void) | null = null;
-  onclose: (() => void) | null = null;
+  onclose: ((code?: number) => void) | null = null;
   onerror: (() => void) | null = null;
   sent: { op: string; request_id: string; data: unknown }[] = [];
   closed = false;
@@ -181,5 +181,45 @@ describe('Session', () => {
     expect(s.character.value?.spawn_hidden).toEqual({ b: 5 });
     sock.reply(field(103, { c: 1 }, 'map-khac'));
     expect(s.character.value?.spawn_hidden).toEqual({ b: 5 });
+  });
+
+  it('tài khoản được mở ở nơi khác: báo rõ, không coi là mất mạng, và chơi lại được khi bấm', async () => {
+    const { s, w, sock } = await online();
+    const p = s.send('world.move', { direction: 'right' });
+    sock.onclose?.(4001);
+    expect((await p).ok).toBe(false);
+    expect(s.status.value).toBe('elsewhere');
+    expect(s.loggedIn).toBe(true);
+    void s.connect().catch(() => undefined);
+    expect(w.sockets).toHaveLength(2);
+    expect(s.status.value).toBe('connecting');
+  });
+
+  it('phiên bị lần đăng nhập khác thay: về màn đăng nhập, không nối lại mãi', async () => {
+    const { s, w, sock } = await online();
+    sock.onclose?.(4001);
+    const again = s.connect().catch(() => undefined);
+    w.sockets[1]!.open();
+    w.sockets[1]!.onclose?.(1008);
+    await again;
+    await vi.waitFor(() => expect(s.loggedIn).toBe(false));
+    expect(s.character.value).toBeNull();
+    expect(s.lastError.value).toContain('đăng nhập ở nơi khác');
+  });
+
+  it('chat và bạn bè: lệnh xong bằng ack, danh sách và tin tới tay người nghe', async () => {
+    const { s, sock } = await online();
+    const heard: string[] = [];
+    s.onChat((c) => heard.push(`${c.from.name}: ${c.text}`));
+    sock.reply({ op: 'social', data: { friends: [{ id: 'b', name: 'Bình', level: 2, online: true }], incoming: [], outgoing: [], blocked: [] } });
+    expect(s.social.value?.friends[0]?.name).toBe('Bình');
+    const sent = s.ask('chat.send', { channel: 'map', text: 'chào' });
+    sock.reply({ op: 'chat', data: { seq: 1, channel: 'map', text: 'chào', at: 1, from: { id: 'b', name: 'Bình', level: 2 } } });
+    sock.reply({ op: 'ack', request_id: sock.last().request_id, data: {} });
+    expect((await sent).ok).toBe(true);
+    expect(heard).toEqual(['Bình: chào']);
+    const bad = s.ask('social.request', { id: 'b' });
+    sock.reply({ op: 'error', request_id: sock.last().request_id, data: { message: 'Danh sách đầy' } });
+    expect(await bad).toMatchObject({ ok: false, message: 'Danh sách đầy' });
   });
 });

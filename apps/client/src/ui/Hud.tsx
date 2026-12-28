@@ -5,7 +5,7 @@ import { viName } from '../game/content.ts';
 import { currentGoal, healGoal, LOW_HP } from '../game/goal.ts';
 import { partyOf } from '../game/party.ts';
 import { settings } from '../state/settings.ts';
-import { backOverlay, battleResultOpen, log, LOG_TABS, mailUnclaimed, openOverlay, overlay, pushLog, type LogTab } from '../state/ui.ts';
+import { backOverlay, battleResultOpen, mailUnclaimed, openOverlay, overlay, pushLog } from '../state/ui.ts';
 import type { Direction } from '../world/coords.ts';
 import { session } from '../state/app.ts';
 import { PetPortrait } from './PetArt.tsx';
@@ -15,6 +15,8 @@ import { uiUrl } from './skin.ts';
 import { iconStyle } from '../garden/art.ts';
 import { needsCare, view } from '../garden/model.ts';
 
+
+import { Chat } from './Chat.tsx';
 
 /** Bố cục HUD gốc (P01-R09): Lv + pet trái trên, menu phải, D-pad trái dưới, Chọn/Trở về phải dưới, chat 6 tab giữa dưới. */
 export function Hud({ world, ch }: { world: GameWorld; ch: Character }) {
@@ -122,7 +124,7 @@ export function Hud({ world, ch }: { world: GameWorld; ch: Character }) {
         {ch.map_id} x {ch.x} · y {ch.y}
       </span>
 
-      {status !== 'online' && (
+      {status !== 'online' && status !== 'elsewhere' && (
         <div class="hud-net" data-testid="hud-status">
           {status === 'connecting' ? 'Đang kết nối…' : 'Mất kết nối máy chủ'}
           {status === 'offline' && (
@@ -264,7 +266,8 @@ function useGardenCare(world: GameWorld, ch: Character): number {
 
 function MenuFan({ garden, gardenCare }: { garden: (() => void) | null; gardenCare: number }) {
   const [open, setOpen] = useState(false);
-  const go = (page: 'pets' | 'bag' | 'quests' | 'settings' | 'mail' | 'crystal') => {
+  const asks = session.social.value?.incoming.length ?? 0;
+  const go = (page: 'pets' | 'bag' | 'quests' | 'settings' | 'mail' | 'crystal' | 'friends') => {
     setOpen(false);
     openOverlay({ kind: 'menu', page });
   };
@@ -272,7 +275,7 @@ function MenuFan({ garden, gardenCare }: { garden: (() => void) | null; gardenCa
     <div class={`hud-menu ${open ? 'open' : ''}`}>
       <button class="rbtn main" data-testid="menu-open" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span>Menu</span>
-        {(mailUnclaimed.value > 0 || (garden && gardenCare > 0)) && <i class="mail-dot" data-testid="mail-dot" aria-label="Có việc chưa làm" />}
+        {(mailUnclaimed.value > 0 || asks > 0 || (garden && gardenCare > 0)) && <i class="mail-dot" data-testid="mail-dot" aria-label="Có việc chưa làm" />}
       </button>
       {open && (
         <div class="fan">
@@ -295,6 +298,13 @@ function MenuFan({ garden, gardenCare }: { garden: (() => void) | null; gardenCa
           <button class="rbtn quest" data-testid="menu-quests" aria-label="Nhiệm vụ" onClick={() => go('quests')}>
             <span>Nhiệm vụ</span>
           </button>
+          {session.social.value && (
+            <button class="rbtn friends" data-testid="fan-friends" aria-label="Bạn bè" onClick={() => go('friends')}>
+              <i class="fan-glyph fr-ico" aria-hidden="true" />
+              <span>Bạn bè</span>
+              {asks > 0 && <b class="care-dot">{asks}</b>}
+            </button>
+          )}
           {garden && (
             <button
               class="rbtn garden"
@@ -353,51 +363,6 @@ function DPad({ world }: { world: GameWorld }) {
       {btn('left', '◀')}
       {btn('right', '▶')}
       {btn('down', '▼')}
-    </div>
-  );
-}
-
-function Chat() {
-  const [tab, setTab] = useState<LogTab>('all');
-  const [open, setOpen] = useState(false);
-  const [idle, setIdle] = useState(false);
-  const all = log.value;
-  const lines = all.filter((l) => tab === 'all' || l.tab === tab).slice(open ? -30 : -3);
-  const last = all.length ? all[all.length - 1]!.id : 0;
-  // Tự mờ khi lâu không có tin mới (không che cảnh); có tin mới hoặc mở ra thì hiện lại.
-  useEffect(() => {
-    setIdle(false);
-    const t = setTimeout(() => setIdle(true), 7000);
-    return () => clearTimeout(t);
-  }, [last, open]);
-  return (
-    <div class={`chat ${open ? 'open' : 'min'} ${idle && !open ? 'idle' : ''}`} data-testid="chat">
-      <div class="tabs">
-        {LOG_TABS.filter((t) => t.id === 'all' || t.id === 'system' || t.id === 'area').map((t) => (
-          <button key={t.id} class={`chat-tab${tab === t.id ? ' on' : ''}`} onClick={() => (setTab(t.id), setOpen(true))}>
-            {t.label}
-          </button>
-        ))}
-        <button class="chat-tab fold" aria-label={open ? 'Thu gọn chat' : 'Mở rộng chat'} onClick={() => setOpen(!open)}>
-          {open ? '▾' : '▴'}
-        </button>
-      </div>
-      <div class="body">
-        <div
-          class="lines"
-          onClick={() => !open && setOpen(true)}
-          ref={(el) => {
-            if (el) el.scrollTop = el.scrollHeight;
-          }}
-        >
-          {lines.length === 0 && <div class="muted">{tab === 'all' || tab === 'system' || tab === 'area' ? 'Chưa có tin nhắn' : 'Kênh trò chuyện sẽ mở ở bản sau'}</div>}
-          {lines.map((l) => (
-            <div key={l.id} class={l.tab}>
-              {l.text}
-            </div>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }

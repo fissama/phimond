@@ -39,7 +39,7 @@ export function Login() {
   const [show, setShow] = useState(false);
   const [caps, setCaps] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState('');
+  const [err, setErr] = useState(() => (session.lastError.peek().includes('đăng nhập ở nơi khác') ? session.lastError.peek() : ''));
   const [info, setInfo] = useState('');
 
   useEffect(() => {

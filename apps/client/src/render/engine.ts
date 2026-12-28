@@ -9,6 +9,7 @@ import { Post } from './post.ts';
 import { applySun, paintedShadow, sunFor } from './shadows.ts';
 import { asset, disposeTree, textures } from './assets.ts';
 import { Footsteps } from './footsteps.ts';
+import { Follower } from './follower.ts';
 import { Others } from './others.ts';
 import { buildScene, THEMES, type BuiltScene } from './scene.ts';
 import { blobShadow, CharacterSprite, foeRing, PetSprite, animate, propSprite } from './sprites.ts';
@@ -50,6 +51,7 @@ export type Pick =
   | { kind: 'ground'; cell: Cell }
   | { kind: 'npc'; id: string }
   | { kind: 'spawn'; id: string }
+  | { kind: 'player'; id: string }
   | { kind: 'story'; id: string }
   | { kind: 'pedestal'; index: number }
   | { kind: 'pillar'; to?: string; goal?: string };
@@ -451,6 +453,14 @@ export class Engine {
     });
   }
 
+  /** Linh thú đang dắt đi theo sau người chơi; cảnh truyện gọi nó ra diễn thì con đi theo tạm ẩn. */
+  private follower: Follower | null = null;
+  setFollower(species: string): void {
+    if (!this.follower && !species) return;
+    this.follower ??= new Follower(this.scene);
+    this.follower.set(species, PRESETS[this.quality].shadows === 'real');
+  }
+
   setPlayer(pos: { x: number; y: number }, moving: boolean, facing: Direction): void {
     const p = this.playerRoot.position;
     const tx = pos.x + 0.5;
@@ -496,6 +506,7 @@ export class Engine {
     const objs: THREE.Object3D[] = [];
     for (const a of this.npcs.values()) if (a.root.visible) objs.push(a.root);
     for (const a of this.spawns.values()) if (a.root.visible) objs.push(a.root);
+    if (this.others) objs.push(...this.others.targets());
     for (const c of this.showcases) objs.push(c.root);
     for (const a of this.story.values()) if (!a.gone && !a.beacon) objs.push(a.root);
     if (this.world) objs.push(...this.world.pickables);
@@ -504,6 +515,7 @@ export class Engine {
       const u = h.object.userData as { kind?: string; id?: string; index?: number };
       if (u.kind === 'npc' && u.id) return { kind: 'npc', id: u.id };
       if (u.kind === 'story' && u.id) return { kind: 'story', id: u.id };
+      if (u.kind === 'player' && u.id) return { kind: 'player', id: u.id };
       if (u.kind === 'spawn' && u.id) return { kind: 'spawn', id: u.id };
       if (u.kind === 'pedestal' && u.index !== undefined) return { kind: 'pedestal', index: u.index };
       if (u.kind === 'pillar') return { kind: 'pillar' };
@@ -541,6 +553,7 @@ export class Engine {
     detachBench(this);
     cancelAnimationFrame(this.raf);
     this.unloadMap();
+    this.follower?.dispose();
     this.resizeObs.disconnect();
     this.post?.dispose();
     disposeTree(this.playerRoot);
@@ -945,6 +958,7 @@ export class Engine {
     this.steps?.update(dt);
     this.updateCamera(1 - Math.exp(-dt * 9));
     this.stepOthers(dt);
+    this.follower?.step(dt, this.playerRoot.position, !!this.player && !this.summon && !this.lead);
     this.world?.update(dt, this.playerRoot.position, this.camera);
     this.updateLight(dt, this.sky.step(dt, this.target, this.camera, !this.post));
     if (this.post) {

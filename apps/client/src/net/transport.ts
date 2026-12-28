@@ -10,7 +10,8 @@ export interface SocketLike {
   readonly readyState: number;
   onopen: (() => void) | null;
   onmessage: ((data: string) => void) | null;
-  onclose: (() => void) | null;
+  /** `code`: mã đóng WebSocket, có khi trình duyệt cho biết. */
+  onclose: ((code?: number) => void) | null;
   onerror: (() => void) | null;
   send(data: string): void;
   close(): void;
@@ -65,7 +66,7 @@ export class BrowserWire implements Wire {
     };
     ws.onopen = () => like.onopen?.();
     ws.onmessage = (ev) => like.onmessage?.(String(ev.data));
-    ws.onclose = () => like.onclose?.();
+    ws.onclose = (ev) => like.onclose?.(ev.code);
     ws.onerror = () => like.onerror?.();
     return like;
   }

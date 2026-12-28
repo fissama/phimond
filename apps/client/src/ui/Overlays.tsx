@@ -6,6 +6,7 @@ import { ELEMENT_VI, RACE_VI, ROLE_LABEL, ROLE_NOT_OPEN, STARTERS, viName } from
 import { asset, hd2dUrl } from '../render/assets.ts';
 import { PRESETS, settings, settingsVolatile, updateSettings, type Quality } from '../state/settings.ts';
 import { backOverlay, closeOverlay, goOverlay, overlay, trail, type Overlay } from '../state/ui.ts';
+import { Friends, PlayerCard } from './Friends.tsx';
 import { Mailbox } from './Mail.tsx';
 import { useBack } from './useBack.ts';
 import { session } from '../state/app.ts';
@@ -58,6 +59,7 @@ export function Overlays({ world, ch }: { world: GameWorld; ch: Character }) {
     <>
       {o.kind === 'menu' && <Menu o={o} world={world} ch={ch} />}
       {o.kind === 'npc' && <NpcDialog key={o.npcId} npcId={o.npcId} line={o.line} start={o.tab} world={world} ch={ch} onTab={(t) => (npcTab.value = t)} />}
+      {o.kind === 'player' && <PlayerCard key={o.id} id={o.id} name={o.name} world={world} />}
       {o.kind === 'pedestal' && <PedestalConfirm index={o.index} world={world} />}
       {o.kind === 'pillar' && <PillarMenu world={world} ch={ch} to={o.to} goal={o.goal} />}
     </>
@@ -74,7 +76,7 @@ export function Overlays({ world, ch }: { world: GameWorld; ch: Character }) {
   );
 }
 
-const FULL_PAGES = new Set(['root', 'bag', 'recipes', 'gear', 'crystal', 'mail']);
+const FULL_PAGES = new Set(['root', 'bag', 'recipes', 'gear', 'crystal', 'mail', 'friends']);
 const WORK_ROLES = new Set(['shop', 'forge', 'hatch', 'breed']);
 
 /** Khung (skin) theo loại bảng — xem PANELS trong skin.ts. */
@@ -92,6 +94,7 @@ function Menu({ o, world, ch }: { o: Extract<Overlay, { kind: 'menu' }>; world: 
   if (o.page === 'recipes') return <Recipes world={world} ch={ch} />;
   if (o.page === 'quests') return <Quests world={world} ch={ch} />;
   if (o.page === 'mail') return <Mailbox world={world} ch={ch} />;
+  if (o.page === 'friends') return <Friends ch={ch} />;
   if (o.page === 'crystal') return <CrystalShop world={world} ch={ch} />;
   if (o.page === 'settings') return <Settings world={world} ch={ch} />;
   return <MainMenu world={world} ch={ch} />;

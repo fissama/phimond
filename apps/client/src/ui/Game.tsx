@@ -4,7 +4,7 @@ import { GameWorld } from '../game/world.ts';
 import { Engine } from '../render/engine.ts';
 import { session } from '../state/app.ts';
 import { Toasts } from './Toasts.tsx';
-import { backOverlay, fatal, loading, openOverlay, overlay } from '../state/ui.ts';
+import { backOverlay, chatFocus, fatal, loading, openOverlay, overlay } from '../state/ui.ts';
 import type { Direction } from '../world/coords.ts';
 import { Battle } from './Battle.tsx';
 import { Hud } from './Hud.tsx';
@@ -66,6 +66,11 @@ export function Game() {
         const page = e.code === 'KeyI' ? 'bag' : e.code === 'KeyU' ? 'gear' : e.code === 'KeyP' ? 'pets' : 'quests';
         const o = overlay.value;
         openOverlay(o.kind === 'menu' && o.page === page ? { kind: 'none' } : { kind: 'menu', page });
+      } else if (e.code === 'KeyT') {
+        // T: gõ chat (chỉ khi máy chủ mở trò chuyện).
+        if (overlay.value.kind !== 'none' || session.character.value?.battle || !session.social.value) return;
+        e.preventDefault();
+        chatFocus.value = { tab: 'all', at: Date.now() };
       } else if (e.code === 'KeyM') {
         openOverlay(overlay.value.kind === 'none' ? { kind: 'menu', page: 'root' } : { kind: 'none' });
       }
@@ -116,6 +121,13 @@ export function Game() {
       {world && ch && <StoryStage world={world} ch={ch} />}
       {world && ch && <StarterRite world={world} ch={ch} />}
       <Toasts />
+      {session.status.value === 'elsewhere' && (
+        <div class="loading elsewhere" data-testid="elsewhere">
+          <h2>Tài khoản đang được chơi ở nơi khác</h2>
+          <p>Mỗi tài khoản chỉ chơi được ở một nơi. Tiến độ của bạn đã được lưu.</p>
+          <button class="btn primary" data-testid="play-here" onClick={() => void session.connect().catch(() => undefined)}>Chơi tiếp ở đây</button>
+        </div>
+      )}
       {fatal.value && (
         <div class="loading" data-testid="fatal" style={{ fontSize: 16, padding: 24, textAlign: 'center', lineHeight: 1.6 }}>
           {fatal.value}

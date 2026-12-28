@@ -6,13 +6,19 @@ import {
   type Actor,
   type BattleEvent,
   type Character,
+  type Chat,
   type FieldState,
   type IntentMap,
   type IntentOp,
+  type Social,
+  type SocialOps,
 } from '@phimond/protocol';
 import type { SocketLike, Wire } from './transport.ts';
 
-export type ConnectionStatus = 'idle' | 'connecting' | 'online' | 'offline';
+export type ConnectionStatus = 'idle' | 'connecting' | 'online' | 'offline' | 'elsewhere';
+
+/** Mã đóng khi tài khoản được mở ở nơi khác (server: playing.go). */
+const CLOSED_ELSEWHERE = 4001;
 
 /** Một lô trạng thái đã được server xác nhận (một revision). */
 export interface Batch {
@@ -53,7 +59,7 @@ export const RESPONSE_TIMEOUT_MS = 15_000;
 export const CONNECT_TIMEOUT_MS = 10_000;
 
 interface Pending {
-  op: IntentOp;
+  op: string;
   resolve: (r: SendResult) => void;
   timer: ReturnType<typeof setTimeout>;
 }
@@ -90,6 +96,9 @@ export class Session {
 
   /** P06: người chơi khác cùng map, theo id công khai. `mapId` để bỏ tin của map vừa rời. */
   readonly others = signal<{ mapId: string; actors: ReadonlyMap<string, Actor> }>({ mapId: '', actors: new Map() });
+  /** P06-S03: bạn bè, lời mời, chặn; null = máy chủ chưa mở chat và bạn bè. */
+  readonly social = signal<Social | null>(null);
+  private readonly chatListeners = new Set<(c: Chat) => void>();
   readonly status: ReadonlySignal<ConnectionStatus> = this._status;
   readonly character: ReadonlySignal<Character | null> = this._character;
   readonly catalog: ReadonlySignal<Catalog | null> = this._catalog;
@@ -107,6 +116,11 @@ export class Session {
   onBatch(fn: (b: Batch) => void): () => void {
     this.batchListeners.add(fn);
     return () => this.batchListeners.delete(fn);
+  }
+
+  onChat(fn: (c: Chat) => void): () => void {
+    this.chatListeners.add(fn);
+    return () => this.chatListeners.delete(fn);
   }
 
   /** Đăng nhập hoặc đăng ký, nạp catalog rồi mở WebSocket (vào nhân vật mặc định của phiên). */
@@ -236,6 +250,7 @@ export class Session {
     if (!this.token) return Promise.reject(new Error('Chưa đăng nhập'));
     this.dropSocket();
     this.others.value = { mapId: '', actors: new Map() };
+    this.social.value = null;
     this.field = null; // server có thể đã khởi động lại: bắt đầu lại từ trạng thái đầu tiên
     this._status.value = 'connecting';
     const sock = this.wire.openSocket();
@@ -262,7 +277,7 @@ export class Session {
       sock.onmessage = (raw) => {
         if (!settled) {
           const msg = parse(raw);
-          if (!msg || msg.op === 'field' || msg.op === 'presence' || msg.request_id !== authId) return;
+          if (!msg || (msg.op !== 'state' && msg.op !== 'error') || msg.request_id !== authId) return;
           if (msg.op === 'error') return finish(new Error(msg.data.message));
           // Xác thực lại: nhận trạng thái mới nhất nhưng không phát lại sự kiện đã lưu.
           this.applyState(msg.sequence, msg.data.character, [], undefined, authId, true);
@@ -270,9 +285,21 @@ export class Session {
         }
         this.handle(raw);
       };
-      sock.onclose = () => {
+      sock.onclose = (code) => {
         if (sock !== this.socket) return;
-        if (!settled) return finish(new Error('Mất kết nối khi xác thực'));
+        if (code === CLOSED_ELSEWHERE) {
+          const err = new Error('Tài khoản đang được chơi ở nơi khác');
+          if (!settled) finish(err);
+          this.dropSocket();
+          this._status.value = 'elsewhere';
+          this.failAll(err.message, 'offline');
+          return;
+        }
+        if (!settled) {
+          finish(new Error('Mất kết nối khi xác thực'));
+          if (code === 1008) void this.checkExpired();
+          return;
+        }
         this.lostConnection('Mất kết nối máy chủ');
       };
       sock.onerror = () => undefined; // onclose luôn theo sau
@@ -281,6 +308,30 @@ export class Session {
 
   /** Gửi một intent. Trả về khi server xác nhận/từ chối, hoặc khi kết nối hỏng. */
   send<K extends IntentOp>(op: K, data: IntentMap[K]): Promise<SendResult> {
+    return this.post(op, data);
+  }
+
+  /** Lệnh chat/bạn bè: chỉ có được hoặc không, không đổi nhân vật. */
+  ask<K extends keyof SocialOps>(op: K, data: SocialOps[K]): Promise<SendResult> {
+    return this.post(op, data);
+  }
+
+  /** Phiên bị thay bởi lần đăng nhập khác: về màn đăng nhập thay vì nối lại mãi. */
+  private async checkExpired(): Promise<void> {
+    const token = this.token;
+    if (!token) return;
+    const probe = await this.wire.request('GET', '/api/slots', undefined, token).catch(() => ({ status: 0, json: null }));
+    if (probe.status !== 401 || this.token !== token) return;
+    clearStored();
+    this.token = '';
+    this.dropSocket();
+    this._status.value = 'idle';
+    this._slots.value = null;
+    this._character.value = null;
+    this._lastError.value = 'Tài khoản đã được đăng nhập ở nơi khác. Đăng nhập lại để chơi ở đây.';
+  }
+
+  private post(op: string, data: unknown): Promise<SendResult> {
     const sock = this.socket;
     if (!sock || sock.readyState !== 1 || this._status.value !== 'online') {
       return Promise.resolve({ ok: false, message: 'Chưa kết nối máy chủ', reason: 'offline' });
@@ -328,6 +379,15 @@ export class Session {
       this.others.value = { mapId: d.map_id, actors };
       return;
     }
+    if (msg.op === 'social') {
+      this.social.value = msg.data;
+      return;
+    }
+    if (msg.op === 'chat') {
+      for (const fn of this.chatListeners) fn(msg.data);
+      return;
+    }
+    if (msg.op === 'ack') return this.settle(msg.request_id, { ok: true, revision: this.revision, character: this._character.value! });
     const p = msg.request_id ? this.pending.get(msg.request_id) : undefined;
     if (msg.op === 'error') {
       if (p) this.settle(msg.request_id, { ok: false, message: msg.data.message, reason: 'rejected', code: typeof msg.data.code === 'string' ? msg.data.code : undefined });
