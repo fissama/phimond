@@ -1,6 +1,6 @@
 # P06 — Thế giới chung: phạm vi và việc chờ owner
 
-Cập nhật 2026-12-28. Luật gốc: [master spec, P06](../../PHIMOND_MASTER_SPEC.md). Trạng thái: **S01 và S03 đã có mã, chưa bật cho người chơi; đang làm S02**.
+Cập nhật 2026-12-28. Luật gốc: [master spec, P06](../../PHIMOND_MASTER_SPEC.md). Trạng thái: **S01, S02, S03 đã có mã, chưa bật cho người chơi; còn S04 tải thật**.
 
 ## S01 — nhìn thấy nhau (đã có mã)
 
@@ -36,7 +36,21 @@ Bật cùng `GAME_PRESENCE=1`. Máy chủ chưa bật thì tab chat và nút B�
 - **Chặn:** hai bên không nghe nhau và không còn là bạn. Người bị chặn không biết mình bị chặn: câu báo giống hệt khi người kia không chơi.
 - **Báo xấu:** lưu tối đa 10 câu gần nhất mà người báo đã thấy. Tin riêng của người bị báo với người khác không bị kèm theo.
 - **Giới hạn:** 120 ký tự, 20 câu/phút; 10 lời mời/phút; 5 báo xấu/phút. Bỏ ký tự ẩn và ký tự đảo chiều chữ.
+- **Lọc từ xấu:** thay bằng dấu `*` trong chat và trong tên hiện cho người khác. Khớp nguyên từ có dấu nên "lợn", "các", "buổi" không bị che; viết lách kiểu "d1t" thì lọt. Sửa danh sách ở [`data/social/banned_words.json`](../../../../data/social/banned_words.json) rồi khởi động lại máy chủ. Báo xấu vẫn giữ câu gốc.
 - Chat không được lưu lại. Ai không chơi lúc đó thì không nhận được tin.
+
+## S02 — mất mạng và tranh quái (đã kiểm)
+
+| Tình huống | Kết quả |
+|---|---|
+| Hai người chạm cùng một con | Đúng một người vào trận, người kia được báo quái đã bị giành |
+| Người thắng bỏ chạy | Quái về bãi ngay, người kia đánh được |
+| Rớt mạng giữa trận | Vào lại vẫn đúng trận đó, đúng lượt đó. Lệnh cũ gửi lại không đánh thêm vòng |
+| Mất mạng rồi có lại | Tự nối lại, người khác thấy đúng một nhân vật, đứng đúng chỗ máy chủ ghi |
+| Mất sóng không kịp báo | Nhân vật còn đứng trên map tối đa khoảng 35 giây rồi biến mất. Vào lại sớm hơn thì không bị nhân đôi |
+| Cùng qua cổng sang map khác | Vẫn thấy nhau |
+
+Test: `apps/game-server/internal/transport/shared_world_test.go`, `apps/client/tests/e2e/presence.spec.ts`.
 
 ## Một tài khoản, một nơi chơi (luôn bật)
 
@@ -56,9 +70,8 @@ Bật cùng `GAME_PRESENCE=1`. Máy chủ chưa bật thì tab chat và nút B�
 | Phần | Việc | Chờ |
 |---|---|---|
 | S01 | Đo trên iPhone thật khi map đông | owner |
-| S02 | Đi qua nhiều map cùng nhau, mất mạng giữa chừng, hai người chạm cùng một con quái | không |
-| S03 | Lọc từ xấu, cấm chat, màn duyệt báo xấu | câu 2 |
-| S04 | Tải 50 người có trận đánh, MySQL và mạng chậm | sau S02 |
+| S04 | Tải 50 người có trận đánh, MySQL và mạng chậm | không |
+| Bật thử | Phát hành bản thử với `GAME_PRESENCE=1`, chơi vài ngày | owner |
 
 ## Owner đã chốt 2026-12-28
 
@@ -67,8 +80,5 @@ Bật cùng `GAME_PRESENCE=1`. Máy chủ chưa bật thì tab chat và nút B�
 3. Một tài khoản chỉ một phiên, mỗi lúc chỉ một nhân vật.
 4. Chạm người khác: kết bạn, chặn, và trò chuyện với cả người lạ lẫn bạn bè.
 5. Chat chung map, chat riêng, chat bạn bè, chat bang hội.
-
-## Câu còn mở
-
-1. **Hai mẫu nhân vật thì ai cũng giống ai.** (a) Đổi màu áo khi tạo nhân vật, cần Codex vẽ thêm bản màu — khuyến nghị; (b) chờ hệ thời trang.
-2. **Lọc từ xấu trước khi mở rộng rãi?** (a) Danh sách từ cấm, thay bằng dấu sao, kèm lệnh cấm chat cho admin — khuyến nghị; (b) chỉ dựa vào chặn và báo xấu. Xem thêm [việc pháp lý còn mở](../../../../docs/ACCOUNTS.md).
+6. Lọc từ xấu ở mức cơ bản. Chưa làm lệnh cấm chat và màn duyệt báo xấu.
+7. Giữ hai mẫu nhân vật, không thêm màu áo.
