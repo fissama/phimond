@@ -1,6 +1,6 @@
 # P17 — Tiếng Gọi Ngàn Xưa
 
-Cốt truyện chính Lv1–200. **Có spoiler ở mọi file.** Mở đầu và Chương 1–2 đã chơi được (2026-12-25); từ Chương 3 trở đi mới là tài liệu. **Chương 3 đã làm xong, chờ ghép vào `main`:** owner chọn bản của chat "cốt truyện" (2026-12-28, bản vá `p17-chuong3.mbox`). Bản làm ở chat P20 đã bỏ. Đơn vẽ dùng chung: [S02 đơn vẽ](P17-S02-art-order.md).
+Cốt truyện chính Lv1–200. **Có spoiler ở mọi file.** Mở đầu và **Chương 1–5 đã chơi được** (2026-12-28, trên `main`): xem [S01](P17-S01-guide.md), [S03](P17-S03-guide.md), [S04](P17-S04-guide.md). **Chương 6 đang làm** ở chat "cốt truyện", session khác đừng sửa trùng `data/story/`. Đơn vẽ dùng chung: [S02 đơn vẽ](P17-S02-art-order.md).
 
 | File | Đọc khi |
 |---|---|
