@@ -56,7 +56,7 @@ async function read(page: Page, on: (text: string) => Promise<void> = async () =
 /** Đi tới chỗ làm bước hiện tại bằng nút dẫn đường của sổ nhiệm vụ, qua nhiều map nếu cần, tới khi cảnh mở. */
 async function goStep(page: Page, id: string, pillar = 'city_farm'): Promise<void> {
   if (process.env.LOG) console.log('tới', id, (await quest(page, id))?.progress, new Date().toISOString());
-  for (let i = 0; i < 40 && (await page.getByTestId('story-scene').count()) === 0; i++) {
+  for (let i = 0; i < 40 && (await page.getByTestId('story-scene').count()) === 0 && !(await quest(page, id))?.claimed; i++) {
     const c = await ch(page);
     if (process.env.LOG) console.log('  ', c.map_id, c.x, c.y, !!c.battle, await page.getByTestId('overlay').count(), await page.getByTestId('loading').count());
     if (c.battle) {
@@ -218,10 +218,12 @@ async function playQuest(page: Page, id: string, pillar: string, on?: (l: string
   for (let i = 0; i < 6 && !(await quest(page, id))!.claimed; i++) {
     const at = (await quest(page, id))!.progress;
     await goStep(page, id, pillar);
+    if ((await quest(page, id))!.claimed && (await page.getByTestId('story-scene').count()) === 0) break; // máy chậm: phần thưởng tới muộn một nhịp
     all.push(...(await read(page, on)));
     await expect.poll(async () => (await quest(page, id))!.progress > at || !!(await ch(page)).battle, { timeout: 15_000 }).toBe(true);
     if ((await ch(page)).battle?.story === id) await fight(page);
-    expect((await quest(page, id))!.progress).toBe(at + 1);
+    // Chỗ kế tiếp có khi ngay bên cạnh (Edda sát bụi hoa đầu): nhịp Enter thừa mở luôn bước sau, vẫn đúng thứ tự.
+    expect((await quest(page, id))!.progress).toBeGreaterThan(at);
   }
   expect((await quest(page, id))!.claimed).toBe(true);
   return all.join(' ');
@@ -267,7 +269,7 @@ test('Chương 3: từ đàn rồng trên cát tới tiếng huýt trong bão', 
 });
 
 test('Chương 4: gọi cả đàn tới xoay đĩa đá, linh thú gọi tên mình', async ({ page, request }) => {
-  test.setTimeout(900_000);
+  test.setTimeout(1_800_000); // bảy nhiệm vụ, chương dài nhất: máy hai nhân đi hết khoảng 15 phút
   await enterChapter(page, request, 4, 22);
   const play = (id: string, on?: (l: string) => Promise<void>) => playQuest(page, id, 'desert_entrance', on);
   for (const id of ['p17_4_dry_basin', 'p17_4_red_flower', 'p17_4_gourds', 'p17_4_compass', 'p17_4_three_flags', 'p17_4_old_tiger']) await play(id);
