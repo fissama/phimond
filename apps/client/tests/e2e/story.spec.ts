@@ -4,7 +4,7 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 test.use({ storageState: { cookies: [], origins: [] } });
 
 const GRANT = 'http://127.0.0.1:8096';
-type Ch = { id: string; name: string; level: number; gold: number; x: number; y: number; map_id: string; battle?: { id: string; turn: number; story?: string; units: { name: string }[] } | null; quests: Record<string, { progress: number; claimed: boolean }>; pets: { id: string; name: string; level: number }[] };
+type Ch = { id: string; name: string; level: number; gold: number; x: number; y: number; map_id: string; battle?: { id: string; turn: number; story?: string; units: { name: string }[] } | null; quests: Record<string, { progress: number; claimed: boolean }>; pets: { id: string; name: string; level: number }[]; inventory?: Record<string, number> };
 type W = { __phimond: { world: { act(a: unknown): void; guideTo(g: unknown): void; intent(op: string, d: unknown): Promise<boolean>; mover: { settled: boolean; paused: boolean } }; session: { character: { value: Ch }; send(op: string, d: unknown): Promise<{ ok: boolean; message?: string }> } } };
 const ch = (p: Page) => p.evaluate(() => (window as unknown as W).__phimond.session.character.value);
 const act = (p: Page, a: unknown) => p.evaluate((x) => (window as unknown as W).__phimond.world.act(x), a);
@@ -200,32 +200,38 @@ test('Tài khoản cũ đi liền hai chương', async ({ page, request }) => {
   await shot(page, 'so-nhiem-vu');
 });
 
-test('Chương 3: từ đàn rồng trên cát tới tiếng huýt trong bão', async ({ page, request }) => {
-  test.setTimeout(900_000);
-  await login(page, `lv30chuong3${Date.now().toString(36)}`);
+/** Tài khoản dev vào thẳng chương `n`, có một linh thú đủ sức. */
+async function enterChapter(page: Page, request: APIRequestContext, n: number, level: number): Promise<void> {
+  await login(page, `lv30chuong${n}${Date.now().toString(36)}`);
   await expect.poll(async () => (await ch(page)).map_id, { timeout: 30_000 }).toBe('emerald_forest_main_woods');
   await expect(page.getByTestId('starter-rite')).toHaveCount(0, { timeout: 30_000 });
   const me = await ch(page);
-  expect((await request.post(`${GRANT}/grant`, { data: { character_id: me.id, items: { potion: 30 }, pets: [{ species_id: 'species_0074', level: 15 }] } })).ok()).toBe(true);
+  expect((await request.post(`${GRANT}/grant`, { data: { character_id: me.id, items: { potion_mid: 30 }, pets: [{ species_id: 'species_0074', level }] } })).ok()).toBe(true);
   await send(page, 'mail.claim_all', {});
-  const wolf = (await ch(page)).pets.find((x) => x.level === 15)!;
+  const wolf = (await ch(page)).pets.find((x) => x.level === level)!;
   expect((await send(page, 'pet.party_set', { pet_ids: [wolf.id] })).ok).toBe(true);
+}
+/** Làm hết một nhiệm vụ; trả mọi câu đã hiện. */
+async function playQuest(page: Page, id: string, pillar: string, on?: (l: string) => Promise<void>): Promise<string> {
+  const all: string[] = [];
+  await expect.poll(async () => !!(await quest(page, id)), { timeout: 15_000 }).toBe(true);
+  for (let i = 0; i < 6 && !(await quest(page, id))!.claimed; i++) {
+    const at = (await quest(page, id))!.progress;
+    await goStep(page, id, pillar);
+    all.push(...(await read(page, on)));
+    await expect.poll(async () => (await quest(page, id))!.progress > at || !!(await ch(page)).battle, { timeout: 15_000 }).toBe(true);
+    if ((await ch(page)).battle?.story === id) await fight(page);
+    expect((await quest(page, id))!.progress).toBe(at + 1);
+  }
+  expect((await quest(page, id))!.claimed).toBe(true);
+  return all.join(' ');
+}
+
+test('Chương 3: từ đàn rồng trên cát tới tiếng huýt trong bão', async ({ page, request }) => {
+  test.setTimeout(900_000);
+  await enterChapter(page, request, 3, 15);
   const SEA = 'treasure_beach_east_beach';
-  /** Làm hết một nhiệm vụ; trả mọi câu đã hiện. */
-  const play = async (id: string, on?: (l: string) => Promise<void>): Promise<string> => {
-    const all: string[] = [];
-    await expect.poll(async () => !!(await quest(page, id)), { timeout: 15_000 }).toBe(true);
-    for (let i = 0; i < 6 && !(await quest(page, id))!.claimed; i++) {
-      const at = (await quest(page, id))!.progress;
-      await goStep(page, id, SEA);
-      all.push(...(await read(page, on)));
-      await expect.poll(async () => (await quest(page, id))!.progress > at || !!(await ch(page)).battle, { timeout: 15_000 }).toBe(true);
-      if ((await ch(page)).battle?.story === id) await fight(page);
-      expect((await quest(page, id))!.progress).toBe(at + 1);
-    }
-    expect((await quest(page, id))!.claimed).toBe(true);
-    return all.join(' ');
-  };
+  const play = (id: string, on?: (l: string) => Promise<void>) => playQuest(page, id, SEA, on);
   expect(await play('p17_3_fallen')).toContain('Mười hai con. Hôm qua có bảy.');
   await play('p17_3_lighthouse');
 
@@ -260,6 +266,32 @@ test('Chương 3: từ đàn rồng trên cát tới tiếng huýt trong bão', 
   await expect.poll(async () => (await quest(page, 'p17_3_call_down'))!.claimed).toBe(true);
 });
 
+test('Chương 4: gọi cả đàn tới xoay đĩa đá, linh thú gọi tên mình', async ({ page, request }) => {
+  test.setTimeout(900_000);
+  await enterChapter(page, request, 4, 22);
+  const play = (id: string, on?: (l: string) => Promise<void>) => playQuest(page, id, 'desert_entrance', on);
+  for (const id of ['p17_4_dry_basin', 'p17_4_red_flower', 'p17_4_gourds', 'p17_4_compass', 'p17_4_three_flags', 'p17_4_old_tiger']) await play(id);
+  const me = await ch(page);
+  const said = await play('p17_4_turn_seal', async (l) => {
+    if (l === `…${me.name}.`) await page.waitForTimeout(400), await shot(page, 'goi-ten');
+  });
+  expect(said).toContain(`…${me.name}.`);
+  expect(said).toContain('Giếng tràn rồi!');
+});
+
+test('Chương 5: rình trộm cừu, gọi đàn khỏi mép vực, thấy đảo lạ', async ({ page, request }) => {
+  test.setTimeout(900_000);
+  await enterChapter(page, request, 5, 27);
+  const play = (id: string, on?: (l: string) => Promise<void>) => playQuest(page, id, 'windrock_mountain_stone_bridge', on);
+  expect(await play('p17_5_night_watch')).toContain('sợ cả bướm');
+  await play('p17_5_giant_steps');
+  await play('p17_5_cliff');
+  const said = await play('p17_5_bring_home', async (l) => {
+    if (l.startsWith('Hôm qua làm gì')) await page.waitForTimeout(400), await shot(page, 'dao-la');
+  });
+  expect(said).toContain('Hôm qua làm gì có đảo?');
+});
+
 /** Nuôi linh thú tới cấp 7 ở bãi đầu Bìa Rừng (có Song Tinh Đan ×3), như người chơi thật trước khi gặp con đầu đàn. */
 async function strong(page: Page, request: APIRequestContext): Promise<void> {
   const c = await ch(page);
@@ -282,7 +314,7 @@ async function fight(page: Page): Promise<void> {
     const b = (await ch(page)).battle as (Ch['battle'] & { units: { hp: number; max_hp: number }[] }) | null | undefined;
     if (!b) break;
     const weak = b.units[0]!.hp * 2 < b.units[0]!.max_hp;
-    await send(page, 'battle.action', weak ? { battle_id: b.id, turn: b.turn, choice: 'item', item_id: 'potion' } : { battle_id: b.id, turn: b.turn, choice: 'auto' });
+    await send(page, 'battle.action', weak ? { battle_id: b.id, turn: b.turn, choice: 'item', item_id: ((await ch(page)).inventory?.potion_mid ?? 0) > 0 ? 'potion_mid' : 'potion' } : { battle_id: b.id, turn: b.turn, choice: 'auto' });
   }
   await closeResult(page);
 }

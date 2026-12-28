@@ -47,8 +47,17 @@ func storyBefore(catalog *content.Catalog) func(string, map[string]*character.Qu
 			if q.Story == nil {
 				continue
 			}
-			if _, err := fmt.Sscanf(id, "p17_%d_", &chapter); err == nil && chapter < at {
+			if _, err := fmt.Sscanf(id, "p17_%d_", &chapter); err != nil || chapter > at {
+				continue
+			}
+			if chapter < at {
 				quests[id] = &character.QuestState{Progress: q.Count, Claimed: true}
+			}
+			// Việc thường mà chuyện chính đòi phải xong trước (vd chuỗi Mỏm Đá Gió của chương 5).
+			for _, dep := range []string{q.Requires, q.Story.Needs} {
+				if d, ok := catalog.Quests[dep]; ok && d.Story == nil {
+					quests[dep] = &character.QuestState{Progress: d.Count, Claimed: true}
+				}
 			}
 		}
 	}
