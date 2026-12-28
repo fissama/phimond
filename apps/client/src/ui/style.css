@@ -1340,6 +1340,9 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
 /* --- P03-UK: nhãn NPC trên bản đồ — màu theo vai trò, huy hiệu nhiệm vụ trên đầu --- */
 .label-npc { display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 12px; font-weight: 700; color: #fff6dc; white-space: nowrap; text-shadow: 0 1px 2px #000, 0 0 3px #000, 1px 0 #000, -1px 0 #000; }
 .label-npc span { padding: 0 2px; }
+/* P06: tên người chơi khác, nhạt hơn NPC để không tranh chỗ với việc cần làm. */
+.label-other { font-size: 12px; font-weight: 600; color: #cfe6ff; opacity: 0.88; white-space: nowrap; text-shadow: 0 1px 2px #000, 0 0 3px #000, 1px 0 #000, -1px 0 #000; pointer-events: none; }
+.label-other[data-busy='1']::after { content: ' · đang đánh'; color: #ffc46b; font-weight: 500; }
 .label-npc[data-role='quest'] span { color: #ffc46b; }
 .label-npc[data-role='shop'] span { color: #ffe29a; }
 .label-npc[data-role='heal'] span { color: #9ff0a8; }

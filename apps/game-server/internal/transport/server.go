@@ -60,6 +60,7 @@ type Server struct {
 	mailer         Mailer
 	trustedProxies []*net.IPNet
 	field          *sharedField // bãi quái chung của mọi người chơi
+	presence       *presence    // người cùng map nhìn thấy nhau (GAME_PRESENCE)
 }
 
 // pingInterval: chu kỳ ping WebSocket (ngắn hơn timeout idle 60 giây thường gặp ở ingress).
@@ -72,7 +73,7 @@ func New(s Storage, e *character.Engine) *Server {
 	if e != nil {
 		e.Field = field
 	}
-	return &Server{field: field, metrics: newRuntimeMetrics(os.Getenv("GAME_METRICS") == "1"), Store: s, Game: e, limits: map[string]window{}, connections: map[string]int{}, live: map[string]*liveCharacter{}, sessions: map[string]sessionEntry{}, cors: parseCORSOrigins(os.Getenv("GAME_CORS_ORIGINS")), mailer: mailerFromEnv(), trustedProxies: parseTrustedProxies(os.Getenv("GAME_TRUSTED_PROXIES"))}
+	return &Server{field: field, presence: newPresence(), metrics: newRuntimeMetrics(os.Getenv("GAME_METRICS") == "1"), Store: s, Game: e, limits: map[string]window{}, connections: map[string]int{}, live: map[string]*liveCharacter{}, sessions: map[string]sessionEntry{}, cors: parseCORSOrigins(os.Getenv("GAME_CORS_ORIGINS")), mailer: mailerFromEnv(), trustedProxies: parseTrustedProxies(os.Getenv("GAME_TRUSTED_PROXIES"))}
 }
 func jsonResponse(w http.ResponseWriter, status int, data any) {
 	w.Header().Set("Content-Type", "application/json")
@@ -410,12 +411,15 @@ func (s *Server) ws(w http.ResponseWriter, r *http.Request) {
 	}
 	sub := s.field.subscribe()
 	defer s.field.unsubscribe(sub)
+	seen := s.presence.join(id)
+	defer s.presence.leave(seen)
 	state := func(request envelope, raw json.RawMessage, fresh bool) bool {
 		payload, c, err := s.stateOf(request, raw, fresh)
 		if err != nil {
 			return false
 		}
 		moved := s.field.follow(sub, s.Game, c)
+		s.presence.follow(seen, s.Game, c)
 		if !send(payload) {
 			return false
 		}
@@ -432,6 +436,7 @@ func (s *Server) ws(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	go s.field.push(ctx, sub, s.Game, wsWriter(ctx, conn))
+	go s.presence.push(ctx, seen, wsWriter(ctx, conn))
 	s.deliverEvents(ctx, id, initial)
 	s.systemOp(ctx, id, "sys.effects_resume")
 	// Giữ kết nối: ping định kỳ để proxy/ingress không cắt WebSocket khi người chơi đứng yên.

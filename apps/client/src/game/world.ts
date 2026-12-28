@@ -115,6 +115,14 @@ export class GameWorld {
         if (c.map_id === currentMap.peek()?.id) this.refreshSpawns();
       }),
     );
+    // P06: người chơi khác cùng map (server chỉ gửi khi bật GAME_PRESENCE).
+    this.unsub.push(
+      effect(() => {
+        const o = this.session.others.value;
+        const map = currentMap.value;
+        if (map && loading.value === null) this.engine.setOthers(o.mapId === map.id ? o.actors : new Map());
+      }),
+    );
     // Mở lớp phủ/hiện trận/mất focus → dừng di chuyển ngay (P01-R03).
     this.unsub.push(
       effect(() =>

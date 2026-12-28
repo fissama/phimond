@@ -2,13 +2,14 @@ import * as THREE from 'three';
 import type { NpcDecor } from '../game/quests.ts';
 import type { StoryPropDef } from '../game/story.ts';
 import { Beacon, Spring, StorySky, type StorySkyMode } from './storySky.ts';
-import type { MapDef, Npc, WildSpawn } from '@phimond/protocol';
+import type { Actor as OtherPlayer, MapDef, Npc, WildSpawn } from '@phimond/protocol';
 import { PRESETS, settings, type FpsCap, type Quality } from '../state/settings.ts';
 import { INDOOR, lightAt, type Light } from './daylight.ts';
 import { Post } from './post.ts';
 import { applySun, paintedShadow, sunFor } from './shadows.ts';
 import { asset, disposeTree, textures } from './assets.ts';
 import { Footsteps } from './footsteps.ts';
+import { Others } from './others.ts';
 import { buildScene, THEMES, type BuiltScene } from './scene.ts';
 import { blobShadow, CharacterSprite, foeRing, PetSprite, animate, propSprite } from './sprites.ts';
 import type { Cell, Direction } from '../world/coords.ts';
@@ -349,6 +350,7 @@ export class Engine {
   }
 
   unloadMap(): void {
+    this.others?.clear();
     this.steps?.dispose();
     this.steps = null;
     if (this.world) {
@@ -423,6 +425,30 @@ export class Engine {
       (s.beam.material as THREE.Material).dispose();
       this.summon = null;
     }
+  }
+
+  /** Người chơi khác cùng map (P06). Mức đồ hoạ thấp vẽ ít người hơn, chọn người gần nhất. */
+  private others: Others | null = null;
+  setOthers(list: ReadonlyMap<string, OtherPlayer>): void {
+    if (!this.others && !list.size) return;
+    this.others ??= new Others(this.scene, this.labels, (a) => (a.gender === 'female' ? 'player-female' : 'player-male'));
+    this.others.sync(list, PRESETS[this.quality].shadows === 'real');
+  }
+
+  private readonly otherAt = new THREE.Vector3();
+  private stepOthers(dt: number): void {
+    if (!this.others?.size) return;
+    const w = this.host.clientWidth;
+    const h = this.host.clientHeight;
+    this.others.step(dt, this.playerRoot.position, { low: 12, medium: 24, high: 40 }[this.quality], (label, at) => {
+      const v = this.otherAt.set(at.x, 1.75, at.z).project(this.camera);
+      const x = ((v.x + 1) / 2) * w;
+      const y = ((1 - v.y) / 2) * h;
+      if (v.z >= 1 || x < 0 || x > w || y < 0 || y > h || this.underHud(x, y, 40)) return false;
+      label.style.left = `${x}px`;
+      label.style.top = `${y}px`;
+      return true;
+    });
   }
 
   setPlayer(pos: { x: number; y: number }, moving: boolean, facing: Direction): void {
@@ -918,6 +944,7 @@ export class Engine {
     }
     this.steps?.update(dt);
     this.updateCamera(1 - Math.exp(-dt * 9));
+    this.stepOthers(dt);
     this.world?.update(dt, this.playerRoot.position, this.camera);
     this.updateLight(dt, this.sky.step(dt, this.target, this.camera, !this.post));
     if (this.post) {

@@ -53,7 +53,7 @@ export default defineConfig({
     {
       command: DEVSERVER,
       cwd: '../game-server',
-      env: { GAME_ADDR: `127.0.0.1:${MULTI_SERVER_PORT}`, GAME_DATA_DIR: '../../data' },
+      env: { GAME_ADDR: `127.0.0.1:${MULTI_SERVER_PORT}`, GAME_DATA_DIR: '../../data', GAME_PRESENCE: '1' },
       url: `http://127.0.0.1:${MULTI_SERVER_PORT}/healthz`,
       timeout: 120_000,
       reuseExistingServer: false,

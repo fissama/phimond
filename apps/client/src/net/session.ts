@@ -3,6 +3,7 @@ import {
   AuthResponse,
   Catalog,
   ServerMessage,
+  type Actor,
   type BattleEvent,
   type Character,
   type FieldState,
@@ -87,6 +88,8 @@ export class Session {
   private readonly _lastError = signal('');
   private readonly _slots = signal<SlotSummary[] | null>(null);
 
+  /** P06: người chơi khác cùng map, theo id công khai. `mapId` để bỏ tin của map vừa rời. */
+  readonly others = signal<{ mapId: string; actors: ReadonlyMap<string, Actor> }>({ mapId: '', actors: new Map() });
   readonly status: ReadonlySignal<ConnectionStatus> = this._status;
   readonly character: ReadonlySignal<Character | null> = this._character;
   readonly catalog: ReadonlySignal<Catalog | null> = this._catalog;
@@ -232,6 +235,7 @@ export class Session {
   connect(): Promise<void> {
     if (!this.token) return Promise.reject(new Error('Chưa đăng nhập'));
     this.dropSocket();
+    this.others.value = { mapId: '', actors: new Map() };
     this.field = null; // server có thể đã khởi động lại: bắt đầu lại từ trạng thái đầu tiên
     this._status.value = 'connecting';
     const sock = this.wire.openSocket();
@@ -258,7 +262,7 @@ export class Session {
       sock.onmessage = (raw) => {
         if (!settled) {
           const msg = parse(raw);
-          if (!msg || msg.op === 'field' || msg.request_id !== authId) return;
+          if (!msg || msg.op === 'field' || msg.op === 'presence' || msg.request_id !== authId) return;
           if (msg.op === 'error') return finish(new Error(msg.data.message));
           // Xác thực lại: nhận trạng thái mới nhất nhưng không phát lại sự kiện đã lưu.
           this.applyState(msg.sequence, msg.data.character, [], undefined, authId, true);
@@ -313,6 +317,15 @@ export class Session {
     if (msg.op === 'field') {
       this.field = msg.data;
       if (this._character.value) this._character.value = this.withField(this._character.value);
+      return;
+    }
+    if (msg.op === 'presence') {
+      const d = msg.data;
+      const old = this.others.value;
+      const actors = new Map(d.reset || old.mapId !== d.map_id ? [] : old.actors);
+      for (const a of d.actors ?? []) actors.set(a.id, a);
+      for (const id of d.gone ?? []) actors.delete(id);
+      this.others.value = { mapId: d.map_id, actors };
       return;
     }
     const p = msg.request_id ? this.pending.get(msg.request_id) : undefined;

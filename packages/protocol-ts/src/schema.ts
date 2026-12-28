@@ -284,7 +284,24 @@ export const FieldMessage = z.object({
 });
 export type FieldState = z.infer<typeof FieldMessage>['data'];
 
-export const ServerMessage = z.discriminatedUnion('op', [StateMessage, ErrorMessage, FieldMessage]);
+/** P06-S01: người chơi khác cùng map, chỉ phần đổi so với tin trước. `reset` = bỏ mọi người đã biết. */
+export const Actor = z.object({
+  id: z.string(),
+  name: z.string(),
+  gender: z.string().optional(),
+  level: z.number(),
+  x: z.number(),
+  y: z.number(),
+  busy: z.boolean().optional(),
+});
+export type Actor = z.infer<typeof Actor>;
+export const PresenceMessage = z.object({
+  op: z.literal('presence'),
+  request_id: z.string().optional().default(''),
+  data: z.object({ map_id: z.string(), reset: z.boolean().optional(), actors: z.array(Actor).optional(), gone: z.array(z.string()).optional() }),
+});
+
+export const ServerMessage = z.discriminatedUnion('op', [StateMessage, ErrorMessage, FieldMessage, PresenceMessage]);
 export type ServerMessage = z.infer<typeof ServerMessage>;
 
 export const AuthResponse = z.object({ token: z.string().min(1), character_id: z.string() });
