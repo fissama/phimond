@@ -10,6 +10,7 @@
 - Email tuỳ chọn: nhập khi đăng ký hoặc thêm/đổi/gỡ ở Menu → Cài đặt → Tài khoản.
 - Quên mật khẩu: `POST /api/password/forgot {email}` luôn trả 200; nếu có tài khoản thì gửi thư chứa liên kết `…/#reset=<64 hex>` hiệu lực 30 phút, dùng một lần. Đặt lại thành công thu hồi mọi phiên.
 - Xoá tài khoản: `POST /api/account/delete {password}`; xoá vĩnh viễn tài khoản, mọi nhân vật, linh thú, nhật ký, phiên.
+- Mỗi tài khoản chỉ có một phiên: đăng nhập ở nơi mới thì phiên cũ hết hiệu lực và nơi cũ dừng ngay (từ 2026-12-28).
 - Phiên 7 ngày; client nhớ token (localStorage, hoặc sessionStorage nếu bỏ chọn "Ghi nhớ") và vào lại đúng nhân vật sau khi tải lại.
 
 ## Cấu hình máy chủ (biến môi trường)

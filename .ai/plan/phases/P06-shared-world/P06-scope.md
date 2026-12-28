@@ -1,6 +1,6 @@
 # P06 — Thế giới chung: phạm vi và việc chờ owner
 
-Cập nhật 2026-12-28. Luật gốc: [master spec, P06](../../PHIMOND_MASTER_SPEC.md). Trạng thái: **đang làm S01, chưa bật cho người chơi**.
+Cập nhật 2026-12-28. Luật gốc: [master spec, P06](../../PHIMOND_MASTER_SPEC.md). Trạng thái: **S01 và S03 đã có mã, chưa bật cho người chơi; đang làm S02**.
 
 ## S01 — nhìn thấy nhau (đã có mã)
 
@@ -8,7 +8,8 @@ Bật bằng biến máy chủ `GAME_PRESENCE=1`. Không đặt thì game chạy
 
 - Người cùng map thấy nhau: nhân vật, tên, dấu "đang đánh". Đi lại mượt, sang map hoặc thoát thì mờ đi.
 - Chỗ riêng không ai thấy ai: Triệu Linh Điện, Điền Trang, Phòng thú cưng (P12) và vườn.
-- Người khác chỉ nhận: tên, giới tính, cấp, ô đứng, có đang đánh không, và một mã tạm đổi mỗi lần chạy lại máy chủ. Không có id nhân vật, linh thú, vàng hay túi đồ.
+- Linh thú đang dắt đi theo sau lưng, chỉ một con là con đang ra trận. Của mình thì luôn thấy, kể cả khi chưa bật phần nhiều người. Của người khác chỉ vẽ ở nửa số người gần nhất.
+- Người khác chỉ nhận: tên, giới tính, cấp, ô đứng, có đang đánh không, loài linh thú đang dắt, và một mã tạm đổi mỗi lần chạy lại máy chủ. Không có id nhân vật, chỉ số linh thú, vàng hay túi đồ.
 - Một nhân vật mở nhiều kết nối vẫn chỉ hiện một người.
 - Máy yếu vẽ ít hơn: gần nhất 12 (Thấp), 24 (Trung bình), 40 người (Cao). Chưa đo trên điện thoại thật.
 
@@ -17,41 +18,57 @@ Bật bằng biến máy chủ `GAME_PRESENCE=1`. Không đặt thì game chạy
 | Chỉ số | Kết quả |
 |---|---|
 | Mỗi người thấy | đủ 49 người còn lại |
-| Bước đi của mình được xác nhận | p50 0,5 ms; p95 0,9 ms |
-| Thấy người khác bước | p50 76 ms; p95 143 ms (nhịp gửi 150 ms) |
-| Lượng tin mỗi người nhận | 15 kB/giây, 6,6 tin/giây |
+| Bước đi của mình được xác nhận | p50 0,4 ms; p95 0,8 ms |
+| Thấy người khác bước | p50 76 ms; p95 144 ms (nhịp gửi 150 ms) |
+| Lượng tin mỗi người nhận | 19 kB/giây, 6,6 tin/giây |
+| Chat map (khoảng 5 câu/phút mỗi người) | 193 câu gửi, 9.650 lượt nghe, không mất câu nào |
+| CPU, bộ nhớ máy chủ | khoảng 5% một nhân, 27 MB |
 
 Đây là số trên cùng một máy, chưa có độ trễ mạng, MySQL hay trận đánh. **Không thay cho nghiệm thu 50 người của P06-R06.**
+
+## S03 — trò chuyện và bạn bè (đã có mã)
+
+Bật cùng `GAME_PRESENCE=1`. Máy chủ chưa bật thì tab chat và nút Bạn bè không hiện.
+
+- **Chạm vào một người** (hoặc bấm tên trong khung chat): tên, cấp, con đang dắt; Trò chuyện, Kết bạn, Chặn, Báo xấu.
+- **Chat Khu vực:** người cùng map nghe. **Riêng:** người lạ, khác map cũng được. **Bạn bè:** nhắn từng người bạn đang chơi. **Bang hội:** có tab, báo chưa mở cho tới khi có bang hội (P08).
+- **Bạn bè:** hai chiều, tối đa 50, tối đa 50 lời mời chờ mỗi phía. Hai người cùng mời nhau thì thành bạn luôn. Chỉ bạn bè biết nhau có đang chơi hay không.
+- **Chặn:** hai bên không nghe nhau và không còn là bạn. Người bị chặn không biết mình bị chặn: câu báo giống hệt khi người kia không chơi.
+- **Báo xấu:** lưu tối đa 10 câu gần nhất mà người báo đã thấy. Tin riêng của người bị báo với người khác không bị kèm theo.
+- **Giới hạn:** 120 ký tự, 20 câu/phút; 10 lời mời/phút; 5 báo xấu/phút. Bỏ ký tự ẩn và ký tự đảo chiều chữ.
+- Chat không được lưu lại. Ai không chơi lúc đó thì không nhận được tin.
+
+## Một tài khoản, một nơi chơi (luôn bật)
+
+- Đăng nhập ở nơi mới thì nơi cũ dừng ngay và phiên cũ hết hiệu lực. Mở tab thứ hai thì tab đầu dừng.
+- Nơi cũ hiện "Tài khoản đang được chơi ở nơi khác" kèm nút chơi tiếp, không tự giành lại.
+- Vẫn giữ ba ô nhân vật như cũ, mỗi lúc chỉ chơi một nhân vật.
+
+## Vận hành
+
+- **Cần chạy migration `005_social.sql`** trước khi lên bản máy chủ này (ba bảng mới: `relations`, `blocks`, `chat_reports`; không sửa bảng cũ). Máy chủ từ chối khởi động nếu thiếu. Đã chạy từ database trống tới 005 trên MariaDB trong sandbox, chưa chạy trên MySQL thật.
+- Bạn bè gắn với nhân vật, không gắn với tài khoản.
+- Đọc báo xấu: `SELECT id, reporter_id, target_id, context, created_at FROM chat_reports ORDER BY id DESC LIMIT 50;`. Chưa có màn duyệt và chưa có lệnh cấm chat.
+- Chỉ đúng khi chạy **một** tiến trình máy chủ: người ở hai tiến trình khác nhau không thấy nhau và không bị luật một nơi chơi ràng buộc.
 
 ## Còn lại của P06
 
 | Phần | Việc | Chờ |
 |---|---|---|
 | S01 | Đo trên iPhone thật khi map đông | owner |
-| S02 | Đi qua nhiều map, mất mạng giữa chừng, hai người chạm cùng con quái (bãi quái chung đã có, cần test hai người thật) | câu 3 |
-| S03 | Chat gần, chặn/ẩn người, bạn bè hai chiều tối đa 50 | câu 4, 5 |
-| S04 | Tải 50 người có trận đánh, MySQL và mạng chậm | sau S02, S03 |
+| S02 | Đi qua nhiều map cùng nhau, mất mạng giữa chừng, hai người chạm cùng một con quái | không |
+| S03 | Lọc từ xấu, cấm chat, màn duyệt báo xấu | câu 2 |
+| S04 | Tải 50 người có trận đánh, MySQL và mạng chậm | sau S02 |
 
-## Câu cần owner chốt
+## Owner đã chốt 2026-12-28
 
-1. **Khi nào bật cho người chơi?**
-   - (a) Bật trên bản thử trước, chơi vài ngày rồi mới bật chính thức. **Khuyến nghị.**
-   - (b) Bật cùng lúc với bạn bè và chat. Đỡ thay đổi lặt vặt nhưng lâu có phản hồi.
-2. **Có hiện linh thú đi theo người khác không?**
-   - (a) Chưa hiện, chỉ hiện người. Nhẹ máy. **Khuyến nghị cho bản đầu.**
-   - (b) Chỉ hiện linh thú của vài người gần nhất, ở mức Cao. Khoe được thú, nhưng phải tải thêm ảnh.
-   - (c) Hiện hết. Nặng cho điện thoại.
-3. **Một nhân vật mở hai nơi cùng lúc?** Hiện cho tối đa ba kết nối cùng chạy.
-   - (a) Nơi mở sau thay nơi trước, nơi cũ báo "đã đăng nhập ở nơi khác". Dễ hiểu, dễ kiểm soát khi có party và PvP. **Khuyến nghị.**
-   - (b) Giữ như hiện tại.
-4. **Chạm vào người khác thì ra gì?**
-   - (a) Bảng nhỏ: tên, cấp, Kết bạn, Chặn; sau này thêm Mời đội, Thách đấu. **Khuyến nghị.**
-   - (b) Chưa cho chạm, chỉ nhìn.
-5. **Chat bản đầu?**
-   - (a) Chỉ người cùng map, không lưu lại, có giới hạn tốc độ, chặn và báo xấu. **Khuyến nghị.**
-   - (b) Chỉ câu mẫu và biểu cảm. An toàn nhất, đỡ phải kiểm duyệt.
-   - (c) Chat toàn máy chủ. Dễ bị spam khi còn ít người.
-   - Chat tự do cần xem lại [việc pháp lý còn mở](../../../../docs/ACCOUNTS.md) trước khi mở rộng rãi.
-6. **Hai mẫu nhân vật thì ai cũng giống ai.** Lúc này phân biệt bằng tên.
-   - (a) Đổi màu áo theo lựa chọn khi tạo nhân vật, cần Codex vẽ thêm bản màu. **Khuyến nghị**, làm sau S02.
-   - (b) Chờ hệ thời trang.
+1. Bật trên bản thử trước, chơi vài ngày rồi mới bật chính thức.
+2. Có dắt thú theo sau lưng, chỉ con đang chọn.
+3. Một tài khoản chỉ một phiên, mỗi lúc chỉ một nhân vật.
+4. Chạm người khác: kết bạn, chặn, và trò chuyện với cả người lạ lẫn bạn bè.
+5. Chat chung map, chat riêng, chat bạn bè, chat bang hội.
+
+## Câu còn mở
+
+1. **Hai mẫu nhân vật thì ai cũng giống ai.** (a) Đổi màu áo khi tạo nhân vật, cần Codex vẽ thêm bản màu — khuyến nghị; (b) chờ hệ thời trang.
+2. **Lọc từ xấu trước khi mở rộng rãi?** (a) Danh sách từ cấm, thay bằng dấu sao, kèm lệnh cấm chat cho admin — khuyến nghị; (b) chỉ dựa vào chặn và báo xấu. Xem thêm [việc pháp lý còn mở](../../../../docs/ACCOUNTS.md).
