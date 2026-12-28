@@ -6,7 +6,7 @@
 - **Thứ tự:** LÔ A, B, C, D. Xong mỗi lô thì dừng báo. Gặp giới hạn lượt vẽ thì ghi lại đang ở món nào.
 - Ảnh tham chiếu nằm ở `apps/client/public/hd2d/`, trừ khi ghi khác.
 
-**Đã duyệt 2026-12-28, không vẽ lại:** `npc-fish_free`, `bust-fish_free` (Bako).
+**Đã duyệt 2026-12-28, không vẽ lại:** `npc-fish_free`, `bust-fish_free` (Bako). Đã cài vào game cùng dải đứng thở dựng bằng code, nên **bỏ món B1**.
 
 ---
 
@@ -96,6 +96,6 @@ Còn lại 7 món: `sen-painting-0` tới `sen-painting-5`, và `lighthouse-cove
 
 ---
 
-## LÔ D — Vẽ nốt chân dung `batch-23-people`
+## LÔ D — đã xong 2026-12-28, còn 6 hình vẽ lại
 
-Lô cũ dừng ở 59/74 vì hết lượt. Tiếp từ `bust-ancient_sable`, 15 hình còn lại ghi trong `art/src/hd2d/batch-23-people/STATUS.md`. **Không vẽ lại 59 hình đã có.** Ưu tiên `bust-maze_dune`: Dune xuất hiện suốt cốt truyện.
+`batch-23-people` đã đủ hình, Claude duyệt và cài 68/74 (gồm `bust-maze_dune`). Sáu hình vẽ lại và lý do: `art/src/hd2d/batch-23-people/REVIEW-CLAUDE.md`.
