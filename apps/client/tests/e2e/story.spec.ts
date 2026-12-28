@@ -292,6 +292,27 @@ test('Chương 5: rình trộm cừu, gọi đàn khỏi mép vực, thấy đ�
   expect(said).toContain('Hôm qua làm gì có đảo?');
 });
 
+test('Chương 6: xếp sáu bức của Talia, đón thuyền trống, trả sổ cho người soát bến', async ({ page, request }) => {
+  test.setTimeout(900_000);
+  await enterChapter(page, request, 6, 32);
+  const ISLE = 'nightmare_island_east_magic_island';
+  const play = (id: string) => playQuest(page, id, ISLE);
+  await play('p17_6_camp');
+  await goStep(page, 'p17_6_sketches', ISLE);
+  while ((await page.getByTestId('story-order').count()) === 0) await page.keyboard.press('Enter'), await page.waitForTimeout(80);
+  await shot(page, 'xep-cua-so');
+  const slot: number[] = [];
+  for (let k = 0; k < 6; k++) slot[Number(await page.getByTestId(`story-order-${k}`).getAttribute('data-pic'))] = k;
+  for (const k of slot) await page.getByTestId(`story-order-${k}`).click();
+  await expect(page.getByTestId('story-picture')).toBeVisible({ timeout: 5000 });
+  await read(page);
+  await expect.poll(async () => (await quest(page, 'p17_6_sketches'))!.claimed).toBe(true);
+  for (const id of ['p17_6_tally_gate', 'p17_6_true_name', 'p17_6_empty_boats']) await play(id);
+  const said = await play('p17_6_ticket_keeper');
+  expect(said).toContain('Đã tiễn hết.');
+  expect(said).toContain('Và nó đang lặp lại.');
+});
+
 /** Nuôi linh thú tới cấp 7 ở bãi đầu Bìa Rừng (có Song Tinh Đan ×3), như người chơi thật trước khi gặp con đầu đàn. */
 async function strong(page: Page, request: APIRequestContext): Promise<void> {
   const c = await ch(page);
