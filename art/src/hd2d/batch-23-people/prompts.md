@@ -161,3 +161,14 @@ For every portrait below, attached that NPC's matching full-body sprite from `ap
 - `bust-maze_bex`: 40-year-old female guide, looped black hair, dark-bronze armor, red half-face scarf, thread spool.
 - `bust-maze_cleo`: short stout 50-year-old male merchant, curled mustache, bowler hat, teal coat, compact handcart.
 - `bust-maze_dune`: 35-year-old lost man, messy long hair and beard, tired eyes, torn sand cloak, upside-down map.
+
+## Claude review redo — 2026-12-28 (6 assets)
+
+Each bust generation attached exactly its listed new standing sprite plus `apps/client/public/ui/bust-sq_healer.png` and `bust-pal_healer.png`. Bust prompts requested a transparent 384x384 waist-up portrait, 3/4 facing right, large head (about 150 px from head top to chin), source-matched face and costume, crisp dark hue-tinted outlines, 3–4 pixel-art tones, warm upper-left light, and no text/frame/floor/shadow/glow. Raw ImageGen attempts are preserved under `raw/` with the matching asset name. Postprocessing used nearest-neighbor resize, binary alpha threshold, and palette reduction only.
+
+- `bust-desert_aven` (3 attempts): match `npc-desert_aven.png`; calm hospitable 45-year-old man, dark beard, indigo turban, ivory robe, exactly one copper shoulder guard, staff and hanging water gourd. Final uses raw r03.
+- `bust-desert_brisa` (2 attempts): match `npc-desert_brisa.png`; sharp 30-year-old woman, teal veil, plum cloak with gold trim, parasol behind shoulder, raised medicine vial. Final uses raw r02.
+- `bust-desert_calder` (2 attempts): match `npc-desert_calder.png`; lean 60-year-old bald man, long silver beard, one-shoulder olive tunic, wooden staff across chest, stern but kind. Final uses raw r02.
+- `bust-desert_edda` (2 attempts): match `npc-desert_edda.png`; young woman, short red-brown hair, goggles on forehead, cropped light-blue jacket, red flower, Y-shaped divining rod, lively expression. Final uses raw r02.
+- `bust-ancient_neth` (1 attempt): match `apps/client/public/hd2d/npc-ancient_neth.png`; clearly feminine 45-year-old guardian, completely shaved head with abstract tattoos, white stone breastplate with gold trim, round shield, regal expression.
+- `skill_quake_advanced` (2 attempts): attached `skill_quake.png` for stone palette and `apps/client/public/ui/skill_wave_earth_advanced.png` to distinguish the design. Two oversized clenched stone fists smash downward; broad shockwave and cracked ground throw rubble to both sides; no spikes. Final is an exact 64x64 logical grid enlarged x4 nearest, max 48 colors.

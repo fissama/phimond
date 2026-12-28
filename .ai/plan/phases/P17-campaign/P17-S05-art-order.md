@@ -96,6 +96,6 @@ Còn lại 7 món: `sen-painting-0` tới `sen-painting-5`, và `lighthouse-cove
 
 ---
 
-## LÔ D — đã xong 2026-12-28, còn 6 hình vẽ lại
+## LÔ D — đã xong 2026-12-28
 
-`batch-23-people` đã đủ hình, Claude duyệt và cài 68/74 (gồm `bust-maze_dune`). Sáu hình vẽ lại và lý do: `art/src/hd2d/batch-23-people/REVIEW-CLAUDE.md`.
+`batch-23-people` đủ 74/74, Claude duyệt và cài hết (gồm `bust-maze_dune`). Không vẽ lại.

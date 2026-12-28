@@ -1,5 +1,7 @@
 # batch-23-people — Claude duyệt 2026-12-28
 
+**Vòng 2 (cùng ngày): 74/74 duyệt và đã cài.** Sáu hình vẽ lại đều đúng người, đúng đạo cụ. Phần dưới là biên bản vòng 1.
+
 Xem mắt từng hình cạnh ảnh đứng của đúng người, trên nền tối và nền xanh. **68/74 duyệt và đã cài. 6 hình vẽ lại.**
 `check.py` báo 74/74, LỖI 0 trước khi duyệt: script không nhận ra vẽ nhầm người, đừng dùng nó thay cho mắt.
 

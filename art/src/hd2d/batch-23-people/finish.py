@@ -23,7 +23,7 @@ import check  # noqa: E402
 
 PICK = {"bust-ancient_olin": "batch23-new-01-raw", "bust-ancient_perrin": "batch23-new-02-raw", "bust-ghost_una": "batch23-new-09-raw"}
 REDO = ["bust-desert_aven", "bust-desert_brisa", "bust-desert_calder", "bust-desert_edda", "bust-ancient_neth", "skill_quake_advanced"]
-PURPLE = {"cross_ines", "night_rhea", "astral_kira", "desert_edda", "tomb_wren", "ancient_sable", "pal_advisor"}  # đồ tím thật; Ines đã dọn tay (giỏ san hô tím)
+PURPLE = {"desert_aven", "desert_brisa", "cross_ines", "night_rhea", "astral_kira", "desert_edda", "tomb_wren", "ancient_sable", "pal_advisor"}  # đồ tím thật; Ines đã dọn tay (giỏ san hô tím)
 # Hàng cắt ngang thắt lưng của từng người: phần trên nhích lên theo nhịp thở, chân đứng yên.
 WAIST = {"beach_guide": 112, "fish_shop": 118, "deep_diver": 112, "desert_aven": 104, "desert_brisa": 112, "desert_calder": 96,
          "desert_edda": 104, "wind_hesper": 116, "fish_free": 112}
