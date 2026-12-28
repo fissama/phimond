@@ -184,8 +184,8 @@ Bảng tiến độ dự án, việc đang làm và thứ tự đề xuất: [PR
 
 - **Người chơi vẫn ở `v1.1.1` (2026-11-19).** Mọi phase đóng sau ngày đó chưa phát hành, chờ gộp `fix/release-layers`.
 - **Đã đóng:** P00, P10, P11, P12, P13, P01 (có nợ), P19, P02, P14, P15, P03, P20.
-- **Đang mở:** P16 và P04 (code xong, chờ owner chơi thử; P16 còn chờ phát hành), P17 (xong Chương 1–2).
-- **Chưa bắt đầu:** P05, P06, P07, P08, P09, P18.
+- **Đang mở:** P16 và P04 (code xong, chờ owner chơi thử; P16 còn chờ phát hành), P17 (Chương 1–5 chơi được, Chương 6 đang làm).
+- **Chưa bắt đầu:** P05, P21, P06, P07, P09, P18, P08.
 - Client đang chạy là Three.js + Preact (ADR-0001, chốt ở P12), không còn là Godot như dòng "Stack hiện tại" ở đầu tài liệu.
 
 | Phạm vi | Trạng thái | Bằng chứng / phần tiếp theo |
@@ -206,7 +206,7 @@ Bảng tiến độ dự án, việc đang làm và thứ tự đề xuất: [PR
 | P20 recipe | **Đã đóng 2026-12-23** | [P20 closure](phases/P20-recipe/P20-closure.md): học bản vẽ, nâng sao theo loài đích, danh mục công thức, rơi 1★ ở 11 map, nhiệm vụ tặng 2★; 5★/thần thú chỉ event/admin. Nguồn rơi 2★–4★ có ở P01-B4 (đã lên origin/main); cường hoá, thần thú → P16; chơi tay → P05 |
 | P16 breeding | **Code xong, chưa đóng** | [P16 closure](phases/P16-breeding/P16-closure.md): trứng, độ cộng, cường hoá, 28 cặp thần thú, tẩy, tách. Còn owner chơi thử và phát hành. Từ 2026-12-25 chỉ bắt được linh thú 1★ |
 | P04 onboarding | **Code Đợt 1–2 xong, chưa đóng** | [Kế hoạch](phases/P04-onboarding/P04-fix-kho-tinh-20261224.md): đã sửa theo ba lượt chơi khó tính. Còn owner nghiệm thu và thử iPhone |
-| P17 campaign | **Đang làm** | [P17](phases/P17-campaign/README.md): owner duyệt cốt truyện Lv1–200; mở đầu và Chương 1–2 chơi được, Chương 3 chờ ghép |
+| P17 campaign | **Đang làm** | [P17](phases/P17-campaign/README.md): owner duyệt cốt truyện Lv1–200; mở đầu và Chương 1–5 chơi được, Chương 6 đang làm |
 
 160atlas art được chọn khóa đường dẫn/SHA-256 trong
 [owner-atlas-selection-160.json](phases/P10-pet-model/redraw-kit/owner-atlas-selection-160.json). Historical152snapshot giữ nguyên.0147 cần profile contact-origin/scale đã duyệt; closureART-I01–06 giữ các gate runtime.
@@ -217,7 +217,7 @@ Hoàn tất redraw không đóng các gate gameplay, migration, numeric formulas
 hiệu năng hoặc nghiệm thu HD-2D. Không quy đổi160/160art thành100%toàn dự án.
 
 
-**ID là định danh ổn định, không phải thứ tự thực hiện.** Giữ P00–P18 và requirement IDs đã có; thêm P19 (items), P20 (công thức pet). Bảng và mô tả phase cùng thứ tự; không đổi hồ sơ/evidence P00 hay coi roadmap đã triển khai.
+**ID là định danh ổn định, không phải thứ tự thực hiện.** Giữ P00–P18 và requirement IDs đã có; thêm P19 (items), P20 (công thức pet), P21 (nhịp chơi hằng ngày, 2026-12-28). Bảng và mô tả phase cùng thứ tự; không đổi hồ sơ/evidence P00 hay coi roadmap đã triển khai.
 
 | Thứ tự | Phase | Kết quả lớn | Phụ thuộc trước exit | Milestone |
 |---|---|---|---|---|
@@ -236,12 +236,13 @@ hiệu năng hoặc nghiệm thu HD-2D. Không quy đổi160/160art thành100%to
 | 13 | P16 | Farm, dung hợp/cường hoá theo công thức, ấp/nở | P01, P03, P10, P12, P15, P20 | Breeding loop |
 | 14 | P04 | Onboarding, quest và cân bằng core loop | P01, P02, P03, P15, P16, P20 | Full solo loop |
 | 15 | P05 | HD-2D polish, HUD/UX, đóng gói desktop/mobile web và solo playtest | P04; tích hợp P10–P16, P19, P20 | **M1: Solo alpha** |
-| 16 | P06 | Shared world, social nền tảng (danh sách bạn bè) và 50 CCU | P01, P05, P12, P16 | Online world alpha |
-| 17 | P07 | Party tối đa 3 người (mời từ danh sách bạn) và PvP 3 pet mỗi bên | P02, P03, P06, P13, P19 | **M2: Co-op/PvP cơ bản**, đã chọn |
-| 18 | P08 | Economy liên người chơi, bang hội cơ bản và meta theo nhánh | P03, P06, P14, P16, P19, P20; ranking cần P07 | **M3: Extended MMO**, tùy chọn |
-| 19 | P17 | Một cốt truyện chính xuyên các map | P04, P05, P06, P07; P08 nếu thuộc release | Main campaign |
+| 16 | P21 | Nhịp chơi hằng ngày: việc theo vùng, sổ linh thú, danh hiệu, mốc thưởng | P04, P16, P19; có thể làm cùng lúc P05 | Có lý do quay lại mỗi ngày |
+| 17 | P06 | Shared world, social nền tảng (danh sách bạn bè) và 50 CCU | P01, P05, P12, P16 | Online world alpha |
+| 18 | P07 | Party tối đa 3 người (mời từ danh sách bạn) và PvP 3 pet mỗi bên | P02, P03, P06, P13, P19 | **M2: Co-op/PvP cơ bản**, đã chọn |
+| 19 | P17 | Một cốt truyện chính xuyên các map | P04. **Chạy song song từ P05 tới P07** (sửa 2026-12-28: các chương chơi một mình, không phải chờ P06, P07) | Main campaign |
 | 20 | P09 | Kiểm định build có truyện chính và vận hành | P05, P06, P07, P17 + nhánh release đã chọn | **M4: Release candidate** |
-| 21 | P18 | Truyện phụ và mở rộng thế giới | P17, baseline phát hành P09 | Content expansion |
+| 21 | P18 | Truyện phụ, NPC giao lưu và mở rộng thế giới | P17, baseline phát hành P09 | Content expansion |
+| 22 | P08 | Economy liên người chơi, bang hội cơ bản và meta theo nhánh | P03, P06, P14, P16, P19, P20; ranking cần P07; **sau P09** (sửa 2026-12-28: cần số liệu người chơi thật, tránh lỗi nhân đồ trước phát hành) | **M3: Extended MMO**, tùy chọn |
 
 **Social — bạn bè và bang hội (owner chốt 2026-11-27, không thêm phase/ID mới):**
 - **P06 — bạn bè:** danh sách bạn tối đa **50 người**; kết bạn **hai chiều** (một bên mời, bên kia đồng ý); chặn; online/offline; chat bạn. P06 cũng phải có **cơ chế ghi an toàn vào nhân vật khác** (khóa phiên, lưu bền, chống đua với chủ nhân vật đang thao tác), là nền cho thăm vườn của bạn, thư, giao dịch và bang.
@@ -303,6 +304,34 @@ Lượt review này đã đọc audit timeline và xem lại [bảng khung hình
 | Q08/Q10 — QoL auto/sân thử build mở rộng | Giữ auto combat; bỏ thao tác đổi build riêng cho 5★ +99; không tự thêm macro nâng cao, sân tập hoặc respec sớm | P02, P13, P16 |
 
 Không dùng phần nghiên cứu nguồn làm bằng chứng rằng mọi đề xuất đã được chọn. Chi tiết cơ chế công thức xem P20; các luật sản phẩm mới ưu tiên hơn reference lịch sử.
+
+### 5.3. So với Octopath và game gốc, hướng mở rộng — 2026-12-28
+
+**Trạng thái:** owner duyệt đưa vào kế hoạch 2026-12-28. Luật và số của từng mục vẫn chốt ở phase sở hữu, bảng này không phải thiết kế.
+
+**Kết luận:** Phimond mạnh ở nuôi và lai tạo; yếu nhất ở lý do quay lại mỗi ngày.
+
+| Khoảng trống | Hiện trạng trong code | Tham chiếu |
+|---|---|---|
+| Việc lặp lại | 28 nhiệm vụ thường, mở muộn nhất Lv24, không có việc hằng ngày | Game gốc: [mỗi map có việc hằng ngày và việc lặp](https://m.ali213.net/gonglue/091104/11870.html) |
+| Sự kiện, mốc thưởng | `data/events/events.json` và `data/milestones/milestones.json` đều rỗng. Tinh Thạch chỉ có từ đơn vườn và quà admin gửi | D29 đã định nguồn: event, admin, nhiệm vụ mốc |
+| Đấu trường | Một bậc, một đối thủ cố định | Game gốc: danh dự và quân hàm |
+| Quái gác | Khỏe hơn, chưa có cơ chế riêng | Octopath: khiên và điểm yếu. C2 đã cho boss có cơ chế khó |
+| Ngày đêm | Chỉ là ánh sáng ở client | Octopath II: đêm đổi NPC, quái, chợ |
+| NPC | 46 NPC vai `free` chủ yếu để nói chuyện | Octopath: tương tác riêng với dân làng |
+| Vận hành | Chỉ có lệnh admin trên server; chưa thấy đo người chơi rời game ở cấp nào | Cần trước khi mở rộng người chơi |
+
+| Ưu tiên | Hướng | Phase sở hữu |
+|---|---|---|
+| 1 | Việc trong ngày theo vùng | P21 |
+| 2 | Sổ linh thú, danh hiệu, mốc thưởng | P21 |
+| 3 | Quái gác có thế thủ, đánh đúng hệ để phá. Chỉ nâng quái gác đang có, **không** mở chế độ thử thách mới (Q07 vẫn không chọn) | P05, cần owner chốt luật |
+| 4 | Đêm có nội dung riêng: loài đêm, NPC đêm, cá đêm. Giờ do server quyết định | Cùng đợt câu cá FSH |
+| 5 | Đấu trường nhiều bậc và quân hàm; đánh máy trước, PvP sau | P07 |
+| 6 | NPC giao lưu: đấu thử, đổi đồ, tặng quà mở chuyện riêng | P18 |
+| 7 | Boss thế giới theo giờ, làng bang hội | Sau P07 và P08 |
+
+**Chưa làm:** xây thị trấn đầy đủ, thêm lục địa, sao thứ 6, treo máy không giám sát (nguyên tắc 8).
 
 ## 6. Phase specifications
 
@@ -579,6 +608,21 @@ Không dùng phần nghiên cứu nguồn làm bằng chứng rằng mọi đề
 **Sprint đề xuất:** S01 asset/render/localization và HUD/menu polish; S02 hoàn thiện cấu hình/audio/web packaging; S03 solo alpha playtest trên ma trận thiết bị và sửa blocker.
 
 **Exit gate M1:** Tải/chạy/login→full solo loop→quit/login lại trên build phát hành thử; không debug controls, không mất dữ liệu và không blocker. Các fidelity gap còn lại có danh sách rõ. HUD/menu/settings đạt P05-R07 và build web đạt P05-R08 trên ma trận được công bố; HD-2D là hướng riêng có đối chiếu nhận diện gốc, không gắn nhãn “clone hoàn chỉnh”.
+
+### P21 — Nhịp chơi hằng ngày
+
+**Outcome:** Mỗi ngày vào game 10–15 phút có việc ngắn, rõ, đáng làm; nghỉ vài hôm không thấy bị phạt.
+
+- **P21-R01:** Việc trong ngày theo vùng: mỗi ngày vài việc ngắn chọn theo cấp, dùng lại hệ nhiệm vụ P04. Server chọn và chốt theo giờ Việt Nam; làm lại hoặc gửi trùng không nhận thưởng hai lần. Bỏ lỡ không mất chuỗi, không phạt.
+- **P21-R02:** Sổ linh thú: đã gặp, đã có, đã ấp theo loài và theo vùng; thưởng theo mốc sưu tầm. Tính được cho nhân vật cũ.
+- **P21-R03:** Danh hiệu và mốc thưởng một lần, là nguồn Tinh Thạch đều đặn đầu tiên theo D29. Danh hiệu để khoe, không cộng sức mạnh nếu owner chưa chốt khác.
+- **P21-R04:** Lịch sự kiện dùng `events.json` có sẵn; có ít nhất một sự kiện mẫu chạy trọn vòng trên bản thử.
+- **P21-R05:** Số thưởng đi qua mô phỏng kinh tế P15; không để việc hằng ngày thành đường luyện cấp nhanh nhất.
+- **P21-R06:** **Task review gameplay & game design bắt buộc** theo mục 2, chơi thử ít nhất bảy ngày trong game.
+
+**Sprint đề xuất:** S01 sổ linh thú và mốc thưởng; S02 việc trong ngày; S03 sự kiện mẫu, cân số và chơi thử.
+
+**Exit gate:** Nhân vật mới và nhân vật cũ đều có việc đúng cấp; qua 0 giờ đổi việc đúng một lần kể cả khi mất mạng; tổng thưởng bảy ngày nằm trong trần đã chốt.
 
 ### P06 — Shared world và social nền tảng
 

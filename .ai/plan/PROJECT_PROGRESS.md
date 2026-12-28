@@ -12,17 +12,18 @@
 |---|---|
 | Live | `v1.1.1`: 11 map, chưa có trang bị, vật phẩm mới, bản vẽ, trứng |
 | `origin/main` (`25fef5e59`, 25/12) | P02, P03, P14, P15, P19, P20, P16, mọi map tới Lv200, P04 Đợt 1–2, bản đầu của vườn |
-| `main` trên máy owner | Thêm 38 commit chưa push: cốt truyện mở đầu và Chương 1–2, cân bằng Lv130+, chỉ bắt 1★, 11 việc phụ Lv10–19, P04 lượt khó tính 2–3, vườn v3 |
-| Chưa vào `main` | Cốt truyện Chương 3 (bản vá `p17-chuong3.mbox` ở chat "cốt truyện") |
+| `main` trên máy owner | Thêm hơn 50 commit chưa push: cốt truyện mở đầu và Chương 1–5, cân bằng Lv130+, chỉ bắt 1★, 11 việc phụ Lv10–19, P04 lượt khó tính 2–3, vườn v3 |
 
 **Đang làm song song:** cốt truyện P17 · vườn Căn Mạch Linh Viên v3 · câu cá FSH (bản thử riêng) · Codex vẽ `batch-23-people` và [đơn Chương 3](phases/P17-campaign/P17-S02-art-order.md).
 
-**Thứ tự đề xuất, chờ owner chốt:**
+**Thứ tự làm tiếp (owner duyệt 2026-12-28):**
 
-1. Ghép Chương 3 vào `main`.
-2. Owner chơi thử một lượt từ tài khoản mới, trên máy tính và iPhone. Đây là điều kiện đóng còn lại của P16 và P04.
-3. Phát hành theo [P16 closure](phases/P16-breeding/P16-closure.md): kiểm sổ migration, sao lưu DB, gộp `fix/release-layers`, push, chạy migrate.
-4. Làm tiếp P17 Chương 4–8, rồi P05 (nghiệm thu M1), P06.
+1. Owner chơi thử từ tài khoản mới, trên máy tính và iPhone; phát hành theo [P16 closure](phases/P16-breeding/P16-closure.md); đóng P16 và P04.
+2. P05 hoàn thiện bản chơi đơn, cùng P21 nhịp chơi hằng ngày.
+3. P06 thế giới chung → P07 party và PvP.
+4. P09 kiểm định → P18 truyện phụ → P08 kinh tế, bang hội (tuỳ chọn).
+
+P17 cốt truyện chạy song song từ bước 1 tới hết bước 3. Lý do và hướng mở rộng: [master spec §5.3](PHIMOND_MASTER_SPEC.md).
 
 **Chưa ai kiểm:** iPhone/Safari thật · nghe âm thanh · MySQL và cụm máy thật với bản mới · tải 50 người cùng lúc. Lượt e2e trọn bộ gần nhất trên `main` là ở `c61cd0458` (25/12): 61 đạt, 3 bỏ qua, 2 hết giờ khi máy tải nặng và đạt khi chạy riêng. Các commit sau đó chưa có lượt trọn bộ nào được ghi lại.
 
@@ -60,7 +61,8 @@ số file hoặc số atlas. ID phase giữ nguyên, thứ tự theo master plan
 | P06 shared world | Chưa nghiệm thu 50 CCU. Thêm 2026-11-27: danh sách bạn bè (tối đa 50, kết bạn hai chiều) + cơ chế ghi an toàn vào nhân vật khác; vườn dùng để thăm/tưới/trộm. |
 | P07 party/PvP | Chưa nghiệm thu M2. Thêm 2026-11-27: mời bạn vào party/PvP từ danh sách bạn. |
 | P08 economy | Nhánh M3 tùy chọn; chưa có closure. Thêm 2026-11-27: bang hội cơ bản (endgame bang để sau phát hành). |
-| P17 campaign | **Đang làm.** Hồ sơ cốt truyện Lv1–200 owner đã duyệt. Mở đầu và Chương 1–2 chơi được trên `main` (chưa push). Chương 3 làm xong, chờ ghép (owner chọn bản của chat "cốt truyện" 2026-12-28). Chương 4–8 và Quyển II–V chưa làm ([P17](phases/P17-campaign/README.md)) |
+| P17 campaign | **Đang làm.** Hồ sơ cốt truyện Lv1–200 owner đã duyệt. Mở đầu và Chương 1–5 chơi được trên `main` (chưa push), Chương 6 đang làm ([P17](phases/P17-campaign/README.md)) |
+| P21 nhịp hằng ngày | Mới thêm 2026-12-28, chưa bắt đầu ([yêu cầu](PHIMOND_MASTER_SPEC.md)) |
 | P09 release | Chưa nghiệm thu M4 |
 | P18 side stories | Sau baseline phát hành; chưa có closure |
 
