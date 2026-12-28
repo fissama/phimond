@@ -17,6 +17,7 @@ func gardenEngine(t *testing.T) (*Engine, *int64) {
 	e.Now = func() time.Time { return time.UnixMilli(now) }
 	// Test luật lõi không phụ thuộc may rủi: tắt sâu và biến dị (test riêng ở dưới bật lại).
 	e.Data.Garden.Rules.PestChancePM = 0
+	e.Data.Garden.Rules.FirstPlantGrowS = 0 // móc lần gieo đầu có test riêng (TestGardenFirstPlantRipensFast)
 	for i := range e.Data.Garden.Rules.Mutations {
 		e.Data.Garden.Rules.Mutations[i].ChancePM = 0
 	}
@@ -407,5 +408,31 @@ func TestGardenPotMutationBonus(t *testing.T) {
 	base, top := count("pot-g1-tho-dao"), count("pot-g5a-dong-co")
 	if base == 0 || float64(top) < 1.6*float64(base) || float64(top) > 2.4*float64(base) {
 		t.Fatalf("hạng 5 phải gấp ~2 lần hạng 1: %d vs %d", top, base)
+	}
+}
+
+// Lần gieo đầu của tài khoản chín sau first_plant_grow_s (45 s); lần sau theo bảng; đăng nhập lại không tặng lần "đầu" thứ hai.
+func TestGardenFirstPlantRipensFast(t *testing.T) {
+	e, now := gardenEngine(t)
+	e.Data.Garden.Rules.FirstPlantGrowS = 45
+	c := inGarden(t, e)
+	c.Garden.Seeds["cr-bac-ha"] = 5
+	command(t, e, c, "garden.plant", map[string]any{"tier": 1, "slot": 1, "crop_id": "cr-bac-ha"})
+	command(t, e, c, "garden.plant", map[string]any{"tier": 1, "slot": 2, "crop_id": "cr-bac-ha"})
+	if !c.Garden.FirstPlanted {
+		t.Fatal("cờ FirstPlanted chưa đặt")
+	}
+	if got := e.needMS(&c.Garden.Cells[0]); got != 45_000 {
+		t.Fatalf("lần đầu cần %d ms, muốn 45000", got)
+	}
+	if got := e.needMS(&c.Garden.Cells[1]); got != 120_000 {
+		t.Fatalf("lần hai cần %d ms, muốn 120000 (theo bảng)", got)
+	}
+	*now += 46_000
+	command(t, e, c, "garden.harvest", map[string]any{"tier": 1, "slot": 1})
+	// Gieo lại vào chính ô đó sau khi thu vẫn theo bảng, kể cả sau khi lưu rồi nạp lại.
+	command(t, e, c, "garden.plant", map[string]any{"tier": 1, "slot": 1, "crop_id": "cr-bac-ha"})
+	if got := e.needMS(&c.Garden.Cells[0]); got != 120_000 {
+		t.Fatalf("gieo lại cần %d ms, muốn 120000", got)
 	}
 }

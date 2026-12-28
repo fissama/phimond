@@ -131,6 +131,7 @@ func main() {
 		}
 		catalog.Garden.Rules.MoistMinS = max(1, catalog.Garden.Rules.MoistMinS/scale)
 		catalog.Garden.Rules.MoistFullFromS = max(1, catalog.Garden.Rules.MoistFullFromS/scale)
+		catalog.Garden.Rules.FirstPlantGrowS = max(1, catalog.Garden.Rules.FirstPlantGrowS/scale)
 	}
 	addr := os.Getenv("GAME_ADDR")
 	if addr == "" {

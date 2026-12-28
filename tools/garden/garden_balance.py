@@ -33,6 +33,7 @@ MOIST_MIN_S = 60
 MOIST_MAX_S = 4 * 3600
 # Cây chín từ 1 giờ trở lên: một lần tưới (lúc gieo) giữ ẩm tới khi chín, để người vắng nhà không bị phạt.
 MOIST_FULL_FROM_S = 3600
+FIRST_PLANT_GROW_S = 45     # lần gieo đầu của tài khoản chín sau 45 giây (D1, móc nhử 2 phút đầu)
 # "Chăm cả vườn" (thu + bắt sâu + tưới + gieo lại mọi tầng bằng một chạm) mở từ cấp vườn này.
 TEND_UNLOCK_LEVEL = 5
 TEND_ENABLED = False  # G14: chăm tay; chăm tự động sẽ do pet trợ thủ làm (trả Tinh Thạch theo giờ)
@@ -162,6 +163,7 @@ def build():
         "moist_min_s": MOIST_MIN_S,
         "moist_max_s": MOIST_MAX_S,
         "moist_full_from_s": MOIST_FULL_FROM_S,
+        "first_plant_grow_s": FIRST_PLANT_GROW_S,
         "tend_unlock_level": TEND_UNLOCK_LEVEL,
         "tend_enabled": TEND_ENABLED,
         "stages": [{"id": s, "from_pct": p} for s, p in STAGES],

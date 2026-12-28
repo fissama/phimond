@@ -164,6 +164,7 @@ export const GardenCell = z
     mutation: z.number().optional().default(0),
     pest: z.string().optional().default(''),
     pest_at_ms: z.number().optional().default(0),
+    need_ms: z.number().optional().default(0),
   })
   .passthrough();
 export type GardenCell = z.infer<typeof GardenCell>;
@@ -425,6 +426,7 @@ export const GardenRules = z
     moist_min_s: z.number(),
     moist_max_s: z.number(),
     moist_full_from_s: z.number().optional().default(0),
+    first_plant_grow_s: z.number().optional().default(0),
     tend_unlock_level: z.number().optional().default(5),
     tend_enabled: z.boolean().optional().default(false),
     pest_yield_cut_pct: z.number().optional().default(0),

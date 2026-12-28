@@ -107,6 +107,8 @@ type GardenRules struct {
 	MoistMaxS     int          `json:"moist_max_s"`
 	// MoistFullFromS: cây chín lâu từ ngưỡng này (giây) thì một lần tưới giữ ẩm tới khi chín (0 = tắt).
 	MoistFullFromS int `json:"moist_full_from_s"`
+	// FirstPlantGrowS: lần gieo đầu tiên của tài khoản chín sau chừng này giây (0 = tắt). Chỉ rút ngắn, không kéo dài.
+	FirstPlantGrowS int `json:"first_plant_grow_s"`
 	// TendUnlockLevel: cấp vườn mở lệnh "chăm cả vườn" (garden.tend).
 	TendUnlockLevel int `json:"tend_unlock_level"`
 	// TendEnabled: bật lệnh garden.tend cho người chơi. Mặc định tắt (G14): chăm tay từng chậu; chăm tự động sẽ do pet
@@ -320,7 +322,7 @@ func (c *Catalog) validateGarden() error {
 		prevMut, sumPM = mu.Level, sumPM+mu.ChancePM
 	}
 	if sumPM > 1000 || r.PestChancePM < 0 || r.PestChancePM > 1000 || r.PestAtMinPct < 1 || r.PestAtMaxPct < r.PestAtMinPct || r.PestAtMaxPct > 99 || r.PestExpPct < 0 ||
-		r.PestYieldCutPct < 0 || r.PestYieldCutPct > 90 || r.MoistFullFromS < 0 || r.TendUnlockLevel < 1 || r.TendUnlockLevel > r.MaxLevel ||
+		r.PestYieldCutPct < 0 || r.PestYieldCutPct > 90 || r.MoistFullFromS < 0 || r.FirstPlantGrowS < 0 || r.TendUnlockLevel < 1 || r.TendUnlockLevel > r.MaxLevel ||
 		!validOrders(r.Orders) {
 		return fmt.Errorf("garden: xác suất biến dị/sâu không hợp lệ")
 	}

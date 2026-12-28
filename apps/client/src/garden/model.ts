@@ -26,6 +26,7 @@ export interface CellView {
 export function needMs(cat: GardenCatalog, cell: GardenCell): number {
   const cr = cat.crops[cell.crop];
   if (!cr) return 1;
+  if (cell.need_ms) return cell.need_ms; // lần gieo đầu của tài khoản (rules.first_plant_grow_s)
   const cut = cat.pots[cell.pot]?.grow_cut_pct ?? 0;
   return Math.floor((cr.grow_s * 1000 * (100 - cut)) / 100);
 }

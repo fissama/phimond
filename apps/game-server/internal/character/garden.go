@@ -28,6 +28,8 @@ type Garden struct {
 	// Orders: bảng đơn hàng của ngày OrdersDay (garden_orders.go); làm mới khi sang ngày lúc người chơi thao tác.
 	Orders    []GardenOrder `json:"orders,omitempty"`
 	OrdersDay int64         `json:"orders_day,omitempty"`
+	// FirstPlanted: tài khoản đã gieo lần đầu (lần đầu chín nhanh theo rules.first_plant_grow_s). Chỉ đặt một lần, không bao giờ xoá.
+	FirstPlanted bool `json:"first_planted,omitempty"`
 }
 
 // GardenCell là một ô chậu. GrownMS là thời gian chín đã tích lũy tới SettledMS; cây chỉ lớn khi đất còn ẩm
@@ -44,6 +46,8 @@ type GardenCell struct {
 	Mutation int    `json:"mutation,omitempty"`
 	Pest     string `json:"pest,omitempty"`
 	PestAtMS int64  `json:"pest_at_ms,omitempty"`
+	// NeedMS: thời gian chín riêng của lần gieo đầu tiên (0 = theo bảng cây và chậu).
+	NeedMS int64 `json:"need_ms,omitempty"`
 }
 
 var (
@@ -258,6 +262,10 @@ func (e *Engine) plantCell(c *Character, gd *Garden, cell *GardenCell, cr conten
 		delete(gd.Seeds, cr.ID)
 	}
 	*cell = GardenCell{Pot: cell.Pot, Crop: cr.ID, PlantedMS: now, SettledMS: now}
+	if first := int64(e.Data.Garden.Rules.FirstPlantGrowS); first > 0 && !gd.FirstPlanted && first*1000 < e.needMS(cell) {
+		cell.NeedMS = first * 1000 // móc nhử 2 phút đầu: lần gieo đầu của tài khoản chín rất nhanh
+	}
+	gd.FirstPlanted = true
 	cell.MoistUntilMS = now + e.moistMS(cell) // gieo xong là tưới luôn
 	e.rollPlant(c, cell, tier)
 	return Event{Type: "garden_plant", TargetID: cr.ID, Amount: cell.Mutation, Message: "Đã gieo " + cr.Name}
@@ -481,6 +489,9 @@ func (e *Engine) gardenCell(gd *Garden, tier, slot int) (*GardenCell, error) {
 
 // needMS: thời gian chín của cây trong ô, đã trừ phần chậu rút ngắn.
 func (e *Engine) needMS(cell *GardenCell) int64 {
+	if cell.NeedMS > 0 {
+		return cell.NeedMS
+	}
 	g := e.Data.Garden
 	cr := g.Crops[cell.Crop]
 	cut := g.Pots[cell.Pot].GrowCutPct
