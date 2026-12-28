@@ -46,8 +46,8 @@ HD-2D pixel-art scene prop for Phimond, matching the attached references in pixe
 ### A4. `npc-maze_dune` — thêm chỉ xanh vào giày Dune (sửa hình cũ)
 
 - Hồ sơ nhân vật ghi giày phải của Dune là da nâu **khâu chỉ xanh**, hình đang dùng không có. Đây là nửa đầu của manh mối ở A5.
-- Nộp hai file: `final.png` 192×192 và `idle.png` 768×192. **Chỉ được khác hình cũ ở chiếc giày bên trái ảnh** (chân phải của ông).
-- **Đính kèm:** `npc-maze_dune.png`, `npc-maze_dune.idle.png` (sửa từ chính hai ảnh này).
+- Nộp `final.png` 192×192. **Chỉ được khác hình cũ ở chiếc giày bên trái ảnh** (chân phải của ông).
+- **Đính kèm:** `npc-maze_dune.png` (sửa từ chính ảnh này).
 
 ```text
 Edit the attached sprite. Change only one thing: the low brown shoe on the man's right foot, which is the shoe on the LEFT side of the image. Give it plain soft brown leather with clearly visible bright blue thread stitching along the top seam and around the toe seam, readable as small blue pixels at normal size. The wrapped cloth above it stays. The other shoe, dark and mismatched, stays exactly as it is, with no blue anywhere on it. Every other pixel of the character, the outline, the size and the position must remain identical. Transparent background, no text, no glow.
