@@ -141,6 +141,7 @@ func TestStoryChapterChains(t *testing.T) {
 		{"3", 9, 15, []string{"p17_3_seabed"}, []string{"p17_3_fallen", "p17_3_lighthouse", "p17_3_paintings", "p17_3_bridge", "p17_3_dream_coin", "p17_3_storm", "p17_3_call_down"}, nil},
 		{"4", 14, 20, []string{"p17_4_compass", "p17_4_three_flags"}, []string{"p17_4_dry_basin", "p17_4_red_flower", "p17_4_gourds", "p17_4_old_tiger", "p17_4_turn_seal"}, nil},
 		{"5", 21, 25, nil, []string{"p17_5_night_watch", "p17_5_giant_steps", "p17_5_cliff", "p17_5_bring_home"}, []string{"wind_goat", "wind_summit"}},
+		{"6", 24, 30, nil, []string{"p17_6_camp", "p17_6_sketches", "p17_6_tally_gate", "p17_6_true_name", "p17_6_empty_boats", "p17_6_ticket_keeper"}, nil},
 	} {
 		t.Run("chương "+tc.ch, func(t *testing.T) {
 			e := engine(t)
@@ -240,8 +241,8 @@ func TestStoryNeverGiftsPets(t *testing.T) {
 			t.Fatalf("%s tặng linh thú hoặc bản vẽ", id)
 		}
 	}
-	if n != 28 {
-		t.Fatalf("có %d nhiệm vụ truyện, muốn 28", n)
+	if n != 34 {
+		t.Fatalf("có %d nhiệm vụ truyện, muốn 34", n)
 	}
 }
 

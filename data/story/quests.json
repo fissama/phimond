@@ -2000,5 +2000,409 @@
     "wind_hesper": "Trại ngủ được rồi. Lần đầu ta nghe tiếng gió mà thấy êm."
    }
   }
+ },
+ "p17_6_camp": {
+  "id": "p17_6_camp",
+  "name": "Còn Thở Là Còn Trong Đội",
+  "description": "Đội của Pavel mắc kẹt sau vụ đắm tàu. Thú dữ chặn mất đường lấy nước.",
+  "kind": "story",
+  "gold": 300,
+  "xp": 1500,
+  "min_level": 25,
+  "requires": "p17_5_bring_home",
+  "items": {
+   "potion_mid": 5
+  },
+  "story": {
+   "chapter": "Chương 6 · Hòn đảo mất tên",
+   "steps": [
+    {
+     "kind": "talk",
+     "npc": "night_pavel",
+     "scene": "camp_ask",
+     "hint": "Gặp Pavel ở Trại Tàn Sinh",
+     "heal": true
+    },
+    {
+     "kind": "battle",
+     "map": "nightmare_island_survivor_camp",
+     "x": 25,
+     "y": 7,
+     "r": 1,
+     "scene": "camp_1",
+     "hint": "Mở đường lấy nước phía đông trại",
+     "label": "Dọn đường",
+     "battle": {
+      "species": "species_0008",
+      "level": 25,
+      "scale": 0.95,
+      "name": "Quỷ Hỏa Chặn Đường"
+     }
+    },
+    {
+     "kind": "battle",
+     "map": "nightmare_island_survivor_camp",
+     "x": 31,
+     "y": 7,
+     "r": 1,
+     "scene": "camp_2",
+     "hint": "Mở nốt đoạn đường cuối",
+     "label": "Dọn đường",
+     "battle": {
+      "species": "species_0006",
+      "level": 26,
+      "scale": 1,
+      "name": "Tử Hồn Giữ Nước"
+     }
+    },
+    {
+     "kind": "talk",
+     "npc": "night_pavel",
+     "scene": "camp_done",
+     "hint": "Báo lại cho Pavel",
+     "heal": true
+    }
+   ],
+   "props": [
+    {
+     "map": "nightmare_island_survivor_camp",
+     "x": 26,
+     "y": 6.2,
+     "pet": "species_0008",
+     "scale": 1.3,
+     "down_from": 2,
+     "clear": true
+    },
+    {
+     "map": "nightmare_island_survivor_camp",
+     "x": 32,
+     "y": 6.4,
+     "pet": "species_0006",
+     "scale": 1.3,
+     "down_from": 3,
+     "clear": true
+    }
+   ],
+   "after": {
+    "night_soren": "Tinh thể tím lại mọc chắn cửa lều. Sáng nào tôi cũng đập. Nó mọc, tôi đập. Tập thể dục ấy mà."
+   }
+  }
+ },
+ "p17_6_sketches": {
+  "id": "p17_6_sketches",
+  "name": "Phế Tích Tự Quên",
+  "description": "Talia vẽ phế tích mỗi ngày. Không ngày nào giống ngày nào.",
+  "kind": "story",
+  "gold": 300,
+  "xp": 1700,
+  "min_level": 27,
+  "requires": "p17_6_camp",
+  "items": {
+   "potion_mid": 5
+  },
+  "story": {
+   "chapter": "Chương 6 · Hòn đảo mất tên",
+   "steps": [
+    {
+     "kind": "talk",
+     "npc": "night_talia",
+     "scene": "sketches",
+     "hint": "Gặp Talia ở Phế Tích Cổ Thành"
+    }
+   ],
+   "after": {
+    "night_talia": "Tôi vẽ luôn cả tôi vào góc tranh. Lỡ mai tôi cũng thiếu mất cái gì."
+   }
+  }
+ },
+ "p17_6_tally_gate": {
+  "id": "p17_6_tally_gate",
+  "name": "Cổng Kiểm Đếm",
+  "description": "Trên Cổng Tai Kiếp có khắc những con số. Talia nghĩ chúng liên quan tới mấy cái máng nước.",
+  "kind": "story",
+  "gold": 300,
+  "xp": 1700,
+  "min_level": 28,
+  "requires": "p17_6_sketches",
+  "items": {
+   "potion_mid": 5
+  },
+  "story": {
+   "chapter": "Chương 6 · Hòn đảo mất tên",
+   "steps": [
+    {
+     "kind": "talk",
+     "npc": "night_talia",
+     "scene": "tally_ask",
+     "hint": "Gặp Talia ở Phế Tích Cổ Thành"
+    },
+    {
+     "kind": "inspect",
+     "map": "nightmare_island_disaster_gate",
+     "x": 14,
+     "y": 5,
+     "r": 1,
+     "scene": "tally",
+     "hint": "Đọc con số khắc ở Cổng Tai Kiếp",
+     "label": "Đọc số"
+    },
+    {
+     "kind": "talk",
+     "npc": "night_talia",
+     "scene": "tally_done",
+     "hint": "Đọc lại con số cho Talia"
+    }
+   ]
+  }
+ },
+ "p17_6_true_name": {
+  "id": "p17_6_true_name",
+  "name": "Tên Cũ Của Đảo",
+  "description": "Rhea là người duy nhất còn biết hòn đảo này từng tên là gì.",
+  "kind": "story",
+  "gold": 300,
+  "xp": 1700,
+  "min_level": 28,
+  "requires": "p17_6_tally_gate",
+  "items": {
+   "potion_mid": 5
+  },
+  "story": {
+   "chapter": "Chương 6 · Hòn đảo mất tên",
+   "steps": [
+    {
+     "kind": "talk",
+     "npc": "night_rhea",
+     "scene": "true_name",
+     "hint": "Hỏi bà Rhea ở Trại Tàn Sinh"
+    }
+   ],
+   "after": {
+    "night_rhea": "Đảo Tiễn Linh. Cậu còn nhớ không? Tốt. Vậy là vẫn hai người."
+   }
+  }
+ },
+ "p17_6_empty_boats": {
+  "id": "p17_6_empty_boats",
+  "name": "Thuyền Không Người",
+  "description": "Chiều nào cũng có thuyền cập Tuyệt Vọng Hải Địa. Chiếc nào cũng trống.",
+  "kind": "story",
+  "gold": 300,
+  "xp": 1900,
+  "min_level": 29,
+  "requires": "p17_6_true_name",
+  "items": {
+   "potion_mid": 5
+  },
+  "story": {
+   "chapter": "Chương 6 · Hòn đảo mất tên",
+   "steps": [
+    {
+     "kind": "talk",
+     "npc": "night_vesna",
+     "scene": "boats_ask",
+     "hint": "Gặp Vesna ở Tuyệt Vọng Hải Địa"
+    },
+    {
+     "kind": "inspect",
+     "map": "nightmare_island_despair_land",
+     "x": 8,
+     "y": 7,
+     "r": 1,
+     "scene": "boats",
+     "hint": "Cùng Vesna đón một chuyến thuyền",
+     "label": "Đứng chờ"
+    }
+   ],
+   "props": [
+    {
+     "map": "nightmare_island_despair_land",
+     "x": 0,
+     "y": 0,
+     "sky": "night",
+     "from": 1
+    },
+    {
+     "map": "nightmare_island_despair_land",
+     "x": 10.9,
+     "y": 6.3,
+     "npc": "night_vesna",
+     "face": "left",
+     "clear": true,
+     "from": 1
+    },
+    {
+     "map": "nightmare_island_despair_land",
+     "x": 4.4,
+     "y": 8.4,
+     "sprite": "decal-puddle",
+     "flat": true,
+     "scale": 4.6,
+     "tint": "#6f63b8",
+     "from": 1
+    },
+    {
+     "map": "nightmare_island_despair_land",
+     "x": 4.6,
+     "y": 8.6,
+     "sprite": "fishing-boat-02",
+     "land": 1,
+     "enter": "left",
+     "from": 1
+    }
+   ]
+  }
+ },
+ "p17_6_ticket_keeper": {
+  "id": "p17_6_ticket_keeper",
+  "name": "Người Soát Bến",
+  "description": "Một con Dương Đầu Ma chặn cầu ván, quát từng chiếc thuyền quay ra.",
+  "kind": "story",
+  "gold": 400,
+  "xp": 2600,
+  "min_level": 30,
+  "requires": "p17_6_empty_boats",
+  "items": {
+   "potion_mid": 5,
+   "capture_seal": 5
+  },
+  "story": {
+   "chapter": "Chương 6 · Hòn đảo mất tên",
+   "steps": [
+    {
+     "kind": "talk",
+     "npc": "night_vesna",
+     "scene": "keeper_ask",
+     "hint": "Gặp Vesna ở Tuyệt Vọng Hải Địa",
+     "heal": true
+    },
+    {
+     "kind": "battle",
+     "map": "nightmare_island_despair_land",
+     "x": 9,
+     "y": 7,
+     "r": 1,
+     "scene": "keeper_before",
+     "hint": "Đối mặt con Dương Đầu Ma ở bến",
+     "label": "Bước lên cầu ván",
+     "battle": {
+      "species": "species_0062",
+      "level": 30,
+      "scale": 1.1,
+      "name": "Dương Đầu Ma Soát Bến"
+     }
+    },
+    {
+     "kind": "scene",
+     "map": "nightmare_island_despair_land",
+     "x": 9,
+     "y": 7,
+     "r": 4,
+     "scene": "keeper_after",
+     "hint": "Đưa nó xem cuốn sổ bến tàu"
+    },
+    {
+     "kind": "talk",
+     "npc": "night_pavel",
+     "scene": "bonfire",
+     "hint": "Về Trại Tàn Sinh với Pavel",
+     "heal": true
+    }
+   ],
+   "props": [
+    {
+     "map": "nightmare_island_despair_land",
+     "x": 0,
+     "y": 0,
+     "sky": "night",
+     "from": 1,
+     "to": 2
+    },
+    {
+     "map": "nightmare_island_despair_land",
+     "x": 7.2,
+     "y": 6.4,
+     "pet": "species_0062",
+     "scale": 1.8,
+     "face": "right",
+     "clear": true,
+     "from": 1,
+     "to": 2
+    },
+    {
+     "map": "nightmare_island_despair_land",
+     "x": 12,
+     "y": 7.7,
+     "npc": "night_talia",
+     "face": "left",
+     "from": 2,
+     "to": 2
+    },
+    {
+     "map": "nightmare_island_despair_land",
+     "x": 11.6,
+     "y": 6,
+     "npc": "night_vesna",
+     "face": "left",
+     "from": 2,
+     "to": 2
+    },
+    {
+     "map": "nightmare_island_despair_land",
+     "x": 4.4,
+     "y": 8.4,
+     "sprite": "decal-puddle",
+     "flat": true,
+     "scale": 4.6,
+     "tint": "#6f63b8",
+     "from": 1,
+     "to": 2
+    },
+    {
+     "map": "nightmare_island_despair_land",
+     "x": 4.6,
+     "y": 8.6,
+     "sprite": "fishing-boat-02",
+     "from": 1,
+     "to": 2
+    },
+    {
+     "map": "nightmare_island_survivor_camp",
+     "x": 0,
+     "y": 0,
+     "sky": "night",
+     "from": 3
+    },
+    {
+     "map": "nightmare_island_survivor_camp",
+     "x": 11.4,
+     "y": 6.5,
+     "sprite": "nightmare-campfire",
+     "scale": 1.5,
+     "from": 3
+    },
+    {
+     "map": "nightmare_island_survivor_camp",
+     "x": 9.7,
+     "y": 6.8,
+     "npc": "night_ulric",
+     "face": "left",
+     "from": 3
+    },
+    {
+     "map": "nightmare_island_survivor_camp",
+     "x": 16.6,
+     "y": 6.4,
+     "npc": "night_talia",
+     "face": "left",
+     "from": 3
+    }
+   ],
+   "after": {
+    "night_pavel": "Tối nào cũng nhóm lửa to thế nhé. Củi thì cậu biết ở đâu rồi đấy.",
+    "night_vesna": "Hôm qua có một chiếc cập bến, không ai quát nó quay ra. Vẫn trống. Nhưng nó được cập bến.",
+    "night_ulric": "Con chó của tôi mất tích đêm đắm tàu. Nó biết bơi. Tôi thì cứ nhìn ra biển cho chắc."
+   }
+  }
  }
 }

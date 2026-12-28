@@ -760,6 +760,10 @@
     "fx": "hush_end",
     "pause": 300
    }
+  ],
+  "hints": [
+   "Chưa phải. Bức cũ thì chim quay lung tung.",
+   "Đếm con quay sang phải ấy. Càng nhiều con quay phải thì càng mới."
   ]
  },
  "bridge_ask": {
@@ -1810,6 +1814,708 @@
    {
     "text": "Một hòn đảo tím sẫm nằm giữa biển. Bản đồ của Hesper không có nó.",
     "show": 1
+   }
+  ]
+ },
+ "camp_ask": {
+  "lines": [
+   {
+    "who": "night_pavel",
+    "text": "Còn thở là còn trong đội. Cậu còn thở không?",
+    "choices": [
+     "Còn ạ."
+    ]
+   },
+   {
+    "who": "night_pavel",
+    "text": "Tốt. Đi mở đường lấy nước. Hai con thú nằm chắn ngay giữa lối."
+   },
+   {
+    "who": "night_pavel",
+    "text": "Đừng lấy tinh thể tím. Nó mọc lại ngay, phí công."
+   }
+  ]
+ },
+ "camp_1": {
+  "lines": [
+   {
+    "text": "Nó không gầm. Nó cứ nhìn qua vai bạn, ra phía biển."
+   }
+  ]
+ },
+ "camp_2": {
+  "lines": [
+   {
+    "text": "Lại một con nữa. Đứng chắn đường mà mắt để tận đâu."
+   }
+  ]
+ },
+ "camp_done": {
+  "lines": [
+   {
+    "who": "night_pavel",
+    "text": "Hai xô đầy! Vào đội rồi nhé. Củi ở đằng kia.",
+    "choices": [
+     "…Tôi vừa đánh nhau xong."
+    ]
+   },
+   {
+    "who": "night_pavel",
+    "text": "Thì vừa hay, người đang nóng."
+   },
+   {
+    "who": "night_pavel",
+    "text": "Mà này. Talia ở phế tích đang cãi nhau với một bức tường. Cậu qua xem hộ, chứ tôi thua."
+   }
+  ]
+ },
+ "sketches": {
+  "pictures": [
+   {
+    "bg": "battle/battle-bg-nightmare",
+    "items": [
+     {
+      "sprite": "nightmare_island_ruins-landmark-01",
+      "crop": [
+       178,
+       3,
+       128,
+       208
+      ],
+      "x": 10,
+      "y": 88,
+      "h": 58
+     },
+     {
+      "sprite": "nightmare_island_ruins-landmark-01",
+      "crop": [
+       178,
+       3,
+       128,
+       208
+      ],
+      "x": 26,
+      "y": 88,
+      "h": 58
+     },
+     {
+      "sprite": "nightmare_island_ruins-landmark-01",
+      "crop": [
+       178,
+       3,
+       128,
+       208
+      ],
+      "x": 42,
+      "y": 88,
+      "h": 58
+     },
+     {
+      "sprite": "nightmare_island_ruins-landmark-01",
+      "crop": [
+       178,
+       3,
+       128,
+       208
+      ],
+      "x": 58,
+      "y": 88,
+      "h": 58
+     },
+     {
+      "sprite": "nightmare_island_ruins-landmark-01",
+      "crop": [
+       178,
+       3,
+       128,
+       208
+      ],
+      "x": 74,
+      "y": 88,
+      "h": 58
+     },
+     {
+      "sprite": "nightmare_island_ruins-landmark-01",
+      "crop": [
+       178,
+       3,
+       128,
+       208
+      ],
+      "x": 90,
+      "y": 88,
+      "h": 58
+     }
+    ]
+   },
+   {
+    "bg": "battle/battle-bg-nightmare",
+    "items": [
+     {
+      "sprite": "nightmare_island_ruins-landmark-01",
+      "crop": [
+       178,
+       3,
+       128,
+       208
+      ],
+      "x": 10,
+      "y": 88,
+      "h": 58
+     },
+     {
+      "sprite": "nightmare_island_ruins-landmark-01",
+      "crop": [
+       178,
+       3,
+       128,
+       208
+      ],
+      "x": 26,
+      "y": 88,
+      "h": 58
+     },
+     {
+      "sprite": "nightmare_island_ruins-landmark-01",
+      "crop": [
+       178,
+       3,
+       128,
+       208
+      ],
+      "x": 42,
+      "y": 88,
+      "h": 58
+     },
+     {
+      "sprite": "nightmare-prop-12",
+      "x": 58,
+      "y": 88,
+      "h": 20
+     },
+     {
+      "sprite": "nightmare_island_ruins-landmark-01",
+      "crop": [
+       178,
+       3,
+       128,
+       208
+      ],
+      "x": 74,
+      "y": 88,
+      "h": 58
+     },
+     {
+      "sprite": "nightmare_island_ruins-landmark-01",
+      "crop": [
+       178,
+       3,
+       128,
+       208
+      ],
+      "x": 90,
+      "y": 88,
+      "h": 58
+     }
+    ]
+   },
+   {
+    "bg": "battle/battle-bg-nightmare",
+    "items": [
+     {
+      "sprite": "nightmare_island_ruins-landmark-01",
+      "crop": [
+       178,
+       3,
+       128,
+       208
+      ],
+      "x": 10,
+      "y": 88,
+      "h": 58
+     },
+     {
+      "sprite": "nightmare-prop-12",
+      "x": 26,
+      "y": 88,
+      "h": 20
+     },
+     {
+      "sprite": "nightmare_island_ruins-landmark-01",
+      "crop": [
+       178,
+       3,
+       128,
+       208
+      ],
+      "x": 42,
+      "y": 88,
+      "h": 58
+     },
+     {
+      "sprite": "nightmare-prop-12",
+      "x": 58,
+      "y": 88,
+      "h": 20
+     },
+     {
+      "sprite": "nightmare_island_ruins-landmark-01",
+      "crop": [
+       178,
+       3,
+       128,
+       208
+      ],
+      "x": 74,
+      "y": 88,
+      "h": 58
+     },
+     {
+      "sprite": "nightmare_island_ruins-landmark-01",
+      "crop": [
+       178,
+       3,
+       128,
+       208
+      ],
+      "x": 90,
+      "y": 88,
+      "h": 58
+     }
+    ]
+   },
+   {
+    "bg": "battle/battle-bg-nightmare",
+    "items": [
+     {
+      "sprite": "nightmare_island_ruins-landmark-01",
+      "crop": [
+       178,
+       3,
+       128,
+       208
+      ],
+      "x": 10,
+      "y": 88,
+      "h": 58
+     },
+     {
+      "sprite": "nightmare-prop-12",
+      "x": 26,
+      "y": 88,
+      "h": 20
+     },
+     {
+      "sprite": "nightmare_island_ruins-landmark-01",
+      "crop": [
+       178,
+       3,
+       128,
+       208
+      ],
+      "x": 42,
+      "y": 88,
+      "h": 58
+     },
+     {
+      "sprite": "nightmare-prop-12",
+      "x": 58,
+      "y": 88,
+      "h": 20
+     },
+     {
+      "sprite": "nightmare_island_ruins-landmark-01",
+      "crop": [
+       178,
+       3,
+       128,
+       208
+      ],
+      "x": 74,
+      "y": 88,
+      "h": 58
+     },
+     {
+      "sprite": "nightmare-prop-12",
+      "x": 90,
+      "y": 88,
+      "h": 20
+     }
+    ]
+   },
+   {
+    "bg": "battle/battle-bg-nightmare",
+    "items": [
+     {
+      "sprite": "nightmare-prop-12",
+      "x": 10,
+      "y": 88,
+      "h": 20
+     },
+     {
+      "sprite": "nightmare-prop-12",
+      "x": 26,
+      "y": 88,
+      "h": 20
+     },
+     {
+      "sprite": "nightmare_island_ruins-landmark-01",
+      "crop": [
+       178,
+       3,
+       128,
+       208
+      ],
+      "x": 42,
+      "y": 88,
+      "h": 58
+     },
+     {
+      "sprite": "nightmare-prop-12",
+      "x": 58,
+      "y": 88,
+      "h": 20
+     },
+     {
+      "sprite": "nightmare_island_ruins-landmark-01",
+      "crop": [
+       178,
+       3,
+       128,
+       208
+      ],
+      "x": 74,
+      "y": 88,
+      "h": 58
+     },
+     {
+      "sprite": "nightmare-prop-12",
+      "x": 90,
+      "y": 88,
+      "h": 20
+     }
+    ]
+   },
+   {
+    "bg": "battle/battle-bg-nightmare",
+    "items": [
+     {
+      "sprite": "nightmare-prop-12",
+      "x": 10,
+      "y": 88,
+      "h": 20
+     },
+     {
+      "sprite": "nightmare-prop-12",
+      "x": 26,
+      "y": 88,
+      "h": 20
+     },
+     {
+      "sprite": "nightmare_island_ruins-landmark-01",
+      "crop": [
+       178,
+       3,
+       128,
+       208
+      ],
+      "x": 42,
+      "y": 88,
+      "h": 58
+     },
+     {
+      "sprite": "nightmare-prop-12",
+      "x": 58,
+      "y": 88,
+      "h": 20
+     },
+     {
+      "sprite": "nightmare-prop-12",
+      "x": 74,
+      "y": 88,
+      "h": 20
+     },
+     {
+      "sprite": "nightmare-prop-12",
+      "x": 90,
+      "y": 88,
+      "h": 20
+     }
+    ]
+   }
+  ],
+  "hints": [
+   "Chưa phải. Đếm cửa sổ thử xem, mỗi ngày nó mất một cái.",
+   "Bức cũ nhất còn đủ sáu cửa sổ. Bức mới nhất chỉ còn một."
+  ],
+  "lines": [
+   {
+    "who": "night_talia",
+    "text": "Hôm qua có cái cửa sổ ở đây. Tôi thề.",
+    "choices": [
+     "Chắc nó sập rồi.",
+     "Cô vẽ nhầm chăng?"
+    ]
+   },
+   {
+    "who": "night_talia",
+    "text": "Sập thì phải có gạch vụn chứ. Đây không có. Cứ như chưa từng có cửa sổ nào."
+   },
+   {
+    "who": "night_talia",
+    "text": "Sáu bức, sáu ngày. Tôi quên ghi ngày rồi. Cậu xếp lại giúp tôi."
+   },
+   {
+    "who": "night_talia",
+    "text": "Cái nào còn đủ cửa sổ là cũ nhất.",
+    "do": "order"
+   },
+   {
+    "who": "night_talia",
+    "text": "Nó không đổ.",
+    "show": 6,
+    "pause": 500
+   },
+   {
+    "who": "night_talia",
+    "text": "Nó quên mình trông thế nào.",
+    "show": 6
+   },
+   {
+    "who": "night_talia",
+    "text": "Chuồng cao gấp ba con ngựa. Máng nước dài cả dãy phố. Tôi vẽ được từng ấy thì chúng biến mất."
+   }
+  ]
+ },
+ "tally_ask": {
+  "lines": [
+   {
+    "who": "night_talia",
+    "text": "Ở cổng có khắc số. Đọc giúp tôi, tay tôi run.",
+    "choices": [
+     "Sao cô run?"
+    ]
+   },
+   {
+    "who": "night_talia",
+    "text": "Vì tôi đoán được nó đếm cái gì. Tôi mong mình đoán sai."
+   }
+  ]
+ },
+ "tally": {
+  "lines": [
+   {
+    "text": "Vạch khắc kín cả mặt đá, cứ năm vạch một nhóm. Dưới cùng là một dòng chữ số."
+   },
+   {
+    "text": "Hôm thứ nhất: bốn nghìn. Hôm thứ hai: chín nghìn. Từ hôm thứ ba, người khắc bắt đầu viết vội."
+   },
+   {
+    "text": "Cộng cả bảy hôm: năm vạn sáu nghìn. {pet} đặt chân lên bệ đá, vừa khít một vết mòn."
+   }
+  ]
+ },
+ "tally_done": {
+  "lines": [
+   {
+    "who": "night_talia",
+    "text": "Bao nhiêu?",
+    "choices": [
+     "Năm vạn sáu."
+    ]
+   },
+   {
+    "who": "night_talia",
+    "text": "Vạn mấy? Đọc lại xem.",
+    "choices": [
+     "Năm vạn sáu nghìn."
+    ]
+   },
+   {
+    "who": "night_talia",
+    "text": "Từng ấy linh thú đi qua đây trong một tuần?",
+    "pause": 700
+   },
+   {
+    "who": "night_talia",
+    "text": "Đi đâu mới được chứ. Đây là đảo. Trước mặt chỉ có biển."
+   },
+   {
+    "who": "night_talia",
+    "text": "Bà Rhea ở trại biết đấy. Mà bà ấy bảo chẳng ai hỏi."
+   }
+  ]
+ },
+ "true_name": {
+  "lines": [
+   {
+    "who": "night_rhea",
+    "text": "Lạc à? Lối ra khỏi đảo thì hỏi Pavel.",
+    "choices": [
+     "Đảo này tên cũ là gì ạ?"
+    ]
+   },
+   {
+    "who": "night_rhea",
+    "text": "Người ta hỏi đường ra khỏi đảo. Có ai hỏi tên nó đâu."
+   },
+   {
+    "who": "night_rhea",
+    "text": "Cậu hỏi thật à? Ngồi xuống đi."
+   },
+   {
+    "who": "night_rhea",
+    "text": "Đảo Tiễn Linh. Ba trăm năm trước, linh thú cả lục địa kéo qua đây ra khơi. Người ta gọi là Đại Hồi Quy."
+   },
+   {
+    "who": "night_rhea",
+    "text": "Bến có cầu ván rộng mười lần thuyền. Người ta đứng trên đó vẫy tay. Vẫy tới mỏi thì đổi tay."
+   },
+   {
+    "who": "night_rhea",
+    "text": "Rồi có chuyện gì đó ngoài kia. Và nhiều người đứng mãi.",
+    "choices": [
+     "Sao bà không kể cho ai?"
+    ]
+   },
+   {
+    "who": "night_rhea",
+    "text": "Kể thì phải có người ngồi xuống chứ. Đảo Tiễn Linh. Nhớ lấy, để có người thứ hai nhớ."
+   }
+  ]
+ },
+ "boats_ask": {
+  "lines": [
+   {
+    "who": "night_vesna",
+    "text": "Sắp có thuyền đấy. Chiều nào cũng có."
+   },
+   {
+    "who": "night_vesna",
+    "text": "Chiếc này chắc cũng trống. Cậu đứng với tôi một lát được không?",
+    "choices": [
+     "Tôi đứng cùng."
+    ]
+   },
+   {
+    "who": "night_vesna",
+    "text": "Ba mùa trước chồng tôi đi một chuyến tàu, tìm xem mấy chuyện lạ này từ đâu ra. Anh ấy hẹn về trước mùa mưa."
+   }
+  ]
+ },
+ "boats": {
+  "lines": [
+   {
+    "who": "night_vesna",
+    "text": "Đừng nhìn mạn thuyền. Nhìn cầu ván ấy. Ai xuống thì xuống ở đó."
+   },
+   {
+    "fx": "land",
+    "pause": 2600
+   },
+   {
+    "text": "Chiếc thuyền tự cập bến, không mái chèo nào động. Vesna giơ đèn lên cao."
+   },
+   {
+    "fx": "hush",
+    "pause": 2200
+   },
+   {
+    "text": "Không ai bước xuống."
+   },
+   {
+    "fx": "hush_end",
+    "pause": 200
+   },
+   {
+    "who": "night_vesna",
+    "text": "Trống. Không sao, mai lại có chiếc khác.",
+    "choices": [
+     "Sao chị vẫn ra đón?"
+    ]
+   },
+   {
+    "who": "night_vesna",
+    "text": "Tôi biết không có ai trên đó. Nhưng lỡ hôm nào có, mà không ai ra đón thì buồn lắm."
+   }
+  ]
+ },
+ "keeper_ask": {
+  "lines": [
+   {
+    "who": "night_vesna",
+    "text": "Có lần tôi tưởng thấy ai trên thuyền. Nó quát quay ra mất."
+   },
+   {
+    "who": "night_vesna",
+    "text": "Con Dương Đầu Ma ở cầu ván ấy. Chiếc nào vào nó cũng đuổi."
+   },
+   {
+    "who": "night_vesna",
+    "text": "Nó đang đếm. Nghe không? Nó đếm mãi không đủ."
+   }
+  ]
+ },
+ "keeper_before": {
+  "lines": [
+   {
+    "text": "Con thú đứng thẳng như lính gác. Trên cổ nó còn một mẩu dây đeo thẻ, chữ đã mờ."
+   },
+   {
+    "text": "Nó giơ tay chặn bạn lại, rồi chìa tay ra. Như chờ bạn đưa một thứ gì."
+   }
+  ]
+ },
+ "keeper_after": {
+  "lines": [
+   {
+    "who": "night_talia",
+    "text": "Khoan, đừng đánh nữa! Nó không canh. Nó soát vé!"
+   },
+   {
+    "who": "night_talia",
+    "text": "Tôi chép được cuốn sổ bến tàu trước khi phòng ấy biến mất. Đây. Trang cuối."
+   },
+   {
+    "text": "Con thú cầm cuốn sổ bằng hai tay. Dòng cuối cùng ghi: \"Đã tiễn hết.\""
+   },
+   {
+    "fx": "hush",
+    "pause": 1900
+   },
+   {
+    "text": "Nó đọc rất lâu."
+   },
+   {
+    "fx": "hush_end",
+    "pause": 200
+   },
+   {
+    "who": "night_vesna",
+    "text": "…Nó đọc rồi. Nó tránh sang bên rồi."
+   }
+  ]
+ },
+ "bonfire": {
+  "lines": [
+   {
+    "who": "night_pavel",
+    "text": "Tối nay nhóm to. Ai hỏi sao tốn củi thì bảo tôi cho phép."
+   },
+   {
+    "who": "night_ulric",
+    "text": "Đêm đắm tàu cũng sáng thế này. Con chó nhà tôi sủa mãi, rồi thôi."
+   },
+   {
+    "who": "night_talia",
+    "text": "Bà Rhea bảo những người đứng lại trên bến, ai không trở về đều được ghi tên ở Lăng Mộ."
+   },
+   {
+    "text": "Đàn thú kéo ra biển. Người đứng lại trên bến. Chuyện này từng xảy ra."
+   },
+   {
+    "text": "Và nó đang lặp lại.",
+    "pause": 900
    }
   ]
  }

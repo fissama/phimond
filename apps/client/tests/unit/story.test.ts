@@ -125,6 +125,17 @@ describe('cốt truyện P17', () => {
     expect(say('watch_dune')).toContain('hốc đá có cây thông'); // D07: Loren nhận ra lối đã sập
     expect(say('steps_ask')).toContain('sập từ đời ông cố');
   });
+  it('chương 6: sáu bức của Talia mất dần cửa sổ, đủ C02 và lần đầu nhắc Đại Hồi Quy', () => {
+    const windows = scenes.sketches!.pictures!.map((p) => p.items.filter((i) => i.crop).length);
+    expect(windows).toEqual([6, 5, 4, 3, 2, 1]);
+    const deal = shuffled(6);
+    expect([...deal].sort()).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(deal.every((v, i) => v !== i)).toBe(true);
+    const say = (id: string) => scenes[id]!.lines.map((l) => l.text ?? '').join(' ');
+    expect(say('boats')).toContain('mà không ai ra đón thì buồn lắm'); // C02
+    expect(say('true_name')).toContain('Đại Hồi Quy');
+    for (const s of Object.values(scenes)) if (s.lines.some((l) => l.do === 'order')) expect(s.hints?.length).toBeGreaterThan(1);
+  });
   it('năm bức tranh của Sen: càng mới càng nhiều chim quay một phía, bày ra không bức nào đúng chỗ', () => {
     const right = scenes.paintings!.pictures!.map((p) => p.items.filter((i) => i.pet && i.flip).length);
     expect(right).toEqual([2, 3, 4, 5, 6]);
