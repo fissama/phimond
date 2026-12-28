@@ -1,0 +1,45 @@
+{
+  "id": "gd-vein-glow",
+  "size_px": [
+    512,
+    96
+  ],
+  "actual_size_px": [
+    512,
+    96
+  ],
+  "rgba": true,
+  "alpha_values_present": [
+    0,
+    255
+  ],
+  "alpha_binary": true,
+  "transparent_margin_pixels": 8,
+  "palette_colors_rgba": 43,
+  "opaque_rgb_colors": 42,
+  "palette_limit": 48,
+  "packing": {
+    "source_size": [
+      2172,
+      724
+    ],
+    "crop_y": 158,
+    "crop_height": 407,
+    "scaled_content": [
+      512,
+      96
+    ],
+    "seam_method": "last column copied from first"
+  },
+  "checks": {
+    "dimensions": true,
+    "alpha_binary": true,
+    "palette_le_48": true
+  },
+  "tile_seam": {
+    "outer_columns_exact_match": true,
+    "mismatch_rows": 0,
+    "two_tile_preview": "preview.png",
+    "joined_copy_edge_mismatches": 0
+  }
+}

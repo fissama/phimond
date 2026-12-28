@@ -1,0 +1,277 @@
+{
+  "kit": "garden-h",
+  "status": "approved",
+  "approved": true,
+  "assets": [
+    {
+      "id": "gd-prop-shallow-mushrooms",
+      "category": "prop",
+      "file": "gd-prop-shallow-mushrooms/final.png",
+      "px": [
+        160,
+        112
+      ],
+      "world": [
+        1.25,
+        0.875
+      ],
+      "pivot": "bottom_center",
+      "tileable": "none",
+      "frames": 1,
+      "fps": null,
+      "approved": true,
+      "status": "approved",
+      "source_refs": [
+        "apps/client/public/hd2d/garden/gd-decor-07.png",
+        "apps/client/public/hd2d/garden/gd-decor-08.png",
+        "apps/client/public/hd2d/garden/gd-wall-soil-01.png",
+        "apps/client/public/hd2d/garden/gd-wall-deep-01.png",
+        "apps/client/public/hd2d/garden/gd-lantern-lit.png",
+        "apps/client/public/hd2d/garden/gd-tier-lock-cover.png",
+        "apps/client/public/hd2d/garden/gd-lock-roots.png",
+        "docs/garden/refs/scene-pc-before.png"
+      ],
+      "claude_review": "Claude duyệt 2026-12-28: xem contact sheet và ảnh đặt thử trong cảnh PC, cùng phong cách garden-a..g, alpha nhị phân, không chữ, không người/xương."
+    },
+    {
+      "id": "gd-prop-shallow-tools",
+      "category": "prop",
+      "file": "gd-prop-shallow-tools/final.png",
+      "px": [
+        128,
+        128
+      ],
+      "world": [
+        1.0,
+        1.0
+      ],
+      "pivot": "bottom_center",
+      "tileable": "none",
+      "frames": 1,
+      "fps": null,
+      "approved": true,
+      "status": "approved",
+      "source_refs": [
+        "apps/client/public/hd2d/garden/gd-decor-07.png",
+        "apps/client/public/hd2d/garden/gd-decor-08.png",
+        "apps/client/public/hd2d/garden/gd-wall-soil-01.png",
+        "apps/client/public/hd2d/garden/gd-wall-deep-01.png",
+        "apps/client/public/hd2d/garden/gd-lantern-lit.png",
+        "apps/client/public/hd2d/garden/gd-tier-lock-cover.png",
+        "apps/client/public/hd2d/garden/gd-lock-roots.png",
+        "docs/garden/refs/scene-pc-before.png"
+      ],
+      "claude_review": "Claude duyệt 2026-12-28: xem contact sheet và ảnh đặt thử trong cảnh PC, cùng phong cách garden-a..g, alpha nhị phân, không chữ, không người/xương."
+    },
+    {
+      "id": "gd-prop-shallow-dew",
+      "category": "prop",
+      "file": "gd-prop-shallow-dew/final.png",
+      "px": [
+        96,
+        176
+      ],
+      "world": [
+        0.75,
+        1.375
+      ],
+      "pivot": "bottom_center",
+      "tileable": "none",
+      "frames": 1,
+      "fps": null,
+      "approved": true,
+      "status": "approved",
+      "source_refs": [
+        "apps/client/public/hd2d/garden/gd-decor-07.png",
+        "apps/client/public/hd2d/garden/gd-decor-08.png",
+        "apps/client/public/hd2d/garden/gd-wall-soil-01.png",
+        "apps/client/public/hd2d/garden/gd-wall-deep-01.png",
+        "apps/client/public/hd2d/garden/gd-lantern-lit.png",
+        "apps/client/public/hd2d/garden/gd-tier-lock-cover.png",
+        "apps/client/public/hd2d/garden/gd-lock-roots.png",
+        "docs/garden/refs/scene-pc-before.png"
+      ],
+      "claude_review": "Claude duyệt 2026-12-28: xem contact sheet và ảnh đặt thử trong cảnh PC, cùng phong cách garden-a..g, alpha nhị phân, không chữ, không người/xương. Lưu ý: sợi rễ mảnh (khoảng 2 px), chấp nhận vì chỉ là nền; game vẽ nhiều sợi và để mờ phía sau cây."
+    },
+    {
+      "id": "gd-vein-glow",
+      "category": "light",
+      "file": "gd-vein-glow/final.png",
+      "px": [
+        512,
+        96
+      ],
+      "world": [
+        4.0,
+        0.75
+      ],
+      "pivot": "bottom_center",
+      "tileable": "x",
+      "frames": 1,
+      "fps": null,
+      "approved": true,
+      "status": "approved",
+      "source_refs": [
+        "apps/client/public/hd2d/garden/gd-decor-07.png",
+        "apps/client/public/hd2d/garden/gd-decor-08.png",
+        "apps/client/public/hd2d/garden/gd-wall-soil-01.png",
+        "apps/client/public/hd2d/garden/gd-wall-deep-01.png",
+        "apps/client/public/hd2d/garden/gd-lantern-lit.png",
+        "apps/client/public/hd2d/garden/gd-tier-lock-cover.png",
+        "apps/client/public/hd2d/garden/gd-lock-roots.png",
+        "docs/garden/refs/scene-pc-before.png"
+      ],
+      "claude_review": "Claude duyệt 2026-12-28: xem contact sheet và ảnh đặt thử trong cảnh PC, cùng phong cách garden-a..g, alpha nhị phân, không chữ, không người/xương. Lưu ý: vệt lục ngọc khá mảnh, game sẽ nhấp nháy độ sáng bằng canvas."
+    },
+    {
+      "id": "gd-prop-deep-bucket",
+      "category": "prop",
+      "file": "gd-prop-deep-bucket/final.png",
+      "px": [
+        128,
+        128
+      ],
+      "world": [
+        1.0,
+        1.0
+      ],
+      "pivot": "bottom_center",
+      "tileable": "none",
+      "frames": 1,
+      "fps": null,
+      "approved": true,
+      "status": "approved",
+      "source_refs": [
+        "apps/client/public/hd2d/garden/gd-decor-07.png",
+        "apps/client/public/hd2d/garden/gd-decor-08.png",
+        "apps/client/public/hd2d/garden/gd-wall-soil-01.png",
+        "apps/client/public/hd2d/garden/gd-wall-deep-01.png",
+        "apps/client/public/hd2d/garden/gd-lantern-lit.png",
+        "apps/client/public/hd2d/garden/gd-tier-lock-cover.png",
+        "apps/client/public/hd2d/garden/gd-lock-roots.png",
+        "docs/garden/refs/scene-pc-before.png"
+      ],
+      "claude_review": "Claude duyệt 2026-12-28: xem contact sheet và ảnh đặt thử trong cảnh PC, cùng phong cách garden-a..g, alpha nhị phân, không chữ, không người/xương."
+    },
+    {
+      "id": "gd-prop-deep-lantern",
+      "category": "prop",
+      "file": "gd-prop-deep-lantern/final.png",
+      "px": [
+        96,
+        128
+      ],
+      "world": [
+        0.75,
+        1.0
+      ],
+      "pivot": "bottom_center",
+      "tileable": "none",
+      "frames": 1,
+      "fps": null,
+      "approved": true,
+      "status": "approved",
+      "source_refs": [
+        "apps/client/public/hd2d/garden/gd-decor-07.png",
+        "apps/client/public/hd2d/garden/gd-decor-08.png",
+        "apps/client/public/hd2d/garden/gd-wall-soil-01.png",
+        "apps/client/public/hd2d/garden/gd-wall-deep-01.png",
+        "apps/client/public/hd2d/garden/gd-lantern-lit.png",
+        "apps/client/public/hd2d/garden/gd-tier-lock-cover.png",
+        "apps/client/public/hd2d/garden/gd-lock-roots.png",
+        "docs/garden/refs/scene-pc-before.png"
+      ],
+      "claude_review": "Claude duyệt 2026-12-28: xem contact sheet và ảnh đặt thử trong cảnh PC, cùng phong cách garden-a..g, alpha nhị phân, không chữ, không người/xương."
+    },
+    {
+      "id": "gd-prop-deep-crystal",
+      "category": "prop",
+      "file": "gd-prop-deep-crystal/final.png",
+      "px": [
+        128,
+        144
+      ],
+      "world": [
+        1.0,
+        1.125
+      ],
+      "pivot": "bottom_center",
+      "tileable": "none",
+      "frames": 1,
+      "fps": null,
+      "approved": true,
+      "status": "approved",
+      "source_refs": [
+        "apps/client/public/hd2d/garden/gd-decor-07.png",
+        "apps/client/public/hd2d/garden/gd-decor-08.png",
+        "apps/client/public/hd2d/garden/gd-wall-soil-01.png",
+        "apps/client/public/hd2d/garden/gd-wall-deep-01.png",
+        "apps/client/public/hd2d/garden/gd-lantern-lit.png",
+        "apps/client/public/hd2d/garden/gd-tier-lock-cover.png",
+        "apps/client/public/hd2d/garden/gd-lock-roots.png",
+        "docs/garden/refs/scene-pc-before.png"
+      ],
+      "claude_review": "Claude duyệt 2026-12-28: xem contact sheet và ảnh đặt thử trong cảnh PC, cùng phong cách garden-a..g, alpha nhị phân, không chữ, không người/xương."
+    },
+    {
+      "id": "gd-prop-deep-chest",
+      "category": "prop",
+      "file": "gd-prop-deep-chest/final.png",
+      "px": [
+        160,
+        96
+      ],
+      "world": [
+        1.25,
+        0.75
+      ],
+      "pivot": "bottom_center",
+      "tileable": "none",
+      "frames": 1,
+      "fps": null,
+      "approved": true,
+      "status": "approved",
+      "source_refs": [
+        "apps/client/public/hd2d/garden/gd-decor-07.png",
+        "apps/client/public/hd2d/garden/gd-decor-08.png",
+        "apps/client/public/hd2d/garden/gd-wall-soil-01.png",
+        "apps/client/public/hd2d/garden/gd-wall-deep-01.png",
+        "apps/client/public/hd2d/garden/gd-lantern-lit.png",
+        "apps/client/public/hd2d/garden/gd-tier-lock-cover.png",
+        "apps/client/public/hd2d/garden/gd-lock-roots.png",
+        "docs/garden/refs/scene-pc-before.png"
+      ],
+      "claude_review": "Claude duyệt 2026-12-28: xem contact sheet và ảnh đặt thử trong cảnh PC, cùng phong cách garden-a..g, alpha nhị phân, không chữ, không người/xương."
+    },
+    {
+      "id": "gd-firefly",
+      "category": "fx",
+      "file": "gd-firefly/final.png",
+      "px": [
+        64,
+        16
+      ],
+      "world": [
+        0.5,
+        0.125
+      ],
+      "pivot": "bottom_center",
+      "tileable": "none",
+      "frames": 4,
+      "fps": 4,
+      "approved": true,
+      "status": "approved",
+      "source_refs": [
+        "apps/client/public/hd2d/garden/gd-decor-07.png",
+        "apps/client/public/hd2d/garden/gd-decor-08.png",
+        "apps/client/public/hd2d/garden/gd-wall-soil-01.png",
+        "apps/client/public/hd2d/garden/gd-wall-deep-01.png",
+        "apps/client/public/hd2d/garden/gd-lantern-lit.png",
+        "apps/client/public/hd2d/garden/gd-tier-lock-cover.png",
+        "apps/client/public/hd2d/garden/gd-lock-roots.png",
+        "docs/garden/refs/scene-pc-before.png"
+      ],
+      "claude_review": "Claude duyệt 2026-12-28: xem contact sheet và ảnh đặt thử trong cảnh PC, cùng phong cách garden-a..g, alpha nhị phân, không chữ, không người/xương."
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "id": "gd-prop-shallow-dew",
+  "size_px": [
+    96,
+    176
+  ],
+  "actual_size_px": [
+    96,
+    176
+  ],
+  "rgba": true,
+  "alpha_values_present": [
+    0,
+    255
+  ],
+  "alpha_binary": true,
+  "transparent_margin_pixels": 8,
+  "palette_colors_rgba": 48,
+  "opaque_rgb_colors": 47,
+  "palette_limit": 48,
+  "packing": {
+    "source_size": [
+      926,
+      1698
+    ],
+    "source_bbox": [
+      325,
+      137,
+      541,
+      1565
+    ],
+    "scaled_content": [
+      24,
+      160
+    ],
+    "offset": [
+      36,
+      8
+    ],
+    "method": "nearest-neighbor fit + 48-color palette reduction"
+  },
+  "checks": {
+    "dimensions": true,
+    "alpha_binary": true,
+    "palette_le_48": true,
+    "three_drops_ge_6px": true
+  },
+  "dew_drops": {
+    "count": 3,
+    "pale_drop_components": [
+      {
+        "bbox_px": [
+          38,
+          50,
+          45,
+          56
+        ],
+        "bright_pixel_count": 20
+      },
+      {
+        "bbox_px": [
+          45,
+          93,
+          54,
+          99
+        ],
+        "bright_pixel_count": 27
+      },
+      {
+        "bbox_px": [
+          46,
+          147,
+          54,
+          153
+        ],
+        "bright_pixel_count": 23
+      }
+    ],
+    "each_drop_min_dimension_px": 6,
+    "minimum_required_px": 6,
+    "passes": true
+  }
+}
