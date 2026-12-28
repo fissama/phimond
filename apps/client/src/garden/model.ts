@@ -102,9 +102,9 @@ export function fmtDuration(ms: number): string {
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
   const r = s % 60;
-  if (h) return `${h}g ${String(m).padStart(2, '0')}p`;
-  if (m) return `${m}p ${String(r).padStart(2, '0')}s`;
-  return `${r}s`;
+  if (h) return m ? `${h} giờ ${m} phút` : `${h} giờ`;
+  if (m) return r ? `${m} phút ${r} giây` : `${m} phút`;
+  return `${r} giây`;
 }
 
 /** Ô cần người chơi làm gì (để đếm huy hiệu / gợi ý): bắt sâu, thu, tưới. */

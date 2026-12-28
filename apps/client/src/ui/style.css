@@ -1727,3 +1727,23 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
 .g-side em { padding: 1px 4px; font-size: 10px; right: -8px; white-space: nowrap; }
 .g-panel-head { padding-right: 38px; }
 @media (max-height: 500px) { .g-cards.rack .g-owned small { display: inline; margin-left: 6px; } }
+
+/* Lượt sửa sau khi chơi thử (28/12): bảng co theo nội dung, hết vàng, thanh EXP vườn, Sổ linh thảo. */
+.garden-sheet:not(.drawer) { bottom: auto; max-height: calc(100dvh - 72px - var(--safe-t) - var(--safe-b)); }
+.garden-sheet-body { min-height: 0; }
+@media (max-height: 500px), (max-width: 700px) { .garden-sheet:not(.drawer) { max-height: calc(100dvh - 60px - var(--safe-t) - var(--safe-b)); } }
+.g-gold.broke { color: #ff9a7a; animation: gbroke .5s ease-out 1; }
+.g-gold.broke span { color: #ff9a7a; }
+@keyframes gbroke { 0%, 100% { transform: none; } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.g-level .g-xp { border-radius: 0; height: 10px; border: 2px solid #1c1108; background: #2a1c10; }
+.g-level small { font-size: 12px; font-weight: 700; color: #f3dfb0; }
+/* Điện thoại: số EXP nằm đè lên thanh (không thêm hàng, thanh trên giữ nguyên chiều cao). */
+@media (max-width: 700px), (max-height: 500px) {
+  .g-level { grid-template-rows: auto; }
+  .g-level .g-lv { grid-row: 1; }
+  .g-level .g-xp, .g-level small { grid-row: 1; grid-column: 2; }
+  .g-level .g-xp { height: 14px; }
+  .g-level small { display: block; z-index: 1; pointer-events: none; text-align: center; font-size: 10px; line-height: 14px; color: #fff; text-shadow: 0 1px 1px #000, 0 0 2px #000; }
+}
+.g-book-it.near { border-color: #e0b44a; }
+.g-book-it.near small { color: #ffe39a; }

@@ -16,11 +16,17 @@ export function SeedSheet(p: {
   onPlant: (id: string) => void;
 }) {
   const { open, next } = visibleSeeds(p.cat, p.g);
+  const cheapest = open.length ? Math.min(...open.map((c) => c.seed_price)) : 0;
+  const broke = open.length > 0 && p.gold < cheapest;
   return (
     <Sheet title="Giỏ hạt" onClose={p.onClose} testid="garden-seed-sheet" drawer>
-      <p class="g-note">
-        Hạt mở dần theo cấp vườn. Bấm <b>Gieo</b> để trồng vào chậu trống{p.canPlant ? ' đang chọn' : ' đầu tiên'}.
-      </p>
+      {broke ? (
+        <p class="g-note g-why">Không đủ vàng mua hạt. Thu hoạch rồi bán ở Nhà kho.</p>
+      ) : (
+        <p class="g-note">
+          Hạt mở dần theo cấp vườn. Bấm <b>Gieo</b> để trồng vào chậu trống{p.canPlant ? ' đang chọn' : ' đầu tiên'}.
+        </p>
+      )}
       <div class="g-cards rack">
         {open.map((crop) => (
           <SeedCard key={crop.id} crop={crop} selfWater={selfWatering(p.cat, crop.grow_s * 1000)} unlocked owned={p.g.seeds[crop.id] ?? 0} gold={p.gold} onBuy={p.onBuy} onPlant={p.onPlant} />

@@ -73,9 +73,11 @@ describe('vườn: tiện ích', () => {
   it('ô, vùng, thời gian', () => {
     expect(cellIndex(cat, 2, 10)).toBe(19);
     expect([1, 3, 4, 6, 7, 10].map(zoneOf)).toEqual(['shallow', 'shallow', 'deep', 'deep', 'abyss', 'abyss']);
-    expect(fmtDuration(125_000)).toBe('2p 05s');
-    expect(fmtDuration(3_900_000)).toBe('1g 05p');
-    expect(fmtDuration(9_100)).toBe('10s');
+    expect(fmtDuration(125_000)).toBe('2 phút 5 giây');
+    expect(fmtDuration(3_900_000)).toBe('1 giờ 5 phút');
+    expect(fmtDuration(9_100)).toBe('10 giây');
+    expect(fmtDuration(120_000)).toBe('2 phút');
+    expect(fmtDuration(3_600_000)).toBe('1 giờ');
   });
   it('bảng đơn: ngày theo giờ VN, đủ hàng, hàng giữ cho đơn', () => {
     const vn = { ...cat, rules: { ...cat.rules, orders: { per_day: 3, day_offset_min: 420, recent_crops: 6, items: [1, 2, 3], harvests: [2, 2, 3], exp_pct: [100, 130, 160], gold_pct: 60 } } };

@@ -388,7 +388,7 @@ export function GardenScreen({ world, ch }: { world: GameWorld; ch: Character })
           </span>
           <small>{need ? `${g.xp}/${need}` : 'Tối đa'}</small>
         </div>
-        <div class="g-gold" data-testid="garden-gold">
+        <div class={`g-gold${ch.gold <= 0 ? ' broke' : ''}`} data-testid="garden-gold">
           <span aria-hidden="true">◈</span> {ch.gold.toLocaleString('vi-VN')}
         </div>
       </header>
