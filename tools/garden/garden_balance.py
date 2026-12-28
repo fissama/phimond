@@ -86,7 +86,7 @@ ORDERS_PER_DAY = 3
 ORDER_DAY_OFFSET_MIN = 7 * 60
 ORDER_RECENT = 6
 ORDER_ITEMS = [1, 2, 3]
-ORDER_HARVESTS = [2, 2, 3]
+ORDER_HARVESTS = [2, 3, 4]
 ORDER_EXP_PCT = [100, 130, 160]
 ORDER_GOLD_PCT = 60
 # Thưởng thêm (G26): đơn k tặng ORDER_SEED_QTY[k] hạt của cây mở mới nhất (hạt đắt, tiết kiệm vàng) và ORDER_CRYSTALS[k]
