@@ -301,6 +301,16 @@ test('Chương 6: xếp sáu bức của Talia, đón thuyền trống, trả s�
   await goStep(page, 'p17_6_sketches', ISLE);
   while ((await page.getByTestId('story-order').count()) === 0) await page.keyboard.press('Enter'), await page.waitForTimeout(80);
   await shot(page, 'xep-cua-so');
+  // Điện thoại nằm ngang: cả hai hàng tranh phải nằm trọn phía trên khung thoại.
+  const pc = page.viewportSize()!;
+  await page.setViewportSize({ width: 844, height: 390 });
+  const box = (await page.locator('.story-box').boundingBox())!;
+  for (let k = 0; k < 6; k++) {
+    const b = (await page.getByTestId(`story-order-${k}`).boundingBox())!;
+    expect(b.y).toBeGreaterThanOrEqual(0);
+    expect(b.y + b.height).toBeLessThanOrEqual(box.y + 2);
+  }
+  await page.setViewportSize(pc);
   const slot: number[] = [];
   for (let k = 0; k < 6; k++) slot[Number(await page.getByTestId(`story-order-${k}`).getAttribute('data-pic'))] = k;
   for (const k of slot) await page.getByTestId(`story-order-${k}`).click();

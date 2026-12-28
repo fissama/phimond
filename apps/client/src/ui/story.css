@@ -86,5 +86,6 @@
   .story-order.n6 > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-height: 500px) {
-  .story-order.n6 > div { width: min(560px, 100%); gap: 8px 12px; }
+  .story-order.n6 { bottom: 142px; padding-top: 0; gap: 5px; }
+  .story-order.n6 > div { width: min(440px, 100%); gap: 8px 12px; }
 }
