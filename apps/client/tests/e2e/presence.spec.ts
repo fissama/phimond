@@ -140,3 +140,61 @@ test('chạm người khác, trò chuyện, kết bạn, nhắn bạn, chặn; �
   await expect(b.getByTestId('chat')).not.toContainText('có nghe không');
   await Promise.all([ca.close(), cb.close(), cc.close()]);
 });
+
+// P06-S02: một người mất mạng rồi có lại, và cả hai lao vào cùng một con quái.
+test('mất mạng rồi trở lại, tranh một con quái', async ({ browser }) => {
+  test.setTimeout(300_000);
+  const [ca, cb] = [await browser.newContext(), await browser.newContext()];
+  const [a, b] = [await ca.newPage(), await cb.newPage()];
+  await enter(a, 'An Nhiên', 'female');
+  await enter(b, 'Bình An', 'male');
+  await expect.poll(() => sees(a, 'Bình An'), { timeout: 15_000 }).toHaveLength(1);
+  const at = await cell(a);
+
+  // Mất mạng: Bình thấy báo, An thấy Bình rời đi. Có mạng lại thì tự vào, vẫn đúng một Bình, đứng đúng chỗ cũ.
+  await cb.setOffline(true);
+  await b.evaluate(() => (window as unknown as { __phimond: { session: { socket: { close(): void } } } }).__phimond.session.socket.close());
+  await expect(b.getByTestId('hud-status')).toContainText('Mất kết nối', { timeout: 10_000 });
+  await expect.poll(() => sees(a, 'Bình An'), { timeout: 15_000 }).toHaveLength(0);
+  await go(b, at.x + 4, at.y); // bấm đi lúc mất mạng: không được đứng lệch với máy chủ sau khi có mạng lại
+  await b.waitForTimeout(1500);
+  await cb.setOffline(false);
+  await expect(b.getByTestId('hud-status')).toHaveText('Trực tuyến', { timeout: 60_000 });
+  await expect.poll(() => sees(a, 'Bình An'), { timeout: 15_000 }).toHaveLength(1);
+  await expect.poll(async () => { const c = await cell(b); return c.settled ? `Bình An@${c.x},${c.y}` : ''; }, { timeout: 15_000 }).toBe((await sees(a, 'Bình An'))[0]);
+
+  // Lao vào cùng một con: không bao giờ hai người cùng đánh một con.
+  const foe = (p: Page) => p.evaluate(() => (window as unknown as { __phimond: { session: { character: { value: { battle: { spawn_id?: string } | null } } } } }).__phimond.session.character.value.battle?.spawn_id ?? '');
+  const hunt = (p: Page) => p.evaluate(() => (window as unknown as { __phimond: { world: { act(a: unknown): void } } }).__phimond.world.act({ kind: 'spawn', id: 'emerald_forest_main_woods:z1:3' }));
+  await Promise.all([hunt(a), hunt(b)]);
+  await expect.poll(async () => [await foe(a), await foe(b)].filter(Boolean).length, { timeout: 40_000 }).toBeGreaterThan(0);
+  await a.waitForTimeout(1500);
+  const [fa, fb] = [await foe(a), await foe(b)];
+  expect(fa === '' || fa !== fb).toBe(true);
+  await Promise.all([ca.close(), cb.close()]);
+});
+
+test('đi qua cổng cùng nhau thì vẫn thấy nhau ở map mới', async ({ browser }) => {
+  test.setTimeout(300_000);
+  const [ca, cb] = [await browser.newContext(), await browser.newContext()];
+  const [a, b] = [await ca.newPage(), await cb.newPage()];
+  await enter(a, 'An Nhiên', 'female');
+  await enter(b, 'Bình An', 'male');
+  const next = 'emerald_forest_deep_woods';
+  // Đường tới cổng đi qua bãi quái: đụng trận thì chạy rồi đi tiếp.
+  const cross = async (p: Page) => {
+    await expect(async () => {
+      if (await p.getByTestId('act-flee').isVisible()) await p.getByTestId('act-flee').click();
+      if ((await cell(p)).map !== next) await go(p, 33, 7);
+      await p.waitForTimeout(1500);
+      expect((await cell(p)).map).toBe(next);
+    }).toPass({ timeout: 150_000 });
+    await expect(p.getByTestId('loading')).toHaveCount(0, { timeout: 40_000 });
+  };
+  await cross(a);
+  await expect.poll(() => sees(a, 'Bình An')).toHaveLength(0);
+  await cross(b);
+  await expect.poll(() => sees(a, 'Bình An'), { timeout: 15_000 }).toHaveLength(1);
+  await expect.poll(() => sees(b, 'An Nhiên'), { timeout: 15_000 }).toHaveLength(1);
+  await Promise.all([ca.close(), cb.close()]);
+});
