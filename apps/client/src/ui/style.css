@@ -1747,3 +1747,8 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
 }
 .g-book-it.near { border-color: #e0b44a; }
 .g-book-it.near small { color: #ffe39a; }
+
+/* Nhãn nút bên đổi theo cỡ màn: PC đủ chữ "Sổ linh thảo", điện thoại gọn "Sổ cây". */
+.g-side .lab-short { display: none; font-style: normal; }
+.g-side .lab-long { font-style: normal; }
+@media (max-width: 700px), (max-height: 500px) { .g-side .lab-long { display: none; } .g-side .lab-short { display: inline; } }

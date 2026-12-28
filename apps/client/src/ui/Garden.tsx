@@ -425,7 +425,7 @@ export function GardenScreen({ world, ch }: { world: GameWorld; ch: Character })
         </button>
         <button class={`g-side${sheet === 'book' ? ' on' : ''}`} data-testid="garden-book" onClick={() => setSheet(sheet === 'book' ? 'none' : 'book')}>
           <Icon id="tool-glove" size={34} />
-          <span class="tight">Sổ linh thảo</span>
+          <span><i class="lab-long">Sổ linh thảo</i><i class="lab-short">Sổ cây</i></span>
           <em class="soft">{Object.keys(g.book).length}/{cat.crop_order.length}</em>
         </button>
         {nextTier && (

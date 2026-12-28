@@ -114,3 +114,15 @@ func TestGardenOrderBonusRewards(t *testing.T) {
 		t.Fatalf("thông báo thiếu thưởng thêm: %+v", ev[0])
 	}
 }
+
+// Giới hạn Tinh Thạch từ bảng đơn: tối đa 1 mỗi ngày (owner chốt 2026-12-28), dù giao đủ cả ba đơn.
+func TestGardenOrdersCrystalsAtMostOnePerDay(t *testing.T) {
+	e, _ := gardenEngine(t)
+	total := 0
+	for _, n := range e.Data.Garden.Rules.Orders.Crystals {
+		total += n
+	}
+	if total > 1 {
+		t.Fatalf("bảng đơn thưởng %d Tinh Thạch mỗi ngày, tối đa 1: %v", total, e.Data.Garden.Rules.Orders.Crystals)
+	}
+}
