@@ -12,6 +12,8 @@ const moved = new Map(); // tên → các lần đổi ô [x, y, lúc gửi]
 let rejected = 0;
 let bytes = 0;
 let frames = 0;
+let heard = 0;
+let chats = 0;
 let measuring = false;
 
 async function api(path, body, token, ip) {
@@ -41,9 +43,15 @@ async function bot(i) {
       for (const id of m.data.gone ?? []) b.seen.delete(id);
       return;
     }
+    if (m.op === 'chat') {
+      if (measuring) heard++;
+      return;
+    }
+    if (m.op === 'social') return;
     const w = wait.get(m.request_id);
     if (!w) return;
     wait.delete(m.request_id);
+    if (m.op === 'ack') return w.ok(m);
     if (m.op === 'error') return w.no(new Error(m.data.message));
     b.state = m.data.character;
     w.ok(m);
@@ -62,6 +70,7 @@ async function bot(i) {
     for (; performance.now() < until; ) {
       const t = performance.now();
       const { x, y } = b.state;
+      if (measuring && Math.random() < 0.02) send('chat.send', { channel: 'map', text: `chào từ ${b.name}` }).then(() => chats++, () => rejected++); // mỗi người khoảng 5 câu/phút
       try {
         await send('world.move', { direction: dir });
         if (measuring) ack.push(performance.now() - t);
@@ -91,6 +100,6 @@ await Promise.all(runs);
 measuring = false;
 await sleep(500);
 const seen = bots.map((b) => b.seen.size);
-console.log(JSON.stringify({ nguoi: N, map: [...maps], healthz: cpu0, moi_nguoi_thay: [Math.min(...seen), Math.max(...seen)], buoc_di: ack.length, tu_choi: rejected, ack_ms: { p50: +pct(ack, 0.5).toFixed(1), p95: +pct(ack, 0.95).toFixed(1), p99: +pct(ack, 0.99).toFixed(1) }, thay_nguoi_khac_ms: { p50: +pct(age, 0.5).toFixed(1), p95: +pct(age, 0.95).toFixed(1), p99: +pct(age, 0.99).toFixed(1) }, kB_moi_giay_moi_nguoi: +(bytes / 1024 / N / Number(seconds)).toFixed(1), tin_moi_giay_moi_nguoi: +(frames / N / Number(seconds)).toFixed(1) }, null, 1));
+console.log(JSON.stringify({ nguoi: N, map: [...maps], healthz: cpu0, moi_nguoi_thay: [Math.min(...seen), Math.max(...seen)], buoc_di: ack.length, tu_choi: rejected, chat_gui: chats, chat_nghe: heard, ack_ms: { p50: +pct(ack, 0.5).toFixed(1), p95: +pct(ack, 0.95).toFixed(1), p99: +pct(ack, 0.99).toFixed(1) }, thay_nguoi_khac_ms: { p50: +pct(age, 0.5).toFixed(1), p95: +pct(age, 0.95).toFixed(1), p99: +pct(age, 0.99).toFixed(1) }, kB_moi_giay_moi_nguoi: +(bytes / 1024 / N / Number(seconds)).toFixed(1), tin_moi_giay_moi_nguoi: +(frames / N / Number(seconds)).toFixed(1) }, null, 1));
 bots.forEach((b) => b.close());
 process.exit(0);

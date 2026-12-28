@@ -88,7 +88,7 @@ func TestPresencePrivacy(t *testing.T) {
 	}
 	var wire struct{ Actors []map[string]any }
 	_ = json.Unmarshal(raw, &wire)
-	allowed := map[string]bool{"id": true, "name": true, "gender": true, "level": true, "x": true, "y": true, "busy": true}
+	allowed := map[string]bool{"id": true, "name": true, "gender": true, "level": true, "x": true, "y": true, "busy": true, "pet": true}
 	for k := range wire.Actors[0] {
 		if !allowed[k] {
 			t.Errorf("trường %q không được gửi cho người khác", k)

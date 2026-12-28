@@ -147,7 +147,7 @@ func verifyMarker(ctx context.Context, q queryer, schema string) error {
 
 // latestMigration là migration mới nhất mà bản server này cần; thêm file mới trong migrations/ thì đổi dòng này
 // (TestLatestMigrationMatchesFiles nhắc).
-const latestMigration = "004_mail.sql"
+const latestMigration = "005_social.sql"
 
 // verifyMigrated chặn server khởi động trên database chưa migrate. Không chặn thì game vẫn mở và /healthz vẫn xanh,
 // nhưng mọi thứ dùng bảng mới (hòm thư, xoá tài khoản) lỗi ngầm. Kubernetes giữ pod cũ tới khi pod mới Ready.

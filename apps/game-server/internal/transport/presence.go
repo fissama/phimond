@@ -36,6 +36,7 @@ type actor struct {
 	X      int    `json:"x"`
 	Y      int    `json:"y"`
 	Busy   bool   `json:"busy,omitempty"` // đang trong trận
+	Pet    string `json:"pet,omitempty"`  // loài của linh thú đang dắt theo (owner 2026-12-28), không kèm chỉ số
 }
 
 // privateMaps: map riêng từng người chơi (P12, owner chốt 2026-10-15) và nơi chọn linh thú đầu tiên. Vườn xét riêng ở follow.
@@ -107,7 +108,7 @@ func (p *presence) follow(s *presenceSub, e *character.Engine, c *character.Char
 	if _, ok := e.Data.Maps[mapID]; !ok || c.Draft || privateMaps[mapID] || (c.Garden != nil && c.Garden.Inside) {
 		mapID = ""
 	}
-	next := actor{ID: p.publicID(s.owner), Name: c.Name, Gender: c.Gender, Level: c.Level, X: c.X, Y: c.Y, Busy: c.Battle != nil}
+	next := actor{ID: p.publicID(s.owner), Name: c.Name, Gender: c.Gender, Level: c.Level, X: c.X, Y: c.Y, Busy: c.Battle != nil, Pet: leadSpecies(c)}
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if s.mapID != mapID {
@@ -125,6 +126,26 @@ func (p *presence) follow(s *presenceSub, e *character.Engine, c *character.Char
 		p.wake(old)
 	}
 	p.wake(mapID)
+}
+
+// of trả phần công khai của người đang chơi.
+func (p *presence) of(id string) (actor, bool) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if a := p.who[id]; a != nil {
+		return a.actor, true
+	}
+	return actor{}, false
+}
+
+// mapOf trả map đang đứng, rỗng nếu ở chỗ riêng hoặc không chơi.
+func (p *presence) mapOf(id string) string {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if a := p.who[id]; a != nil {
+		return a.mapID
+	}
+	return ""
 }
 
 func wake(s *presenceSub) {

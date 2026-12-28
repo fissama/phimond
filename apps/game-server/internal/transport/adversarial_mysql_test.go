@@ -47,7 +47,9 @@ func attackSetup(t *testing.T) *attackEnv {
 		t.Fatal(err)
 	}
 	engine := character.NewEngine(catalog)
-	server := httptest.NewServer(New(db, engine).Handler())
+	srv := New(db, engine)
+	srv.playing.shared = true // các test này cố ý bắn lệnh trùng từ nhiều kết nối của một tài khoản
+	server := httptest.NewServer(srv.Handler())
 	t.Cleanup(server.Close)
 	return &attackEnv{db: db, engine: engine, url: "ws" + server.URL[len("http"):] + "/ws"}
 }

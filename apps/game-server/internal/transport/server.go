@@ -61,6 +61,8 @@ type Server struct {
 	trustedProxies []*net.IPNet
 	field          *sharedField // bãi quái chung của mọi người chơi
 	presence       *presence    // người cùng map nhìn thấy nhau (GAME_PRESENCE)
+	social         *social      // chat và bạn bè, bật cùng presence
+	playing        playing      // một tài khoản chỉ chơi ở một nơi
 }
 
 // pingInterval: chu kỳ ping WebSocket (ngắn hơn timeout idle 60 giây thường gặp ở ingress).
@@ -73,7 +75,8 @@ func New(s Storage, e *character.Engine) *Server {
 	if e != nil {
 		e.Field = field
 	}
-	return &Server{field: field, presence: newPresence(), metrics: newRuntimeMetrics(os.Getenv("GAME_METRICS") == "1"), Store: s, Game: e, limits: map[string]window{}, connections: map[string]int{}, live: map[string]*liveCharacter{}, sessions: map[string]sessionEntry{}, cors: parseCORSOrigins(os.Getenv("GAME_CORS_ORIGINS")), mailer: mailerFromEnv(), trustedProxies: parseTrustedProxies(os.Getenv("GAME_TRUSTED_PROXIES"))}
+	seen := newPresence()
+	return &Server{field: field, presence: seen, social: newSocial(s, seen), playing: playing{now: map[string]*seat{}}, metrics: newRuntimeMetrics(os.Getenv("GAME_METRICS") == "1"), Store: s, Game: e, limits: map[string]window{}, connections: map[string]int{}, live: map[string]*liveCharacter{}, sessions: map[string]sessionEntry{}, cors: parseCORSOrigins(os.Getenv("GAME_CORS_ORIGINS")), mailer: mailerFromEnv(), trustedProxies: parseTrustedProxies(os.Getenv("GAME_TRUSTED_PROXIES"))}
 }
 func jsonResponse(w http.ResponseWriter, status int, data any) {
 	w.Header().Set("Content-Type", "application/json")
@@ -279,6 +282,11 @@ func (s *Server) credentials(w http.ResponseWriter, r *http.Request) {
 		}
 	} else {
 		tok, id, err = s.Store.Login(r.Context(), d.Username, d.Password)
+		if err == nil { // kho đã xoá phiên cũ; đóng luôn chỗ đang chơi bằng phiên đó
+			if old := s.playing.evict(id); old != "" {
+				s.revokeSession(old)
+			}
+		}
 	}
 	if err != nil {
 		credentialError(w, err)
@@ -363,6 +371,19 @@ func (s *Server) ws(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
+	account := id
+	if a, ok := s.Store.(accountOwner); ok {
+		if account, err = a.AccountOf(ctx, auth.Token); err != nil {
+			if errors.Is(err, persistence.ErrSession) {
+				_ = conn.Close(websocket.StatusPolicyViolation, "invalid session")
+			} else {
+				_ = conn.Close(websocket.StatusInternalError, "session service unavailable")
+			}
+			return
+		}
+	}
+	mine := s.playing.take(account, auth.Token, conn)
+	defer s.playing.free(account, mine)
 	s.mu.Lock()
 	active := s.connections[id]
 	if active < 3 {
@@ -437,6 +458,7 @@ func (s *Server) ws(w http.ResponseWriter, r *http.Request) {
 	}
 	go s.field.push(ctx, sub, s.Game, wsWriter(ctx, conn))
 	go s.presence.push(ctx, seen, wsWriter(ctx, conn))
+	defer s.social.join(ctx, id, wsWriter(ctx, conn))()
 	s.deliverEvents(ctx, id, initial)
 	s.systemOp(ctx, id, "sys.effects_resume")
 	// Giữ kết nối: ping định kỳ để proxy/ingress không cắt WebSocket khi người chơi đứng yên.
@@ -486,6 +508,12 @@ func (s *Server) ws(w http.ResponseWriter, r *http.Request) {
 				_ = conn.Close(websocket.StatusInternalError, "session service unavailable")
 			}
 			return
+		}
+		if isSocialOp(m.Op) {
+			if !send(socialReply(m, s.social.do(ctx, id, m, s.allow))) {
+				return
+			}
+			continue
 		}
 		fresh := false
 		updated, err := s.applyLive(ctx, id, m, &fresh)

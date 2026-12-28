@@ -142,6 +142,13 @@ func (s *Store) Login(ctx context.Context, username, password string) (string, s
 		return "", "", e
 	}
 	defer tx.Rollback()
+	// Một tài khoản chỉ có một phiên (owner 2026-12-28): đăng nhập mới thay mọi phiên cũ.
+	if _, e = tx.ExecContext(ctx, "SELECT id FROM accounts WHERE id=? FOR UPDATE", id); e != nil {
+		return "", "", e
+	}
+	if _, e = tx.ExecContext(ctx, "DELETE FROM sessions WHERE account_id=?", id); e != nil {
+		return "", "", e
+	}
 	token, e := newSession(ctx, tx, id)
 	if e != nil {
 		return "", "", e

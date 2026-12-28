@@ -294,6 +294,8 @@ export const Actor = z.object({
   x: z.number(),
   y: z.number(),
   busy: z.boolean().optional(),
+  /** Loài linh thú đang dắt theo. */
+  pet: z.string().optional(),
 });
 export type Actor = z.infer<typeof Actor>;
 export const PresenceMessage = z.object({
@@ -302,7 +304,37 @@ export const PresenceMessage = z.object({
   data: z.object({ map_id: z.string(), reset: z.boolean().optional(), actors: z.array(Actor).optional(), gone: z.array(z.string()).optional() }),
 });
 
-export const ServerMessage = z.discriminatedUnion('op', [StateMessage, ErrorMessage, FieldMessage, PresenceMessage]);
+/** P06-S03: người trong danh sách bạn bè, lời mời, chặn, hoặc người gửi/nhận tin. `id` là mã tạm, không phải id nhân vật. */
+export const Person = z.object({ id: z.string(), name: z.string(), gender: z.string().optional(), level: z.number(), online: z.boolean().optional() });
+export type Person = z.infer<typeof Person>;
+/** Trọn danh sách xã hội, gửi khi vào game và mỗi khi đổi. Không nhận được tin này = máy chủ chưa mở chat. */
+export const SocialMessage = z.object({
+  op: z.literal('social'),
+  request_id: z.string().optional().default(''),
+  data: z.object({ friends: z.array(Person), incoming: z.array(Person), outgoing: z.array(Person), blocked: z.array(Person) }),
+});
+export type Social = z.infer<typeof SocialMessage>['data'];
+export const ChatMessage = z.object({
+  op: z.literal('chat'),
+  request_id: z.string().optional().default(''),
+  data: z.object({ seq: z.number(), channel: z.enum(['map', 'private']), text: z.string(), at: z.number(), from: Person, to: Person.optional(), mine: z.boolean().optional() }),
+});
+export type Chat = z.infer<typeof ChatMessage>['data'];
+/** Lệnh chat/bạn bè đã xong; không kèm trạng thái nhân vật. */
+export const AckMessage = z.object({ op: z.literal('ack'), request_id: z.string() });
+
+/** Lệnh chat và bạn bè (không đổi nhân vật nên không nằm trong IntentMap). */
+export interface SocialOps {
+  'chat.send': { channel: 'map' | 'private' | 'guild'; text: string; id?: string };
+  'social.request': { id: string };
+  'social.accept': { id: string };
+  'social.remove': { id: string };
+  'social.block': { id: string };
+  'social.unblock': { id: string };
+  'social.report': { id: string };
+}
+
+export const ServerMessage = z.discriminatedUnion('op', [StateMessage, ErrorMessage, FieldMessage, PresenceMessage, SocialMessage, ChatMessage, AckMessage]);
 export type ServerMessage = z.infer<typeof ServerMessage>;
 
 export const AuthResponse = z.object({ token: z.string().min(1), character_id: z.string() });

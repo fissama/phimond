@@ -409,10 +409,14 @@ func (s *Server) authenticateSession(ctx context.Context, token string) (string,
 	s.sessions[token] = sessionEntry{id: id, until: now.Add(sessionValidationInterval)}
 	return id, nil
 }
-func (s *Server) logoutSession(ctx context.Context, token, id string) error {
+// revokeSession chặn token ngay, không chờ bộ nhớ đệm phiên hết hạn.
+func (s *Server) revokeSession(token string) {
 	s.sessionMu.Lock()
+	defer s.sessionMu.Unlock()
 	s.sessions[token] = sessionEntry{revoked: true, until: time.Now().Add(7 * 24 * time.Hour)}
-	s.sessionMu.Unlock()
+}
+func (s *Server) logoutSession(ctx context.Context, token, id string) error {
+	s.revokeSession(token)
 	// Attempt both: a failed movement save must not prevent token revocation.
 	saveErr := s.flushLive(ctx, id)
 	logoutErr := s.Store.Logout(ctx, token)

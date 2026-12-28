@@ -27,13 +27,14 @@ type Store struct {
 	receipts map[string]map[string]bool
 	resets   map[string]string // mã đặt lại -> username
 	mail     *mail.Memory
+	social   social
 }
 
 type account struct{ id, username, password, email string }
 
 // New tạo kho rỗng.
 func New() *Store {
-	return &Store{accounts: map[string]*account{}, tokens: map[string]string{}, owner: map[string]string{}, slots: map[string][]string{}, chars: map[string]json.RawMessage{}, receipts: map[string]map[string]bool{}, resets: map[string]string{}, mail: mail.NewMemory()}
+	return &Store{accounts: map[string]*account{}, tokens: map[string]string{}, owner: map[string]string{}, slots: map[string][]string{}, chars: map[string]json.RawMessage{}, receipts: map[string]map[string]bool{}, resets: map[string]string{}, mail: mail.NewMemory(), social: newSocial()}
 }
 
 func randHex(n int) string {
@@ -77,7 +78,18 @@ func (m *Store) Login(_ context.Context, username, password string) (string, str
 	if !usernamePattern.MatchString(username) || !ok || a.password != password || password == "" {
 		return "", "", persistence.ErrCredentials
 	}
+	m.dropSessions(a.id)
 	return m.session(a.id), a.id, nil
+}
+
+// dropSessions: một tài khoản chỉ có một phiên, như kho thật.
+func (m *Store) dropSessions(acc string) {
+	for t, id := range m.owner {
+		if id == acc {
+			delete(m.owner, t)
+			delete(m.tokens, t)
+		}
+	}
 }
 
 func (m *Store) Authenticate(_ context.Context, token string) (string, error) {
@@ -280,12 +292,7 @@ func (m *Store) ResetPassword(_ context.Context, token, newPassword string) erro
 	a := m.accounts[u]
 	a.password = newPassword
 	delete(m.resets, token)
-	for t, id := range m.owner {
-		if id == a.id {
-			delete(m.owner, t)
-			delete(m.tokens, t)
-		}
-	}
+	m.dropSessions(a.id)
 	return nil
 }
 
@@ -306,15 +313,11 @@ func (m *Store) DeleteAccount(_ context.Context, token, password string) ([]stri
 			ids = append(ids, id)
 			delete(m.chars, id)
 			delete(m.receipts, id)
+			m.social.forget(id)
 		}
 	}
 	delete(m.slots, a.id)
-	for t, id := range m.owner {
-		if id == a.id {
-			delete(m.owner, t)
-			delete(m.tokens, t)
-		}
-	}
+	m.dropSessions(a.id)
 	delete(m.accounts, a.username)
 	return ids, nil
 }
