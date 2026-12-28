@@ -92,10 +92,10 @@ Tessa ghi tên bạn vào sổ việc. Nimu áp tai lên quả trứng, nín th�
 
 Con nào mới nở cũng quay mặt ra biển trước khi nhìn chủ.
 
-Hanae kể chuyện dưới chân tượng Vua Lập Thành: ngài bay tới đây trên lưng rồng, và tên ngài là… Bà dừng lại, tự cười mình.
+Hanae kể chuyện dưới chân tượng Vua Lập Thành: ngài bay tới đây trên lưng rồng, và tên ngài là… Ông dừng lại, tự cười mình.
 
 > **Hanae:** Tuổi già. Ta kể chuyện này bốn mươi năm mà chưa lần nào nhớ ra tên ngài.
-> **Trẻ con:** Sao ngài lại để tay lên miệng thế bà?
+> **Trẻ con:** Sao ngài lại để tay lên miệng thế ông?
 > **Hanae:** Người thì bảo ngài đang ra lệnh xuất quân. Người lại bảo ngài đang suy nghĩ. Ta thì thấy giống mắc xương cá.
 
 Đại Thần Cố Vấn **Ezra** nhận báo cáo ở Vương Cung. Anh rất trẻ, và viết mọi thứ vào một cuốn sổ nhỏ, kể cả tên bạn.

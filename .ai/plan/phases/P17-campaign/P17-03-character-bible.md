@@ -142,7 +142,7 @@ Giữ lửa sáu mươi năm vì tưởng đó là lời trăng trối của b�
 Thầy dạy dung hợp, người nói ra ý nghĩa của phả hệ. Ghét nói đạo lý nên luôn chen một câu đùa. Leo Cây Thế Giới dù đầu gối đau. Treo tấm biển Đại Thuần Linh Sư để trống. *Giọng:* con – ta, trả lời bằng việc bảo người ta tự xem.
 
 ### Hanae — Người Kể Chuyện
-Kể chuyện bốn mươi năm, không bao giờ nhớ tên vua. Cao trào của bà là kể trọn được một lần. *Giọng:* bỡn cợt, tự ngắt lời.
+Kể chuyện bốn mươi năm, không bao giờ nhớ tên vua. Cao trào của ông là kể trọn được một lần. *Giọng:* bỡn cợt, tự ngắt lời.
 
 ### Dorn — thuyền trưởng Hải Tặc Hào
 To tiếng, mềm lòng. Để dành cam cho mười một người ông nghĩ là mình đã đưa đi chết. *Kết:* mười một quả cam. *Giọng:* cậu – tôi, hay "cậu thử nghĩ xem".

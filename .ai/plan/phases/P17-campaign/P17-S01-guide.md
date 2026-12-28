@@ -59,7 +59,7 @@ Chơi từ tài khoản mới tới Ezra bằng phím và chuột, luật thật
 - Xong cao trào chỉ hiện một thông báo. Thẻ tên khu vực không đè bảng kết quả trận.
 - Lio, Tamo xưng hô thống nhất với phần còn lại của game.
 
-Còn lại: Hanae trong game là ông cụ có râu, còn P17-02 và P17-03 viết là "bà". Lời thoại không nhắc giới tính nên chưa lộ; cần chọn sửa tài liệu hay vẽ lại NPC.
+Hanae là **ông** (owner chốt 2026-12-25), khớp với hình NPC; P17-02 và P17-03 đã sửa theo.
 
 ### Prompt: `story-blank-plaque`
 
