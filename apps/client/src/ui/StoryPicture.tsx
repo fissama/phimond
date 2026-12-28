@@ -38,11 +38,11 @@ async function source(it: PictureItem, player: string): Promise<[HTMLImageElemen
 }
 
 async function paint(g: CanvasRenderingContext2D, art: StoryPicture, player: string): Promise<void> {
-  const [bg, ...src] = await Promise.all([load(assetUrl('battle/battle-bg-beach.png')), ...art.items.map((it) => (it.glow ? null : source(it, player)))]);
+  const [bg, ...src] = await Promise.all([load(art.bg ? hd2dUrl(art.bg) : assetUrl('battle/battle-bg-beach.png')), ...art.items.map((it) => (it.glow ? null : source(it, player)))]);
   g.imageSmoothingEnabled = true;
   g.imageSmoothingQuality = 'high';
-  const k = Math.max(W / bg.naturalWidth, H / bg.naturalHeight) * 1.35; // cắt gần hơn cho chim thấy rõ cả ở khung nhỏ
-  g.drawImage(bg, (W - bg.naturalWidth * k) / 2, (H - bg.naturalHeight * k) * 0.62, bg.naturalWidth * k, bg.naturalHeight * k);
+  const k = Math.max(W / bg.naturalWidth, H / bg.naturalHeight) * (art.bg ? 1.55 : 1.35); // cắt gần hơn cho chim thấy rõ cả ở khung nhỏ
+  g.drawImage(bg, (W - bg.naturalWidth * k) * (art.bg ? 0.7 : 0.5), (H - bg.naturalHeight * k) * (art.bg ? 0.95 : 0.62), bg.naturalWidth * k, bg.naturalHeight * k);
   if (art.items.some((i) => i.reflect)) {
     // Vũng nước triều phẳng như gương trước mặt họ.
     const y = Math.max(...art.items.filter((i) => i.reflect).map((i) => i.y)) * 0.01 * H;

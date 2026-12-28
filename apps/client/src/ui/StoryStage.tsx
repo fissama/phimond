@@ -10,7 +10,7 @@ import { duckMusic } from './music.ts';
 import { NpcPortrait } from './Overlays.tsx';
 import { PetPortrait } from './PetArt.tsx';
 import { Picture } from './StoryPicture.tsx';
-import { sfx, typeTick, whistleSfx } from './sound.ts';
+import { gourdSfx, stoneSfx, sfx, typeTick, whistleSfx } from './sound.ts';
 
 /** Diễn cảnh truyện (P17): từng câu một, chạm hoặc E/Space/Enter để qua, Esc hoặc nút Bỏ qua để xong luôn. */
 export function StoryStage({ world, ch }: { world: GameWorld; ch: Character }) {
@@ -68,6 +68,9 @@ function Scene({ world, ch, lines, stage, pictures, quest, done }: { world: Game
     else if (line.fx === 'whistle') whistle();
     else if (line.fx === 'night' || line.fx === 'storm' || line.fx === 'calm') world.engine.setSky(line.fx);
     else if (line.fx === 'land') world.engine.landNext();
+    else if (line.fx === 'nudge' || line.fx === 'spin') world.engine.spinDisc(line.fx === 'spin'), stoneSfx(line.fx === 'spin' ? 3 : 0.8);
+    else if (line.fx === 'run') world.engine.herdRun(quest);
+    else if (line.fx === 'gourd') gourdSfx();
     else if (line.fx === 'douse') world.engine.douse();
     else if (line.fx === 'lift' || line.fx === 'lift_end') world.engine.setLift(line.fx === 'lift');
     // Câu có nhịp nghỉ: chưa cho qua ngay, để khoảng lặng có thật.
@@ -151,7 +154,8 @@ function Scene({ world, ch, lines, stage, pictures, quest, done }: { world: Game
 
   if (!line || over) return null;
   const npc = line.who && line.who !== 'voice' ? line.who : null;
-  const name = line.name ?? (npc ? world.content.cat.npcs[npc]?.name : '');
+  const pet = npc === 'pet' ? lead : null;
+  const name = line.name ?? (pet ? viName(pet.name) : npc ? world.content.cat.npcs[npc]?.name : '');
   const voice = line.who === 'voice';
   return (
     <div class={`story${dark ? ' dark' : ''}${voice ? ' hushed' : ''}${stage === 'dream' ? ' dream' : ''}`} data-testid="story-scene" style={stage && stage !== 'dream' ? { backgroundImage: `radial-gradient(ellipse at 50% 45%, rgba(8, 8, 14, 0.12) 20%, rgba(5, 6, 10, 0.78) 100%), url(${assetUrl(`battle/battle-bg-${stage}.png`)})` } : undefined} onClick={press}>
@@ -197,7 +201,15 @@ function Scene({ world, ch, lines, stage, pictures, quest, done }: { world: Game
       {text && !voice && (
         <div class="dialog skin-dialogue bottom story-box" role="dialog" aria-live="polite">
           <div class={`npc-bottom${npc ? '' : ' told'}`}>
-            {npc && <NpcPortrait npcId={npc} />}
+            {pet ? (
+              <div class="nb-portrait">
+                <div class="nb-sock pet" data-testid="npc-portrait">
+                  <PetPortrait species={pet.species_id} size={104} />
+                </div>
+              </div>
+            ) : (
+              npc && <NpcPortrait npcId={npc} />
+            )}
             <div class="nb-main">
               {name && <div class="nb-name" data-testid="story-name">{name}</div>}
               <p class="nb-line" data-testid="story-line">

@@ -42,11 +42,17 @@ export interface StoryPropDef {
   up?: number;
   /** Ở trên không cho tới câu thứ mấy có fx `land`. */
   land?: number;
+  /** Tới bằng đường đất thay vì từ trên trời: chạy vào từ mép màn hình, hoặc trồi lên khỏi cát (vật thì mọc lên). */
+  enter?: 'left' | 'right' | 'dig';
+  /** Khoét hình tròn trong ảnh (pixel) làm đĩa xoay được, chồng khít lên vật cùng ảnh đang có sẵn trên map. */
+  spin?: { x: number; y: number; r: number };
   /** Đã đáp (nhiệm vụ xong). */
   landed?: boolean;
   /** Thú dữ quanh đây đậu yên, không nhào vào. */
   calm?: boolean;
-  /** Đèn nháy theo nhịp. */
+  /** Dọn chỗ: thú dữ trong 7 ô tản đi hết. */
+  clear?: boolean;
+  /** Đèn nháy theo nhịp (`rhythm`) hoặc ánh mạch dâng lên (`spring`). */
   glow?: string;
   /** Trời riêng của đoạn truyện trên cả map. */
   sky?: 'night' | 'storm';
@@ -65,7 +71,7 @@ export interface StoryLine {
   name?: string;
   text?: string;
   do?: 'whistle' | 'order';
-  fx?: 'whistle' | 'hush' | 'turn' | 'hush_end' | 'vanish' | 'night' | 'storm' | 'calm' | 'land' | 'douse' | 'lift' | 'lift_end';
+  fx?: 'whistle' | 'hush' | 'turn' | 'hush_end' | 'vanish' | 'night' | 'storm' | 'calm' | 'land' | 'douse' | 'nudge' | 'spin' | 'gourd' | 'run' | 'lift' | 'lift_end';
   /** Bức tranh thứ mấy (từ 1) giơ lên cùng câu này. */
   show?: number;
   pause?: number;
@@ -86,6 +92,8 @@ export interface PictureItem {
   glow?: string;
 }
 export interface StoryPicture {
+  /** Nền khác bãi biển: một phông trong `hd2d/`. */
+  bg?: string;
   tint?: 'night';
   items: PictureItem[];
 }

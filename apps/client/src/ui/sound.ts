@@ -426,3 +426,33 @@ export function rainSfx(on: boolean): void {
   src.start();
   rain = { src, gain };
 }
+
+/** P17 chương 4: đá nặng nghiến lên đá trong `s` giây. */
+export function stoneSfx(s: number): void {
+  const vol = settings.value.sound;
+  const a = vol > 0 ? audio() : null;
+  if (!a) return;
+  const out = a.createGain();
+  out.gain.value = vol * 0.7;
+  out.connect(a.destination);
+  const t = a.currentTime + 0.02;
+  sweep(a, out, t, s, 0.5, 'lowpass', 220, 130);
+  sweep(a, out, t, s, 0.12, 'bandpass', 700, 480);
+  tone(a, out, 'triangle', 58, 44, t, s, 0.3);
+}
+
+/** P17 chương 4 (F06): trẻ con thổi quả bầu khô — vẫn điệu ấy nhưng trầm, chậm và rung rè. */
+export function gourdSfx(): void {
+  const vol = settings.value.sound;
+  const a = vol > 0 ? audio() : null;
+  if (!a) return;
+  const out = a.createGain();
+  out.gain.value = vol * 0.5;
+  out.connect(a.destination);
+  const t = a.currentTime + 0.05;
+  for (const [at, len, from, to] of [[0, 0.24, 392, 440], [0.48, 0.24, 392, 440], [1.02, 1.5, 415, 523]] as const) {
+    tone(a, out, 'triangle', from, to, t + at, len, 0.4);
+    tone(a, out, 'sine', from * 2.01, to * 1.99, t + at, len, 0.12);
+    sweep(a, out, t + at, len, 0.05, 'bandpass', to, to);
+  }
+}

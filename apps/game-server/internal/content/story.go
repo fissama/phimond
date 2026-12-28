@@ -68,9 +68,21 @@ type StoryProp struct {
 	Land int `json:"land,omitempty"`
 	// Calm: thú dữ trong 3 ô quanh đây đậu yên, không nhào vào người chơi (Dune ở Bờ Tây).
 	Calm bool `json:"calm,omitempty"`
-	// Không phải hình mà là không khí: Glow = "rhythm" (đèn nháy theo nhịp), Sky = "night" | "storm" trên cả map.
+	// Clear: thú dữ trong 7 ô tản đi hết (chỗ diễn cao trào).
+	Clear bool `json:"clear,omitempty"`
+	// Enter: vật có Land tới bằng đường đất: left | right (chạy vào) | dig (trồi lên). Spin: khoét đĩa tròn xoay được.
+	Enter string     `json:"enter,omitempty"`
+	Spin  *StorySpin `json:"spin,omitempty"`
+	// Không phải hình mà là không khí: Glow = "rhythm" (đèn nháy theo nhịp) | "spring" (ánh mạch), Sky = "night" | "storm" trên cả map.
 	Glow string `json:"glow,omitempty"`
 	Sky  string `json:"sky,omitempty"`
+}
+
+// StorySpin: tâm và bán kính đĩa xoay, tính bằng pixel trong ảnh Sprite.
+type StorySpin struct {
+	X float64 `json:"x"`
+	Y float64 `json:"y"`
+	R float64 `json:"r"`
 }
 
 // kinds đếm số loại vật được khai (phải đúng một).
@@ -91,15 +103,17 @@ type Story struct {
 	// Optional: bỏ qua không chặn chuyện chính, đứng cuối danh sách mục tiêu.
 	Optional bool `json:"optional,omitempty"`
 	// NewOnly: chỉ dành cho tài khoản mới; ai đã nhận nhiệm vụ này (id) thì coi như xong, không thưởng.
-	NewOnly string      `json:"new_only,omitempty"`
-	Steps   []StoryStep `json:"steps"`
-	Props   []StoryProp `json:"props,omitempty"`
+	NewOnly string `json:"new_only,omitempty"`
+	// Needs: thêm một nhiệm vụ phải xong ngoài Requires (vd chương xen với chuỗi việc của vùng).
+	Needs string      `json:"needs,omitempty"`
+	Steps []StoryStep `json:"steps"`
+	Props []StoryProp `json:"props,omitempty"`
 	// After: NPC → câu nhắc lại chuyện này sau khi xong (xen kẽ lời chào, như quest.say.after).
 	After map[string]string `json:"after,omitempty"`
 }
 
 // StoryLine: một câu trong cảnh. Do: whistle (người chơi bấm huýt sáo) | order (xếp tranh theo thứ tự Pictures).
-// FX: whistle | hush | hush_end | turn | vanish | night | storm | calm | land | douse | lift | lift_end.
+// FX: whistle | hush | hush_end | turn | vanish | night | storm | calm | land | douse | nudge | spin | gourd | run | lift | lift_end.
 type StoryLine struct {
 	Who     string   `json:"who,omitempty"` // id NPC, "pet" = linh thú dẫn đội, rỗng = lời kể
 	Name    string   `json:"name,omitempty"`
@@ -114,6 +128,7 @@ type StoryLine struct {
 
 // StoryPicture: tranh do client ghép từ hình có sẵn (Items: hình, chỗ đặt theo phần trăm khung, soi bóng nước…).
 type StoryPicture struct {
+	BG    string           `json:"bg,omitempty"`
 	Tint  string           `json:"tint,omitempty"`
 	Items []map[string]any `json:"items"`
 }
@@ -173,6 +188,9 @@ func (c *Catalog) validateStory() error {
 			if _, ok := c.NPCs[n]; !ok {
 				return fmt.Errorf("quest truyện %s: after nhắc NPC lạ %q", id, n)
 			}
+		}
+		if n := q.Story.Needs; n != "" && c.Quests[n].Count == 0 {
+			return fmt.Errorf("quest truyện %s: needs %q không tồn tại", id, n)
 		}
 		for i, p := range q.Story.Props {
 			if _, ok := c.Maps[p.Map]; !ok || p.kinds() != 1 || p.From < 0 || p.To < 0 || p.To >= q.Count+1 {

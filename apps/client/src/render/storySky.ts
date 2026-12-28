@@ -63,6 +63,31 @@ export class Beacon {
   }
 }
 
+/** Mạch được khơi: ánh xanh dâng lên từ mặt đất rồi thở nhẹ. */
+export class Spring {
+  readonly root = new THREE.Group();
+  private readonly mats: THREE.SpriteMaterial[] = [];
+  private t = 0;
+  constructor(size = 1) {
+    for (const [w, h, y] of [[7.5, 2.6, 0.3], [3.2, 5.2, 1.7]] as const) {
+      const m = new THREE.SpriteMaterial({ map: glowTexture(), color: 0x4fc8ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+      const s = new THREE.Sprite(m);
+      s.scale.set(w * size, h * size, 1);
+      s.position.y = y * size;
+      s.renderOrder = 58;
+      this.root.add(s);
+      this.mats.push(m);
+    }
+  }
+  /** `k` 0..1: đã dâng tới đâu. */
+  update(dt: number, k: number): void {
+    this.t += dt;
+    const breath = 0.8 + 0.2 * Math.sin(this.t * 1.7);
+    this.mats[0]!.opacity = 0.95 * k * breath;
+    this.mats[1]!.opacity = 0.8 * k * breath;
+  }
+}
+
 const DROPS = 300;
 /** Mưa chéo quanh khung nhìn: vài trăm vệt mảnh, nhẹ cho mọi mức đồ hoạ (vệt có bề dày để hậu kỳ không làm mất). */
 class Rain {

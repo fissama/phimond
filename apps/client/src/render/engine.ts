@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { NpcDecor } from '../game/quests.ts';
 import type { StoryPropDef } from '../game/story.ts';
-import { Beacon, StorySky, type StorySkyMode } from './storySky.ts';
+import { Beacon, Spring, StorySky, type StorySkyMode } from './storySky.ts';
 import type { MapDef, Npc, WildSpawn } from '@phimond/protocol';
 import { PRESETS, settings, type FpsCap, type Quality } from '../state/settings.ts';
 import { INDOOR, lightAt, type Light } from './daylight.ts';
@@ -103,6 +103,9 @@ function writeTag(el: HTMLDivElement, t: SpawnTag): void {
   w.textContent = t.warn;
   el.append(w);
 }
+
+/** Đĩa đá xoay một phần tư vòng: đủ thấy ba ô tròn đổi chỗ. */
+const SPIN_TURN = Math.PI / 2;
 
 export class Engine {
   readonly renderer: THREE.WebGLRenderer;
@@ -450,8 +453,10 @@ export class Engine {
 
   setSpawnVisible(id: string, visible: boolean): void {
     const s = this.spawns.get(id);
-    if (s) s.root.visible = visible;
+    if (s) s.root.visible = visible && !this.cleared.has(id);
   }
+  /** Thú dữ đã tản đi nhường chỗ cho đoạn truyện. */
+  private readonly cleared = new Set<string>();
 
   snapCamera(): void {
     this.updateCamera(1);
@@ -555,7 +560,7 @@ export class Engine {
   }
 
   // ------------------------------------------------------------ cốt truyện (P17)
-  private readonly story = new Map<string, { root: THREE.Group; sprite: CharacterSprite | PetSprite | null; mesh: THREE.Object3D | null; flip: boolean; label: HTMLDivElement | null; top: number; quest: string; gone: number; beacon: Beacon | null; at: THREE.Vector3; calm: boolean; land: number; fall: number }>();
+  private readonly story = new Map<string, { root: THREE.Group; sprite: CharacterSprite | PetSprite | null; mesh: THREE.Object3D | null; flip: boolean; label: HTMLDivElement | null; top: number; quest: string; gone: number; beacon: Beacon | null; spring: Spring | null; run: number; spin: { mesh: THREE.Mesh; to: number; shake: number } | null; at: THREE.Vector3; calm: number; clear: boolean; down: boolean; enter: StoryPropDef['enter']; land: number; fall: number }>();
   private storyWant = new Set<string>();
   /** null = bình thường; 'still' = mọi con thú đứng im; 'turn' = cùng quay về phía biển (đông). */
   private hush: 'still' | 'turn' | null = null;
@@ -593,9 +598,18 @@ export class Engine {
   douse(): void {
     for (const a of this.story.values()) if (a.beacon) a.beacon.out = true;
   }
+  /** Cả đàn trong truyện chạy về phía đông rồi khuất (con đang nằm thì ở lại). */
+  herdRun(quest: string): void {
+    let i = 0;
+    for (const a of this.story.values()) if (a.quest === quest && a.sprite instanceof PetSprite && !a.down) a.run = -0.18 * i++ || 0.001;
+  }
+  /** Đĩa đá: `false` = đẩy không nổi, chỉ rung; `true` = xoay hẳn. */
+  spinDisc(turn: boolean): void {
+    for (const a of this.story.values()) if (a.spin) turn ? (a.spin.to = SPIN_TURN) : (a.spin.shake = 1);
+  }
   /** Quái đậu gần người trong truyện thì để yên cho cảnh diễn. */
   storyNear(x: number, y: number): boolean {
-    return [...this.story.values()].some((a) => a.calm && !a.gone && Math.abs(a.at.x - x) <= 3 && Math.abs(a.at.z - y) <= 3);
+    return [...this.story.values()].some((a) => a.calm && !a.gone && Math.abs(a.at.x - x) <= a.calm && Math.abs(a.at.z - y) <= a.calm);
   }
 
   setHush(h: 'still' | 'turn' | null): void {
@@ -621,6 +635,12 @@ export class Engine {
     this.awayNpcs.clear();
     for (const p of real) if (p.npc && this.npcs.has(p.npc)) this.awayNpcs.add(p.npc);
     for (const [id, n] of this.npcs) n.root.visible = !this.awayNpcs.has(id);
+    const was = [...this.cleared];
+    this.cleared.clear();
+    const stage = real.filter((p) => p.clear);
+    if (stage.length) for (const w of this.map?.wild_spawns ?? []) if (stage.some((p) => Math.abs(p.x - w.x) <= 7 && Math.abs(p.y - w.y) <= 7)) this.cleared.add(w.id);
+    for (const id of this.cleared) this.setSpawnVisible(id, false);
+    for (const id of was) this.setSpawnVisible(id, true);
     const sky = props.find((p) => p.sky)?.sky ?? null;
     if (sky !== this.propSky) {
       this.propSky = sky;
@@ -635,9 +655,12 @@ export class Engine {
     const map = this.map;
     const real = PRESETS[this.quality].shadows === 'real';
     const root = new THREE.Group();
-    const a = { root, sprite: null as CharacterSprite | PetSprite | null, mesh: null as THREE.Object3D | null, flip: p.face === 'right', label: null as HTMLDivElement | null, top: 1.75, quest: p.quest, gone: 0, beacon: null as Beacon | null, at: new THREE.Vector3(p.x, p.up ?? 0, p.y), calm: !!p.calm, land: p.land ?? 0, fall: p.landed ? 99 : 0 };
+    const a = { root, sprite: null as CharacterSprite | PetSprite | null, mesh: null as THREE.Object3D | null, flip: p.face === 'right', label: null as HTMLDivElement | null, top: 1.75, quest: p.quest, gone: 0, beacon: null as Beacon | null, spring: null as Spring | null, run: 0, spin: null as { mesh: THREE.Mesh; to: number; shake: number } | null, at: new THREE.Vector3(p.x, p.up ?? 0, p.y), calm: p.clear ? 7 : p.calm ? 3 : 0, clear: !!p.clear, down: !!(p.down || p.lying), enter: p.enter, land: p.land ?? 0, fall: p.landed ? 99 : 0 };
     this.story.set(p.key, a);
-    if (p.glow) {
+    if (p.glow === 'spring') {
+      a.spring = new Spring(p.scale);
+      root.add(a.spring.root);
+    } else if (p.glow) {
       a.beacon = new Beacon(0);
       root.add(a.beacon.root);
     } else if (p.npc) {
@@ -662,7 +685,23 @@ export class Engine {
         m.alphaTest = 0.02;
         m.depthWrite = false;
       }
-      if (mesh) {
+      if (mesh && p.spin) {
+        // Khoét đĩa tròn từ chính ảnh ấy, xoay quanh tâm; phần khung là vật có sẵn của map.
+        const def = asset(p.sprite)!;
+        const g = new THREE.CircleGeometry(p.spin.r / ppu, 48);
+        const pos = g.attributes.position!;
+        const uv = g.attributes.uv!;
+        for (let i = 0; i < pos.count; i++) uv.setXY(i, (p.spin.x + pos.getX(i) * ppu) / def.px[0], 1 - (p.spin.y - pos.getY(i) * ppu) / def.px[1]);
+        const disc = new THREE.Mesh(g, mesh.material);
+        disc.position.set((p.spin.x - def.pivot_px[0]!) / ppu, (def.pivot_px[1]! - p.spin.y) / ppu, 0.015);
+        const plate = new THREE.Group();
+        plate.rotation.x = mesh.rotation.x;
+        plate.add(disc);
+        mesh.geometry.dispose();
+        root.add(plate);
+        a.spin = { mesh: disc, to: p.landed ? SPIN_TURN : 0, shake: 0 };
+        disc.rotation.z = a.spin.to;
+      } else if (mesh) {
         root.add(mesh);
         a.mesh = mesh;
       }
@@ -735,7 +774,27 @@ export class Engine {
     for (const a of this.story.values()) {
       if (a.mesh) animate(a.mesh, dt); // lửa cháy
       a.beacon?.update(dt, this.light.night);
+      a.spring?.update(dt, a.land ? Math.min(1, a.fall / 1.4) : 1);
+      if (a.spin) {
+        const d = a.spin;
+        const r = d.mesh.rotation;
+        const left = d.to - r.z;
+        if (Math.abs(left) > 0.001) r.z += Math.sign(left) * Math.min(Math.abs(left), dt * (0.12 + 0.75 * Math.min(1, Math.abs(r.z) * 2.5, Math.abs(left) * 1.6)));
+        d.shake = Math.max(0, d.shake - dt / 0.9);
+        d.mesh.position.x = d.mesh.userData.x ??= d.mesh.position.x;
+        if (d.shake > 0 || Math.abs(left) > 0.02) d.mesh.position.x += Math.sin(this.air * 70) * 0.012;
+      }
       if (a.land && a.fall < 90) this.stepLanding(a, dt);
+      if (a.run && a.sprite instanceof PetSprite) {
+        a.run += dt;
+        if (a.run > 0) {
+          a.flip = true;
+          a.sprite.setRow('move');
+          a.root.position.x += dt * Math.min(5.5, 1.5 + a.run * 5);
+          a.root.position.y = Math.abs(Math.sin(a.run * 11)) * 0.12;
+          if (a.run > 3) (a.root.visible = false), (a.run = 0);
+        }
+      }
       if (a.gone) {
         a.gone += dt;
         a.root.position.x += dt * 1.6;
@@ -774,9 +833,25 @@ export class Engine {
 
   private air = 0;
   /** Chưa tới lượt: rồng lượn vòng trên đầu, đồ thì chưa thấy. Tới lượt: sà xuống chỗ của nó. */
-  private stepLanding(a: { root: THREE.Group; sprite: CharacterSprite | PetSprite | null; at: THREE.Vector3; land: number; fall: number; flip: boolean }, dt: number): void {
+  private stepLanding(a: { root: THREE.Group; sprite: CharacterSprite | PetSprite | null; at: THREE.Vector3; land: number; fall: number; flip: boolean; spring: Spring | null; enter: StoryPropDef['enter'] }, dt: number): void {
     const x = a.at.x + 0.5;
     const z = a.at.z + 0.5;
+    if (a.spring) return void (a.fall &&= Math.min(80, a.fall + dt));
+    if (a.enter) {
+      a.root.visible = a.fall > 0;
+      if (!a.fall) return;
+      a.fall += dt;
+      const k = Math.min(1, a.fall / (a.enter === 'dig' ? 0.9 : 1.9));
+      const e = 1 - (1 - k) ** 2;
+      if (a.enter === 'dig') a.sprite ? a.root.position.set(x, -1.1 * (1 - e), z) : a.root.scale.setScalar(Math.max(0.01, e));
+      else {
+        a.flip = a.enter === 'left';
+        a.root.position.set(x + (a.enter === 'left' ? -9 : 9) * (1 - e), 0, z);
+      }
+      if (a.sprite instanceof PetSprite) a.sprite.setRow(k < 1 ? 'move' : 'idle');
+      if (k >= 1) (a.fall = 99), (a.flip = a.at.x < this.target.x);
+      return;
+    }
     if (!(a.sprite instanceof PetSprite)) {
       a.root.visible = a.fall > 0;
       if (a.fall) a.fall += dt;

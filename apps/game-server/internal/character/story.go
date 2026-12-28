@@ -25,10 +25,8 @@ func (e *Engine) storyTick(c *Character) {
 			if c.Quests[id] != nil || c.Level < q.MinLevel {
 				continue
 			}
-			if q.Requires != "" {
-				if prev := c.Quests[q.Requires]; prev == nil || !prev.Claimed {
-					continue
-				}
+			if !c.questDone(q.Requires) || !c.questDone(q.Story.Needs) {
+				continue
 			}
 			again = true
 			if n := q.Story.NewOnly; n != "" && (c.Quests[n] != nil || c.Level > 1) {
@@ -38,6 +36,11 @@ func (e *Engine) storyTick(c *Character) {
 			c.Quests[id] = &QuestState{}
 		}
 	}
+}
+
+// questDone: nhiệm vụ đã trả (rỗng = không đòi gì).
+func (c *Character) questDone(id string) bool {
+	return id == "" || c.Quests[id] != nil && c.Quests[id].Claimed
 }
 
 // storyIDs: id các nhiệm vụ truyện theo thứ tự ổn định.
