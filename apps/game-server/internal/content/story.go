@@ -51,6 +51,8 @@ type StoryProp struct {
 	Label  string  `json:"label,omitempty"`
 	Scale  float64 `json:"scale,omitempty"`
 	Flat   bool    `json:"flat,omitempty"`
+	// Deep: kéo dài vật nằm bẹt theo chiều sâu, cho hình đã vẽ sẵn góc nhìn chếch (cầu ván) hiện đúng như bản vẽ.
+	Deep float64 `json:"deep,omitempty"`
 	Tint   string  `json:"tint,omitempty"`
 	Face   string  `json:"face,omitempty"`
 	// Hiện khi tiến độ nhiệm vụ nằm trong [From, To] và chưa trả. To = 0: tới hết nhiệm vụ.

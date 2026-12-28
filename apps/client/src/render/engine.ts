@@ -717,7 +717,8 @@ export class Engine {
       const ppu = 128 / (p.scale ?? 1);
       const mesh = await propSprite(p.sprite, p.flat ? { ppu, tilt: -Math.PI / 2, tint: p.tint, light: null } : { ppu, tint: p.tint, castShadow: real });
       if (mesh && p.flat) {
-        mesh.position.set(0, 0.03, (mesh.geometry.boundingBox ?? (mesh.geometry.computeBoundingBox(), mesh.geometry.boundingBox))!.getSize(new THREE.Vector3()).y / 2);
+        mesh.scale.y = p.deep ?? 1;
+        mesh.position.set(0, 0.03, ((mesh.geometry.boundingBox ?? (mesh.geometry.computeBoundingBox(), mesh.geometry.boundingBox))!.getSize(new THREE.Vector3()).y * mesh.scale.y) / 2);
         mesh.renderOrder = 1;
         const m = mesh.material as THREE.MeshBasicMaterial;
         m.transparent = true;

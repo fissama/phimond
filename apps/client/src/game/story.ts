@@ -27,6 +27,8 @@ export interface StoryPropDef {
   label?: string;
   scale?: number;
   flat?: boolean;
+  /** Kéo dài vật nằm bẹt theo chiều sâu: hình vẽ sẵn góc nhìn chếch (cầu ván) hiện đúng như bản vẽ. */
+  deep?: number;
   tint?: string;
   face?: string;
   from?: number;

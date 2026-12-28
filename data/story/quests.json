@@ -1152,6 +1152,16 @@
      "hint": "Quay lại chỗ Fenwick"
     }
    ],
+   "props": [
+    {
+     "map": "desert_hulu_tribe",
+     "x": 14.6,
+     "y": 5.4,
+     "sprite": "npc-hulu_kids",
+     "tint": "#d8cfc8",
+     "keep": true
+    }
+   ],
    "after": {
     "desert_fenwick": "Lối bắc nuốt mất ba người bạn của tôi. Không phải ma quỷ gì. Bão cát thôi."
    }
@@ -1757,52 +1767,52 @@
    "props": [
     {
      "map": "windrock_mountain_stone_bridge",
-     "x": 8.6,
-     "y": 7.3,
-     "sprite": "windrock-decal-rock-fissure-01",
+     "x": 7.8,
+     "y": 7.6,
+     "sprite": "story-giant-track",
      "flat": true,
-     "scale": 1.1,
-     "tint": "#8d93a3",
+     "scale": 0.95,
+     "deep": 1.8,
      "keep": true
     },
     {
      "map": "windrock_mountain_stone_bridge",
-     "x": 11.2,
-     "y": 6.5,
-     "sprite": "windrock-decal-rock-fissure-01",
+     "x": 10.8,
+     "y": 6.2,
+     "sprite": "story-giant-track",
      "flat": true,
-     "scale": 1.2,
-     "tint": "#8d93a3",
+     "scale": 0.95,
+     "deep": 1.8,
      "keep": true
     },
     {
      "map": "windrock_mountain_stone_bridge",
-     "x": 14,
-     "y": 7.2,
-     "sprite": "windrock-decal-rock-fissure-01",
+     "x": 13.7,
+     "y": 7.6,
+     "sprite": "story-giant-track",
      "flat": true,
-     "scale": 1.1,
-     "tint": "#8d93a3",
+     "scale": 0.95,
+     "deep": 1.8,
      "keep": true
     },
     {
      "map": "windrock_mountain_stone_bridge",
-     "x": 22.6,
-     "y": 6.6,
-     "sprite": "windrock-decal-rock-fissure-01",
+     "x": 22.8,
+     "y": 6.2,
+     "sprite": "story-giant-track",
      "flat": true,
-     "scale": 1.1,
-     "tint": "#8d93a3",
+     "scale": 0.95,
+     "deep": 1.8,
      "keep": true
     },
     {
      "map": "windrock_mountain_stone_bridge",
-     "x": 25.4,
-     "y": 7.3,
-     "sprite": "windrock-decal-rock-fissure-01",
+     "x": 25.7,
+     "y": 7.6,
+     "sprite": "story-giant-track",
      "flat": true,
-     "scale": 1.2,
-     "tint": "#8d93a3",
+     "scale": 0.95,
+     "deep": 1.8,
      "keep": true
     }
    ],
@@ -2233,19 +2243,20 @@
     },
     {
      "map": "nightmare_island_despair_land",
-     "x": 4.4,
-     "y": 8.4,
-     "sprite": "decal-puddle",
+     "x": 5.6,
+     "y": 6.2,
+     "sprite": "story-tienlinh-pier",
      "flat": true,
-     "scale": 4.6,
-     "tint": "#6f63b8",
+     "scale": 1.2,
+     "deep": 2.2,
      "from": 1
     },
     {
      "map": "nightmare_island_despair_land",
-     "x": 4.6,
-     "y": 8.6,
+     "x": 4,
+     "y": 8.4,
      "sprite": "fishing-boat-02",
+     "scale": 0.7,
      "land": 1,
      "enter": "left",
      "from": 1
@@ -2349,20 +2360,21 @@
     },
     {
      "map": "nightmare_island_despair_land",
-     "x": 4.4,
-     "y": 8.4,
-     "sprite": "decal-puddle",
+     "x": 5.6,
+     "y": 6.2,
+     "sprite": "story-tienlinh-pier",
      "flat": true,
-     "scale": 4.6,
-     "tint": "#6f63b8",
+     "scale": 1.2,
+     "deep": 2.2,
      "from": 1,
      "to": 2
     },
     {
      "map": "nightmare_island_despair_land",
-     "x": 4.6,
-     "y": 8.6,
+     "x": 4,
+     "y": 8.4,
      "sprite": "fishing-boat-02",
+     "scale": 0.7,
      "from": 1,
      "to": 2
     },
