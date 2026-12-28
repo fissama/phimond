@@ -32,13 +32,14 @@ async function source(it: PictureItem, player: string): Promise<[HTMLImageElemen
     return [img, 0, 0, c, c, ((art.feet[0]?.[0] ?? 0) * c) / at.cell];
   }
   const id = it.player ? player : it.sprite!;
+  if (it.crop) return [await load(hd2dUrl(id)), ...it.crop, 0];
   const a = asset(id);
   const img = await load(hd2dUrl(id));
   return [img, 0, 0, img.naturalWidth, img.naturalHeight, a ? a.px[1]! - a.pivot_px[1]! : 0];
 }
 
 async function paint(g: CanvasRenderingContext2D, art: StoryPicture, player: string): Promise<void> {
-  const [bg, ...src] = await Promise.all([load(art.bg ? hd2dUrl(art.bg) : assetUrl('battle/battle-bg-beach.png')), ...art.items.map((it) => (it.glow ? null : source(it, player)))]);
+  const [bg, ...src] = await Promise.all([load(art.bg ? (art.bg.includes('/') ? assetUrl(`${art.bg}.png`) : hd2dUrl(art.bg)) : assetUrl('battle/battle-bg-beach.png')), ...art.items.map((it) => (it.glow ? null : source(it, player)))]);
   g.imageSmoothingEnabled = true;
   g.imageSmoothingQuality = 'high';
   const k = Math.max(W / bg.naturalWidth, H / bg.naturalHeight) * (art.bg ? 1.55 : 1.35); // cắt gần hơn cho chim thấy rõ cả ở khung nhỏ

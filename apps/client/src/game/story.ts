@@ -86,13 +86,15 @@ export interface PictureItem {
   y: number;
   h: number;
   flip?: boolean;
+  /** Chỉ lấy một phần của hình: [x, y, rộng, cao] tính bằng pixel. */
+  crop?: [number, number, number, number];
   /** Có bóng dưới nước. */
   reflect?: boolean;
   /** Quầng sáng ấm tại chỗ này thay vì một hình. */
   glow?: string;
 }
 export interface StoryPicture {
-  /** Nền khác bãi biển: một phông trong `hd2d/`. */
+  /** Nền khác bãi biển: một phông trong `hd2d/`, hoặc đường dẫn có gạch chéo (vd `battle/battle-bg-nightmare`). */
   bg?: string;
   tint?: 'night';
   items: PictureItem[];
@@ -101,6 +103,8 @@ export interface StoryScene {
   /** Diễn trên nền riêng phủ kín thay vì cảnh map: khoá nền trận (`battle-bg-<stage>`), vd nhớ lại Triệu Linh Điện; `dream` = nền tối, tranh hiện mờ giữa màn. */
   stage?: string;
   pictures?: StoryPicture[];
+  /** Câu nhắc rõ dần mỗi lần xếp tranh sai. */
+  hints?: string[];
   lines: StoryLine[];
 }
 
@@ -159,7 +163,7 @@ export function storyProps(ch: Character, content: Content, map: string): (Story
 }
 
 /** Thứ tự bày tranh cho người chơi xếp: cố định, không bức nào nằm sẵn đúng chỗ. */
-export const shuffled = (n: number): number[] => [3, 0, 4, 1, 2].filter((v) => v < n);
+export const shuffled = (n: number): number[] => (n === 6 ? [3, 0, 5, 1, 2, 4] : [3, 0, 4, 1, 2].filter((v) => v < n));
 
 /** Tên linh thú dẫn đội và tên nhân vật chèn vào lời. */
 export function fillText(text: string, ch: Character, petName: string): string {

@@ -17,14 +17,12 @@ export function StoryStage({ world, ch }: { world: GameWorld; ch: Character }) {
   const s = storyScene.value;
   // Lễ trao hậu duệ còn che thì chưa diễn.
   if (!s || starterRite.value) return null;
-  return <Scene key={`${s.quest}:${s.slot}`} world={world} ch={ch} lines={s.scene.lines} stage={s.scene.stage} pictures={s.scene.pictures ?? []} quest={s.quest} done={s.done} />;
+  return <Scene key={`${s.quest}:${s.slot}`} world={world} ch={ch} lines={s.scene.lines} stage={s.scene.stage} pictures={s.scene.pictures ?? []} hints={s.scene.hints ?? []} quest={s.quest} done={s.done} />;
 }
 
 const WHISTLE_MS = 1900;
-/** Sen nhắc rõ dần sau mỗi lần xếp sai. */
-const ORDER_HINTS = ['Chưa phải. Bức cũ thì chim quay lung tung.', 'Đếm con quay sang phải ấy. Càng nhiều con quay phải thì càng mới.'];
 
-function Scene({ world, ch, lines, stage, pictures, quest, done }: { world: GameWorld; ch: Character; lines: StoryLine[]; stage?: string; pictures: StoryPicture[]; quest: string; done: () => void }) {
+function Scene({ world, ch, lines, stage, pictures, hints, quest, done }: { world: GameWorld; ch: Character; lines: StoryLine[]; stage?: string; pictures: StoryPicture[]; hints: string[]; quest: string; done: () => void }) {
   const dark = !!stage;
   const [i, setI] = useState(0);
   const [n, setN] = useState(0);
@@ -37,7 +35,7 @@ function Scene({ world, ch, lines, stage, pictures, quest, done }: { world: Game
   const timers = useRef<number[]>([]);
   const lead = partyOf(ch)[0];
   const line = lines[i];
-  const said = line?.do === 'order' && miss ? ORDER_HINTS[Math.min(miss, ORDER_HINTS.length) - 1]! : line?.text;
+  const said = line?.do === 'order' && miss && hints.length ? hints[Math.min(miss, hints.length) - 1]! : line?.text;
   const text = said ? fillText(said, ch, lead ? viName(lead.name) : 'Linh thú') : '';
   const typing = n < text.length;
   const after = (ms: number, run: () => void) => timers.current.push(window.setTimeout(run, ms));
@@ -174,7 +172,7 @@ function Scene({ world, ch, lines, stage, pictures, quest, done }: { world: Game
         </div>
       )}
       {ordering && (
-        <div class={`story-order${miss ? ` miss-${miss % 2}` : ''}`} data-testid="story-order" onClick={(e) => e.stopPropagation()}>
+        <div class={`story-order n${pictures.length}${miss ? ` miss-${miss % 2}` : ''}`} data-testid="story-order" onClick={(e) => e.stopPropagation()}>
           <p>Chạm lần lượt từ bức cũ nhất tới bức mới nhất</p>
           <div>
             {deal.map((pic, k) => (

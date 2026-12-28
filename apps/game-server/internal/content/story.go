@@ -137,6 +137,7 @@ type StoryPicture struct {
 type StoryScene struct {
 	Stage    string         `json:"stage,omitempty"`
 	Pictures []StoryPicture `json:"pictures,omitempty"`
+	Hints    []string       `json:"hints,omitempty"`
 	Lines    []StoryLine    `json:"lines"`
 }
 

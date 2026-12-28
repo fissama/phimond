@@ -80,3 +80,11 @@
 /* Linh thú tự nói: chân dung của nó thay cho NPC. */
 .story .nb-sock.pet { place-items: center; }
 .story .nb-sock.pet > * { width: 100%; height: 100%; border: 0; border-radius: 0; background: none; }
+/* Sáu bức: hai hàng ba. */
+.story-order.n6 > div { grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(880px, 100%); }
+@media (max-width: 640px) {
+  .story-order.n6 > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-height: 500px) {
+  .story-order.n6 > div { width: min(560px, 100%); gap: 8px 12px; }
+}
