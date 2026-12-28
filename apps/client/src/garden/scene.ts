@@ -397,6 +397,7 @@ export class GardenScene {
       if (band && ready(band) && t + 1 < tiers) for (let x = 0; x < this.sceneW; x += 512) c.drawImage(band, x, b + 50, 512, 128);
     }
     if (this.hasCover()) this.drawCover(tiers, bottom);
+    this.drawProps(tiers, opened, top, bottom, now);
     // Chậu + cây (tầng đã mở).
     const per = this.cat.rules.slots_per_tier;
     for (let t = 0; t < g.tiers; t++) {
@@ -407,6 +408,7 @@ export class GardenScene {
     // Tầng khóa kế tiếp: mô đất bị rễ phủ.
     if (g.tiers < this.cat.rules.tiers.length) this.drawLockedTier(g.tiers, now);
     this.drawLight(tiers, opened, now);
+    this.drawFireflies(top, bottom, now);
     // Chữ bay.
     this.floaters = this.floaters.filter((f) => now - f.t0 < 1.4);
     for (const f of this.floaters) {
@@ -637,6 +639,104 @@ export class GardenScene {
       else if (ready(gate)) c.drawImage(gate, (f % 4) * 256, (1 + Math.floor(f / 4)) * 256, 256, 256, this.sceneW / 2 - 128, b - 240, 256, 256);
       if (this.clock() - this.sealAnim > 1.4) this.sealAnim = null;
     }
+  }
+
+  /** Số giả ngẫu nhiên cố định theo n: đồ trang trí không nhảy chỗ giữa các khung hình. */
+  private rnd(n: number): number {
+    const v = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return v - Math.floor(v);
+  }
+
+  /** Đồ trang trí garden-h: dưới chậu thì rễ phát sáng + đồ vùng sâu, giữa các chậu thì nấm/dụng cụ. Chỉ khi bố cục 1 hàng. */
+  private drawProps(tiers: number, opened: number, top: number, bottom: number, now: number): void {
+    if (this.rows !== 1) return;
+    const c = this.ctx;
+    const per = this.cat.rules.slots_per_tier;
+    // Giọt sương treo trên tường + nấm/dụng cụ ở khe giữa hai chậu (vẽ sau bệ, trước chậu nên chậu che bớt).
+    for (let t = 0; t < Math.min(tiers, opened); t++) {
+      const b = this.base(t);
+      if (b + 60 < top || b - PITCH - 120 > bottom) continue;
+      const tier = t + 1;
+      if (zoneOf(tier) !== 'shallow') continue;
+      const dew = gardenImg('gd-prop-shallow-dew', true);
+      if (ready(dew)) {
+        for (let k = 0; k < 3; k++) {
+          const x = 470 + this.rnd(t * 7 + k) * 1200;
+          c.globalAlpha = 0.78 + 0.2 * Math.sin(now * 1.6 + x);
+          c.drawImage(dew, Math.round(x), b - PITCH - 40 + (t === 0 ? 150 : 0), 60, 110);
+        }
+        c.globalAlpha = 1;
+      }
+      const prop = gardenImg(t % 2 ? 'gd-prop-shallow-tools' : 'gd-prop-shallow-mushrooms', true);
+      if (ready(prop)) {
+        const w = t % 2 ? 84 : 104;
+        const h = t % 2 ? 84 : 73;
+        const gap = 1 + Math.floor(this.rnd(t + 40) * (per - 1)); // khe giữa chậu gap-1 và gap
+        c.drawImage(prop, Math.round(SLOT_X0 + gap * SLOT_W - w / 2), b - 50 - h + 14, w, h);
+      }
+    }
+    // Vùng tối dưới tầng cuối đã mở: rễ phát sáng nhịp thở + đồ trang trí vùng sâu.
+    if (!this.hasCover()) return;
+    const y = this.base(tiers - 1) + 70;
+    if (y > bottom) return;
+    const vein = gardenImg('gd-vein-glow', true);
+    if (ready(vein)) {
+      c.save();
+      c.globalCompositeOperation = 'screen';
+      c.globalAlpha = 0.5 + 0.3 * Math.sin(now * 1.1);
+      for (let x = 0; x < this.sceneW; x += 512) c.drawImage(vein, x, y + 150, 512, 96);
+      c.restore();
+    }
+    const kinds: { id: string; w: number; h: number }[] = [
+      { id: 'gd-prop-deep-bucket', w: 128, h: 128 },
+      { id: 'gd-prop-deep-lantern', w: 96, h: 128 },
+      { id: 'gd-prop-deep-crystal', w: 128, h: 144 },
+      { id: 'gd-prop-deep-chest', w: 160, h: 96 },
+    ];
+    const slots = [330, 760, 1180, 1600];
+    for (let i = 0; i < slots.length; i++) {
+      const k = kinds[(i + tiers) % kinds.length]!;
+      const img = gardenImg(k.id, true);
+      if (!ready(img)) continue;
+      const x = slots[i]! + (this.rnd(i + tiers * 3) - 0.5) * 120;
+      c.save();
+      if ('filter' in c) c.filter = 'brightness(.8)';
+      c.drawImage(img, Math.round(x - k.w / 2), y + 250 - k.h + (i % 2) * 24, k.w, k.h);
+      c.restore();
+      if (k.id === 'gd-prop-deep-crystal' || k.id === 'gd-prop-deep-lantern') {
+        const gx = x;
+        const gy = y + 250 - k.h * 0.5;
+        const g = c.createRadialGradient(gx, gy, 4, gx, gy, 110);
+        const a = 0.14 + 0.06 * Math.sin(now * 1.7 + i);
+        g.addColorStop(0, k.id === 'gd-prop-deep-crystal' ? `rgba(120,190,255,${a})` : `rgba(255,200,110,${a})`);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        c.save();
+        c.globalCompositeOperation = 'screen';
+        c.fillStyle = g;
+        c.fillRect(gx - 110, gy - 110, 220, 220);
+        c.restore();
+      }
+    }
+  }
+
+  /** Đom đóm lơ lửng: 4 khung 16 px, bay vòng chậm, nhấp nháy. */
+  private drawFireflies(top: number, bottom: number, now: number): void {
+    const img = gardenImg('gd-firefly', true);
+    if (!ready(img)) return;
+    const c = this.ctx;
+    const n = this.rows === 1 ? 9 : 4;
+    c.save();
+    c.globalCompositeOperation = 'screen';
+    for (let i = 0; i < n; i++) {
+      const bx = this.rnd(i * 3 + 1) * this.sceneW;
+      const by = top + this.rnd(i * 3 + 2) * Math.max(200, Math.min(bottom, this.sceneH) - top);
+      const x = bx + Math.sin(now * (0.25 + this.rnd(i) * 0.2) + i * 2) * 60;
+      const y = by + Math.cos(now * (0.2 + this.rnd(i + 9) * 0.2) + i) * 34;
+      c.globalAlpha = 0.45 + 0.45 * Math.max(0, Math.sin(now * 1.3 + i * 1.7));
+      const f = Math.floor(now * 6 + i) % 4;
+      c.drawImage(img, f * 16, 0, 16, 16, Math.round(x), Math.round(y), 32, 32);
+    }
+    c.restore();
   }
 
   private drawCover(tiers: number, bottom: number): void {
