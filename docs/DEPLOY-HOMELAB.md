@@ -1,6 +1,6 @@
 # Triển khai Phimond lên homelab (k3s + Harbor + ArgoCD)
 
-Luồng: push `main` (repo `fissama/phimond`) → GitHub Actions `release-main` → test → tag `vX.Y.Z` → build 2 image lên Harbor →
+Luồng: nút `release` (repo `fissama/phimond`) → test → build 2 image lên Harbor → tag `vX.Y.Z`; rồi nút `rollout` →
 bump tag trong `fissama/phimond-infra` → ArgoCD (Application `phimond`) rollout vào namespace `phimond` → Traefik → Cloudflare Tunnel.
 
 | Thành phần | Image | Ghi chú |

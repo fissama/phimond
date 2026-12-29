@@ -1,9 +1,9 @@
 # Kế hoạch phát hành v1.2.0
 
-Lập 2026-12-28. **Chưa chạy bước nào.** Thay cho phần "Phát hành" trong `P16-closure.md`; nền tảng chung ở [DEPLOY-HOMELAB.md](DEPLOY-HOMELAB.md).
+Lập 2026-12-28, sửa 2026-12-29 theo quy trình bấm nút và bảo trì. **Chưa chạy bước nào.** Thay cho phần "Phát hành" trong `P16-closure.md`; nền tảng chung ở [DEPLOY-HOMELAB.md](DEPLOY-HOMELAB.md).
 
 - Bản đang chạy: `v1.1.1` (2026-11-19). Bản mới: toàn bộ `main` từ đó, 207 commit. CI tự tính ra `v1.2.0`.
-- **Cập nhật 2026-12-29:** nếu làm chế độ bảo trì trước khi phát hành thì bước C đổi thứ tự theo [MAINTENANCE.md](MAINTENANCE.md) mục 5, và owner kiểm phần D khi cửa còn đóng. Q1 xem [RELEASE-PROCESS.md](RELEASE-PROCESS.md).
+- **Lần này không báo trước trong game được**, vì `v1.1.1` chưa có tính năng đó. Phải báo ở kênh ngoài.
 - Có hai migration mới: `004_mail`, `005_social`. Cả hai chỉ thêm bảng.
 
 ## 1. Rà nhánh
@@ -11,7 +11,7 @@ Lập 2026-12-28. **Chưa chạy bước nào.** Thay cho phần "Phát hành" t
 | Nhánh | Tình trạng | Làm gì |
 |---|---|---|
 | `main` | GitHub và máy khớp nhau tại `13810ade6` lúc rà | Nguồn phát hành |
-| `fix/release-layers` | 1 commit, **chỉ có trên máy**, ghép vào main không xung đột | **Đưa vào main ở bước B2** |
+| `fix/release-layers` | 1 commit, chỉ có trên máy | Đã nằm trong PR `ci/release-flow`. Xoá được sau khi gộp |
 | `feat/auto-care`, `p04-dot1`, `p04-dot1-nut` (GitHub), `p16-breeding` (máy) | Mọi commit đã có trong main | Xoá được |
 | `p04-dot2` (GitHub) | Bản trùng của Đợt 2, main đã dùng bản khác | **Không gộp.** Xoá được |
 | `backup-before-split`, `backup/pre-restructure-20261113` (máy) | Bản lưu art trước khi tách repo | Giữ |
@@ -34,11 +34,10 @@ Diễn tập bằng MariaDB 10.11, tài khoản tạo bởi chính server `v1.1.
 
 ## 3. Bẫy phải tránh
 
-1. **`git merge fix/release-layers` trơn sẽ làm CI dừng.** CI bắt tiêu đề commit theo dạng `fix(...): ...`, còn merge mặc định tạo `Merge branch ...`. Dùng `cherry-pick`.
-2. **Gộp xong thì mọi lần push code lên `main` đều tự lên live.** Trước giờ bước đóng gói hỏng nên vô tình chặn hộ. Nhiều session cùng commit vào `main`, nên cần quyết định Q1.
-3. **Server dùng chiến lược `Recreate`: pod cũ bị tắt trước, không được giữ lại chờ pod mới.** Để CI tự rollout trước khi migrate thì game sập tới lúc migrate xong. Vì vậy phải tạm dừng ArgoCD.
-4. **ArgoCD không chạy job migrate** (thư mục `jobs/` nằm ngoài đường dẫn đồng bộ). Phải apply tay. `P16-closure.md` ghi "để ArgoCD tạo lại" là sai.
-5. **`/healthz` ở tên miền là của nginx**, luôn xanh. Kiểm server bằng `/api/content`.
+1. **Server dùng chiến lược `Recreate`: pod cũ bị tắt trước, không được giữ lại chờ pod mới.** Đưa server mới lên trước khi migrate thì game sập tới lúc migrate xong. Nút `rollout` chặn trường hợp này.
+2. **ArgoCD không chạy job migrate** (thư mục `jobs/` nằm ngoài đường dẫn đồng bộ). Dùng `migrate.sh`. `P16-closure.md` ghi "để ArgoCD tạo lại" là sai.
+3. **PR của `phimond-infra` làm server live khởi động lại ngay khi gộp.** Chỉ gộp ở bước C2.
+4. **`/healthz` ở tên miền là của nginx**, luôn xanh. Kiểm server bằng `/api/content`.
 
 ## 4. Các bước
 
@@ -52,7 +51,7 @@ alias k='sudo k3s kubectl'
 ### A. Chuẩn bị (không ảnh hưởng người chơi)
 
 - [ ] A1. Chơi thử bản này trên iPhone thật: vào game, một trận, khoá màn hình 1 phút rồi mở lại.
-- [ ] A2. Các session khác ngừng push `main` tới khi xong bước D. Có commit code mới sau `13810ade6` thì chạy lại test trước.
+- [ ] A2. Các session khác ngừng gộp vào `main` tới khi xong bước B.
 - [ ] A3. IP LAN còn đúng `192.168.1.9` không: `ip -4 addr show wlp1s0`. Khác thì sửa secret trước (DEPLOY-HOMELAB, rủi ro 3).
 - [ ] A4. Đĩa còn ít nhất 5 GB: `df -h /`.
 - [ ] A5. Sổ migration trên DB thật có đúng ba dòng dưới đây. Lệch thì **dừng**, vì `-migrate` sẽ từ chối.
@@ -64,28 +63,27 @@ alias k='sudo k3s kubectl'
 
 ### B. Đóng gói image (game vẫn chạy bản cũ)
 
-- [ ] B1. Tạm dừng ArgoCD tự triển khai, rồi xem lại đã dừng thật:
+- [ ] B1. Gộp PR `ci/release-flow` vào `main`, chọn **Rebase and merge** (riêng lần này, vì nhánh có cả commit của session khác). Các PR sau dùng squash.
+- [ ] B2. GitHub → Actions → `release` → Run workflow. Xanh thì có tag `v1.2.0` và hai image trên Harbor; live chưa đổi gì.
+- [ ] B3. Chép hai script lên máy chủ: `scp tools/ops/{maintenance,migrate}.sh philand-01:`.
+- [ ] B4. Báo người chơi ở kênh ngoài: giờ bảo trì, dự kiến 1 giờ.
+
+### C. Chuyển bản (chọn lúc vắng)
+
+- [ ] C1. Đóng cửa. Bản cũ chưa hiểu lệnh này, nhưng web và server mới sẽ đọc ngay khi lên:
+
+  ```sh
+  ./maintenance.sh close --minutes 60 --message 'Cập nhật v1.2.0' --testers TEN_TAI_KHOAN_CUA_BAN
+  ```
+- [ ] C2. Gộp PR `feat/maintenance-staging` của `phimond-infra`, rồi chạy `rollout`: version `v1.2.0`, phần `web`. Mở trang phải thấy màn bảo trì.
+- [ ] C3. Tạm dừng ArgoCD và tắt server cũ để dữ liệu được ghi hết (chỉ lần này; từ bản sau server tự đóng cửa):
 
   ```sh
   k -n argocd patch application phimond --type merge -p '{"spec":{"syncPolicy":{"automated":null}}}'
-  k -n argocd get application phimond -o jsonpath='{.spec.syncPolicy}'; echo   # không còn chữ automated
-  ```
-- [ ] B2. Trên máy phát triển, đưa bản gỡ chặn vào `main` và push:
-
-  ```sh
-  git fetch origin && git cherry-pick fix/release-layers && git push origin main
-  ```
-- [ ] B3. Chờ `release-main` xanh trên GitHub Actions. Phải có tag `v1.2.0` và commit `update phimond to v1.2.0` ở `phimond-infra`. CI đỏ thì dừng ở đây: live chưa đổi gì.
-
-### C. Chuyển bản (game nghỉ vài phút, chọn lúc vắng)
-
-- [ ] C1. Tắt server để dữ liệu được ghi hết:
-
-  ```sh
   k -n phimond scale deploy/phimond-server --replicas=0
   k -n phimond wait --for=delete pod -l app=phimond-server --timeout=90s
   ```
-- [ ] C2. Sao lưu, rồi kiểm file. Dòng cuối phải là `Dump completed`, và số dòng `INSERT INTO` cho `characters` phải từ 1 trở lên:
+- [ ] C4. Sao lưu, rồi kiểm file. Dòng cuối phải là `Dump completed`, và số dòng `INSERT INTO` cho `characters` phải từ 1 trở lên:
 
   ```sh
   read -rsp 'Mat khau MySQL: ' P; echo
@@ -96,32 +94,22 @@ alias k='sudo k3s kubectl'
   ```
 
   Chép thêm một bản ra máy khác: `scp 'philand-01:phimond-truoc-*.sql' ~/`.
-- [ ] C3. Chạy migration bằng image mới:
-
-  ```sh
-  k -n phimond delete job phimond-migrate --ignore-not-found
-  curl -fsS https://raw.githubusercontent.com/fissama/phimond-infra/main/deploy/phimond/jobs/migrate-job.yaml -o migrate.yaml
-  grep image: migrate.yaml                      # phải là v1.2.0
-  k apply -f migrate.yaml
-  k -n phimond wait --for=condition=complete job/phimond-migrate --timeout=180s
-  k -n phimond logs job/phimond-migrate         # phải có chữ "ready"
-  ```
-
-  Sổ migration phải thêm `004_mail.sql 9b75ff4f` và `005_social.sql 53ac824a`.
-- [ ] C4. Bật lại ArgoCD. Nó tự đưa server và web lên `v1.2.0`:
+- [ ] C5. `./migrate.sh v1.2.0`. Cuối cùng phải có chữ `ready` và `xong`. Sổ migration phải thêm `004_mail.sql 9b75ff4f` và `005_social.sql 53ac824a`.
+- [ ] C6. Chạy `rollout`: version `v1.2.0`, phần `server`, **đánh dấu ô database**. Rồi bật lại ArgoCD:
 
   ```sh
   k -n argocd patch application phimond --type merge -p '{"spec":{"syncPolicy":{"automated":{"prune":true,"selfHeal":true}}}}'
   k -n argocd annotate application phimond argocd.argoproj.io/refresh=normal --overwrite
-  k -n phimond get deploy -o wide -w            # chờ cả hai ở v1.2.0 và đủ pod, rồi Ctrl+C
-  k -n phimond logs deploy/phimond-server | tail
+  k -n phimond get deploy -o wide -w            # chờ server ở v1.2.0 và đủ pod, rồi Ctrl+C
   ```
+- [ ] C7. **Cửa vẫn đóng.** Vào `https://play.philand.io.vn/?thu` bằng tài khoản thử, làm D1–D5.
+- [ ] C8. Đạt thì `./maintenance.sh open`.
 
-### D. Kiểm sau khi lên
+### D. Kiểm (D1–D5 khi cửa còn đóng)
 
 - [ ] D1. `curl -s https://play.philand.io.vn/api/content | grep -o special_recipes | head -1` in ra `special_recipes`.
 - [ ] D2. Đăng nhập một nhân vật cũ: linh thú, túi, vàng, vị trí còn đủ.
-- [ ] D3. Tài khoản mới: chọn linh thú, đánh một trận, nói chuyện với Lio.
+- [ ] D3. Ô nhân vật trống: tạo mới, chọn linh thú, đánh một trận, nói chuyện với Lio.
 - [ ] D4. Mở Hòm thư, vườn, Dung hợp. Đứng yên 3 phút xem có rớt mạng không.
 - [ ] D5. Mở thử trên iPhone.
 - [ ] D6. Xem log server và số lần pod khởi động lại sau 1 giờ và sau 1 ngày.
@@ -130,13 +118,15 @@ alias k='sudo k3s kubectl'
 
 | Lúc phát hiện lỗi | Làm gì | Mất gì |
 |---|---|---|
-| Trước C3 | `k -n phimond scale deploy/phimond-server --replicas=1`, để ArgoCD tiếp tục dừng | Không mất gì |
-| Sau C3, chưa ai vào bản mới | Revert commit `update phimond to v1.2.0` trong `phimond-infra`, rồi làm C4. Không cần khôi phục DB | Không mất gì |
-| Đã có người chơi bản mới | Tạm dừng ArgoCD (B1), tắt server (C1), khôi phục dump, revert `phimond-infra`, rồi làm C4 | **Mọi tiến độ từ lúc C2** |
+| Trước C5 | `rollout` phần `web` với `v1.1.1`, rồi bật lại ArgoCD | Không mất gì |
+| Sau C5, cửa chưa mở | `rollout` cả hai với `v1.1.1`, đánh dấu ô database, bật lại ArgoCD. Chỉ khôi phục DB nếu tài khoản thử đã chơi bản mới | Không ai mất gì |
+| Đã mở cửa | `close`, đợi `còn 0 kết nối`, tạm dừng ArgoCD và tắt server (C3), khôi phục dump, `rollout` cả hai với `v1.1.1`, bật lại ArgoCD | **Mọi tiến độ từ lúc mở cửa** |
+
+`v1.1.1` không hiểu lệnh đóng cửa, nên lùi về bản đó là game mở lại ngay.
 
 Server cũ vẫn mở được save mới, nhưng nó không biết trứng, trang bị, thư và truyện của bản mới, nên lần ghi sau có thể làm mất. Đừng lùi image mà bỏ qua bước khôi phục.
 
-Vì mức cuối đắt, nên quyết định lùi hay không trong 30 phút đầu, lúc owner đang kiểm phần D. Sau đó sửa tiếp bằng `v1.2.1`.
+Vì mức cuối đắt, nên kiểm kỹ phần D trước khi mở cửa. Sau đó sửa tiếp bằng `v1.2.1`.
 
 Khôi phục (server đã tắt, vẫn trong phiên SSH có `$P` và `$F`):
 
@@ -148,12 +138,10 @@ docker exec -i -e MYSQL_PWD="$P" philand.mysql mysql -u phimond phimond_reconstr
 
 ## 6. Owner cần chốt
 
-**Q1. Sau lần này, push `main` có tự lên live không?**
-- (a) **Khuyến nghị:** chuyển sang bấm nút. Push chỉ chạy test; muốn phát hành thì vào Actions → `release-main` → Run workflow. Thêm một dòng ở job `release`: `if: github.event_name == 'workflow_dispatch'`. Làm trước B2, và ở B3 bấm Run workflow.
-- (b) Giữ như thiết kế cũ: mỗi lần push code là một lần game khởi động lại.
+**Q1. Push `main` có tự lên live không?** Đã chốt 2026-12-29: không, lên live bằng nút.
 
-**Q2. Nhiều người chơi (thấy nhau, chat, bạn bè: `GAME_PRESENCE`).** Owner đã chốt bật trên bản thử trước, nhưng manifest hiện chỉ có bản live.
+**Q2. Nhiều người chơi (thấy nhau, chat, bạn bè: `GAME_PRESENCE`).** Owner đã chốt bật trên bản thử trước, và manifest bản thử đã bật sẵn.
 - (a) **Khuyến nghị:** phát hành `v1.2.0` với phần này tắt (mặc định), ổn 2–3 ngày thì bật trên live vào lúc vắng. Bật hay tắt chỉ là một dòng env trong `phimond-infra`.
-- (b) Dựng bản thử riêng: thêm namespace, database và tên miền.
+- (b) Dựng bản thử trước (README của `phimond-infra`), thử ở đó rồi mới bật trên live.
 
 Chưa có lệnh cấm chat và màn duyệt báo xấu, nên trước khi bật cần có người đọc bảng `chat_reports`.

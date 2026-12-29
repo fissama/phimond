@@ -79,8 +79,9 @@ launching the next task:
    goes to `.ai/plan/phases/<phase>/handoff-<YYYYMMDD>.md` for the audit
    trail and is also printed so the user can forward it to GPT 6 Astra
    unchanged.
-5. **Commit & push** — `git add -A && git commit -m "<phase>: <summary>" &&
-   git push origin main`. Never commit secrets, `.env`, `node_modules`, or
+5. **Commit & PR** — commit chỉ file của mình trên nhánh ngắn, push nhánh, mở PR
+   vào `main` (tiêu đề dạng `<type>(<scope>): <nội dung>`), CI xanh thì gộp kiểu
+   squash. Không push thẳng `main`. Never commit secrets, `.env`, `node_modules`, or
    `.tools/` (already in `.gitignore`).
 
 **Lý do:** Two reasons.
@@ -161,7 +162,9 @@ AGENTS.md version: edited 2026-09-30 to reflect P10 closure + P11 scaffold.
 - DB chỉ dùng `phimond_reconstruction` (từ `.env`). Không touch `philandz`.
 - `.env` ignored; **never** commit. Account manifest dùng cho test prefix `p00_*`.
 - Art nguồn nặng (~11 GB) nằm trong `art/`; git chỉ theo dõi ảnh final, manifest, prompt, QA và 160 atlas pet đã duyệt (xem `art/.gitignore`). Ảnh trung gian KHÔNG có trên GitHub: backup riêng thư mục `art/`.
-- Push main kích hoạt release CI. Đường dẫn trong `paths-ignore` của `.github/workflows/release-main.yml` (md, `.ai`, `docs`, `art`, `tools`...) không ra bản mới; đổi `apps/client`, `apps/game-server`, `data`, `migrations`, `packages` thì ra bản mới.
+- **Mỗi session một nhánh và một worktree riêng**, để không dính file dở của nhau: `git fetch && git worktree add ../phimond-wt/<tên> -b <nhánh> origin/main`, xong việc thì `git worktree remove`. Nhánh sống 1–3 ngày.
+- Gộp vào `main` không lên live, chỉ chạy test (và lên bản thử khi đã dựng). Lên live là hai nút `release` rồi `rollout`, **chỉ owner bấm hoặc ra lệnh**. Xem `docs/RELEASE-PROCESS.md`.
+- PR có file trong `migrations/` hoặc đổi cách lưu nhân vật phải ghi rõ: đây là bản cập nhật phải bảo trì (`docs/MAINTENANCE.md`). Migration chỉ thêm, không xoá hay đổi tên trong cùng bản.
 
 ## Roles of agents
 

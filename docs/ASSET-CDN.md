@@ -6,7 +6,7 @@ Từ v1.1.3 (hoặc bản chứa commit AD6), client tải ảnh/json/âm thanh 
 
 - `vite build` băm tên asset (`tên.<10 hex>.đuôi`, AD1). Khi build với `VITE_ASSET_BASE=https://salt.philand.io.vn/`, client tải texture, json, nhạc theo thứ tự **CDN → cùng origin (bản băm) → cùng origin (tên gốc)**. Image web **vẫn chứa đủ asset**, nên CDN lỗi thì game vẫn chạy, chỉ chậm hơn một nhịp.
 - Ảnh UI trong CSS (khung, nút) vẫn lấy cùng origin ở giai đoạn này.
-- CI (`release-main.yml`, bước *Upload assets to CDN*): build image web → chép file đã băm ra khỏi image → `aws s3 sync` lên bucket (chỉ file chưa có, **không xóa, không ghi đè**) với `Cache-Control: public, max-age=31536000, immutable` và đúng `Content-Type` → kiểm tra một trang atlas tải được từ CDN và có header CORS → mới push image và rollout. Bước này lỗi thì release dừng, production không đổi.
+- CI (`images.yml`, bước *Upload assets to CDN*): build image web → chép file đã băm ra khỏi image → `aws s3 sync` lên bucket (chỉ file chưa có, **không xóa, không ghi đè**) với `Cache-Control: public, max-age=31536000, immutable` và đúng `Content-Type` → kiểm tra một trang atlas tải được từ CDN và có header CORS → mới push image và rollout. Bước này lỗi thì release dừng, production không đổi.
 - File cũ không bị xóa: người đang chơi bản trước vẫn tải được file của bản đó. Bucket tăng dần (khoảng 54 MB lần đầu, sau đó chỉ thêm file đổi). Dọn file cũ là việc thủ công, hiếm khi cần.
 
 ## Thiết lập một lần

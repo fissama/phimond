@@ -40,6 +40,6 @@ python3 tools/p01/build_maps.py --check   # kiểm tra 11 map
 
 ## Phát hành
 
-Push lên `main` chạy `.github/workflows/release-main.yml`: kiểm tra → tính version từ commit (`feat` tăng minor, `fix` tăng patch) → build 2 image → gắn tag → cập nhật manifest ở repo hạ tầng. Thay đổi chỉ ở tài liệu, `.ai`, `art`, `tools`... được bỏ qua (không ra bản mới vì mỗi lần rollout ngắt người chơi).
+Gộp PR vào `main` chỉ chạy test. Lên live bằng hai nút trong tab Actions: `release` (chốt bản, tính `vX.Y.Z` từ commit) rồi `rollout` (đưa lên, hoặc lùi về bản cũ). Xem [docs/RELEASE-PROCESS.md](docs/RELEASE-PROCESS.md); bảo trì xem [docs/MAINTENANCE.md](docs/MAINTENANCE.md).
 
 Lịch sử: client Godot và client thử `apps/game-web` đã bị xóa; xem lại bằng tag `archive/game-client-final` và `archive/game-web-final`.
