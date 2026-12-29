@@ -4,7 +4,9 @@ Lập 2026-12-28. **Chưa chạy bước nào.** Thay cho phần "Phát hành" t
 
 - Bản đang chạy: `v1.1.1` (2026-11-19). Bản mới: toàn bộ `main` từ đó, 207 commit. CI tự tính ra `v1.2.0`.
 - **Cập nhật 2026-12-29:** nếu làm chế độ bảo trì trước khi phát hành thì bước C đổi thứ tự theo [MAINTENANCE.md](MAINTENANCE.md) mục 5, và owner kiểm phần D khi cửa còn đóng. Q1 xem [RELEASE-PROCESS.md](RELEASE-PROCESS.md).
-- **CHẶN PHÁT HÀNH, 2026-12-29:** không phát hành từ `13810ade6`. Ở bản đó nhân vật cũ vào game rồi đi ngay thì việc lưu hỏng, kéo theo mua bán và đánh trận đều báo lỗi. Đã sửa ở `fc6f994df`, chi tiết ở [P06-S04](../.ai/plan/phases/P06-shared-world/P06-S04-load.md). Phải phát hành từ commit có bản sửa đó, chạy lại mục 2, và ở D2 cho nhân vật cũ **đi vài bước rồi mua một món**.
+- **CHẶN PHÁT HÀNH, 2026-12-29:** không phát hành từ `13810ade6` (bản đang ở GitHub). Diễn tập 48 nhân vật do chính server `v1.1.1` tạo: 42 trên 47 nhân vật đã tạo xong bị hỏng việc lưu, sau đó đổi đội hình, mua, gặp quái đều báo lỗi. Đã sửa ở `fc6f994df`, chi tiết ở [P06-S04](../.ai/plan/phases/P06-shared-world/P06-S04-load.md).
+- **Bản đã kiểm lại 2026-12-29: `61c94dd9f`.** Go `-race` với MariaDB, `go vet`, tsc, 296 unit, build đều đạt. E2E Chromium 77 đạt, 3 bỏ qua, 1 ca vườn quá giờ khi máy chạy dồn và đạt khi chạy riêng. Diễn tập nâng cấp 48/48 nhân vật đạt. **Chưa gồm** `fix/release-layers` và mọi commit sau `61c94dd9f`.
+- **Trước khi phát hành commit khác:** chạy lại test và `tools/release/upgrade/run.sh v1.1.1` với một MySQL thử. Ở D2, cho nhân vật cũ **đi vài bước, chờ 5 giây, rồi mua một món**.
 - Có hai migration mới: `004_mail`, `005_social`. Cả hai chỉ thêm bảng.
 
 ## 1. Rà nhánh
