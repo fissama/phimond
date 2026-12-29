@@ -1,0 +1,92 @@
+name: release
+
+# Nút 1: chốt một bản. Kiểm tra, đóng gói (hoặc dùng lại image đã lên bản thử), gắn vX.Y.Z. CHƯA đổi gì trên live.
+# Sau đó bấm nút 2 (`rollout`) để đưa lên. Sửa gấp: chọn nhánh hotfix ở ô "Use workflow from".
+on:
+  workflow_dispatch: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  images:
+    needs: ci
+    uses: ./.github/workflows/images.yml
+    secrets: inherit
+
+  tag:
+    needs: images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: migrations
+
+      - name: Compute version
+        id: ver
+        run: |
+          LAST="$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -1)"
+          if [ -z "$LAST" ]; then
+            NEXT="v1.0.0"
+          else
+            MAJ="$(echo "$LAST" | sed -E 's/^v([0-9]+)\..*/\1/')"
+            MIN="$(echo "$LAST" | sed -E 's/^v[0-9]+\.([0-9]+)\..*/\1/')"
+            PAT="$(echo "$LAST" | sed -E 's/^v[0-9]+\.[0-9]+\.([0-9]+)$/\1/')"
+            SUBJECTS="$(git log "$LAST"..HEAD --format=%s)"
+            BODIES="$(git log "$LAST"..HEAD --format=%b)"
+            if echo "$SUBJECTS" | grep -Eq '^[a-z]+(\([^)]*\))?!:' || echo "$BODIES" | grep -q 'BREAKING CHANGE'; then
+              NEXT="v$((MAJ+1)).0.0"
+            elif echo "$SUBJECTS" | grep -Eq '^feat(\(|:|!)'; then
+              NEXT="v${MAJ}.$((MIN+1)).0"
+            else
+              NEXT="v${MAJ}.${MIN}.$((PAT+1))"
+            fi
+          fi
+          echo "Last: ${LAST:-none} -> Next: $NEXT"
+          echo "version=$NEXT" >> "$GITHUB_OUTPUT"
+
+      - name: Login Harbor
+        # Secret phai truyen qua env: gia tri co chua '$' (robot$phimond+phimond-ci).
+        # Neu gan truc tiep vao source bash, '$phimond' se bi expand thanh rong.
+        env:
+          HARBOR_HOST: ${{ secrets.HARBOR_HOST }}
+          HARBOR_USER: ${{ secrets.HARBOR_USER }}
+          HARBOR_PASS: ${{ secrets.HARBOR_PASS }}
+        run: echo "$HARBOR_PASS" | docker login "$HARBOR_HOST" -u "$HARBOR_USER" --password-stdin
+
+      - name: Gắn số phiên bản cho đúng image đã đóng gói
+        env:
+          HARBOR_HOST: ${{ secrets.HARBOR_HOST }}
+          FROM: ${{ needs.images.outputs.tag }}
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          for app in server web; do
+            repo="$HARBOR_HOST/phimond/phimond-$app"
+            docker buildx imagetools create -t "$repo:$VERSION" "$repo:$FROM"
+          done
+
+      - name: Gắn tag git và ghi chú bản
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          LAST="$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -1)"
+          {
+            [ -z "$LAST" ] || git diff --quiet "$LAST" HEAD -- migrations || printf '**Có migration mới: phải bảo trì, chạy `tools/ops/migrate.sh %s` trước khi đưa server lên.**\n\n' "$VERSION"
+            git log --no-merges --format='- %s' ${LAST:+"$LAST"..}HEAD | grep -E '^- (feat|fix|perf)' | head -200 || true
+          } > /tmp/notes.md
+          git config user.name "phimond-release-bot"
+          git config user.email "phimond-release-bot@users.noreply.github.com"
+          git tag "$VERSION"
+          git push origin "$VERSION"
+          gh release create "$VERSION" --title "$VERSION" --notes-file /tmp/notes.md || echo "::warning::Chưa tạo được trang ghi chú; tag vẫn dùng được."
+          { echo "## Đã chốt $VERSION, chưa lên live"; echo "Bấm workflow \`rollout\` với version \`$VERSION\` để đưa lên."; echo; cat /tmp/notes.md; } >> "$GITHUB_STEP_SUMMARY"

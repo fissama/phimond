@@ -1,0 +1,74 @@
+name: ci
+
+# Kiểm tra mọi PR. main.yml và release.yml gọi lại đúng các bước này. Không đóng gói, không đụng tới live.
+on:
+  pull_request: {}
+  workflow_call: {}
+
+permissions:
+  contents: read
+
+jobs:
+  title:
+    # PR gộp kiểu squash: tiêu đề PR thành tiêu đề commit, và số phiên bản tính từ đó (release.yml).
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tiêu đề PR đúng dạng type(scope) nội dung
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          echo "$TITLE" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|chore|ci|build|deploy|art)(\([a-z0-9._/-]+\))?!?: .+' \
+            || { echo "::error::Tiêu đề PR phải theo '<type>(<scope>): <nội dung>', ví dụ 'fix(client): …'."; exit 1; }
+
+  server:
+    runs-on: ubuntu-latest
+    steps:
+      # Repo có art nguồn rất nặng (.git ~5,8 GB): chỉ lấy các thư mục cần cho build/test.
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            apps/game-server
+            apps/client
+            packages
+            data
+            migrations
+            deploy
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/game-server/go.mod
+          cache-dependency-path: apps/game-server/go.sum
+      - name: Go vet và test
+        working-directory: apps/game-server
+        run: go vet ./... && go test ./...
+
+  client:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            apps/game-server
+            apps/client
+            packages
+            data
+            migrations
+            deploy
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: apps/client/package-lock.json
+      - name: Typecheck, unit test, build
+        working-directory: apps/client
+        run: npm ci --no-audit --no-fund && npm run check
+      - name: Image web chia được thành phần đủ nhỏ
+        run: node deploy/web/split-layers.mjs apps/client/dist /tmp/out "$(grep -c '^COPY --from=build /out/p' deploy/web/Dockerfile)"
+
+  e2e:
+    uses: ./.github/workflows/e2e.yml
+    with:
+      specs: maintenance opening
+      shards: '[1]'
