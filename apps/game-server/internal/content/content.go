@@ -306,6 +306,8 @@ type Quest struct {
 	WildPack int `json:"wild_pack,omitempty"`
 	// MinLevel: cấp nhân vật tối thiểu để nhận (0 = không cần).
 	MinLevel int `json:"min_level,omitempty"`
+	// MinGardenLevel: cấp vườn tối thiểu để nhận (0 = không cần). Dùng cho quest dạy nâng chậu (kind garden_pot_upgrade).
+	MinGardenLevel int `json:"min_garden_level,omitempty"`
 	// TargetStar: với pet_breed, chỉ tính con đúng sao này (0 = mọi sao).
 	TargetStar int `json:"target_star,omitempty"`
 	// GiftBlueprint: thưởng một bản vẽ chọn lúc nhận thưởng (P20-S05).
@@ -904,8 +906,8 @@ func (c *Catalog) validateEffects() error {
 				return err
 			}
 		}
-		if q.MinLevel < 0 || q.TargetStar < 0 || q.TargetStar > 5 {
-			return fmt.Errorf("quest %s: min_level/target_star không hợp lệ", id)
+		if q.MinLevel < 0 || q.TargetStar < 0 || q.TargetStar > 5 || q.MinGardenLevel < 0 {
+			return fmt.Errorf("quest %s: min_level/target_star/min_garden_level không hợp lệ", id)
 		}
 		if q.Kind == "pet_capture" && q.Target != "" && !c.CanCapture(q.Target) {
 			return fmt.Errorf("quest %s bắt %s nhưng loài này không bắt được", id, q.Target)

@@ -255,7 +255,7 @@ func TestSocialChatFriendsAndBlocks(t *testing.T) {
 		t.Fatal(e)
 	}
 	binh.wait("mất bạn", func(w wire) bool { return w.Op == "social" && len(w.Data.Friends) == 0 && len(w.Data.Blocked) == 0 })
-	binh.ask("chat.send", say("map", "nghe không"))
+	binh.write("chat.send", say("map", "nghe không"))
 	binh.wait("tin của mình", isChat("nghe không"))
 	an.quiet("đã chặn")
 	blocked := binh.ask("chat.send", say("private", "này", an))
@@ -296,8 +296,16 @@ func TestOneSeatPerAccount(t *testing.T) {
 	}
 	// Tab thứ hai cùng phiên.
 	old := a.closed
+	in := a.in
 	a.enter().ready()
 	kicked(old, "mở tab mới")
+	told := false
+	for len(in) > 0 {
+		told = (<-in).Op == "elsewhere" || told
+	}
+	if !told {
+		t.Fatal("phải báo lý do bằng tin, không chỉ bằng mã đóng")
+	}
 
 	// Đăng nhập lại ở máy khác: chỗ cũ bị đóng ngay khi đăng nhập, token cũ hết dùng được.
 	old, oldTok := a.closed, a.token

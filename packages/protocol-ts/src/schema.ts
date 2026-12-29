@@ -323,6 +323,12 @@ export type Chat = z.infer<typeof ChatMessage>['data'];
 /** Lệnh chat/bạn bè đã xong; không kèm trạng thái nhân vật. */
 export const AckMessage = z.object({ op: z.literal('ack'), request_id: z.string() });
 
+/** Tài khoản vừa được mở ở nơi khác; máy chủ sắp đóng kết nối này. Client không được tự nối lại. */
+export const ElsewhereMessage = z.object({ op: z.literal('elsewhere'), request_id: z.string().optional().default('') });
+
+/** Game vừa đóng cửa bảo trì; máy chủ sắp đóng kết nối này. */
+export const MaintenanceMessage = z.object({ op: z.literal('maintenance'), request_id: z.string().optional().default('') });
+
 /** Lệnh chat và bạn bè (không đổi nhân vật nên không nằm trong IntentMap). */
 export interface SocialOps {
   'chat.send': { channel: 'map' | 'private' | 'guild'; text: string; id?: string };
@@ -334,7 +340,7 @@ export interface SocialOps {
   'social.report': { id: string };
 }
 
-export const ServerMessage = z.discriminatedUnion('op', [StateMessage, ErrorMessage, FieldMessage, PresenceMessage, SocialMessage, ChatMessage, AckMessage]);
+export const ServerMessage = z.discriminatedUnion('op', [StateMessage, ErrorMessage, FieldMessage, PresenceMessage, SocialMessage, ChatMessage, AckMessage, ElsewhereMessage, MaintenanceMessage]);
 export type ServerMessage = z.infer<typeof ServerMessage>;
 
 export const AuthResponse = z.object({ token: z.string().min(1), character_id: z.string() });
@@ -476,6 +482,8 @@ export const GardenRules = z
       })
       .passthrough()
       .optional(),
+    /** Triều Mạch: mỗi tuần (giờ VN, thứ Hai 0h) một họ cây được cộng biến dị và EXP, quay vòng theo cycle. */
+    tide: z.object({ cycle: z.array(z.string()), mutation_pct: z.number(), exp_pct: z.number() }).passthrough().optional(),
     stages: list(z.object({ id: z.string(), from_pct: z.number() })),
     families: rec(z.string()),
     stack_max: z.number(),

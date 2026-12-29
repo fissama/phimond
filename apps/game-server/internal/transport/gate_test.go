@@ -131,6 +131,9 @@ func TestMaintenanceClosesAndReopens(t *testing.T) {
 		t.Fatalf("trạng thái công khai: %d %v", code, out)
 	}
 	late := an.dialSilent()
+	if _, raw, err := late.Read(t.Context()); err != nil || string(raw) != `{"op":"maintenance"}` {
+		t.Fatalf("phải báo lý do bằng tin: %s %v", raw, err)
+	}
 	if _, _, err := late.Read(t.Context()); websocket.CloseStatus(err) != statusMaintenance {
 		t.Fatalf("nối lại khi đóng cửa: %v", err)
 	}

@@ -4,18 +4,20 @@ import {
   msToNextOrders,
   orderReady,
 } from '../../garden/model.ts';
-import { CropArt, Sheet } from './common.tsx';
+import { CropArt, Sheet, TideBanner } from './common.tsx';
 
 export function OrdersSheet({ cat, g, now, onClose, onDeliver }: { cat: GardenCatalog; g: GardenState; now: number; onClose: () => void; onDeliver: (slot: number) => void }) {
   const done = g.orders.filter((o) => o.done).length;
   return (
     <Sheet title={`Bảng đơn (${done}/${g.orders.length})`} onClose={onClose} testid="garden-orders-sheet">
+      <TideBanner cat={cat} now={now} />
       <p class="g-note">Giao nông sản để nhận EXP vườn (và ít vàng). Đơn mới sau {fmtDuration(msToNextOrders(cat, now))}.</p>
       <div class="g-rows">
         {g.orders.map((ord: GardenOrder, i) => {
           const ready = orderReady(g, ord);
+          const featured = i === g.orders.length - 1 && (ord.seed_qty > 0 || ord.crystals > 0); // đơn cuối ngày: đơn nổi bật
           return (
-            <div class={`g-order${ord.done ? ' done' : ready ? ' ready' : ''}`} key={i} data-testid={`garden-order-${i + 1}`}>
+            <div class={`g-order${featured ? ' featured' : ''}${ord.done ? ' done' : ready ? ' ready' : ''}`} key={i} data-testid={`garden-order-${i + 1}`}>
               <div class="g-order-items">
                 {ord.items.map((it) => {
                   const have = g.produce[it.crop] ?? 0;
@@ -33,8 +35,26 @@ export function OrdersSheet({ cat, g, now, onClose, onDeliver }: { cat: GardenCa
               <span class="g-order-reward">
                 +{ord.exp} EXP vườn
                 <small>+{ord.gold} ◈</small>
-                {ord.seed_qty > 0 && ord.seed && <small>+{ord.seed_qty} hạt {cat.crops[ord.seed]?.name}</small>}
-                {ord.crystals > 0 && <small>+{ord.crystals} Tinh Thạch</small>}
+                {!featured && ord.seed_qty > 0 && ord.seed && <small>+{ord.seed_qty} hạt {cat.crops[ord.seed]?.name}</small>}
+                {!featured && ord.crystals > 0 && <small>+{ord.crystals} Tinh Thạch</small>}
+                {featured && (
+                  <span class="g-prizes">
+                    {ord.seed_qty > 0 && ord.seed && (
+                      <span class="g-prize" title={`${ord.seed_qty} hạt ${cat.crops[ord.seed]?.name ?? ''}`}>
+                        <CropArt id={ord.seed} size={40} />
+                        <b>×{ord.seed_qty}</b>
+                        <small>hạt</small>
+                      </span>
+                    )}
+                    {ord.crystals > 0 && (
+                      <span class="g-prize" title={`${ord.crystals} Tinh Thạch`}>
+                        <i class="g-gem" aria-hidden="true" />
+                        <b>×{ord.crystals}</b>
+                        <small>Tinh Thạch</small>
+                      </span>
+                    )}
+                  </span>
+                )}
               </span>
               {ord.done ? (
                 <span class="g-order-done">Đã giao</span>

@@ -470,6 +470,7 @@ export function GardenScreen({ world, ch }: { world: GameWorld; ch: Character })
           cat={cat}
           g={g}
           gold={ch.gold}
+          now={now}
           canPlant={sel ? view(cat, sel, now).stage === 'empty' : false}
           onClose={() => setSheet('none')}
           onBuy={(id, n) => void world.intent('garden.buy_seed', { crop_id: id, quantity: n }).then((ok) => ok && sfx('coin'))}

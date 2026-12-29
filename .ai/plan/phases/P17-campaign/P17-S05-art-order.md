@@ -1,7 +1,7 @@
 # P17-S05 — Đơn vẽ cốt truyện, gộp mọi món còn thiếu (gửi Codex)
 
-- **Ngày:** 2026-12-28. **Còn 9 món:** A5 sửa màu chỉ, B2, và 7 món LÔ C. Chương 3–6 đang chơi được; món nào xong thì Claude cài vào.
-- **Đã duyệt và cài, không vẽ lại:** A1, A2, A3, A4, B1 và LÔ D.
+- **Ngày:** 2026-12-28. **Còn 8 món:** B2 và 7 món LÔ C. Chương 3–6 đang chơi được; món nào xong thì Claude cài vào.
+- **Đã duyệt và cài, không vẽ lại:** A1, A2, A3, A4, A5, B1 và LÔ D (A5 cài cùng Chương 7).
 - **Nộp vào:** `art/src/hd2d/<batch>/<tên>/` gồm `final.png`, `raw-01.png`, `prompt.md`, `review.md`. Để `approved: false`. Claude xem rồi mới cài.
 - **Luật chung:** theo STYLE BIBLE trong `.ai/design/hd2d-art-master-plan.md`. Vẽ bằng công cụ tạo ảnh, **cấm dựng hình bằng code**. Alpha chỉ 0 hoặc 255, không sót màu nền tách ở mép, không chữ. Đính kèm trực tiếp ảnh tham chiếu, không gửi zip.
 - **Thứ tự:** LÔ A, B, C, D. Xong mỗi lô thì dừng báo. Gặp giới hạn lượt vẽ thì ghi lại đang ở món nào.
@@ -58,7 +58,7 @@ Edit the attached sprite. Change only one thing: the low brown shoe on the man's
 
 ### A5. `story-kings-shoe` — chiếc giày của vua (Chương 7, manh mối bắt buộc)
 
-**SỬA LẠI (2026-12-28).** Bản nộp đầu dáng giày, da và vết răng đều đạt, nhưng chỉ khâu ra màu nâu xám: cả ảnh có 0 pixel xanh. Giữ nguyên bản đó, chỉ đổi màu chỉ. Nộp đè `final.png`, thêm `raw-02.png`.
+**ĐÃ XONG 2026-12-29.** Yêu cầu sửa, để tra lại: Bản nộp đầu dáng giày, da và vết răng đều đạt, nhưng chỉ khâu ra màu nâu xám: cả ảnh có 0 pixel xanh. Giữ nguyên bản đó, chỉ đổi màu chỉ. Nộp đè `final.png`, thêm `raw-02.png`.
 
 - **Đính kèm:** `art/src/hd2d/batch-25-p17-story/story-kings-shoe/final.png`, `art/src/hd2d/batch-25-p17-story/npc-maze_dune/final.png` (lấy đúng sắc xanh trên chiếc giày bên trái ảnh).
 

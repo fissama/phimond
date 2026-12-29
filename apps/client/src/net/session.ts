@@ -101,6 +101,8 @@ export class Session {
   /** P06-S03: bạn bè, lời mời, chặn; null = máy chủ chưa mở chat và bạn bè. */
   readonly social = signal<Social | null>(null);
   private readonly chatListeners = new Set<(c: Chat) => void>();
+  /** Vì sao bị đưa về màn đăng nhập; tách khỏi lastError vì lỗi mạng đến sau sẽ ghi đè. */
+  readonly notice = signal('');
   readonly status: ReadonlySignal<ConnectionStatus> = this._status;
   readonly character: ReadonlySignal<Character | null> = this._character;
   readonly catalog: ReadonlySignal<Catalog | null> = this._catalog;
@@ -224,6 +226,7 @@ export class Session {
       .catch(() => ({ status: 0, json: null }));
     if (res.status !== 200) throw new Error(errorText(res.json, res.status));
     const auth = AuthResponse.parse(res.json);
+    this.notice.value = '';
     this.token = auth.token;
     const cat = await this.wire.request('GET', '/api/content');
     if (cat.status !== 200) throw new Error(errorText(cat.json, cat.status));
@@ -289,7 +292,24 @@ export class Session {
         }
       };
       sock.onopen = () => sock.send(JSON.stringify({ op: 'auth.session', request_id: authId, data: { token: this.token } }));
+      const elsewhere = () => {
+        const err = new Error('Tài khoản đang được chơi ở nơi khác');
+        if (!settled) finish(err);
+        this.dropSocket();
+        this._status.value = 'elsewhere';
+        this.failAll(err.message, 'offline');
+      };
+      const maintenance = () => {
+        const err = new Error('Game đang bảo trì');
+        if (!settled) finish(err);
+        this.dropSocket();
+        this._status.value = 'maintenance';
+        this.barred.value = true;
+        this.failAll(err.message, 'offline');
+      };
       sock.onmessage = (raw) => {
+        if (raw.startsWith('{"op":"elsewhere"')) return elsewhere();
+        if (raw.startsWith('{"op":"maintenance"')) return maintenance();
         if (!settled) {
           const msg = parse(raw);
           if (!msg || (msg.op !== 'state' && msg.op !== 'error') || msg.request_id !== authId) return;
@@ -302,26 +322,11 @@ export class Session {
       };
       sock.onclose = (code) => {
         if (sock !== this.socket) return;
-        if (code === CLOSED_ELSEWHERE) {
-          const err = new Error('Tài khoản đang được chơi ở nơi khác');
-          if (!settled) finish(err);
-          this.dropSocket();
-          this._status.value = 'elsewhere';
-          this.failAll(err.message, 'offline');
-          return;
-        }
-        if (code === CLOSED_MAINTENANCE) {
-          const err = new Error('Game đang bảo trì');
-          if (!settled) finish(err);
-          this.dropSocket();
-          this._status.value = 'maintenance';
-          this.barred.value = true;
-          this.failAll(err.message, 'offline');
-          return;
-        }
+        if (code === CLOSED_ELSEWHERE) return elsewhere();
+        if (code === CLOSED_MAINTENANCE) return maintenance();
         if (!settled) {
           finish(new Error('Mất kết nối khi xác thực'));
-          if (code === 1008) void this.checkExpired();
+          void this.checkExpired(); // không dựa vào mã đóng: proxy có thể làm mất nó
           return;
         }
         this.lostConnection('Mất kết nối máy chủ');
@@ -346,13 +351,13 @@ export class Session {
     if (!token) return;
     const probe = await this.wire.request('GET', '/api/slots', undefined, token).catch(() => ({ status: 0, json: null }));
     if (probe.status !== 401 || this.token !== token) return;
+    this.notice.value = 'Tài khoản đã được đăng nhập ở nơi khác. Đăng nhập lại để chơi ở đây.';
     clearStored();
     this.token = '';
     this.dropSocket();
     this._status.value = 'idle';
     this._slots.value = null;
     this._character.value = null;
-    this._lastError.value = 'Tài khoản đã được đăng nhập ở nơi khác. Đăng nhập lại để chơi ở đây.';
   }
 
   private post(op: string, data: unknown): Promise<SendResult> {
@@ -411,6 +416,7 @@ export class Session {
       for (const fn of this.chatListeners) fn(msg.data);
       return;
     }
+    if (msg.op === 'elsewhere' || msg.op === 'maintenance') return; // đã xử lý ở connect()
     if (msg.op === 'ack') return this.settle(msg.request_id, { ok: true, revision: this.revision, character: this._character.value! });
     const p = msg.request_id ? this.pending.get(msg.request_id) : undefined;
     if (msg.op === 'error') {

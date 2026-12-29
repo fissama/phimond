@@ -4,6 +4,7 @@ Lập 2026-12-28, sửa 2026-12-29 theo quy trình bấm nút và bảo trì. **
 
 - Bản đang chạy: `v1.1.1` (2026-11-19). Bản mới: toàn bộ `main` từ đó, 207 commit. CI tự tính ra `v1.2.0`.
 - **Lần này không báo trước trong game được**, vì `v1.1.1` chưa có tính năng đó. Phải báo ở kênh ngoài.
+- **CHẶN PHÁT HÀNH, 2026-12-29:** không phát hành từ `13810ade6`. Ở bản đó nhân vật cũ vào game rồi đi ngay thì việc lưu hỏng, kéo theo mua bán và đánh trận đều báo lỗi. Đã sửa ở `fc6f994df`, chi tiết ở [P06-S04](../.ai/plan/phases/P06-shared-world/P06-S04-load.md). PR `ci/release-flow` đã gồm bản sửa đó. Trước khi phát hành phải chạy lại phần tài khoản cũ của mục 2 (`tools/release/upgrade`) và ở D2 cho nhân vật cũ **đi vài bước rồi mua một món**.
 - Có hai migration mới: `004_mail`, `005_social`. Cả hai chỉ thêm bảng.
 
 ## 1. Rà nhánh
@@ -63,7 +64,7 @@ alias k='sudo k3s kubectl'
 
 ### B. Đóng gói image (game vẫn chạy bản cũ)
 
-- [ ] B1. Gộp PR `ci/release-flow` vào `main`, chọn **Rebase and merge** (riêng lần này, vì nhánh có cả commit của session khác). Các PR sau dùng squash.
+- [ ] B1. Gộp PR `ci/release-flow` vào `main`, chọn **Create a merge commit** (riêng lần này, để `main` trên máy kéo về được nguyên vẹn; nhánh có cả commit của session khác, gồm bản sửa `fc6f994df`). Các PR sau dùng squash.
 - [ ] B2. GitHub → Actions → `release` → Run workflow. Xanh thì có tag `v1.2.0` và hai image trên Harbor; live chưa đổi gì.
 - [ ] B3. Chép hai script lên máy chủ: `scp tools/ops/{maintenance,migrate}.sh philand-01:`.
 - [ ] B4. Báo người chơi ở kênh ngoài: giờ bảo trì, dự kiến 1 giờ.
@@ -108,7 +109,7 @@ alias k='sudo k3s kubectl'
 ### D. Kiểm (D1–D5 khi cửa còn đóng)
 
 - [ ] D1. `curl -s https://play.philand.io.vn/api/content | grep -o special_recipes | head -1` in ra `special_recipes`.
-- [ ] D2. Đăng nhập một nhân vật cũ: linh thú, túi, vàng, vị trí còn đủ.
+- [ ] D2. Đăng nhập một nhân vật cũ, **đi vài bước rồi mua một món**: linh thú, túi, vàng, vị trí còn đủ.
 - [ ] D3. Ô nhân vật trống: tạo mới, chọn linh thú, đánh một trận, nói chuyện với Lio.
 - [ ] D4. Mở Hòm thư, vườn, Dung hợp. Đứng yên 3 phút xem có rớt mạng không.
 - [ ] D5. Mở thử trên iPhone.

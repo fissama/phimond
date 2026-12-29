@@ -134,9 +134,12 @@ func (m *Store) HasReceipt(_ context.Context, id, requestID string) (bool, error
 	return m.receipts[id][requestID], nil
 }
 
-func (m *Store) Checkpoint(_ context.Context, id string, _ int, next json.RawMessage, ids []string) error {
+func (m *Store) Checkpoint(_ context.Context, id string, base int, next json.RawMessage, ids []string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if err := persistence.CheckMovement(m.chars[id], next, base, len(ids), persistence.DefaultMovementAllowedKeys); err != nil {
+		return err
+	}
 	m.chars[id] = append(json.RawMessage{}, next...)
 	for _, r := range ids {
 		m.receipts[id][r] = true

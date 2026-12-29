@@ -70,6 +70,8 @@ export function questHint(v: QuestView, content: Content, ch: Character): string
     case 'pet_breed':
       if (unreadBlueprint(ch, content.cat.items)) return 'Mở Túi đồ học bản vẽ trước, rồi mang hai linh thú tới Haru';
       return `Dung hợp ra trứng${q.target_star ? ` ${q.target_star}★` : ''} ở ${npcLabel(content, 'pet_master')} · ${prog}`;
+    case 'garden_pot_upgrade':
+      return `Vào Căn Mạch Linh Viên, chạm một chậu rồi chọn Nâng chậu, ${prog}`;
     case 'pet_hatch':
       return `Ấp trứng${q.target_star ? ` ${q.target_star}★` : ''} ở ${npcLabel(content, 'pet_hatch')} · ${prog}`;
     default:

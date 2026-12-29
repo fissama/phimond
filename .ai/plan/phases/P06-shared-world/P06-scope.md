@@ -1,6 +1,6 @@
 # P06 — Thế giới chung: phạm vi và việc chờ owner
 
-Cập nhật 2026-12-28. Luật gốc: [master spec, P06](../../PHIMOND_MASTER_SPEC.md). Trạng thái: **S01, S02, S03 đã có mã, chưa bật cho người chơi; còn S04 tải thật**.
+Cập nhật 2026-12-28. Luật gốc: [master spec, P06](../../PHIMOND_MASTER_SPEC.md). Trạng thái: **S01, S02, S03 đã có mã, chưa bật cho người chơi; S04 đã đo trong sandbox, còn đo trên máy gần giống bản thật**.
 
 ## S01 — nhìn thấy nhau (đã có mã)
 
@@ -55,7 +55,7 @@ Test: `apps/game-server/internal/transport/shared_world_test.go`, `apps/client/t
 ## Một tài khoản, một nơi chơi (luôn bật)
 
 - Đăng nhập ở nơi mới thì nơi cũ dừng ngay và phiên cũ hết hiệu lực. Mở tab thứ hai thì tab đầu dừng.
-- Nơi cũ hiện "Tài khoản đang được chơi ở nơi khác" kèm nút chơi tiếp, không tự giành lại.
+- Nơi cũ hiện "Tài khoản đang được chơi ở nơi khác" kèm nút chơi tiếp, không tự giành lại. Máy chủ báo bằng một tin trước khi đóng, không dựa vào mã đóng vì proxy có thể làm mất nó.
 - Vẫn giữ ba ô nhân vật như cũ, mỗi lúc chỉ chơi một nhân vật.
 
 ## Vận hành
@@ -70,7 +70,7 @@ Test: `apps/game-server/internal/transport/shared_world_test.go`, `apps/client/t
 | Phần | Việc | Chờ |
 |---|---|---|
 | S01 | Đo trên iPhone thật khi map đông | owner |
-| S04 | Tải 50 người có trận đánh, MySQL và mạng chậm | không |
+| S04 | Ngâm 2 giờ và 75 người 15 phút trên máy gần giống bản thật ([kết quả sandbox](P06-S04-load.md)) | chỗ chạy thử |
 | Bật thử | Phát hành bản thử với `GAME_PRESENCE=1`, chơi vài ngày | owner |
 
 ## Owner đã chốt 2026-12-28

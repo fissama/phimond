@@ -397,6 +397,7 @@ func (s *Server) ws(w http.ResponseWriter, r *http.Request) {
 	mine := s.playing.take(account, auth.Token, conn)
 	defer s.playing.free(account, mine)
 	if !s.mayEnter(ctx, auth.Token) { // sau take: đóng cửa đúng lúc này thì clearOut cũng thấy chỗ này
+		_ = conn.Write(ctx, websocket.MessageText, []byte(`{"op":"maintenance"}`)) // như dismiss, nhưng đợi gửi xong mới rời
 		_ = conn.Close(statusMaintenance, "maintenance")
 		return
 	}

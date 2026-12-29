@@ -101,6 +101,9 @@ func (m *memoryStore) Checkpoint(_ context.Context, _ string, base int, raw json
 	if c.Revision != base {
 		return errors.New("revision conflict")
 	}
+	if err := persistence.CheckMovement(m.raw, raw, base, len(ids), persistence.DefaultMovementAllowedKeys); err != nil {
+		return err
+	}
 	m.raw = append(json.RawMessage{}, raw...)
 	for _, id := range ids {
 		m.receipts[id] = true
@@ -153,6 +156,7 @@ func liveFixture(t *testing.T) (*Server, *memoryStore) {
 	c := e.NewCharacter("hero", "Hero", 5)
 	e.GiveStarter(c, "species_0071", 3)
 	c.MapID, c.X, c.Y = "city_square", 16, 6
+	e.Settle(c)
 	raw, _ := json.Marshal(c)
 	db := &memoryStore{raw: raw, receipts: map[string]bool{}}
 	return New(db, e), db

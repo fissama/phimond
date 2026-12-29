@@ -54,7 +54,7 @@ Các mốc phút là dự kiến, chưa diễn tập trên homelab.
 ## Cách hoạt động
 
 - `maintenance.sh` ghi ConfigMap `phimond-status`. Nó cố ý không nằm trong `phimond-infra`, nếu không ArgoCD kéo nó về giá trị cũ.
-- Web phục vụ phần công khai ở `/status.json`, sống cả khi server tắt. Server đọc `GAME_STATUS_FILE` mỗi giây (`apps/game-server/internal/transport/gate.go`), đóng kết nối bằng mã `4503` và chặn mọi đường API có thể ghi dữ liệu.
+- Web phục vụ phần công khai ở `/status.json`, sống cả khi server tắt. Server đọc `GAME_STATUS_FILE` mỗi giây (`apps/game-server/internal/transport/gate.go`), báo bằng tin `maintenance` rồi đóng kết nối (mã `4503`) và chặn mọi đường API có thể ghi dữ liệu.
 - Không có file thì mở cửa. File hỏng thì giữ trạng thái gần nhất.
 - Client (`apps/client/src/state/gate.ts`) hỏi mỗi 60 giây, 20 giây khi sắp bảo trì, 15 giây khi đang đóng, và so `/version.json` để biết có bản mới.
 - Test: `gate_test.go`, `gate.test.ts`, `maintenance.spec.ts`.

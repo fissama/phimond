@@ -172,8 +172,8 @@ func (s *Server) gateLoop(ctx context.Context, every time.Duration) {
 // clearOut đóng mọi chỗ chơi không phải tài khoản thử và trả số kết nối còn mở (gồm tài khoản thử).
 func (s *Server) clearOut(ctx context.Context) int {
 	for _, seat := range s.playing.all() {
-		if seat.conn != nil && !s.mayEnter(ctx, seat.token) {
-			go func() { _ = seat.conn.Close(statusMaintenance, "maintenance") }()
+		if !s.mayEnter(ctx, seat.token) {
+			dismiss(seat.conn, "maintenance", statusMaintenance)
 		}
 	}
 	s.mu.Lock()
