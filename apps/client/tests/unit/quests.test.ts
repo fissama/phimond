@@ -34,6 +34,6 @@ describe('P20-S05 nhiệm vụ có cấp tối thiểu', () => {
 describe('quest nâng chậu vườn (Task 10b)', () => {
   it('lời nhắc chỉ đúng chỗ làm: vào vườn, chạm chậu, Nâng chậu', () => {
     const q = { id: 'p', name: 'Nâng chậu', kind: 'garden_pot_upgrade', count: 1 };
-    expect(questHint({ q, s: { progress: 0, claimed: false } } as never, content)).toBe('Vào Căn Mạch Linh Viên, chạm một chậu rồi chọn Nâng chậu, 0/1');
+    expect(questHint({ q, s: { progress: 0, claimed: false } } as never, content, ch(1))).toBe('Vào Căn Mạch Linh Viên, chạm một chậu rồi chọn Nâng chậu, 0/1');
   });
 });
