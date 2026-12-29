@@ -67,16 +67,16 @@ test('Báo trước, đóng cửa, thử bản mới rồi mở lại', async ({
 
   // Cửa thử: người thường bị từ chối, tài khoản thử vào được.
   const door = await (await browser.newContext()).newPage();
+  // Máy test không có GPU: mức Thấp như mọi test khác, nếu không cảnh dựng quá lâu.
+  await door.addInitScript(() => localStorage.setItem('phimond.settings.v1', JSON.stringify({ quality: 'low', fps: 60, dpad: true, hud: 'full', time: 'day' })));
   await door.goto('/?thu');
   await login(door, user);
   await expect(door.getByText('Game đang bảo trì')).toBeVisible({ timeout: 15_000 });
   put({ state: 'closed', testers: [user] });
-  await expect(async () => {
-    await login(door, user);
-    await expect(door.getByTestId('slot-1')).toBeVisible({ timeout: 2000 });
-  }).toPass({ timeout: 20_000 });
-  await door.getByTestId('slot-1').click();
-  await expect(door.getByTestId('hud-status')).toHaveText('Trực tuyến', { timeout: 30_000 });
+  await door.waitForTimeout(2000); // server đọc file mỗi giây
+  await login(door, user);
+  await door.getByTestId('slot-1').click({ timeout: 20_000 });
+  await expect(door.getByTestId('hud-status')).toHaveText('Trực tuyến', { timeout: 60_000 });
   await expect(door.getByTestId('gate-bar')).toContainText('tài khoản thử');
   await door.context().close();
   await other.context().close();
