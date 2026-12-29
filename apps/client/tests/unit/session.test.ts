@@ -186,7 +186,8 @@ describe('Session', () => {
   it('tài khoản được mở ở nơi khác: báo rõ, không coi là mất mạng, và chơi lại được khi bấm', async () => {
     const { s, w, sock } = await online();
     const p = s.send('world.move', { direction: 'right' });
-    sock.onclose?.(4001);
+    sock.reply({ op: 'elsewhere' });
+    sock.onclose?.(1006); // proxy làm mất mã đóng: vẫn phải hiểu đúng
     expect((await p).ok).toBe(false);
     expect(s.status.value).toBe('elsewhere');
     expect(s.loggedIn).toBe(true);
@@ -200,11 +201,11 @@ describe('Session', () => {
     sock.onclose?.(4001);
     const again = s.connect().catch(() => undefined);
     w.sockets[1]!.open();
-    w.sockets[1]!.onclose?.(1008);
+    w.sockets[1]!.onclose?.(1006);
     await again;
     await vi.waitFor(() => expect(s.loggedIn).toBe(false));
     expect(s.character.value).toBeNull();
-    expect(s.lastError.value).toContain('đăng nhập ở nơi khác');
+    expect(s.notice.value).toContain('đăng nhập ở nơi khác');
   });
 
   it('chat và bạn bè: lệnh xong bằng ack, danh sách và tin tới tay người nghe', async () => {
