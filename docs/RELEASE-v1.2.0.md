@@ -57,9 +57,9 @@ alias k='sudo k3s kubectl'
 
 - [ ] A1. Chơi thử bản này trên iPhone thật: vào game, một trận, khoá màn hình 1 phút rồi mở lại.
 - [ ] A2. Các session khác ngừng gộp vào `main` tới khi xong bước B.
-- [ ] A3. IP LAN còn đúng `192.168.1.9` không: `ip -4 addr show wlp1s0`. Khác thì sửa secret trước (DEPLOY-HOMELAB, rủi ro 3).
-- [ ] A4. Đĩa còn ít nhất 5 GB: `df -h /`.
-- [ ] A5. Sổ migration trên DB thật có đúng ba dòng dưới đây. Lệch thì **dừng**, vì `-migrate` sẽ từ chối.
+- [x] A3. IP LAN đã đổi, live sập; 2026-12-29 chuyển `MYSQL_HOST` sang `10.42.0.1` và live chạy lại. Cần gộp PR `fix/mysql-host` của `phimond-infra` trước bước C2.
+- [x] A4. (166 GB) Đĩa còn ít nhất 5 GB: `df -h /`.
+- [x] A5. (đúng, 2026-12-29) Sổ migration trên DB thật có đúng ba dòng dưới đây. Lệch thì **dừng**, vì `-migrate` sẽ từ chối.
 
   ```sql
   SELECT version, LEFT(checksum, 8) FROM phimond_reconstruction.schema_migrations;
@@ -91,9 +91,9 @@ alias k='sudo k3s kubectl'
 - [ ] C4. Sao lưu, rồi kiểm file. Dòng cuối phải là `Dump completed`, và số dòng `INSERT INTO` cho `characters` phải từ 1 trở lên:
 
   ```sh
-  read -rsp 'Mat khau MySQL: ' P; echo
+  P=$(k -n phimond get secret phimond-env -o jsonpath='{.data.MYSQL_PASSWORD}' | base64 -d)
   F=phimond-truoc-v1.2.0-$(date +%Y%m%d-%H%M).sql
-  docker exec -e MYSQL_PWD="$P" philand.mysql mysqldump -u phimond --single-transaction --no-tablespaces \
+  docker exec -e MYSQL_PWD="$P" philand.mysql mysqldump -h127.0.0.1 -u phimond --single-transaction --no-tablespaces \
     --set-gtid-purged=OFF phimond_reconstruction > "$F"
   tail -1 "$F"; grep -c 'INSERT INTO `characters`' "$F"; ls -lh "$F"
   ```
@@ -136,9 +136,9 @@ Vì mức cuối đắt, nên kiểm kỹ phần D trước khi mở cửa. Sau 
 Khôi phục (server đã tắt, vẫn trong phiên SSH có `$P` và `$F`):
 
 ```sh
-docker exec -e MYSQL_PWD="$P" philand.mysql mysql -u phimond \
+docker exec -e MYSQL_PWD="$P" philand.mysql mysql -h127.0.0.1 -u phimond \
   -e 'DROP DATABASE phimond_reconstruction; CREATE DATABASE phimond_reconstruction CHARACTER SET utf8mb4 COLLATE utf8mb4_bin'
-docker exec -i -e MYSQL_PWD="$P" philand.mysql mysql -u phimond phimond_reconstruction < "$F"
+docker exec -i -e MYSQL_PWD="$P" philand.mysql mysql -h127.0.0.1 -u phimond phimond_reconstruction < "$F"
 ```
 
 ## 6. Owner cần chốt

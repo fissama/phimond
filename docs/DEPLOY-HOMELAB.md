@@ -60,14 +60,14 @@ ArgoCD đọc repo public → **không cần repo credential** trong ArgoCD.
 5. **Secret `phimond-env`**: tạo bằng `kubeseal` (cert công khai lấy từ `kube-system/sealed-secrets-key*`), commit SealedSecret
    vào `phimond-infra/deploy/phimond/sealed-env.yaml`. Không commit giá trị thật. Dùng **database MỚI**
    (`phimond_reconstruction`) và user chỉ có quyền trên database đó.
-   - `MYSQL_HOST=192.168.1.9` — IP LAN của homelab (MySQL container `philand.mysql` publish `0.0.0.0:3306`).
+   - `MYSQL_HOST=10.42.0.1` — địa chỉ `cni0` của node trong cụm k3s, không đổi theo router (trước 2026-12-29 là IP LAN) (MySQL container `philand.mysql` publish `0.0.0.0:3306`).
      IP này do DHCP cấp và **đã đổi 1 lần (2026-11-19): `.11` → `.9`**. Xem Rủi ro #3.
    - `MYSQL_TLS=false` — MySQL 8.4.7 có `require_secure_transport=OFF`.
 
    **Seal lại khi đổi giá trị.** Chỉ đổi **đúng khóa cần đổi**, không giải mã các khóa còn lại
    (`MYSQL_PASSWORD`, `MYSQL_USER`…) và không cần private key:
    ```sh
-   echo -n '192.168.1.9' | kubeseal --raw --cert ~/phimond-sealed-cert.pem \
+   echo -n '10.42.0.1' | kubeseal --raw --cert ~/phimond-sealed-cert.pem \
      --namespace phimond --name phimond-env --from-file=/dev/stdin
    ```
    Nếu kubeseal không nhận `/dev/stdin`: ghi giá trị (không xuống dòng) ra file tạm rồi `--from-file=<file>`,
@@ -121,7 +121,8 @@ Có migration mới: dump, xóa job cũ (`kubectl -n phimond delete job phimond-
    Workflow dùng `sparse-checkout` + `filter: blob:none` (chỉ lấy `apps/game-server`, `apps/client`, `packages`, `data`, `migrations`, `deploy`) để CI không tải art nguồn.
    ArgoCD **không** có sparse-checkout → manifest phải nằm ở repo riêng `fissama/phimond-infra` (đã tách), nếu không ArgoCD sẽ clone ~7 GB.
    Nếu thêm thư mục mới mà Dockerfile cần, phải thêm vào `sparse-checkout`.
-3. **IP homelab do DHCP**: `MYSQL_HOST` trỏ IP LAN của node k3s (`192.168.1.9` từ 2026-11-19, trước đó là `.11`).
+3. **IP homelab do DHCP** — đã hết phụ thuộc từ 2026-12-29: `MYSQL_HOST` là `10.42.0.1`. Trước đó trỏ IP LAN; IP đổi từ `.9` sang `.3` làm live sập khoảng 4 tuần mà không ai biết (pod khởi động lại 8.068 lần).
+   Phần dưới giữ lại để nhận ra triệu chứng nếu gặp lại.
    Mất điện hoặc hết hạn DHCP là IP đổi → server không kết nối được MySQL.
 
    **Triệu chứng thật (đã gặp 2026-11-19):**
@@ -135,7 +136,7 @@ Có migration mới: dump, xóa job cũ (`kubectl -n phimond delete job phimond-
    ```sh
    ssh philand-01 'ip -4 addr show wlp1s0'                       # 1. IP LAN hiện tại
    ssh philand-01 'sudo k3s kubectl -n phimond patch secret phimond-env \
-     -p "{\"data\":{\"MYSQL_HOST\":\"$(echo -n 192.168.1.9 | base64)\"}}" --type=merge'   # 2. sửa tạm
+     -p "{\"data\":{\"MYSQL_HOST\":\"$(echo -n 10.42.0.1 | base64)\"}}" --type=merge'   # 2. sửa tạm
    ssh philand-01 'sudo k3s kubectl -n phimond rollout restart deploy/phimond-server'     # 3. restart
    ```
    Bản sửa tạm ở bước 2 **có thể bị controller/ArgoCD ghi đè về giá trị trong SealedSecret** → phải seal lại
