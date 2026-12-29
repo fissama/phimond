@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Character } from '@phimond/protocol';
 import type { Content } from '../../src/game/content.ts';
 import { currentGoal } from '../../src/game/goal.ts';
-import { questViews } from '../../src/game/quests.ts';
+import { questHint, questViews } from '../../src/game/quests.ts';
 
 const content = {
   cat: {
@@ -28,5 +28,12 @@ describe('P20-S05 nhiệm vụ có cấp tối thiểu', () => {
     expect(questViews(ch(20), content)[0]!.available).toBe(true);
     const g = currentGoal(ch(20, { a: { progress: 1, claimed: true }, b: { progress: 0, claimed: false } }), content);
     expect(g).toEqual({ title: 'Rễ và cành', detail: 'Dung hợp ra trứng 2★ ở Haru · 0/1' });
+  });
+});
+
+describe('quest nâng chậu vườn (Task 10b)', () => {
+  it('lời nhắc chỉ đúng chỗ làm: vào vườn, chạm chậu, Nâng chậu', () => {
+    const q = { id: 'p', name: 'Nâng chậu', kind: 'garden_pot_upgrade', count: 1 };
+    expect(questHint({ q, s: { progress: 0, claimed: false } } as never, content)).toBe('Vào Căn Mạch Linh Viên, chạm một chậu rồi chọn Nâng chậu, 0/1');
   });
 });

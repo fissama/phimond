@@ -242,6 +242,7 @@ func (e *Engine) gardenCellOp(c *Character, gd *Garden, op string, d Intent, now
 		}
 		c.Gold -= to.UpgradeCost
 		cell.Pot = to.ID
+		e.progress(c, "garden_pot_upgrade", to.ID) // mốc cho quest dạy nâng chậu (P17)
 		return []Event{event("garden_pot_upgrade", fmt.Sprintf("Chậu lên hạng %d: %s", to.Grade, to.Name)),
 			currencyEvent("gold", -to.UpgradeCost, "garden.pot", to.ID, c.Gold, fmt.Sprintf("Đã trả %d vàng", to.UpgradeCost))}, nil
 	case "garden.set_pot":

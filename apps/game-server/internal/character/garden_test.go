@@ -4,6 +4,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"phimond/server/internal/content"
 )
 
 // gardenEngine: engine với đồng hồ giả (ms) để kiểm tăng trưởng.
@@ -434,5 +436,57 @@ func TestGardenFirstPlantRipensFast(t *testing.T) {
 	command(t, e, c, "garden.plant", map[string]any{"tier": 1, "slot": 1, "crop_id": "cr-bac-ha"})
 	if got := e.needMS(&c.Garden.Cells[0]); got != 120_000 {
 		t.Fatalf("gieo lại cần %d ms, muốn 120000", got)
+	}
+}
+
+// Task 10b: nâng chậu là mốc cho quest "garden_pot_upgrade" (quest do P17 khai báo); quest chỉ nhận được từ vườn cấp
+// min_garden_level, đếm đúng một lần mỗi lần nâng, và không đổi giá hay luật nâng chậu.
+func TestGardenPotUpgradeCountsForQuest(t *testing.T) {
+	e, _ := gardenEngine(t)
+	g := e.Data.Garden
+	e.Data.Quests["t_pot"] = content.Quest{ID: "t_pot", Name: "Nâng chậu", Kind: "garden_pot_upgrade", Count: 2, MinGardenLevel: 10}
+	c := inGarden(t, e)
+	c.Gold = 100_000
+	standNear(t, e, c, "desert_aven") // chỗ có NPC nhận quest (khi chạy thật là Quản Trang Oren, P17 chọn người giao)
+	mustFail(t, e, c, "quest.accept", map[string]any{"quest_id": "t_pot"}, "vườn cấp 10")
+	c.Garden.Level = 10
+	command(t, e, c, "quest.accept", map[string]any{"quest_id": "t_pot"})
+	// Đổi kiểu chậu và gieo cây không tính.
+	command(t, e, c, "garden.set_pot", map[string]any{"tier": 1, "slot": 1, "pot_id": "pot-g1b-thung-tre"})
+	if p := c.Quests["t_pot"].Progress; p != 0 {
+		t.Fatalf("đổi kiểu chậu không phải nâng chậu, tiến độ %d", p)
+	}
+	before := c.Gold
+	command(t, e, c, "garden.upgrade_pot", map[string]any{"tier": 1, "slot": 1})
+	if p := c.Quests["t_pot"].Progress; p != 1 {
+		t.Fatalf("sau một lần nâng, tiến độ %d, muốn 1", p)
+	}
+	if want := before - g.Pots[c.Garden.Cells[0].Pot].UpgradeCost; c.Gold != want {
+		t.Fatalf("quest không được đổi giá nâng chậu: vàng %d, muốn %d", c.Gold, want)
+	}
+	command(t, e, c, "garden.upgrade_pot", map[string]any{"tier": 1, "slot": 2})
+	if p := c.Quests["t_pot"].Progress; p != 2 {
+		t.Fatalf("sau hai lần nâng, tiến độ %d, muốn 2", p)
+	}
+	// Nâng thất bại (hết hạng/hết vàng) không cộng.
+	c.Gold = 0
+	mustFail(t, e, c, "garden.upgrade_pot", map[string]any{"tier": 1, "slot": 3}, "vàng")
+	if p := c.Quests["t_pot"].Progress; p != 2 {
+		t.Fatalf("nâng thất bại vẫn cộng: %d", p)
+	}
+}
+
+// Người đã nâng chậu trước khi nhận quest vẫn được tính một lần (giống "Cành Non").
+func TestGardenPotUpgradeQuestCreditsEarlierUpgrade(t *testing.T) {
+	e, _ := gardenEngine(t)
+	e.Data.Quests["t_pot"] = content.Quest{ID: "t_pot", Name: "Nâng chậu", Kind: "garden_pot_upgrade", Count: 1}
+	c := inGarden(t, e)
+	c.Gold = 100_000
+	c.Garden.Level = 10
+	command(t, e, c, "garden.upgrade_pot", map[string]any{"tier": 1, "slot": 1})
+	standNear(t, e, c, "desert_aven")
+	command(t, e, c, "quest.accept", map[string]any{"quest_id": "t_pot"})
+	if p := c.Quests["t_pot"].Progress; p != 1 {
+		t.Fatalf("nâng trước khi nhận quest phải được tính, tiến độ %d", p)
 	}
 }
