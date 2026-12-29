@@ -15,10 +15,12 @@ import {
 } from '@phimond/protocol';
 import type { SocketLike, Wire } from './transport.ts';
 
-export type ConnectionStatus = 'idle' | 'connecting' | 'online' | 'offline' | 'elsewhere';
+export type ConnectionStatus = 'idle' | 'connecting' | 'online' | 'offline' | 'elsewhere' | 'maintenance';
 
 /** Mã đóng khi tài khoản được mở ở nơi khác (server: playing.go). */
 const CLOSED_ELSEWHERE = 4001;
+/** Mã đóng khi game bảo trì (server: gate.go). */
+const CLOSED_MAINTENANCE = 4503;
 
 /** Một lô trạng thái đã được server xác nhận (một revision). */
 export interface Batch {
@@ -107,7 +109,20 @@ export class Session {
   /** Danh sách ô nhân vật khi đã đăng nhập nhưng chưa vào ô nào; null khi chưa đăng nhập. */
   readonly slots: ReadonlySignal<SlotSummary[] | null> = this._slots;
 
-  constructor(private readonly wire: Wire) {}
+  /** Server vừa từ chối vì đang bảo trì (state/gate.ts che màn). */
+  readonly barred = signal(false);
+  private readonly wire: Wire;
+
+  constructor(wire: Wire) {
+    this.wire = {
+      openSocket: () => wire.openSocket(),
+      request: async (method, path, body, token) => {
+        const res = await wire.request(method, path, body, token);
+        if ((res.json as { code?: unknown } | null)?.code === 'maintenance') this.barred.value = true;
+        return res;
+      },
+    };
+  }
 
   get loggedIn(): boolean {
     return this.token !== '';
@@ -292,6 +307,15 @@ export class Session {
           if (!settled) finish(err);
           this.dropSocket();
           this._status.value = 'elsewhere';
+          this.failAll(err.message, 'offline');
+          return;
+        }
+        if (code === CLOSED_MAINTENANCE) {
+          const err = new Error('Game đang bảo trì');
+          if (!settled) finish(err);
+          this.dropSocket();
+          this._status.value = 'maintenance';
+          this.barred.value = true;
           this.failAll(err.message, 'offline');
           return;
         }

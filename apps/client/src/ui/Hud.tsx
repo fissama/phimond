@@ -124,7 +124,7 @@ export function Hud({ world, ch }: { world: GameWorld; ch: Character }) {
         {ch.map_id} x {ch.x} · y {ch.y}
       </span>
 
-      {status !== 'online' && status !== 'elsewhere' && (
+      {status !== 'online' && status !== 'elsewhere' && status !== 'maintenance' && (
         <div class="hud-net" data-testid="hud-status">
           {status === 'connecting' ? 'Đang kết nối…' : 'Mất kết nối máy chủ'}
           {status === 'offline' && (

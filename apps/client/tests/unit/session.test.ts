@@ -195,6 +195,23 @@ describe('Session', () => {
     expect(s.status.value).toBe('connecting');
   });
 
+  it('server đóng cửa bảo trì: giữ đăng nhập, không coi là mất mạng, báo cho màn bảo trì', async () => {
+    const { s, w, sock } = await online();
+    const p = s.send('world.move', { direction: 'right' });
+    sock.onclose?.(4503);
+    expect((await p).ok).toBe(false);
+    expect(s.status.value).toBe('maintenance');
+    expect(s.barred.value).toBe(true);
+    expect(s.loggedIn).toBe(true);
+    s.barred.value = false;
+    const again = s.connect().catch((e: Error) => e.message);
+    w.sockets[1]!.open();
+    w.sockets[1]!.onclose?.(4503);
+    expect(await again).toBe('Game đang bảo trì');
+    expect(s.status.value).toBe('maintenance');
+    expect(s.barred.value).toBe(true);
+  });
+
   it('phiên bị lần đăng nhập khác thay: về màn đăng nhập, không nối lại mãi', async () => {
     const { s, w, sock } = await online();
     sock.onclose?.(4001);

@@ -1802,3 +1802,18 @@ form.login-box { background: linear-gradient(rgba(6, 18, 44, 0.88), rgba(10, 30,
 .loading.elsewhere { display: grid; gap: 14px; justify-items: center; align-content: center; padding: 24px; text-align: center; z-index: 200; }
 .loading.elsewhere h2 { margin: 0; } .loading.elsewhere p { margin: 0; max-width: 46ch; line-height: 1.5; }
 .chat.social .tabs .fold { position: sticky; right: 0; z-index: 1; background-color: #121c34; }
+
+/* Báo trước bảo trì, có bản mới, màn bảo trì (Gate.tsx) */
+.gate-bar { position: fixed; z-index: 190; top: calc(42px + var(--safe-t)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100vw - 16px); padding: 0 4px 0 14px; font-size: 14px; line-height: 1.3; color: #fff3cf; background: rgba(12, 17, 28, 0.92); border: 2px solid var(--gold); border-radius: 6px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5); }
+/* Ngoài màn chơi: sát mép trên để không che logo. Màn dọc: dưới các ô góc trên để không che thanh máu. */
+.gate-bar.out { top: calc(4px + var(--safe-t)); }
+@media (orientation: portrait) and (max-width: 600px) { .gate-bar:not(.out) { top: calc(232px + var(--safe-t)); } }
+.gate-bar b { font-variant-numeric: tabular-nums; color: #ffd978; }
+.gate-bar.now { background: #5a1712; border-color: #ff9d7a; }
+.gate-bar button { font: inherit; min-width: 44px; min-height: 40px; background: none; border: 0; color: inherit; cursor: pointer; }
+.gate-bar .gate-go { font-weight: 700; color: #ffd978; text-decoration: underline; text-underline-offset: 3px; }
+.gate-bar .gate-x { font-size: 20px; }
+.loading.gate { position: fixed; z-index: 220; }
+.loading.gate p { font-size: 16px; letter-spacing: 0; color: #e6e1d2; text-wrap: balance; }
+.loading.gate img { image-rendering: pixelated; }
+.loading.gate p.gate-when { font-size: 18px; color: #ffd978; }
