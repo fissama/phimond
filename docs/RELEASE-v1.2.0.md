@@ -4,6 +4,7 @@ Lập 2026-12-28. **Chưa chạy bước nào.** Thay cho phần "Phát hành" t
 
 - Bản đang chạy: `v1.1.1` (2026-11-19). Bản mới: toàn bộ `main` từ đó, 207 commit. CI tự tính ra `v1.2.0`.
 - **Cập nhật 2026-12-29:** nếu làm chế độ bảo trì trước khi phát hành thì bước C đổi thứ tự theo [MAINTENANCE.md](MAINTENANCE.md) mục 5, và owner kiểm phần D khi cửa còn đóng. Q1 xem [RELEASE-PROCESS.md](RELEASE-PROCESS.md).
+- **CHẶN PHÁT HÀNH, 2026-12-29:** không phát hành từ `13810ade6`. Ở bản đó nhân vật cũ vào game rồi đi ngay thì việc lưu hỏng, kéo theo mua bán và đánh trận đều báo lỗi. Đã sửa ở `fc6f994df`, chi tiết ở [P06-S04](../.ai/plan/phases/P06-shared-world/P06-S04-load.md). Phải phát hành từ commit có bản sửa đó, chạy lại mục 2, và ở D2 cho nhân vật cũ **đi vài bước rồi mua một món**.
 - Có hai migration mới: `004_mail`, `005_social`. Cả hai chỉ thêm bảng.
 
 ## 1. Rà nhánh
