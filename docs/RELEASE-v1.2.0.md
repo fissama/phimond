@@ -30,8 +30,10 @@ Lập 2026-12-28, sửa 2026-12-29 theo quy trình bấm nút và bảo trì. **
 | Server **cũ** chạy trên DB đã migrate | Bình thường, 8/8 tài khoản đủ dữ liệu |
 | Tài khoản cũ vào server mới | 8/8 đủ: linh thú, vàng, túi, vị trí |
 | Khôi phục từ dump rồi chạy lại server cũ | 8/8 đủ |
+| **2026-12-29, trên cây của PR `ci/release-flow`:** 48 nhân vật `v1.1.1` nhiều tình huống, chơi trọn vòng trên bản mới (`tools/release/upgrade`) | 7 lượt cuối không lỗi. Lượt đầu có 1 lần đăng nhập lỗi 500 do nhiều người đăng nhập cùng lúc khoá chéo nhau trong MySQL; đã sửa, có test |
+| Đóng gói Docker hai image trên GitHub | Đạt, web 8/10 phần, tối đa 80 MB |
 
-Diễn tập bằng MariaDB 10.11, tài khoản tạo bởi chính server `v1.1.1` nhưng còn ít tiến độ. **Chưa thử được:** MySQL 8.4 thật, build Docker thật, Harbor, ArgoCD, iPhone.
+Diễn tập bằng MariaDB 10.11, tài khoản tạo bởi chính server `v1.1.1` nhưng còn ít tiến độ. **Chưa thử được:** MySQL 8.4 thật, Harbor, ArgoCD, iPhone.
 
 ## 3. Bẫy phải tránh
 
