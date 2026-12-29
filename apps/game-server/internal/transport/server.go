@@ -63,6 +63,7 @@ type Server struct {
 	presence       *presence    // người cùng map nhìn thấy nhau (GAME_PRESENCE)
 	social         *social      // chat và bạn bè, bật cùng presence
 	playing        playing      // một tài khoản chỉ chơi ở một nơi
+	gate           *gate        // cửa vào game: báo trước và bảo trì (GAME_STATUS_FILE)
 }
 
 // pingInterval: chu kỳ ping WebSocket (ngắn hơn timeout idle 60 giây thường gặp ở ingress).
@@ -79,7 +80,7 @@ func New(s Storage, e *character.Engine) *Server {
 	if e != nil {
 		seen.words = newWordFilter(e.Data.BannedWords)
 	}
-	return &Server{field: field, presence: seen, social: newSocial(s, seen), playing: playing{now: map[string]*seat{}}, metrics: newRuntimeMetrics(os.Getenv("GAME_METRICS") == "1"), Store: s, Game: e, limits: map[string]window{}, connections: map[string]int{}, live: map[string]*liveCharacter{}, sessions: map[string]sessionEntry{}, cors: parseCORSOrigins(os.Getenv("GAME_CORS_ORIGINS")), mailer: mailerFromEnv(), trustedProxies: parseTrustedProxies(os.Getenv("GAME_TRUSTED_PROXIES"))}
+	return &Server{field: field, presence: seen, social: newSocial(s, seen), playing: playing{now: map[string]*seat{}}, gate: newGate(os.Getenv("GAME_STATUS_FILE")), metrics: newRuntimeMetrics(os.Getenv("GAME_METRICS") == "1"), Store: s, Game: e, limits: map[string]window{}, connections: map[string]int{}, live: map[string]*liveCharacter{}, sessions: map[string]sessionEntry{}, cors: parseCORSOrigins(os.Getenv("GAME_CORS_ORIGINS")), mailer: mailerFromEnv(), trustedProxies: parseTrustedProxies(os.Getenv("GAME_TRUSTED_PROXIES"))}
 }
 func jsonResponse(w http.ResponseWriter, status int, data any) {
 	w.Header().Set("Content-Type", "application/json")
@@ -177,6 +178,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		jsonResponse(w, 200, map[string]string{"service": "Phimond", "status": "ok"})
 	})
+	mux.HandleFunc("GET /api/status", s.gate.handle)
 	mux.HandleFunc("GET /api/content", contentHandler(func() any { return s.Game.Data }))
 	for _, path := range []string{"/api/register", "/api/login"} {
 		mux.HandleFunc("POST "+path, s.credentials)
@@ -233,6 +235,9 @@ func (s *Server) Handler() http.Handler {
 			fail(w, 429, "too many requests")
 			return
 		}
+		if s.barred(w, r) {
+			return
+		}
 		mux.ServeHTTP(w, r)
 	})
 }
@@ -253,6 +258,10 @@ func (s *Server) credentials(w http.ResponseWriter, r *http.Request) {
 	}
 	if s.Store == nil {
 		failCode(w, 503, "unavailable", "Cơ sở dữ liệu tạm thời không khả dụng.")
+		return
+	}
+	if st := s.gate.status(); st.State == "closed" && !st.tester(d.Username) {
+		failCode(w, 503, "maintenance", maintenanceMessage)
 		return
 	}
 	var tok, id string
@@ -387,6 +396,10 @@ func (s *Server) ws(w http.ResponseWriter, r *http.Request) {
 	}
 	mine := s.playing.take(account, auth.Token, conn)
 	defer s.playing.free(account, mine)
+	if !s.mayEnter(ctx, auth.Token) { // sau take: đóng cửa đúng lúc này thì clearOut cũng thấy chỗ này
+		_ = conn.Close(statusMaintenance, "maintenance")
+		return
+	}
 	s.mu.Lock()
 	active := s.connections[id]
 	if active < 3 {
@@ -518,6 +531,12 @@ func (s *Server) ws(w http.ResponseWriter, r *http.Request) {
 			}
 			continue
 		}
+		if startsBattle(m.Op) && s.gate.lastMinute() {
+			if !send(map[string]any{"op": "error", "request_id": m.RequestID, "data": errorData("Sắp bảo trì rồi, bạn đợi mở cửa lại hãy vào trận mới nhé.", "maintenance_soon")}) {
+				return
+			}
+			continue
+		}
 		fresh := false
 		updated, err := s.applyLive(ctx, id, m, &fresh)
 		if err != nil {
@@ -562,6 +581,7 @@ func Run(ctx context.Context, s *Server, addr string) error {
 	done := make(chan struct{})
 	go func() { s.checkpointLoop(checkpoints, checkpointInterval); close(done) }()
 	go s.metricsLoop(checkpoints)
+	go s.gateLoop(checkpoints, time.Second)
 	defer func() {
 		s.stopping.Store(true)
 		stopCheckpoints()

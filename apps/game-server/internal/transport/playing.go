@@ -62,6 +62,16 @@ func (p *playing) evict(account string) string {
 	return old.token
 }
 
+func (p *playing) all() []*seat {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	out := make([]*seat, 0, len(p.now))
+	for _, s := range p.now {
+		out = append(out, s)
+	}
+	return out
+}
+
 func (s *seat) leave() {
 	if s != nil && s.conn != nil {
 		// Close chờ bên kia trả lời, nên không được giữ người mới lại.
