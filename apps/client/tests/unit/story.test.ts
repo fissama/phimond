@@ -137,8 +137,8 @@ describe('cốt truyện P17', () => {
     for (const s of Object.values(scenes)) if (s.lines.some((l) => l.do === 'order')) expect(s.hints?.length).toBeGreaterThan(1);
   });
   it('năm bức tranh của Sen: càng mới càng nhiều chim quay một phía, bày ra không bức nào đúng chỗ', () => {
-    const right = scenes.paintings!.pictures!.map((p) => p.items.filter((i) => i.pet && i.flip).length);
-    expect(right).toEqual([2, 3, 4, 5, 6]);
+    // Số trong tên ảnh là số con quay ra biển.
+    expect(scenes.paintings!.pictures!.map((p) => p.items[0]!.sprite)).toEqual([1, 2, 3, 4, 5].map((n) => `sen-painting-${n}`));
     const deal = shuffled(5);
     expect([...deal].sort()).toEqual([0, 1, 2, 3, 4]);
     expect(deal.every((v, i) => v !== i)).toBe(true);

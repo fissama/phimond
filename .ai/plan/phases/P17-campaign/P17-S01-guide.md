@@ -44,7 +44,7 @@ Phím: E, Space hoặc Enter để qua câu; mũi tên chọn câu trả lời; 
 - Điểm truyện nằm trong từng nhiệm vụ (`steps`, `props`), không có file `points.json` riêng.
 - Tiếng huýt sáo là tiếng tổng hợp, chưa nghe trên loa thật.
 - Vật truyện không chặn đường, người chơi vẫn đi xuyên qua Dune hay quả trứng.
-- Tấm biển trống chưa có hình, mới chỉ có trong lời Haru. Prompt gửi Codex ở mục cuối.
+- Tấm biển trống treo cạnh Haru từ lúc nhận nhiệm vụ "Hỏi Haru".
 
 ## Lượt chơi khó tính 2026-12-25
 

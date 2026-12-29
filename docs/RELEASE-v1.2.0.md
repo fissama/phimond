@@ -4,7 +4,9 @@ Lập 2026-12-28, sửa 2026-12-29 theo quy trình bấm nút và bảo trì. **
 
 - Bản đang chạy: `v1.1.1` (2026-11-19). Bản mới: toàn bộ `main` từ đó, 207 commit. CI tự tính ra `v1.2.0`.
 - **Lần này không báo trước trong game được**, vì `v1.1.1` chưa có tính năng đó. Phải báo ở kênh ngoài.
-- **CHẶN PHÁT HÀNH, 2026-12-29:** không phát hành từ `13810ade6`. Ở bản đó nhân vật cũ vào game rồi đi ngay thì việc lưu hỏng, kéo theo mua bán và đánh trận đều báo lỗi. Đã sửa ở `fc6f994df`, chi tiết ở [P06-S04](../.ai/plan/phases/P06-shared-world/P06-S04-load.md). PR `ci/release-flow` đã gồm bản sửa đó. Trước khi phát hành phải chạy lại phần tài khoản cũ của mục 2 (`tools/release/upgrade`) và ở D2 cho nhân vật cũ **đi vài bước rồi mua một món**.
+- **CHẶN PHÁT HÀNH, 2026-12-29:** không phát hành từ `13810ade6` (bản đang ở GitHub). Diễn tập 48 nhân vật do chính server `v1.1.1` tạo: 42 trên 47 nhân vật đã tạo xong bị hỏng việc lưu, sau đó đổi đội hình, mua, gặp quái đều báo lỗi. Đã sửa ở `fc6f994df`, chi tiết ở [P06-S04](../.ai/plan/phases/P06-shared-world/P06-S04-load.md).
+- **Bản đã kiểm lại 2026-12-29: `61c94dd9f`.** Go `-race` với MariaDB, `go vet`, tsc, 296 unit, build đều đạt. E2E Chromium 77 đạt, 3 bỏ qua, 1 ca vườn quá giờ khi máy chạy dồn và đạt khi chạy riêng. Diễn tập nâng cấp 48/48 nhân vật đạt. Cây của PR `ci/release-flow` (gồm bản đó) cũng đã diễn tập lại, xem mục 2.
+- **Trước khi phát hành commit khác:** chạy lại test và `tools/release/upgrade/run.sh v1.1.1` với một MySQL thử. Ở D2, cho nhân vật cũ **đi vài bước, chờ 5 giây, rồi mua một món**.
 - Có hai migration mới: `004_mail`, `005_social`. Cả hai chỉ thêm bảng.
 
 ## 1. Rà nhánh
@@ -111,7 +113,7 @@ alias k='sudo k3s kubectl'
 ### D. Kiểm (D1–D5 khi cửa còn đóng)
 
 - [ ] D1. `curl -s https://play.philand.io.vn/api/content | grep -o special_recipes | head -1` in ra `special_recipes`.
-- [ ] D2. Đăng nhập một nhân vật cũ, **đi vài bước rồi mua một món**: linh thú, túi, vàng, vị trí còn đủ.
+- [ ] D2. Đăng nhập một nhân vật cũ, **đi vài bước, chờ 5 giây, rồi mua một món**: linh thú, túi, vàng, vị trí còn đủ.
 - [ ] D3. Ô nhân vật trống: tạo mới, chọn linh thú, đánh một trận, nói chuyện với Lio.
 - [ ] D4. Mở Hòm thư, vườn, Dung hợp. Đứng yên 3 phút xem có rớt mạng không.
 - [ ] D5. Mở thử trên iPhone.

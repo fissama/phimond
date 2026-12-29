@@ -256,7 +256,9 @@ test('Chương 3: từ đàn rồng trên cát tới tiếng huýt trong bão', 
   expect(bridge).toContain('Ở đây chưa bao giờ có cầu.');
   await play('p17_3_seabed');
   await play('p17_3_dream_coin');
-  await play('p17_3_storm');
+  await play('p17_3_storm', async (l) => {
+    if (l.startsWith('Cả bến ghì tấm bạt')) await page.waitForTimeout(900), await shot(page, 'trum-bat');
+  });
   // Tải lại giữa đêm bão: vẫn đang chờ gọi đàn.
   await page.reload();
   await expect(page.getByTestId('hud-status')).toHaveText('Trực tuyến', { timeout: 40_000 });
