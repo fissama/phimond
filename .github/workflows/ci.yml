@@ -67,6 +67,33 @@ jobs:
       - name: Image web chia được thành phần đủ nhỏ
         run: node deploy/web/split-layers.mjs apps/client/dist /tmp/out "$(grep -c '^COPY --from=build /out/p' deploy/web/Dockerfile)"
 
+  docker:
+    # Đóng gói thử, không đẩy đi đâu: hỏng thì biết ngay ở PR thay vì lúc phát hành.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            apps/game-server
+            apps/client
+            packages
+            data
+            migrations
+            deploy
+      - name: Đóng gói thử hai image
+        run: |
+          docker build -q -f apps/game-server/Dockerfile -t server .
+          docker build -q -f deploy/web/Dockerfile --build-arg BUILD_ID=thu -t web .
+      - name: Web lên được và trả đúng trạng thái, mã bản
+        run: |
+          docker run -d --name web -p 8080:8080 web
+          for _ in $(seq 1 20); do curl -fs localhost:8080/healthz && break; sleep 1; done
+          test "$(curl -fs localhost:8080/status.json)" = '{"state":"open"}'
+          test "$(curl -fs localhost:8080/version.json)" = '{"build":"thu"}'
+          docker exec web sh -c 'ls /usr/share/nginx/html/index.html'
+
   e2e:
     uses: ./.github/workflows/e2e.yml
     with:
