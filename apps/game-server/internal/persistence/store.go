@@ -137,26 +137,31 @@ func (s *Store) Login(ctx context.Context, username, password string) (string, s
 	if bcrypt.CompareHashAndPassword(hash, []byte(password)) != nil {
 		return "", "", ErrCredentials
 	}
-	tx, e := s.DB.BeginTx(ctx, nil)
+	token, e := s.replaceSession(ctx, id)
+	return token, id, e
+}
+
+// replaceSession: một tài khoản chỉ có một phiên (owner 2026-12-28), đăng nhập mới thay mọi phiên cũ.
+//
+// READ COMMITTED: ở mức mặc định, lệnh xoá phiên cũ khoá cả khoảng trống quanh tài khoản, nên nhiều người khác nhau đăng
+// nhập cùng lúc sẽ khoá chéo nhau và có người nhận lỗi. Cùng một tài khoản thì đã xếp hàng nhờ FOR UPDATE.
+func (s *Store) replaceSession(ctx context.Context, account string) (string, error) {
+	tx, e := s.DB.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelReadCommitted})
 	if e != nil {
-		return "", "", e
+		return "", e
 	}
 	defer tx.Rollback()
-	// Một tài khoản chỉ có một phiên (owner 2026-12-28): đăng nhập mới thay mọi phiên cũ.
-	if _, e = tx.ExecContext(ctx, "SELECT id FROM accounts WHERE id=? FOR UPDATE", id); e != nil {
-		return "", "", e
+	if _, e = tx.ExecContext(ctx, "SELECT id FROM accounts WHERE id=? FOR UPDATE", account); e != nil {
+		return "", e
 	}
-	if _, e = tx.ExecContext(ctx, "DELETE FROM sessions WHERE account_id=?", id); e != nil {
-		return "", "", e
+	if _, e = tx.ExecContext(ctx, "DELETE FROM sessions WHERE account_id=?", account); e != nil {
+		return "", e
 	}
-	token, e := newSession(ctx, tx, id)
+	token, e := newSession(ctx, tx, account)
 	if e != nil {
-		return "", "", e
+		return "", e
 	}
-	if e = tx.Commit(); e != nil {
-		return "", "", e
-	}
-	return token, id, nil
+	return token, tx.Commit()
 }
 func (s *Store) Authenticate(ctx context.Context, token string) (string, error) {
 	if len(token) != 64 {

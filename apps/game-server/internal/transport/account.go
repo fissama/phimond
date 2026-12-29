@@ -146,6 +146,7 @@ func credentialError(w http.ResponseWriter, err error) {
 	case errors.Is(err, persistence.ErrResetToken):
 		failCode(w, 400, "reset_invalid", "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.")
 	default:
+		log.Printf("tài khoản: failed: %v", err) // không có thông tin đăng nhập trong lỗi của kho
 		failCode(w, 500, "server", "Máy chủ gặp lỗi, thử lại sau.")
 	}
 }
