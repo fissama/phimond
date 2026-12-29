@@ -2,16 +2,28 @@ import { useEffect, useState } from 'preact/hooks';
 import { loadDictionary } from '../game/content.ts';
 import { loadManifests } from '../render/assets.ts';
 import { session } from '../state/app.ts';
+import { startGate } from '../state/gate.ts';
 import { CreateCharacter, SlotSelect } from './CharacterSelect.tsx';
 import { Game } from './Game.tsx';
+import { Gate } from './Gate.tsx';
 import { Login } from './Login.tsx';
 import { installSkin, loadUiManifest, uiUrl } from './skin.ts';
 
 installSkin();
 
 export function App() {
+  return (
+    <>
+      <Screen />
+      <Gate />
+    </>
+  );
+}
+
+function Screen() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
+    startGate();
     // Tải dữ liệu giao diện, rồi thử khôi phục phiên đã lưu (tải lại trang không phải đăng nhập lại).
     void Promise.all([loadDictionary(), loadManifests(), loadUiManifest()])
       .then(() => session.resume())

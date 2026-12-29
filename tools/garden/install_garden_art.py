@@ -27,7 +27,7 @@ V2_IDS = [
     "gd-seal-gate-v2", "icon-tend",
 ]
 # Lô garden-g (docs/garden/ART-BRIEF-v3.md): chỉ cài asset đã có chỗ dùng; thêm id vào đây khi task cần (PLAN-v3).
-G_IDS = ["gd-board-orders", "gd-board-slip", "gd-stamp-done"]
+G_IDS = ["gd-board-orders", "gd-board-slip", "gd-stamp-done"] + [f"gd-tide-emblem-{f}" for f in "HFDRNT"]
 # Lô garden-h (docs/garden/ART-BRIEF-v3h.md): đồ trang trí cảnh.
 H_IDS = ["gd-prop-shallow-mushrooms", "gd-prop-shallow-tools", "gd-prop-shallow-dew", "gd-vein-glow", "gd-prop-deep-bucket", "gd-prop-deep-lantern", "gd-prop-deep-crystal", "gd-prop-deep-chest", "gd-firefly"]
 # Kit khung giao diện vườn (lô garden-f, docs/garden/ART-BRIEF-v2b.md). Ảnh nhiều trạng thái được cắt thành từng file

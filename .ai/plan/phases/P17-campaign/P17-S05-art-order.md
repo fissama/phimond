@@ -1,6 +1,7 @@
 # P17-S05 — Đơn vẽ cốt truyện, gộp mọi món còn thiếu (gửi Codex)
 
-- **Ngày:** 2026-12-28. **14 món mới**, cộng 15 chân dung còn dở của `batch-23-people`. Chương 3–6 đang chơi được bằng hình mượn; món nào xong thì Claude thay vào.
+- **ĐÃ XONG CẢ ĐƠN, 2026-12-29.** Không còn món nào phải vẽ. Giữ file này để tra lại prompt.
+- **Đã duyệt và cài, không vẽ lại:** A1, A2, A3, A4, A5, B1, B2, LÔ C và LÔ D (A5 cài cùng Chương 7).
 - **Nộp vào:** `art/src/hd2d/<batch>/<tên>/` gồm `final.png`, `raw-01.png`, `prompt.md`, `review.md`. Để `approved: false`. Claude xem rồi mới cài.
 - **Luật chung:** theo STYLE BIBLE trong `.ai/design/hd2d-art-master-plan.md`. Vẽ bằng công cụ tạo ảnh, **cấm dựng hình bằng code**. Alpha chỉ 0 hoặc 255, không sót màu nền tách ở mép, không chữ. Đính kèm trực tiếp ảnh tham chiếu, không gửi zip.
 - **Thứ tự:** LÔ A, B, C, D. Xong mỗi lô thì dừng báo. Gặp giới hạn lượt vẽ thì ghi lại đang ở món nào.
@@ -56,6 +57,18 @@ Edit the attached sprite. Change only one thing: the low brown shoe on the man's
 **Kiểm:** ở cỡ gốc 192 px nhìn ra chấm chỉ xanh trên đúng một chiếc giày. Chồng lên hình cũ, ngoài chiếc giày ấy không lệch pixel nào.
 
 ### A5. `story-kings-shoe` — chiếc giày của vua (Chương 7, manh mối bắt buộc)
+
+**ĐÃ XONG 2026-12-29.** Yêu cầu sửa, để tra lại: Bản nộp đầu dáng giày, da và vết răng đều đạt, nhưng chỉ khâu ra màu nâu xám: cả ảnh có 0 pixel xanh. Giữ nguyên bản đó, chỉ đổi màu chỉ. Nộp đè `final.png`, thêm `raw-02.png`.
+
+- **Đính kèm:** `art/src/hd2d/batch-25-p17-story/story-kings-shoe/final.png`, `art/src/hd2d/batch-25-p17-story/npc-maze_dune/final.png` (lấy đúng sắc xanh trên chiếc giày bên trái ảnh).
+
+```text
+Edit the first attached image. Change only one thing: the colour of the sewing thread. Every dashed stitch on the shoe, along the toe seam, the side seam, the lace panel and the heel seam, is currently a dull brownish grey. Recolour all of these stitches to a clear bright cobalt blue in three tones, about #6387F3 for lit stitches, #4A58A4 for middle tones and #42456E in shadow, the same blue as the stitching on the shoe at the left side of the second attached image. The stitches must be clearly blue at normal size and still blue when the image is reduced to 96 px wide. Keep the leather, the brown laces, the tooth marks, the outline, the shape, the size and the position exactly the same, pixel for pixel. Transparent background, alpha 0 or 255 only, no text, no glow.
+```
+
+**Kiểm bằng cách đo, không ước chừng:** ít nhất 60 pixel có kênh xanh dương lớn hơn kênh đỏ từ 30 trở lên. Ngoài đường chỉ không lệch pixel nào.
+
+Prompt vẽ lần đầu, để tra lại:
 
 - 256×192.
 - Vẽ **sau** A4. **Đính kèm:** `final.png` của A4. Chiếc giày nâu ở bên trái ảnh (chân phải của ông) chính là chiếc còn lại của đôi này: cùng da nâu, cùng chỉ xanh.

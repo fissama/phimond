@@ -172,6 +172,16 @@ func (e *Engine) Lineage(c *Character, id string) *LineageNode {
 	return visit(id, 0)
 }
 
+// keepBattles: chỉ trận vừa xong cần nằm trong save, để dựng màn kết quả. Từng giữ 20 trận: save phình tới 350 KB, mà mỗi
+// bước đi cũng phải đọc và ghi lại cả save. Diễn biến các trận cũ vẫn có trong bảng audit_events.
+const keepBattles = 1
+
+func (c *Character) trimHistory() {
+	if n := len(c.History); n > keepBattles {
+		c.History = append([]*Battle{}, c.History[n-keepBattles:]...)
+	}
+}
+
 // PublicHistory returns the public view of every past battle, including the
 // skill cast events but excluding the deterministic seed and any hidden
 // pet potential. Moved verbatim from internal/game/model.go.

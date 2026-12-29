@@ -3,6 +3,7 @@ package transport
 import (
 	"context"
 	"sync"
+	"time"
 
 	"github.com/coder/websocket"
 )
@@ -62,9 +63,33 @@ func (p *playing) evict(account string) string {
 	return old.token
 }
 
-func (s *seat) leave() {
-	if s != nil && s.conn != nil {
-		// Close chờ bên kia trả lời, nên không được giữ người mới lại.
-		go func() { _ = s.conn.Close(statusElsewhere, "signed in elsewhere") }()
+func (p *playing) all() []*seat {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	out := make([]*seat, 0, len(p.now))
+	for _, s := range p.now {
+		out = append(out, s)
 	}
+	return out
+}
+
+func (s *seat) leave() {
+	if s != nil {
+		dismiss(s.conn, "elsewhere", statusElsewhere)
+	}
+}
+
+// dismiss mời một kết nối ra. Báo bằng một tin trước khi đóng: mã đóng hay bị proxy giữa đường làm mất, và client không biết
+// lý do sẽ tự nối lại (giành chỗ của nơi mới, hoặc gõ cửa lúc bảo trì).
+func dismiss(conn *websocket.Conn, op string, code websocket.StatusCode) {
+	if conn == nil {
+		return
+	}
+	// Close chờ bên kia trả lời, nên không được giữ người gọi lại.
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		_ = conn.Write(ctx, websocket.MessageText, []byte(`{"op":"`+op+`"}`))
+		_ = conn.Close(code, op)
+	}()
 }

@@ -1,18 +1,18 @@
 # Phimond — Tiến độ dự án
 
-**Cập nhật:** 2026-12-28.
+**Cập nhật:** 2026-12-29.
 **Nguồn phạm vi/phụ thuộc:** [Master spec §5](PHIMOND_MASTER_SPEC.md#5-roadmap-và-phụ-thuộc).
 **Điểm vào công việc:** [ACTIVE.md](../ACTIVE.md).
 
 ## Tình hình ngày 2026-12-28
 
-**Người chơi đang chơi `v1.1.1` (2026-11-19).** Mọi thứ làm từ đó tới nay chưa tới người chơi, vì CI phát hành hỏng từ 2026-12-02. Bản sửa nằm ở nhánh `fix/release-layers`, chưa gộp vào `main`.
+**Người chơi đang chơi `v1.1.1` (2026-11-19).** Mọi thứ làm từ đó tới nay chưa tới người chơi, vì CI phát hành hỏng từ 2026-12-02. Bản sửa CI nằm ở nhánh `fix/release-layers`, chưa gộp vào `main`.
 
 | Nơi | Đang có gì |
 |---|---|
 | Live | `v1.1.1`: 11 map, chưa có trang bị, vật phẩm mới, bản vẽ, trứng |
-| `origin/main` (`25fef5e59`, 25/12) | P02, P03, P14, P15, P19, P20, P16, mọi map tới Lv200, P04 Đợt 1–2, bản đầu của vườn |
-| `main` trên máy owner | Thêm hơn 50 commit chưa push: cốt truyện mở đầu và Chương 1–5, cân bằng Lv130+, chỉ bắt 1★, 11 việc phụ Lv10–19, P04 lượt khó tính 2–3, vườn v3 |
+| `origin/main` (`13810ade6`, 28/12) | Mọi phase tới P16, map tới Lv200, P04, cốt truyện Chương 1–6, vườn v3, P06 (tắt mặc định). **Có lỗi hỏng lưu nhân vật cũ, không được phát hành** |
+| `main` trên máy owner | Thêm bản sửa lỗi lưu, công cụ thử tải, diễn tập nâng cấp, vườn Triều Mạch. Bản đã kiểm trọn: `61c94dd9f` ([kế hoạch v1.2.0](../../docs/RELEASE-v1.2.0.md)) |
 
 **Đang làm song song:** cốt truyện P17 · vườn Căn Mạch Linh Viên v3 · câu cá FSH (bản thử riêng) · Codex vẽ `batch-23-people` và [đơn Chương 3](phases/P17-campaign/P17-S02-art-order.md).
 
@@ -25,7 +25,7 @@
 
 P17 cốt truyện chạy song song từ bước 1 tới hết bước 3. Lý do và hướng mở rộng: [master spec §5.3](PHIMOND_MASTER_SPEC.md).
 
-**Chưa ai kiểm:** iPhone/Safari thật · nghe âm thanh · MySQL và cụm máy thật với bản mới · tải 50 người cùng lúc. Lượt e2e trọn bộ gần nhất trên `main` là ở `c61cd0458` (25/12): 61 đạt, 3 bỏ qua, 2 hết giờ khi máy tải nặng và đạt khi chạy riêng. Các commit sau đó chưa có lượt trọn bộ nào được ghi lại.
+**Chưa ai kiểm:** iPhone/Safari thật · nghe âm thanh · MySQL và cụm máy thật với bản mới · tải 50 người cùng lúc. Lượt e2e trọn bộ gần nhất trên `main`: `61c94dd9f` (29/12), 77 đạt, 3 bỏ qua, 1 quá giờ khi máy chạy dồn và đạt khi chạy riêng.
 
 **Nợ thiết kế:** vàng mỗi giờ giảm từ Lv130 trở lên, chưa bù · sau Lv24 chưa có nhiệm vụ nào ngoài cốt truyện, nên bản vẽ 3★ và 4★ chỉ có từ rơi đồ, chưa có nhiệm vụ tặng · đường EXP 4★ tới Lv189 đo được khoảng 429 giờ.
 
@@ -58,10 +58,10 @@ số file hoặc số atlas. ID phase giữ nguyên, thứ tự theo master plan
 | P16 breeding | **Code xong S01–S05, đã lên `main` 2026-12-23**, lượt soi khó tính và art xong 2026-12-24. **Chưa tới người chơi:** CI phát hành hỏng từ 2026-12-02, cần gộp `fix/release-layers` và chạy migration theo [closure](phases/P16-breeding/P16-closure.md). Đã diễn tập nâng cấp từ `v1.1.1` không mất dữ liệu. Chỉ còn owner chơi thử và phát hành. **Luật mới (2026-12-25, chưa push):** chỉ bắt được linh thú 1★; Rương Linh Thú 2★–4★ vẫn bán bằng Tinh Thạch (P16-D11, D12). [Handoff](phases/P16-breeding/handoff-20261224.md) · [Bàn giao](phases/P16-breeding/P16-S02-S05-20261223.md) · [Review khó tính](phases/P16-breeding/P16-review-kho-tinh-20261224.md) · [Design](phases/P16-breeding/P16-design.md) |
 | P04 onboarding | Đợt 1, 2 xong code; đã sửa theo ba lượt chơi khó tính (24–25/12), thêm 11 việc phụ Lv10–19. **Còn:** owner chơi nghiệm thu (Đợt 4) và thử iPhone ([kế hoạch](phases/P04-onboarding/P04-fix-kho-tinh-20261224.md) · [handoff](phases/P04-onboarding/handoff-20261225.md)) |
 | P05 solo alpha | Chưa nghiệm thu M1. **Đã làm 2026-12-28:** cài game lên màn hình chính điện thoại, chưa thử trên iPhone thật. [Phạm vi và việc còn lại](phases/P05-solo-alpha/P05-scope.md) |
-| P06 shared world | **Đang làm, chưa bật cho người chơi** (`GAME_PRESENCE=1`). Có mã: thấy nhau trên map, linh thú đi theo sau lưng, chat map/riêng/bạn bè, kết bạn, chặn, báo xấu; mỗi tài khoản chỉ chơi ở một nơi (luôn bật). Thử 50 người đi lại và chat trong một map đạt trên một máy; **chưa nghiệm thu 50 CCU**. Đã kiểm mất mạng, vào lại, tranh quái, qua cổng cùng nhau; có lọc từ xấu cơ bản. Còn: tải thật có trận đánh và MySQL, thử trên bản thử. Cần migration `005_social.sql` khi phát hành. [P06](phases/P06-shared-world/P06-scope.md) |
+| P06 shared world | **Đang làm, chưa bật cho người chơi** (`GAME_PRESENCE=1`). Có mã: thấy nhau trên map, linh thú đi theo sau lưng, chat map/riêng/bạn bè, kết bạn, chặn, báo xấu; mỗi tài khoản chỉ chơi ở một nơi (luôn bật). Thử 50 người đi lại và chat trong một map đạt trên một máy; **chưa nghiệm thu 50 CCU**. Đã kiểm mất mạng, vào lại, tranh quái, qua cổng cùng nhau; có lọc từ xấu cơ bản. Đo 50 người có trận đánh và MySQL đạt trong sandbox ([số đo](phases/P06-shared-world/P06-S04-load.md)). Còn: ngâm 2 giờ trên máy gần giống bản thật, iPhone, chơi trên bản thử. Cần migration `005_social.sql` khi phát hành. [P06](phases/P06-shared-world/P06-scope.md) |
 | P07 party/PvP | Chưa nghiệm thu M2. Thêm 2026-11-27: mời bạn vào party/PvP từ danh sách bạn. |
 | P08 economy | Nhánh M3 tùy chọn; chưa có closure. Thêm 2026-11-27: bang hội cơ bản (endgame bang để sau phát hành). |
-| P17 campaign | **Đang làm.** Hồ sơ cốt truyện Lv1–200 owner đã duyệt. Mở đầu và Chương 1–5 chơi được trên `main` (chưa push), Chương 6 đang làm ([P17](phases/P17-campaign/README.md)) |
+| P17 campaign | **Đang làm.** Hồ sơ cốt truyện Lv1–200 owner đã duyệt. Mở đầu và Chương 1–6 chơi được trên `main`, Chương 7 kế tiếp ([P17](phases/P17-campaign/README.md)) |
 | P21 nhịp hằng ngày | Mới thêm 2026-12-28, chưa bắt đầu ([yêu cầu](PHIMOND_MASTER_SPEC.md)) |
 | P09 release | Chưa nghiệm thu M4 |
 | P18 side stories | Sau baseline phát hành; chưa có closure |

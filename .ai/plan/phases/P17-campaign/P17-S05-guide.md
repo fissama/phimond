@@ -17,7 +17,7 @@
 
 - *Còn Thở…*: đánh hai trận truyện ngay lối đông của trại, thay cho "hạ 4 linh thú bất kỳ ở Đông Đảo".
 - Con số trên cổng là **năm vạn sáu nghìn** trong bảy ngày. Tài liệu chỉ ghi "vạn mấy"; sửa ở cảnh `tally` và `tally_done`.
-- Đảo không có bến nước trong map: vũng nước và thuyền là vật của riêng đoạn truyện.
+- Đảo không có bến nước trong map: cầu ván (`story-tienlinh-pier`) và thuyền là vật của riêng đoạn truyện. Vật nằm bẹt có `deep`: kéo theo chiều sâu để hình vẽ sẵn góc chếch hiện đúng như bản vẽ (2.2 là vừa góc camera).
 
 ## Mới
 
@@ -27,5 +27,5 @@
 ## Còn yếu
 
 - Dương Đầu Ma trong trận trông như con thường. Cuốn sổ bến chỉ có trong lời, chưa có hình.
-- Mặt nước ở bến là vũng nước nhuộm màu, chưa phải biển.
+- Mặt nước ở bến chỉ có quanh chân cầu ván, chưa phải biển.
 - Chưa thử trên điện thoại thật, chưa nghe âm thanh bằng tai.

@@ -126,6 +126,7 @@ type GardenRules struct {
 	// PestYieldCutPct: thu hoạch khi sâu còn bám thì mất bấy nhiêu % sản lượng (sâu không làm cây ngừng lớn).
 	PestYieldCutPct int              `json:"pest_yield_cut_pct"`
 	Orders          GardenOrderRules `json:"orders"`
+	Tide            GardenTide       `json:"tide"`
 	Pests           []GardenPest     `json:"pests"`
 	Entrance        GardenEntrance   `json:"entrance"`
 	ExitMap         string           `json:"exit_map"`
@@ -323,7 +324,7 @@ func (c *Catalog) validateGarden() error {
 	}
 	if sumPM > 1000 || r.PestChancePM < 0 || r.PestChancePM > 1000 || r.PestAtMinPct < 1 || r.PestAtMaxPct < r.PestAtMinPct || r.PestAtMaxPct > 99 || r.PestExpPct < 0 ||
 		r.PestYieldCutPct < 0 || r.PestYieldCutPct > 90 || r.MoistFullFromS < 0 || r.FirstPlantGrowS < 0 || r.TendUnlockLevel < 1 || r.TendUnlockLevel > r.MaxLevel ||
-		!validOrders(r.Orders) {
+		!validOrders(r.Orders) || !validTide(r.Tide, r.Families) {
 		return fmt.Errorf("garden: xác suất biến dị/sâu không hợp lệ")
 	}
 	pestIDs := map[string]bool{}
@@ -362,6 +363,27 @@ func (g *Garden) maxGrade() int {
 
 // MaxGrade là hạng chậu cao nhất.
 func (g *Garden) MaxGrade() int { return g.maxGrade() }
+
+// GardenTide: "Triều Mạch". Mỗi tuần (giờ VN, thứ Hai 0h) Mạch dâng về một họ cây, quay vòng theo Cycle (id họ trong
+// Families, không ngẫu nhiên để người chơi lên kế hoạch). Họ được dâng: +MutationPct% tỉ lệ biến dị lúc gieo (cộng với bonus
+// chậu) và +ExpPct% EXP vườn khi thu. Cycle rỗng = tắt.
+type GardenTide struct {
+	Cycle       []string `json:"cycle"`
+	MutationPct int      `json:"mutation_pct"`
+	ExpPct      int      `json:"exp_pct"`
+}
+
+func validTide(t GardenTide, families map[string]string) bool {
+	if t.MutationPct < 0 || t.MutationPct > 500 || t.ExpPct < 0 || t.ExpPct > 500 {
+		return false
+	}
+	for _, f := range t.Cycle {
+		if _, ok := families[f]; !ok {
+			return false
+		}
+	}
+	return true
+}
 
 func validOrders(o GardenOrderRules) bool {
 	if o.PerDay < 1 || o.PerDay > 6 || len(o.Items) != o.PerDay || len(o.Harvests) != o.PerDay || len(o.ExpPct) != o.PerDay ||

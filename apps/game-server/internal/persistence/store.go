@@ -137,26 +137,31 @@ func (s *Store) Login(ctx context.Context, username, password string) (string, s
 	if bcrypt.CompareHashAndPassword(hash, []byte(password)) != nil {
 		return "", "", ErrCredentials
 	}
-	tx, e := s.DB.BeginTx(ctx, nil)
+	token, e := s.replaceSession(ctx, id)
+	return token, id, e
+}
+
+// replaceSession: một tài khoản chỉ có một phiên (owner 2026-12-28), đăng nhập mới thay mọi phiên cũ.
+//
+// READ COMMITTED: ở mức mặc định, lệnh xoá phiên cũ khoá cả khoảng trống quanh tài khoản, nên nhiều người khác nhau đăng
+// nhập cùng lúc sẽ khoá chéo nhau và có người nhận lỗi. Cùng một tài khoản thì đã xếp hàng nhờ FOR UPDATE.
+func (s *Store) replaceSession(ctx context.Context, account string) (string, error) {
+	tx, e := s.DB.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelReadCommitted})
 	if e != nil {
-		return "", "", e
+		return "", e
 	}
 	defer tx.Rollback()
-	// Một tài khoản chỉ có một phiên (owner 2026-12-28): đăng nhập mới thay mọi phiên cũ.
-	if _, e = tx.ExecContext(ctx, "SELECT id FROM accounts WHERE id=? FOR UPDATE", id); e != nil {
-		return "", "", e
+	if _, e = tx.ExecContext(ctx, "SELECT id FROM accounts WHERE id=? FOR UPDATE", account); e != nil {
+		return "", e
 	}
-	if _, e = tx.ExecContext(ctx, "DELETE FROM sessions WHERE account_id=?", id); e != nil {
-		return "", "", e
+	if _, e = tx.ExecContext(ctx, "DELETE FROM sessions WHERE account_id=?", account); e != nil {
+		return "", e
 	}
-	token, e := newSession(ctx, tx, id)
+	token, e := newSession(ctx, tx, account)
 	if e != nil {
-		return "", "", e
+		return "", e
 	}
-	if e = tx.Commit(); e != nil {
-		return "", "", e
-	}
-	return token, id, nil
+	return token, tx.Commit()
 }
 func (s *Store) Authenticate(ctx context.Context, token string) (string, error) {
 	if len(token) != 64 {
@@ -387,6 +392,35 @@ func (s *Store) HasReceipt(ctx context.Context, id, requestID string) (bool, err
 
 var ErrRevisionConflict = errors.New("character changed outside the live authority")
 
+// CheckMovement chỉ cho lưu vị trí khi đúng số bước và không có gì khác ngoài vị trí bị đổi. Kho thử dùng chung hàm này:
+// thiếu nó, test tự động từng bỏ lọt lỗi làm hỏng việc lưu của mọi nhân vật cũ.
+func CheckMovement(old, next json.RawMessage, base, steps int, allowed []string) error {
+	var a, b map[string]any
+	if err := json.Unmarshal(old, &a); err != nil {
+		return err
+	}
+	if err := json.Unmarshal(next, &b); err != nil {
+		return err
+	}
+	if a["revision"] != float64(base) || b["revision"] != float64(base+steps) {
+		return ErrRevisionConflict
+	}
+	// Walking cannot checkpoint inventory, pets, RNG, quests or economic changes.
+	for _, key := range allowed {
+		delete(a, key)
+		delete(b, key)
+	}
+	for key := range b {
+		if !reflect.DeepEqual(a[key], b[key]) {
+			return fmt.Errorf("checkpoint modified non-movement state: %s", key)
+		}
+	}
+	if len(a) != len(b) {
+		return errors.New("checkpoint modified non-movement state: missing keys")
+	}
+	return nil
+}
+
 // Checkpoint writes position and every acknowledged movement receipt in one
 // transaction. Retrying the identical checkpoint is safe after an uncertain
 // COMMIT: it verifies both its durable receipt and exact resulting state.
@@ -421,23 +455,8 @@ func (s *Store) Checkpoint(ctx context.Context, id string, base int, next json.R
 		}
 		return ErrRevisionConflict
 	}
-	var oldState, newState map[string]any
-	if err = json.Unmarshal(raw, &oldState); err != nil {
+	if err = CheckMovement(raw, next, base, len(ids), s.movementAllowedKeys()); err != nil {
 		return err
-	}
-	if err = json.Unmarshal(next, &newState); err != nil {
-		return err
-	}
-	if oldState["revision"] != float64(base) || newState["revision"] != float64(base+len(ids)) {
-		return ErrRevisionConflict
-	}
-	// Walking cannot checkpoint inventory, pets, RNG, quests or economic changes.
-	for _, key := range s.movementAllowedKeys() {
-		delete(oldState, key)
-		delete(newState, key)
-	}
-	if !reflect.DeepEqual(oldState, newState) {
-		return errors.New("checkpoint modified non-movement state")
 	}
 	if _, err = tx.ExecContext(ctx, "UPDATE characters SET state=? WHERE id=?", string(next), id); err != nil {
 		return err

@@ -1,0 +1,142 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"log"
+	"os"
+	"sort"
+
+	"phimond/server/internal/character"
+	"phimond/server/internal/content"
+	"phimond/server/internal/persistence"
+)
+
+func main() {
+	ctx := context.Background()
+	cat, err := content.Load(os.Getenv("GAME_DATA_DIR"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	e := character.NewEngine(cat)
+	cfg, err := persistence.ConfigFromEnv()
+	if err != nil {
+		log.Fatal(err)
+	}
+	db, err := persistence.Open(ctx, cfg)
+	if err != nil {
+		log.Fatal(err)
+	}
+	do := func(c *character.Character, op string, d any) error {
+		b, _ := json.Marshal(d)
+		_, err := e.Apply(c, op, b)
+		return err
+	}
+	var maps, sp []string
+	for id := range cat.Maps {
+		maps = append(maps, id)
+	}
+	for id := range cat.Species {
+		sp = append(sp, id)
+	}
+	sort.Strings(maps)
+	sort.Strings(sp)
+	n := 0
+	out := []map[string]any{}
+	add := func(kind string, build func(c *character.Character)) {
+		n++
+		user := fmt.Sprintf("cu_%03d", n)
+		var raw []byte
+		_, id, err := db.Register(ctx, user, "matkhau-cu-12345", func(id string) (json.RawMessage, error) {
+			c := e.NewCharacter(id, fmt.Sprintf("Cu %d", n), uint64(n*7919))
+			c.Gender = "male"
+			build(c)
+			raw, _ = json.Marshal(c)
+			return raw, nil
+		})
+		if err != nil {
+			log.Fatal(err)
+		}
+		out = append(out, map[string]any{"user": user, "id": id, "kind": kind, "state": json.RawMessage(raw)})
+	}
+	k := 0
+	pets := func(c *character.Character, lv int) {
+		p := e.GiveStarter(c, "species_0071", lv)
+		p.HP = p.MaxHP
+		for i := 0; i < 5; i++ {
+			q := e.NewPet(c, sp[k%len(sp)], 5+i*7)
+			q.Appraised = i%2 == 0
+			k++
+			c.Pets = append(c.Pets, q)
+		}
+		c.Level = lv
+		c.Gold = 5000 + lv
+	}
+	put := func(c *character.Character, m string) { d := cat.Maps[m].SpawnDefault; c.MapID, c.X, c.Y = m, d.X, d.Y }
+	for _, m := range maps {
+		for _, lv := range []int{2, 12, 35} {
+			add("map:"+m, func(c *character.Character) { pets(c, lv); put(c, m) })
+		}
+	}
+	fight := func(c *character.Character, times int, stop bool) {
+		m := cat.Maps["emerald_forest_deep_woods"]
+		for i := 0; i < times; i++ {
+			s := m.WildSpawns[i%len(m.WildSpawns)]
+			c.MapID, c.X, c.Y = m.ID, s.X, s.Y
+			c.SpawnHidden = nil
+			for _, p := range c.Pets {
+				p.HP, p.MP = p.MaxHP, p.MaxMP
+			}
+			if err := do(c, "world.encounter", map[string]any{"spawn_id": s.ID}); err != nil {
+				log.Fatal("encounter: ", err)
+			}
+			for t := 0; c.Battle != nil && t < 60; t++ {
+				if stop && t == 1 {
+					return
+				}
+				ch := "attack"
+				if i%4 == 3 && t == 2 {
+					ch = "capture"
+				}
+				if err := do(c, "battle.action", map[string]any{"battle_id": c.Battle.ID, "turn": c.Battle.Turn, "choice": ch}); err != nil {
+					if err = do(c, "battle.action", map[string]any{"battle_id": c.Battle.ID, "turn": c.Battle.Turn, "choice": "attack"}); err != nil {
+						break
+					}
+				}
+			}
+			if c.Battle != nil {
+				c.Battle = nil
+			}
+		}
+	}
+	for i := 0; i < 5; i++ {
+		add("20 tran", func(c *character.Character) { pets(c, 20); fight(c, 25, false) })
+	}
+	for i := 0; i < 4; i++ {
+		add("giua tran", func(c *character.Character) { pets(c, 20); fight(c, 2+i, true) })
+	}
+	add("vua tao", func(c *character.Character) {})
+	add("nhap", func(c *character.Character) { *c = *e.NewDraft(c.ID, 5) })
+	for i := 0; i < 4; i++ {
+		add("canh cua hang", func(c *character.Character) {
+			pets(c, 15)
+			for _, x := range cat.NPCs {
+				for _, r := range x.Roles {
+					if r == "shop" && x.MapID == "city_square" || r == "shop" && x.MapID == "city_market" {
+						g := cat.Maps[x.MapID].Grid()
+						for _, d := range [][2]int{{0, 1}, {1, 0}, {-1, 0}, {0, -1}} {
+							if g.Walkable(x.X+d[0], x.Y+d[1]) {
+								c.MapID, c.X, c.Y = x.MapID, x.X+d[0], x.Y+d[1]
+								break
+							}
+						}
+					}
+				}
+			}
+		})
+	}
+	b, _ := json.Marshal(out)
+	_ = os.WriteFile(os.Args[1], b, 0o644)
+	fmt.Println(n, "nhan vat")
+}

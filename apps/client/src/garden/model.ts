@@ -141,6 +141,22 @@ export function msToNextOrders(cat: GardenCatalog, now: number): number {
   return (orderDay(cat, now) + 1) * 86_400_000 - off - now;
 }
 
+/** Họ cây được Triều Mạch dâng ở thời điểm now (ms), hoặc null nếu tắt. Khớp server tideFamily: tuần tính theo giờ VN,
+ *  thứ Hai 0h là đầu tuần (1970-01-01 là thứ Năm nên số tuần = (số ngày VN + 3) / 7). */
+export function tideFamily(cat: GardenCatalog, now: number): string | null {
+  const cyc = cat.rules.tide?.cycle ?? [];
+  if (!cyc.length) return null;
+  const days = Math.floor((now + 7 * 3_600_000) / 86_400_000);
+  return cyc[Math.floor((days + 3) / 7) % cyc.length] ?? null;
+}
+
+/** ms tới thứ Hai 0h (giờ VN) kế tiếp: lúc Triều Mạch đổi họ. */
+export function msToNextTide(now: number): number {
+  const days = Math.floor((now + 7 * 3_600_000) / 86_400_000);
+  const nextWeekDay = (Math.floor((days + 3) / 7) + 1) * 7 - 3;
+  return nextWeekDay * 86_400_000 - 7 * 3_600_000 - now;
+}
+
 /** Đơn chưa giao và kho đã đủ hàng. */
 export function orderReady(g: GardenState, ord: GardenOrder): boolean {
   return !ord.done && ord.items.every((it) => (g.produce[it.crop] ?? 0) >= it.qty);

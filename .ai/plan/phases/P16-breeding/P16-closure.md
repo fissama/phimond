@@ -43,6 +43,8 @@ Tạo 16 tài khoản bằng chính mã server `v1.1.1` trên MariaDB có migrat
 
 ## Phát hành: làm đúng thứ tự
 
+> **Đã thay bằng [docs/RELEASE-v1.2.0.md](../../../../docs/RELEASE-v1.2.0.md) (2026-12-28).** Phần dưới có hai chỗ sai: ArgoCD không tự tạo lại job migrate, và `git merge` thường bị CI từ chối vì tiêu đề commit.
+
 **Gộp `fix/release-layers` rồi push là phát hành cả đợt hơn một tháng.** Save đã nâng không lùi lại được; muốn quay lại phải khôi phục từ dump.
 
 1. Kiểm sổ migration trên DB thật (003 từng phải vá tay). Phải có đúng ba dòng, checksum bắt đầu như sau; lệch thì dừng, vì `-migrate` sẽ từ chối:

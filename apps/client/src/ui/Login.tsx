@@ -39,7 +39,7 @@ export function Login() {
   const [show, setShow] = useState(false);
   const [caps, setCaps] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState(() => (session.lastError.peek().includes('đăng nhập ở nơi khác') ? session.lastError.peek() : ''));
+  const [err, setErr] = useState('');
   const [info, setInfo] = useState('');
 
   useEffect(() => {
@@ -160,7 +160,7 @@ export function Login() {
       {mode === 'login' && (
         <button data-testid="forgot-link" type="button" class="linkbtn" style={linkBtn} onClick={() => setMode('forgot')}>Quên mật khẩu?</button>
       )}
-      {err && <p data-testid="login-error" style={{ color: '#ff8a80', margin: 0 }}>{err}</p>}
+      {(err || session.notice.value) && <p data-testid="login-error" style={{ color: '#ff8a80', margin: 0 }}>{err || session.notice.value}</p>}
       {info && <p data-testid="login-info" style={{ color: '#a8e6a1', margin: 0 }}>{info}</p>}
       <p style={{ ...hint, textAlign: 'center' }}>
         <a href="/terms.html" target="_blank" rel="noopener">Điều khoản</a> · <a href="/privacy.html" target="_blank" rel="noopener">Quyền riêng tư</a>

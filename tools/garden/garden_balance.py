@@ -93,6 +93,11 @@ ORDER_GOLD_PCT = 60
 # Tinh Thạch. Chỉ đơn khó nhất có: 3 hạt + 1 Tinh Thạch mỗi ngày. Giá Tinh Thạch chưa chốt (P15), giữ nhỏ.
 ORDER_SEED_QTY = [0, 0, 3]
 ORDER_CRYSTALS = [0, 0, 1]
+# Triều Mạch (D2): mỗi tuần (giờ VN, thứ Hai 0h) Mạch dâng về một họ, quay vòng theo thứ tự này. Họ được dâng: +50% tỉ lệ biến dị lúc gieo
+# (cộng với chậu), +20% EXP vườn khi thu.
+TIDE_CYCLE = ["H", "F", "D", "R", "N", "T"]
+TIDE_MUTATION_PCT = 50
+TIDE_EXP_PCT = 20
 # (id, tên, trọng số, tầng thấp nhất, id vật phẩm rơi, tên vật phẩm, giá bán)
 PESTS = [
     ("bug-sau-xanh", "Sâu Xanh", 40, 1, "drop-sau-xanh", "Tơ Sâu Xanh", 2),
@@ -179,6 +184,7 @@ def build():
         "orders": {"per_day": ORDERS_PER_DAY, "day_offset_min": ORDER_DAY_OFFSET_MIN, "recent_crops": ORDER_RECENT,
                    "items": ORDER_ITEMS, "harvests": ORDER_HARVESTS, "exp_pct": ORDER_EXP_PCT, "gold_pct": ORDER_GOLD_PCT,
                    "seed_qty": ORDER_SEED_QTY, "crystals": ORDER_CRYSTALS},
+        "tide": {"cycle": TIDE_CYCLE, "mutation_pct": TIDE_MUTATION_PCT, "exp_pct": TIDE_EXP_PCT},
         "pests": [{"id": i, "name": n, "weight": w, "min_tier": t, "drop": d, "drop_name": dn, "drop_price": pr}
                   for i, n, w, t, d, dn, pr in PESTS],
         "entrance": ENTRANCE,

@@ -50,6 +50,6 @@ Tranh: `bg` chọn phông khác bãi biển.
 ## Còn yếu
 
 - Hổ già và Nham Long trong trận trông như con thường, chỉ khác tên và cấp.
-- Dấu chân khổng lồ mượn hình khe nứt trên đá. Trẻ con Hồ Lô chỉ có tiếng, chưa có hình.
+- Trẻ con Hồ Lô đứng yên, chưa có dải thở.
 - Tiếng bầu và tiếng đá nghiến do mã tạo, chưa ai nghe bằng tai.
 - Chưa thử trên điện thoại thật.

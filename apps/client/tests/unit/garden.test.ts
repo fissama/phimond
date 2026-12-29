@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { GardenCatalog, GardenCell } from '@phimond/protocol';
-import { cellIndex, fmtDuration, visibleSeeds, msToNextOrders, needMs, needsCare, nextPot, orderDay, orderReady, reservedForOrders, selfWatering, tapAction, view, zoneOf } from '../../src/garden/model.ts';
+import { cellIndex, fmtDuration, visibleSeeds, msToNextOrders, msToNextTide, tideFamily, needMs, needsCare, nextPot, orderDay, orderReady, reservedForOrders, selfWatering, tapAction, view, zoneOf } from '../../src/garden/model.ts';
 
 // Dữ liệu thật (data/garden), dựng giống /api/content của server.
 const read = (f: string) => JSON.parse(readFileSync(new URL(`../../../../data/garden/${f}`, import.meta.url), 'utf8'));
@@ -116,5 +116,28 @@ describe('vườn: gói hạt chỉ hiện hạt đã mở và một hạt kế 
     const v = visibleSeeds(cat, at(30));
     expect(new Set(v.open.map((c) => c.id)).size).toBe(v.open.length);
     expect(v.open.map((c) => c.id)).toEqual(cat.crop_order.filter((id) => cat.crops[id]!.unlock_level <= 30));
+  });
+});
+
+// Triều Mạch: khớp server (garden_test.go TestGardenTideFamilyByWeek). Giờ VN = UTC+7, thứ Hai 0h là đầu tuần.
+describe('Triều Mạch (Task 11)', () => {
+  const vn = (y: number, m: number, d: number, h = 0, mi = 0, sec = 0) => Date.UTC(y, m - 1, d, h - 7, mi, sec);
+  it('họ theo tuần, đổi đúng thứ Hai 0h giờ VN, quay vòng theo data', () => {
+    const cat = { rules: { tide: { cycle: ['H', 'F', 'D', 'R', 'N', 'T'], mutation_pct: 50, exp_pct: 20 } } } as unknown as GardenCatalog;
+    const mon = vn(2026, 12, 28);
+    expect(tideFamily(cat, mon)).toBe('N');
+    expect(tideFamily(cat, vn(2027, 1, 3, 23, 59, 59))).toBe('N');
+    expect(tideFamily(cat, vn(2027, 1, 4) - 1)).toBe('N');
+    expect([1, 2, 3, 4, 5, 6].map((w) => tideFamily(cat, mon + w * 7 * 86_400_000))).toEqual(['T', 'H', 'F', 'D', 'R', 'N']);
+    expect(tideFamily({ rules: {} } as unknown as GardenCatalog, mon)).toBeNull();
+  });
+  it('đếm ngược tới thứ Hai 0h kế tiếp', () => {
+    expect(msToNextTide(vn(2027, 1, 3, 23, 59, 59))).toBe(1000);
+    expect(msToNextTide(vn(2026, 12, 28))).toBe(7 * 86_400_000);
+  });
+  it('data thật bật Triều Mạch với đủ 6 họ', () => {
+    const t = read('garden.json').tide;
+    expect([...t.cycle].sort()).toEqual(['D', 'F', 'H', 'N', 'R', 'T']);
+    expect(t.mutation_pct).toBeGreaterThan(0);
   });
 });

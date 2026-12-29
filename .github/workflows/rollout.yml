@@ -1,0 +1,110 @@
+name: rollout
+
+# Nút 2: đưa một bản đã chốt lên live bằng cách đổi tag trong phimond-infra (ArgoCD tự làm phần còn lại).
+# Lùi bản cũng là nút này, với số bản cũ. Đưa server lên thì người chơi bị ngắt khoảng nửa phút.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Bản cần đưa lên, ví dụ v1.2.0
+        required: true
+      target:
+        description: Phần cần đổi
+        type: choice
+        options: [cả hai, web, server]
+        default: cả hai
+      db_ready:
+        description: Đã chạy migration của bản này (hoặc đã chắc database hợp với bản này)
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      env: { type: string, required: true }
+      version: { type: string, required: true }
+      target: { type: string, required: true }
+
+concurrency:
+  group: rollout-${{ inputs.env || 'live' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  INFRA_REPO: fissama/phimond-infra
+  ENV: ${{ inputs.env || 'live' }}
+  VERSION: ${{ inputs.version }}
+  TARGET: ${{ inputs.target }}
+  DB_READY: ${{ inputs.db_ready }}
+
+jobs:
+  rollout:
+    runs-on: ubuntu-latest
+    # Đặt người duyệt cho environment `production` trong Settings nếu muốn thêm một lần xác nhận.
+    environment: ${{ inputs.env || 'production' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: |
+            migrations
+            tools/ops
+
+      - name: Login Harbor
+        # Secret phai truyen qua env: gia tri co chua '$' (robot$phimond+phimond-ci).
+        # Neu gan truc tiep vao source bash, '$phimond' se bi expand thanh rong.
+        env:
+          HARBOR_HOST: ${{ secrets.HARBOR_HOST }}
+          HARBOR_USER: ${{ secrets.HARBOR_USER }}
+          HARBOR_PASS: ${{ secrets.HARBOR_PASS }}
+        run: echo "$HARBOR_PASS" | docker login "$HARBOR_HOST" -u "$HARBOR_USER" --password-stdin
+
+      - name: Bản này có thật không
+        env:
+          HARBOR_HOST: ${{ secrets.HARBOR_HOST }}
+        run: |
+          if [ "$ENV" = live ]; then
+            echo "$VERSION" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' || { echo "::error::Live chỉ nhận bản vX.Y.Z"; exit 1; }
+          fi
+          for app in server web; do
+            docker manifest inspect "$HARBOR_HOST/phimond/phimond-$app:$VERSION" >/dev/null || { echo "::error::Harbor chưa có phimond-$app:$VERSION"; exit 1; }
+          done
+
+      - name: Đổi tag trong phimond-infra
+        env:
+          INFRA_DEPLOY_KEY: ${{ secrets.INFRA_DEPLOY_KEY }}
+          INFRA_KNOWN_HOSTS: ${{ secrets.INFRA_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$INFRA_DEPLOY_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$INFRA_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+          git clone -q "git@github.com:${INFRA_REPO}.git" /tmp/infra
+          infra() { git -C /tmp/infra "$@"; }
+          infra config user.name "phimond-release-bot"
+          infra config user.email "phimond-release-bot@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            tools/ops/set-version.sh /tmp/infra "$ENV" "$TARGET" "$VERSION" "$DB_READY"
+            if infra diff --quiet; then echo "Manifest đã đúng $VERSION, không có gì để đổi."; exit 0; fi
+            infra commit -qam "chore(deploy): $ENV $TARGET $VERSION"
+            if infra push -q origin HEAD:main; then exit 0; fi
+            echo "Có người vừa đẩy vào infra, thử lại lần $i"
+            infra fetch -q origin && infra reset -q --hard origin/main
+          done
+          echo "::error::Không push được lên infra main"
+          exit 1
+
+      # Bản web ghi mã commit ở /version.json, nên nhìn từ ngoài vào là biết đã lên thật chưa.
+      - name: Chờ web mới xuất hiện trên live
+        if: env.ENV == 'live' && env.TARGET != 'server'
+        run: |
+          WANT="$(git rev-parse "$VERSION^{commit}" | cut -c1-12)"
+          for _ in $(seq 1 30); do
+            GOT="$(curl -fsS -m 10 https://play.philand.io.vn/version.json 2>/dev/null | sed -n 's/.*"build":"\([^"]*\)".*/\1/p' || true)"
+            [ "$GOT" = "$WANT" ] && { echo "Live đã chạy $VERSION ($WANT)."; exit 0; }
+            sleep 10
+          done
+          echo "::warning::Sau 5 phút web live chưa báo bản $VERSION (đang là '${GOT:-không rõ}'). Xem ArgoCD. Bản v1.1.1 trở về trước không có version.json."

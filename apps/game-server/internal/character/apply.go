@@ -44,7 +44,7 @@ func (e *Engine) ApplyTx(c *Character, op string, raw json.RawMessage, box mail.
 	}
 	next.box = box
 	ev, err := e.apply(&next, op, d)
-	if err == nil && op != "character.get" && !strings.HasPrefix(op, "sys.") { // lệnh đọc không đổi save
+	if err == nil && op != "character.get" && op != "world.move" && !strings.HasPrefix(op, "sys.") { // lệnh đọc không đổi save; bước đi chỉ được đổi vị trí (persistence.CheckMovement)
 		e.storyTick(&next)
 	}
 	if err == nil && box != nil {
@@ -257,6 +257,9 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 		if c.Level < q.MinLevel {
 			return nil, fmt.Errorf("Cần nhân vật cấp %d (bạn đang cấp %d)", q.MinLevel, c.Level)
 		}
+		if q.MinGardenLevel > 0 && (c.Garden == nil || c.Garden.Level < q.MinGardenLevel) {
+			return nil, fmt.Errorf("Cần vườn cấp %d", q.MinGardenLevel)
+		}
 		if q.Giver != "" {
 			if _, err := e.npcNear(c, q.Giver); err != nil {
 				return nil, fmt.Errorf("Hãy gặp %s để nhận nhiệm vụ này", e.Data.NPCs[q.Giver].Name)
@@ -272,6 +275,15 @@ func (e *Engine) apply(c *Character, op string, d Intent) ([]Event, error) {
 			for _, p := range c.Pets {
 				if p.Star == q.TargetStar && p.Generation > 1 {
 					c.Quests[q.ID].Progress = 1
+				}
+			}
+		}
+		// Nâng chậu trước khi nhận quest vẫn được tính một lần.
+		if q.Kind == "garden_pot_upgrade" && c.Garden != nil && e.Data.Garden != nil {
+			for _, cell := range c.Garden.Cells {
+				if e.Data.Garden.Pots[cell.Pot].Grade >= 2 {
+					c.Quests[q.ID].Progress = min(q.Count, 1)
+					break
 				}
 			}
 		}

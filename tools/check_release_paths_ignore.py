@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Kiem tra moi file thay doi trong origin/main..HEAD deu duoc paths-ignore cua
-release-main.yml che khong.
+main.yml che khong.
 
-Neu khong, push se kich hoat release -> rollout -> nguoi choi bi ngat.
+Neu khong, push main se chay test va len BAN THU (neu da dung). Khong dung toi live:
+len live phai bam nut release roi rollout (docs/RELEASE-PROCESS.md).
 Dung: python3 tools/check_release_paths_ignore.py [base..head]
 """
 import fnmatch
@@ -10,7 +11,7 @@ import re
 import subprocess
 import sys
 
-WORKFLOW = ".github/workflows/release-main.yml"
+WORKFLOW = ".github/workflows/main.yml"
 
 
 def load_paths_ignore(path: str) -> list[str]:
@@ -84,13 +85,13 @@ def main() -> int:
     print(f"Tong file thay doi: {len(paths)}")
     print(f"File KHONG duoc paths-ignore che: {len(unmatched)}")
     if unmatched:
-        print("\nCANH BAO - push se kich hoat release:")
+        print("\nPush main se chay test va len ban thu vi cac file:")
         for p in unmatched[:200]:
             print(f"  {p}")
         if len(unmatched) > 200:
             print(f"  ... va {len(unmatched) - 200} file khac")
         return 1
-    print("\nOK: moi file deu duoc paths-ignore che -> push khong phat hanh ban moi.")
+    print("\nOK: moi file deu duoc paths-ignore che -> push main khong chay gi.")
     return 0
 
 

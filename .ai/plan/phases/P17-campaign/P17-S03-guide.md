@@ -45,6 +45,5 @@ Tranh (`pictures`) do mã ghép từ hình đã duyệt, không có hình vẽ m
 ## Còn yếu
 
 - Dực Long Đầu Đàn trong trận trông giống con thường, chỉ khác tên và cấp.
-- Tấm bạt mượn hình tấm buồm có sẵn.
 - Tiếng mưa tổng hợp bằng mã, chưa ai nghe bằng tai.
 - Chưa kiểm trên điện thoại thật; ảnh chụp ở khung 1280×720, 844×390, 390×844.

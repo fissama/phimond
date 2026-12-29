@@ -1,0 +1,60 @@
+name: main
+
+# Push vào main: kiểm tra, rồi (khi đã dựng bản thử) đóng gói và đưa lên BẢN THỬ. Không bao giờ đụng tới live:
+# lên live phải bấm nút `release` rồi `rollout` (docs/RELEASE-PROCESS.md).
+on:
+  push:
+    branches: [main]
+    # Thay đổi chỉ về tài liệu, art nguồn, công cụ thì không cần chạy.
+    paths-ignore:
+      - '**.md'
+      - '.ai/**'
+      - 'docs/**'
+      - 'deploy/homelab/**'
+      - '.github/**'
+      - 'apps/web/**'
+      - 'apps/game-web/**'
+      - 'apps/game-client/**'
+      - 'art/**'
+      - 'tools/**'
+      - 'infra/**'
+      - 'client/**'
+      - 'server/**'
+      - 'shared/**'
+      - 'prototypes/**'
+      - '.forge/**'
+      - '.gitignore'
+      - 'deploy/web/Dockerfile.dockerignore'
+      - 'docker-compose.yml'
+      - 'package.json'
+      - 'package-lock.json'
+      - '*.mjs'
+      - 'node_modules/**'
+      - 'Claude outputs/**'
+
+concurrency:
+  group: main
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  # Bật bằng biến repo STAGING=true sau khi dựng xong bản thử.
+  images:
+    needs: ci
+    if: vars.STAGING == 'true'
+    uses: ./.github/workflows/images.yml
+    secrets: inherit
+
+  staging:
+    needs: images
+    uses: ./.github/workflows/rollout.yml
+    with:
+      env: staging
+      version: ${{ needs.images.outputs.tag }}
+      target: cả hai
+    secrets: inherit
