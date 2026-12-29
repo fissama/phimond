@@ -11,6 +11,9 @@ RUN npm ci --no-audit --no-fund
 # Bản build vẫn chứa đủ asset để client lùi về khi CDN lỗi.
 ARG ASSET_BASE=""
 ENV VITE_ASSET_BASE=$ASSET_BASE
+# Mã bản build: client so với /version.json để biết web đã có bản mới (src/state/gate.ts). Trống = không kiểm.
+ARG BUILD_ID=""
+ENV VITE_BUILD=$BUILD_ID
 RUN npm run build \
  && find dist -name '*.map' -delete
 # Harbor nằm sau Cloudflare: mỗi request (mỗi layer khi push) phải < 100 MB, quá là bị 413 Payload Too Large
