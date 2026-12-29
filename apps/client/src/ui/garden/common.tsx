@@ -1,4 +1,6 @@
+import type { GardenCatalog } from '@phimond/protocol';
 import { assetUrl } from '../../assetUrl.ts';
+import { fmtDuration, msToNextTide, tideFamily } from '../../garden/model.ts';
 import { DROP_ORDER, iconStyle } from '../../garden/art.ts';
 
 /** Thứ tự ô trong crop-thumbs.png (= thứ tự roster, tools/garden/install_garden_art.py). */
@@ -26,6 +28,25 @@ export function CropArt({ id, size = 64, dark = false }: { id: string; size?: nu
         backgroundPosition: `${-(i % 10) * THUMB * k}px ${-Math.floor(i / 10) * THUMB * k}px`,
       }}
     />
+  );
+}
+
+/** Biển Triều Mạch: họ được dâng tuần này, số cộng và bao lâu nữa đổi. Trả null khi tắt. */
+export function TideBanner({ cat, now }: { cat: GardenCatalog; now: number }) {
+  const fam = tideFamily(cat, now);
+  const t = cat.rules.tide;
+  if (!fam || !t) return null;
+  const left = msToNextTide(now);
+  return (
+    <div class="g-tide" data-testid="garden-tide" data-family={fam}>
+      <img class="g-tide-emblem" src={assetUrl(`hd2d/garden/gd-tide-emblem-${fam}.png`)} width={32} height={32} alt="" />
+      <span>
+        <b>Triều Mạch: họ {cat.rules.families[fam] ?? fam}</b>
+        <small>
+          Biến dị thêm {t.mutation_pct}%, EXP vườn thêm {t.exp_pct}%. Đổi sau {fmtDuration(left)}.
+        </small>
+      </span>
+    </div>
   );
 }
 

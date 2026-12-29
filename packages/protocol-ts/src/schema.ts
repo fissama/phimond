@@ -479,6 +479,8 @@ export const GardenRules = z
       })
       .passthrough()
       .optional(),
+    /** Triều Mạch: mỗi tuần (giờ VN, thứ Hai 0h) một họ cây được cộng biến dị và EXP, quay vòng theo cycle. */
+    tide: z.object({ cycle: z.array(z.string()), mutation_pct: z.number(), exp_pct: z.number() }).passthrough().optional(),
     stages: list(z.object({ id: z.string(), from_pct: z.number() })),
     families: rec(z.string()),
     stack_max: z.number(),

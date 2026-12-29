@@ -326,7 +326,7 @@ func (e *Engine) harvestCell(c *Character, gd *Garden, cell *GardenCell) (Event,
 	if bitten {
 		msg += " (sâu đã cắn mất một phần)"
 	}
-	return Event{Type: "garden_harvest", Amount: n, TargetID: cr.ID, Detail: fmt.Sprint(mut), Message: msg}, cr.Exp, nil
+	return Event{Type: "garden_harvest", Amount: n, TargetID: cr.ID, Detail: fmt.Sprint(mut), Message: msg}, e.harvestExp(cr, e.nowMS()), nil
 }
 
 // gardenTend "chăm cả vườn" bằng một lệnh: ở mọi tầng đã mở, bắt sâu, thu cây chín, tưới cây khát và (nếu có
@@ -523,11 +523,41 @@ func (e *Engine) settle(cell *GardenCell, now int64) {
 	cell.GrownMS = min(cell.GrownMS, e.needMS(cell))
 }
 
+// tideFamily: họ cây được Triều Mạch dâng ở thời điểm nowMS ("" nếu tắt). Tuần tính theo giờ VN (UTC+7), thứ Hai 0h là đầu tuần;
+// 1970-01-01 là thứ Năm nên số tuần = (số ngày VN + 3) / 7.
+func (e *Engine) tideFamily(nowMS int64) string {
+	cyc := e.Data.Garden.Rules.Tide.Cycle
+	if len(cyc) == 0 {
+		return ""
+	}
+	days := (nowMS + 7*3_600_000) / 86_400_000
+	return cyc[int((days+3)/7)%len(cyc)]
+}
+
+// mutationBonusPct: tổng % cộng vào tỉ lệ biến dị của ô lúc gieo: chậu + Triều Mạch nếu cây thuộc họ đang được dâng.
+func (e *Engine) mutationBonusPct(cell *GardenCell, nowMS int64) int {
+	g := e.Data.Garden
+	bonus := g.Pots[cell.Pot].MutationBonusPct
+	if fam := e.tideFamily(nowMS); fam != "" && g.Crops[cell.Crop].Family == fam {
+		bonus += g.Rules.Tide.MutationPct
+	}
+	return bonus
+}
+
+// harvestExp: EXP vườn khi thu một cây; họ đang được Triều Mạch dâng cộng thêm ExpPct% (ít nhất +1).
+func (e *Engine) harvestExp(cr content.GardenCrop, nowMS int64) int {
+	t := e.Data.Garden.Rules.Tide
+	if fam := e.tideFamily(nowMS); fam != "" && cr.Family == fam && t.ExpPct > 0 {
+		return max(cr.Exp+1, cr.Exp*(100+t.ExpPct)/100)
+	}
+	return cr.Exp
+}
+
 // rollPlant quyết định biến dị và sâu bọ lúc gieo (RNG nhân vật, xác định được để test).
 func (e *Engine) rollPlant(c *Character, cell *GardenCell, tier int) {
 	r := e.Data.Garden.Rules
 	roll, acc := c.RNG.Int(1000), 0
-	bonus := e.Data.Garden.Pots[cell.Pot].MutationBonusPct // chậu hạng cao tăng tỉ lệ biến dị (G25)
+	bonus := e.mutationBonusPct(cell, e.nowMS()) // chậu hạng cao (G25) và Triều Mạch tăng tỉ lệ biến dị
 	for i := len(r.Mutations) - 1; i >= 0; i-- { // hiếm nhất trước
 		acc += r.Mutations[i].ChancePM * (100 + bonus) / 100
 		if roll < acc {

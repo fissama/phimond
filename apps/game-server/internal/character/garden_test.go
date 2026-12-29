@@ -490,3 +490,108 @@ func TestGardenPotUpgradeQuestCreditsEarlierUpgrade(t *testing.T) {
 		t.Fatalf("nâng trước khi nhận quest phải được tính, tiến độ %d", p)
 	}
 }
+
+// Task 11: Triều Mạch. Mỗi tuần (giờ VN, thứ Hai 0h) một họ cây được cộng; họ quay vòng theo thứ tự cố định trong data.
+func tideEngine(t *testing.T) *Engine {
+	t.Helper()
+	e, _ := gardenEngine(t)
+	e.Data.Garden.Rules.Tide = content.GardenTide{Cycle: []string{"H", "F", "D", "R", "N", "T"}, MutationPct: 50, ExpPct: 20}
+	return e
+}
+
+// vnMS: mili giây UTC của thời điểm theo giờ VN (UTC+7).
+func vnMS(y int, m time.Month, d, h, min, s int) int64 {
+	return time.Date(y, m, d, h, min, s, 0, time.FixedZone("VN", 7*3600)).UnixMilli()
+}
+
+func TestGardenTideFamilyByWeek(t *testing.T) {
+	e := tideEngine(t)
+	// Thứ Hai 2026-12-28 là tuần số 2974: 2974 % 6 = 4 → họ Nấm (N).
+	mon := vnMS(2026, 12, 28, 0, 0, 0)
+	if got := e.tideFamily(mon); got != "N" {
+		t.Fatalf("thứ Hai 0h tuần 2974 phải là N, được %q", got)
+	}
+	// Cả tuần giữ nguyên, kể cả Chủ nhật 23:59:59 giờ VN.
+	for _, at := range []int64{vnMS(2026, 12, 28, 0, 0, 1), vnMS(2026, 12, 30, 12, 0, 0), vnMS(2027, 1, 3, 23, 59, 59)} {
+		if got := e.tideFamily(at); got != "N" {
+			t.Fatalf("giữa tuần phải vẫn N, được %q lúc %d", got, at)
+		}
+	}
+	// Qua thứ Hai kế tiếp 0h giờ VN thì sang họ kế trong data; trước đó 1 giây thì chưa.
+	if got := e.tideFamily(vnMS(2027, 1, 4, 0, 0, 0) - 1); got != "N" {
+		t.Fatalf("còn 1 giây trước thứ Hai phải vẫn N, được %q", got)
+	}
+	want := []string{"T", "H", "F", "D", "R", "N"}
+	for i, w := range want {
+		if got := e.tideFamily(mon + int64(i+1)*7*86_400_000); got != w {
+			t.Fatalf("sau %d tuần phải là %s, được %s", i+1, w, got)
+		}
+	}
+	// Tắt (không có chu kỳ) thì không có họ nào được cộng.
+	e.Data.Garden.Rules.Tide = content.GardenTide{}
+	if got := e.tideFamily(mon); got != "" {
+		t.Fatalf("không chu kỳ phải rỗng, được %q", got)
+	}
+}
+
+func TestGardenTideBoostsOnlyItsFamily(t *testing.T) {
+	e := tideEngine(t)
+	g := e.Data.Garden
+	now := vnMS(2026, 12, 29, 10, 0, 0) // tuần họ N
+	var nam, thao string
+	for id, cr := range g.Crops {
+		switch cr.Family {
+		case "N":
+			if nam == "" || id < nam {
+				nam = id
+			}
+		case "H":
+			if thao == "" || id < thao {
+				thao = id
+			}
+		}
+	}
+	if nam == "" || thao == "" {
+		t.Skip("data chưa có đủ cây họ Nấm và Thảo")
+	}
+	cell := &GardenCell{Pot: g.DefaultPot, Crop: nam}
+	if got := e.mutationBonusPct(cell, now); got != 50 {
+		t.Fatalf("họ được cộng: bonus %d, muốn 50 (chậu mặc định không cộng)", got)
+	}
+	cell.Crop = thao
+	if got := e.mutationBonusPct(cell, now); got != 0 {
+		t.Fatalf("họ khác không được cộng, bonus %d", got)
+	}
+	if got, base := e.harvestExp(g.Crops[nam], now), g.Crops[nam].Exp; got != max(base+1, base*120/100) {
+		t.Fatalf("EXP họ được cộng = %d, gốc %d, muốn +20%% (ít nhất +1)", got, base)
+	}
+	if got := e.harvestExp(g.Crops[thao], now); got != g.Crops[thao].Exp {
+		t.Fatalf("EXP họ khác phải giữ nguyên, được %d", got)
+	}
+	// Tuần họ khác thì họ Nấm trở lại bình thường.
+	if got := e.harvestExp(g.Crops[nam], now+7*86_400_000); got != g.Crops[nam].Exp {
+		t.Fatalf("hết tuần phải về EXP gốc, được %d", got)
+	}
+}
+
+// Thu hoạch thật trong tuần Triều Mạch của họ đó trả EXP cộng thêm; vàng và sản lượng không đổi.
+func TestGardenTideHarvestExp(t *testing.T) {
+	e := tideEngine(t)
+	g := e.Data.Garden
+	c := inGarden(t, e)
+	e.Now = func() time.Time { return time.UnixMilli(vnMS(2026, 12, 29, 10, 0, 0)) }
+	bh := g.Crops["cr-bac-ha"] // Thảo (H)
+	e.Data.Garden.Rules.Tide.Cycle = []string{"H"}
+	c.Garden.Seeds["cr-bac-ha"] = 1
+	command(t, e, c, "garden.plant", map[string]any{"tier": 1, "slot": 1, "crop_id": "cr-bac-ha"})
+	c.Garden.Cells[0].GrownMS = e.needMS(&c.Garden.Cells[0]) // đã chín (bỏ qua chuyện tưới)
+	got := 0
+	for _, ev := range command(t, e, c, "garden.harvest", map[string]any{"tier": 1, "slot": 1}) {
+		if ev.Type == "garden_exp" {
+			got = ev.Amount
+		}
+	}
+	if want := max(bh.Exp+1, bh.Exp*120/100); got != want {
+		t.Fatalf("thu Bạc Hà tuần Thảo được %d EXP vườn, muốn %d", got, want)
+	}
+}
