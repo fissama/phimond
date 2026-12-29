@@ -1,7 +1,7 @@
 import { rmSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { cell, enter, PASS } from './duo.ts';
-import { GATE_FILE } from './gate-file.ts';
+import { GATE_FILE } from '../../playwright.config.ts';
 
 // Bảo trì trọn vòng với server thật: báo trước → tới giờ bị mời ra → không đăng nhập được → tài khoản thử vào kiểm →
 // mở cửa thì người chơi tự về đúng chỗ cũ.

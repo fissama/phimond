@@ -1,5 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
-import { GATE_FILE } from './tests/e2e/gate-file.ts';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 // E2E chạy với server game thật nhưng kho dữ liệu trong bộ nhớ (cmd/devserver) để không đụng DB dev.
 // Cổng riêng (8098/5188) để không đụng server/Vite đang mở tay.
@@ -13,6 +14,8 @@ const MULTI_WEB_PORT = 5187;
 // Cặp thứ ba để thử bảo trì: test đóng/mở cửa bằng cách ghi file trạng thái, nên không dùng chung với test khác.
 const GATE_SERVER_PORT = 8095;
 const GATE_WEB_PORT = 5186;
+// Khai ở đây, không ở tests/: image web build không có thư mục tests nhưng tsc vẫn đọc file này.
+export const GATE_FILE = join(tmpdir(), 'phimond-e2e-status.json');
 // PHIMOND_DEVSERVER_BIN: dùng binary devserver đã build sẵn thay cho `go run` (môi trường không tải được toolchain Go).
 const DEVSERVER = process.env.PHIMOND_DEVSERVER_BIN ?? 'go run ./cmd/devserver';
 // PHIMOND_E2E_DIST=1: chạy trên bản build (`npm run build` trước) qua `vite preview` thay vì Vite dev — để kiểm tên asset đã băm (AD1).

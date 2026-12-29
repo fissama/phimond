@@ -84,8 +84,8 @@ jobs:
             deploy
       - name: Đóng gói thử hai image
         run: |
-          docker build -q -f apps/game-server/Dockerfile -t server .
-          docker build -q -f deploy/web/Dockerfile --build-arg BUILD_ID=thu -t web .
+          docker build --progress=plain -f apps/game-server/Dockerfile -t server .
+          docker build --progress=plain -f deploy/web/Dockerfile --build-arg BUILD_ID=thu -t web .
       - name: Web lên được và trả đúng trạng thái, mã bản
         run: |
           docker run -d --name web -p 8080:8080 web
