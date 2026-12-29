@@ -305,9 +305,7 @@ func (e *Engine) battleAction(c *Character, d Intent) ([]Event, error) {
 			}
 		}
 		c.History = append(c.History, b)
-		if len(c.History) > 20 {
-			c.History = c.History[len(c.History)-20:]
-		}
+		c.trimHistory()
 		c.Battle = nil
 	} else {
 		b.Turn++

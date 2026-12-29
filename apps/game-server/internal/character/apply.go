@@ -44,7 +44,7 @@ func (e *Engine) ApplyTx(c *Character, op string, raw json.RawMessage, box mail.
 	}
 	next.box = box
 	ev, err := e.apply(&next, op, d)
-	if err == nil && op != "character.get" && !strings.HasPrefix(op, "sys.") { // lệnh đọc không đổi save
+	if err == nil && op != "character.get" && op != "world.move" && !strings.HasPrefix(op, "sys.") { // lệnh đọc không đổi save; bước đi chỉ được đổi vị trí (persistence.CheckMovement)
 		e.storyTick(&next)
 	}
 	if err == nil && box != nil {

@@ -86,6 +86,10 @@ func TestStoryTwoChaptersOldAccount(t *testing.T) {
 		t.Fatal("lệnh đọc không được đổi save")
 	}
 	command(t, e, c, "world.move", map[string]any{"direction": "left"})
+	if c.Quests["p17_0_whistle"] != nil {
+		t.Fatal("bước đi chỉ được đổi vị trí")
+	}
+	e.Settle(c) // server làm việc này khi nạp save
 	if st := c.Quests["p17_0_whistle"]; st == nil || !st.Claimed || c.Gold != gold {
 		t.Fatal("tài khoản cũ phải coi như đã học huýt sáo, không thưởng")
 	}

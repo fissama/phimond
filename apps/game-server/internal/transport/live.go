@@ -6,10 +6,12 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log"
 	"phimond/server/internal/character"
 	"phimond/server/internal/mail"
 	"phimond/server/internal/persistence"
+	"reflect"
 	"sync"
 	"time"
 )
@@ -110,13 +112,20 @@ func (s *Server) loadLive(ctx context.Context, id string, e *liveCharacter) erro
 	if err = s.Store.Receipts(ctx, id, filter.add); err != nil {
 		return err
 	}
-	// Nhân vật ở map/ô không còn hợp lệ (dữ liệu trước P01) được đưa về chỗ hợp lệ ngay khi nạp,
-	// để snapshot đầu tiên client nhận đã dùng được. Lưu bền ở lần ghi kế tiếp.
-	var c character.Character
-	if json.Unmarshal(raw, &c) == nil && (s.Game.MigrateLegacy(&c) || s.Game.NormalizeLocation(&c)) {
-		s.Game.NormalizeLocation(&c)
-		if fixed, err := json.Marshal(&c); err == nil {
-			raw = fixed
+	// Save của bản trước được đưa về hình dạng hiện tại và LƯU BỀN ngay khi nạp. Chỉ sửa trong bộ nhớ là không đủ: bước đi
+	// kế tiếp được lưu bằng checkpoint, mà checkpoint từ chối mọi khác biệt ngoài vị trí, nên việc lưu sẽ hỏng mãi.
+	if _, changed, err := s.settled(raw); err != nil {
+		return err
+	} else if changed {
+		req := fmt.Sprintf("sys:settle:%s:%d", id, time.Now().UnixNano())
+		if raw, err = s.Store.MutateMail(ctx, id, req, func(raw json.RawMessage, _ mail.Tx) (json.RawMessage, []persistence.AuditEvent, error) {
+			next, _, err := s.settled(raw)
+			return next, nil, err
+		}); err != nil {
+			return err
+		}
+		if rev, err = revision(raw); err != nil {
+			return err
 		}
 	}
 	e.raw = raw
@@ -125,6 +134,29 @@ func (s *Server) loadLive(ctx context.Context, id string, e *liveCharacter) erro
 	e.loaded = true
 	e.reload = false
 	return nil
+}
+
+// settled trả save theo đúng dạng bản này dùng: dữ liệu cũ, chỗ đứng hợp lệ, truyện vừa đủ điều kiện; và có khác bản lưu không.
+func (s *Server) settled(raw json.RawMessage) (json.RawMessage, bool, error) {
+	var c character.Character
+	if err := json.Unmarshal(raw, &c); err != nil {
+		return nil, false, err
+	}
+	s.Game.Settle(&c)
+	next, err := json.Marshal(&c)
+	if err != nil {
+		return nil, false, err
+	}
+	var a, b any
+	if json.Unmarshal(raw, &a) != nil || json.Unmarshal(next, &b) != nil {
+		return nil, false, errors.New("invalid saved character")
+	}
+	if reflect.DeepEqual(a, b) {
+		return raw, false, nil
+	}
+	c.Revision++
+	next, err = json.Marshal(&c)
+	return next, true, err
 }
 func (s *Server) readLive(ctx context.Context, id string) (json.RawMessage, error) {
 	e, err := s.acquireLive(id)
@@ -335,7 +367,7 @@ func (s *Server) checkpointAll(ctx context.Context) {
 		e.mu.Unlock()
 		e.persistMu.Unlock()
 		if err != nil {
-			log.Printf("movement checkpoint failed for character %s; new movement paused", id)
+			log.Printf("movement checkpoint failed for character %s; new movement paused: %v", id, err)
 		}
 		s.liveMu.Lock()
 		e.refs--

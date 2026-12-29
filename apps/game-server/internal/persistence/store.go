@@ -387,6 +387,35 @@ func (s *Store) HasReceipt(ctx context.Context, id, requestID string) (bool, err
 
 var ErrRevisionConflict = errors.New("character changed outside the live authority")
 
+// CheckMovement chỉ cho lưu vị trí khi đúng số bước và không có gì khác ngoài vị trí bị đổi. Kho thử dùng chung hàm này:
+// thiếu nó, test tự động từng bỏ lọt lỗi làm hỏng việc lưu của mọi nhân vật cũ.
+func CheckMovement(old, next json.RawMessage, base, steps int, allowed []string) error {
+	var a, b map[string]any
+	if err := json.Unmarshal(old, &a); err != nil {
+		return err
+	}
+	if err := json.Unmarshal(next, &b); err != nil {
+		return err
+	}
+	if a["revision"] != float64(base) || b["revision"] != float64(base+steps) {
+		return ErrRevisionConflict
+	}
+	// Walking cannot checkpoint inventory, pets, RNG, quests or economic changes.
+	for _, key := range allowed {
+		delete(a, key)
+		delete(b, key)
+	}
+	for key := range b {
+		if !reflect.DeepEqual(a[key], b[key]) {
+			return fmt.Errorf("checkpoint modified non-movement state: %s", key)
+		}
+	}
+	if len(a) != len(b) {
+		return errors.New("checkpoint modified non-movement state: missing keys")
+	}
+	return nil
+}
+
 // Checkpoint writes position and every acknowledged movement receipt in one
 // transaction. Retrying the identical checkpoint is safe after an uncertain
 // COMMIT: it verifies both its durable receipt and exact resulting state.
@@ -421,23 +450,8 @@ func (s *Store) Checkpoint(ctx context.Context, id string, base int, next json.R
 		}
 		return ErrRevisionConflict
 	}
-	var oldState, newState map[string]any
-	if err = json.Unmarshal(raw, &oldState); err != nil {
+	if err = CheckMovement(raw, next, base, len(ids), s.movementAllowedKeys()); err != nil {
 		return err
-	}
-	if err = json.Unmarshal(next, &newState); err != nil {
-		return err
-	}
-	if oldState["revision"] != float64(base) || newState["revision"] != float64(base+len(ids)) {
-		return ErrRevisionConflict
-	}
-	// Walking cannot checkpoint inventory, pets, RNG, quests or economic changes.
-	for _, key := range s.movementAllowedKeys() {
-		delete(oldState, key)
-		delete(newState, key)
-	}
-	if !reflect.DeepEqual(oldState, newState) {
-		return errors.New("checkpoint modified non-movement state")
 	}
 	if _, err = tx.ExecContext(ctx, "UPDATE characters SET state=? WHERE id=?", string(next), id); err != nil {
 		return err

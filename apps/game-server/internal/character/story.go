@@ -12,7 +12,16 @@ import (
 	"phimond/server/internal/world"
 )
 
-// storyTick nhận các nhiệm vụ truyện vừa đủ điều kiện (chạy sau mọi lệnh thành công). Không có nhiệm vụ mới thì không
+// Settle đưa một save vừa nạp về đúng dạng bản này dùng: dữ liệu bản cũ, chỗ đứng còn hợp lệ, truyện vừa đủ điều kiện.
+// Sau đó bước đi không còn đổi gì ngoài vị trí; cấp và nhiệm vụ chỉ đổi qua lệnh bền, và lệnh bền tự gọi storyTick.
+func (e *Engine) Settle(c *Character) {
+	e.MigrateLegacy(c)
+	e.NormalizeLocation(c)
+	e.storyTick(c)
+	c.trimHistory()
+}
+
+// storyTick nhận các nhiệm vụ truyện vừa đủ điều kiện (chạy khi nạp save và sau mọi lệnh bền thành công). Không có nhiệm vụ mới thì không
 // đổi gì; không phát sự kiện, client tự thấy nhiệm vụ mới trong state. Tài khoản cũ đã qua đoạn mở đầu thì bỏ qua bài dành cho người mới (new_only), không thưởng.
 func (e *Engine) storyTick(c *Character) {
 	if c.Draft || !c.started() {
